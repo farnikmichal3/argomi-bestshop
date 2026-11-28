@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.27 · 28. 11. 2026  
+**Revize:** 4.28 · 28. 11. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 27. 11. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -588,3 +588,24 @@ Každý výsledek SHA-256 z PHP se porovnává s MySQL `SHA2` i uloženým
 číselnou normalizaci, bool/UTF-8 hodnoty, escapování a odmítnutí chybných
 vstupů. CI i lokální `check.bat` prošly; počet testovacích souborů zůstává
 89 a databázové schéma se nemění.
+
+
+## Jednotkové testy aplikačních resolverů Catalog (F5-31)
+
+V `tests/Modules/Catalog/` jsou samostatné jednotkové testy
+`VariantSelector.phpt` a `OptionResolver.phpt`. Testy vytvářejí
+in-memory fake implementace rozhraní `VariantSelectionRepository`
+a `OptionResolutionRepository`; nevyžadují databázi a ověřují chování
+aplikačních tříd izolovaně od persistence.
+
+- `VariantSelector.phpt`: úplnost a typy os, deterministický hash,
+  předání identifikátoru produktu, chování pro neaktivní/neexistující
+  produkt a chybějící aktivní variantu.
+- `OptionResolver.phpt`: required/optional volby, validace vlastnictví
+  a typů, povolené hodnoty, duplicity, normalizace textu, řazení výsledku
+  a limit 500 UTF-8 znaků.
+
+Tyto jednotkové testy doplňují, nikoliv nahrazují integrační testy
+`VariantSelectorIntegration.phpt` a `OptionResolverIntegration.phpt`,
+které ověřují databázové adaptéry a skutečné chování nad MySQL.
+
