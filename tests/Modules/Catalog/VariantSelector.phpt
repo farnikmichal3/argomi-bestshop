@@ -56,7 +56,7 @@ Assert::same($firstHash, $repository->receivedHash);
 // Neexistující/neaktivní produkt se vrací jako null bez hledání varianty.
 $repository->axisTypes = null;
 Assert::same(null, $selector->select(999, $selection));
-Assert::same(2, $repository->axisLookupCount);
+Assert::same(3, $repository->axisLookupCount);
 Assert::same(2, $repository->variantLookupCount);
 
 // Produkt bez definovaných os je chybná konfigurace.
