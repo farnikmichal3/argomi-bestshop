@@ -420,3 +420,28 @@ pro všech 15 existujících demo SKU výsledek PHP SHA-256, MySQL `SHA2(?, 256)
 a hodnotu uloženou v databázi. Pokryty jsou tričko (6), GaN nabíječka (4)
 a USB-C kabel (5). F5-30 nevyžaduje migraci ani nový testovací soubor;
 CI run `46083987812` i lokální `check.bat` uživatele prošly.
+
+
+## Jednotkové testy aplikačních resolverů (F5-31)
+
+`VariantSelector` a `OptionResolver` mají vedle integračních testů
+také samostatné databázově nezávislé jednotkové testy:
+
+- `tests/Modules/Catalog/VariantSelector.phpt` používá in-memory
+  `VariantSelectionRepository`. Ověřuje úplnou a typově správnou sadu os,
+  deterministický hash bez závislosti na pořadí vstupu, předání product ID,
+  chování pro neexistující/neaktivní produkt a případ, kdy kombinace nemá
+  aktivní variantu.
+- `tests/Modules/Catalog/OptionResolver.phpt` používá in-memory
+  `OptionResolutionRepository`. Ověřuje required/optional volby, validaci
+  produktového vlastnictví a hodnot, typovou správnost, duplicity,
+  nejednoznačný payload, normalizaci a řazení výsledku i limit 500 UTF-8
+  znaků.
+
+Jednotkové testy izolují aplikační pravidla od databáze. Stávající
+`VariantSelectorIntegration.phpt` a `OptionResolverIntegration.phpt`
+nadále ověřují integrační chování včetně databázové persistence a demo dat.
+F5-31 nevyžaduje migraci ani změnu aplikační logiky. CI run
+`46160036541` i lokální `check.bat` uživatele prošly; celková sada má
+91 testovacích souborů.
+
