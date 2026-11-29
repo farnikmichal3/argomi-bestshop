@@ -43,8 +43,8 @@ $authorizedService = new CategoryManagementService(
 
 $tree = $authorizedService->findTree(Locale::fromString('cs'));
 
-Assert::count(2, $tree);
-Assert::same(['clothing', 'electronics'], array_map(
+Assert::count(3, $tree);
+Assert::same(['clothing', 'electronics', 'books'], array_map(
     static fn ($node): string => $node->category->code,
     $tree,
 ));
