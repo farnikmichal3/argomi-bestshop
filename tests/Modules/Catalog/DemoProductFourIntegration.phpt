@@ -1,11 +1,10 @@
 --TEST--
-Catalog demo product 4 loads a localized single-variant book and resolves its default variant
+Catalog demo product 4 is a localized simple book with one default variant, fixed prices and stock
 --FILE--
 <?php
 
 use App\Modules\Catalog\Application\ProductDetailService;
-use App\Modules\Catalog\Application\VariantSelector;
-use App\Modules\Catalog\Infrastructure\Persistence\DatabaseVariantSelectionRepository;
+use App\Modules\Inventory\Application\ProductAvailabilityService;
 use App\Shared\Domain\Locale\Locale;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
@@ -19,7 +18,8 @@ $integration = IntegrationTestBootstrap::boot($rootDir);
 
 /** @var ProductDetailService $details */
 $details = $integration->container->getByType(ProductDetailService::class);
-$selector = new VariantSelector(new DatabaseVariantSelectionRepository($integration->database));
+/** @var ProductAvailabilityService $availability */
+$availability = $integration->container->getByType(ProductAvailabilityService::class);
 
 $productRow = $integration->database->table('product')
     ->where('code', 'book-online-retail')
@@ -37,24 +37,24 @@ Assert::count(1, $czech->variants);
 Assert::same('BOOK-ECOM-PB', $czech->variants[0]->sku);
 Assert::true($czech->variants[0]->isDefault);
 Assert::same(420, $czech->variants[0]->weightG);
-Assert::count(1, $czech->variants[0]->attributeValues);
-Assert::same('binding', $czech->variants[0]->attributeValues[0]->code);
-Assert::same('Vazba', $czech->variants[0]->attributeValues[0]->name);
-Assert::same('paperback', $czech->variants[0]->attributeValues[0]->value);
-Assert::same('Brožovaná', $czech->variants[0]->attributeValues[0]->label);
+Assert::same([], $czech->variants[0]->attributeValues);
 
 $english = $details->getById($productId, Locale::fromString('en'));
 
 Assert::notNull($english);
 Assert::same('Foundations of Online Retail', $english->translation?->name);
-Assert::same('Binding', $english->variants[0]->attributeValues[0]->name);
-Assert::same('Paperback', $english->variants[0]->attributeValues[0]->label);
 
-$selectedVariantId = $selector->select($productId, [
-    'binding' => ['type' => 'enum', 'value' => 'paperback'],
-]);
+$prices = $integration->database->table('variant_price')
+    ->where('product_variant_id', $czech->variants[0]->id)
+    ->fetchPairs('currency', 'amount_minor');
+Assert::same(29900, (int) $prices['CZK']);
+Assert::same(1199, (int) $prices['EUR']);
 
-Assert::same($czech->variants[0]->id, $selectedVariantId);
+$stock = $availability->getByProductId($productId);
+Assert::count(1, $stock->variants);
+Assert::same('25.000', $stock->variants[0]->quantityOnHand?->toDecimalString());
+Assert::same('0.000', $stock->variants[0]->quantityReserved?->toDecimalString());
+Assert::same('25.000', $stock->variants[0]->quantityAvailable?->toDecimalString());
 
 echo "OK\n";
 ?>
