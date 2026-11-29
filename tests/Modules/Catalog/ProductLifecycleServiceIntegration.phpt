@@ -7,6 +7,11 @@ use App\Modules\Catalog\Api\CatalogPermission;
 use App\Modules\Catalog\Application\ProductLifecycleRepository;
 use App\Modules\Catalog\Application\ProductLifecycleService;
 use App\Modules\Catalog\Domain\Product\ProductStatus;
+use App\Modules\Media\Api\MediaPermission;
+use App\Modules\Media\Application\MediaAssetService;
+use App\Modules\Media\Application\MediaAssetRepository;
+use App\Modules\Media\Application\MediaFileStorage;
+use App\Modules\Media\Application\MediaImageProcessor;
 use App\Shared\Application\Transaction\Transaction;
 use Nette\Database\Explorer;
 use Tester\Assert;
@@ -36,6 +41,24 @@ $permission = new class implements CatalogPermission {
     }
 };
 $service = new ProductLifecycleService($repository, $transaction, $permission);
+$mediaStorage = $integration->container->getByType(MediaFileStorage::class);
+$mediaAssetService = new MediaAssetService(
+    $integration->container->getByType(MediaImageProcessor::class),
+    $mediaStorage,
+    $integration->container->getByType(MediaAssetRepository::class),
+    $transaction,
+    new class implements MediaPermission {
+        public function canView(): bool
+        {
+            return true;
+        }
+
+        public function canManage(): bool
+        {
+            return true;
+        }
+    },
+);
 
 $token = bin2hex(random_bytes(6));
 $taxClass = $database->table('tax_class')->order('id ASC')->fetch();
@@ -86,15 +109,35 @@ $database->table('stock_item')->insert([
     'quantity_on_hand' => '15.000',
     'quantity_reserved' => '3.000',
 ]);
-$mediaAsset = $database->table('media_asset')->insert([
-    'original_filename' => 'shirt-' . $token . '.jpg',
-    'storage_key' => 'catalog/test/' . $token . '.jpg',
-]);
+$png = base64_decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lX8AAAAASUVORK5CYII=',
+    true,
+);
+if ($png === false) {
+    throw new RuntimeException('Testovací PNG fixture není platné Base64.');
+}
+$mediaAssetId = $mediaAssetService->upload($png, 'shirt-' . $token . '.png');
+$mediaAsset = $database->table('media_asset')->get($mediaAssetId);
+Assert::notNull($mediaAsset);
+Assert::same('image/png', $mediaAsset->source_mime_type);
+Assert::true((int) $mediaAsset->source_width > 0);
+Assert::true((int) $mediaAsset->source_height > 0);
+$mediaDerivatives = $database->table('media_asset_derivative')
+    ->where('media_asset_id', $mediaAssetId)
+    ->fetchAll();
+Assert::same(3, count($mediaDerivatives));
+$storedMediaKeys = [(string) $mediaAsset->storage_key];
+foreach ($mediaDerivatives as $mediaDerivative) {
+    $storedMediaKeys[] = (string) $mediaDerivative->storage_key;
+}
+foreach ($storedMediaKeys as $storageKey) {
+    Assert::true($mediaStorage->exists($storageKey));
+}
 $sourceImage = $database->table('product_image')->insert([
     'product_id' => $sourceId,
     'media_asset_id' => $mediaAsset->id,
     'product_variant_id' => $sourceVariantId,
-    'file_path' => 'catalog/test/' . $token . '.jpg',
+    'file_path' => $mediaAsset->storage_key,
     'alt_text' => 'Tričko test',
     'sort_order' => 2,
     'is_primary' => 1,
@@ -220,6 +263,36 @@ Assert::exception(
     fn () => $service->createCopyFromArchived((int) $draft->id),
     InvalidArgumentException::class,
 );
+
+$cleanupMedia = static function () use ($database, $mediaAssetService, $mediaAssetId): void {
+    foreach ($database->table('product_image')->where('media_asset_id', $mediaAssetId)->fetchAll() as $image) {
+        $imageId = (int) $image->id;
+        $database->table('product_image_alt_translation')
+            ->where('product_image_id', $imageId)
+            ->delete();
+        $database->table('product_image_derivative')
+            ->where('product_image_id', $imageId)
+            ->delete();
+        $database->table('product_image')->where('id', $imageId)->delete();
+    }
+
+    $mediaAssetService->delete($mediaAssetId);
+};
+
+// Záložní úklid proběhne i při selhání některého pozdějšího assertionu.
+register_shutdown_function(static function () use ($cleanupMedia): void {
+    try {
+        $cleanupMedia();
+    } catch (\Throwable $exception) {
+        error_log('Product lifecycle media fixture cleanup failed: ' . $exception->getMessage());
+    }
+});
+
+$cleanupMedia();
+Assert::null($database->table('media_asset')->get($mediaAssetId));
+foreach ($storedMediaKeys as $storageKey) {
+    Assert::false($mediaStorage->exists($storageKey));
+}
 
 echo "OK\n";
 ?>
