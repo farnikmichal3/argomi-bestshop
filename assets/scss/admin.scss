@@ -326,3 +326,52 @@ tr[draggable="true"]:active {
         font-size: 0.875rem;
     }
 }
+
+
+/* Sdílený vzhled administračních karet a Ublaboo DataGridu. */
+.app-main .card {
+    border-color: var(--bs-border-color-translucent);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.25rem 0.9rem rgb(0 0 0 / 3%);
+}
+
+.app-main .card > .card-header {
+    border-bottom-color: var(--bs-border-color-translucent);
+    background: var(--bs-tertiary-bg);
+}
+
+[data-datagrid-name] {
+    color: var(--bs-body-color);
+    padding: 1rem;
+    border: 1px solid var(--bs-border-color-translucent);
+    border-radius: 0.75rem;
+    background: var(--bs-body-bg);
+}
+
+[data-datagrid-name] table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--bs-body-color);
+    margin-bottom: 0;
+}
+
+[data-datagrid-name] table thead tr th,
+[data-datagrid-name] table thead tr.row-group-actions th {
+    color: var(--bs-emphasis-color);
+    background: var(--bs-tertiary-bg);
+}
+
+[data-datagrid-name] table tbody tr:hover > * {
+    --bs-table-bg-state: var(--bs-tertiary-bg);
+}
+
+@media (max-width: 575.98px) {
+    [data-datagrid-name] {
+        padding: 0.65rem;
+    }
+
+    [data-datagrid-name] .datagrid-toolbar {
+        float: none;
+        display: block;
+        margin: 0 0 0.75rem;
+    }
+}
