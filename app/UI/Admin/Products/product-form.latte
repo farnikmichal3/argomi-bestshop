@@ -1,0 +1,123 @@
+{form productForm, class => 'product-main-form', novalidate => true}
+    <div class="row g-3">
+        <div class="col-12 col-xl-6">
+            <div class="form-group">
+                {label $form['code'] /}
+                {input $form['code']}
+                {inputError $form['code']}
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-2">
+            <div class="form-group">
+                {label $form['status'] /}
+                {input $form['status']}
+                {inputError $form['status']}
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-2">
+            <div class="form-group">
+                {label $form['type'] /}
+                {input $form['type']}
+                {inputError $form['type']}
+            </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-2">
+            <div class="form-group">
+                {label $form['taxClassId'] /}
+                {input $form['taxClassId']}
+                {inputError $form['taxClassId']}
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="form-group">
+                {label $form['categoryIds'] /}
+                {input $form['categoryIds']}
+                {inputError $form['categoryIds']}
+            </div>
+        </div>
+    </div>
+
+    <section class="product-locale-editor" data-product-locale-editor>
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h3 class="h6 mb-1">{_'products.editor.translations'}</h3>
+                <p class="small text-body-secondary mb-0">{_'products.editor.translations_description'}</p>
+            </div>
+            <span class="badge text-bg-light border">{count($adminLocales)} {_'products.editor.languages_count'}</span>
+        </div>
+        <ul class="nav nav-pills product-locale-tabs" data-product-locale-tabs role="tablist">
+            {foreach $adminLocales as $locale}
+                <li class="nav-item" role="presentation">
+                    <button
+                        class="nav-link{if $iterator->first} active{/if}"
+                        id="product-locale-tab-{$locale->getCode()}"
+                        data-bs-toggle="tab"
+                        data-bs-target="#product-locale-pane-{$locale->getCode()}"
+                        type="button"
+                        role="tab"
+                        aria-controls="product-locale-pane-{$locale->getCode()}"
+                        aria-selected="{if $iterator->first}true{else}false{/if}"
+                    >
+                        <span class="locale-code">{$locale->getCode()}</span>
+                        <span>{strtoupper($locale->getCode())}</span>
+                    </button>
+                </li>
+            {/foreach}
+        </ul>
+        <div class="tab-content product-locale-content">
+            {foreach $adminLocales as $locale}
+                {var $translation = $form['translations'][$locale->getCode()]}
+                <div
+                    class="tab-pane fade{if $iterator->first} show active{/if}"
+                    id="product-locale-pane-{$locale->getCode()}"
+                    data-product-locale-panel
+                    role="tabpanel"
+                    aria-labelledby="product-locale-tab-{$locale->getCode()}"
+                    tabindex="0"
+                >
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-group">
+                                {label $translation['name'] /}
+                                {input $translation['name']}
+                                {inputError $translation['name']}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                {label $translation['shortDescription'] /}
+                                {input $translation['shortDescription']}
+                                {inputError $translation['shortDescription']}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                {label $translation['description'] /}
+                                {input $translation['description']}
+                                {inputError $translation['description']}
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6">
+                            <div class="form-group">
+                                {label $translation['metaTitle'] /}
+                                {input $translation['metaTitle']}
+                                {inputError $translation['metaTitle']}
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-6">
+                            <div class="form-group">
+                                {label $translation['metaDescription'] /}
+                                {input $translation['metaDescription']}
+                                {inputError $translation['metaDescription']}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {/foreach}
+        </div>
+    </section>
+
+    <div class="product-editor-actions">
+        {input $form['submit']}
+    </div>
+{/form}
