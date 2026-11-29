@@ -1,3 +1,5 @@
+{import '../../Shared/Latte/catalog-components.latte'}
+
 {block title}{if $isCreate}{_'products.editor.create_title'}{else}{_'products.editor.edit_title'}{/if}{/block}
 
 {block content}
@@ -147,7 +149,7 @@
                         </header>
                         <div class="product-editor-panel-body">
                             {if $productImages === []}
-                                <p class="text-body-secondary mb-0">{_'products.images.empty'}</p>
+                                {include catalogEmptyState, message: 'products.images.empty'}
                             {else}
                                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
                                     {foreach $productImages as $image}
