@@ -15,7 +15,15 @@ SET @book_variant_id = (
     WHERE product_id = @book_product_id AND sku = 'BOOK-ECOM-PB'
 );
 
--- A simple product has no variant axes or attribute values.
+-- A simple product has no variant axes or variant attribute values.
+-- Remove dependent values explicitly; this also makes the correction robust
+-- if a database has legacy rows that were not removed by FK cascade.
+DELETE FROM product_variant_attribute_value
+WHERE product_id = @book_product_id
+  AND attribute_id = (
+      SELECT id FROM attribute WHERE code = 'binding'
+  );
+
 DELETE FROM product_variant_axis
 WHERE product_id = @book_product_id
   AND attribute_id = (
