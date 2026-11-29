@@ -153,6 +153,14 @@ tr[draggable="true"]:active {
     flex-wrap: wrap;
 }
 
+.product-editor-panel-header-action > div {
+    min-width: min(100%, 16rem);
+}
+
+.product-editor-panel-header-action > .btn {
+    flex-shrink: 0;
+}
+
 .product-editor-panel form {
     display: grid;
     gap: 1.25rem;
@@ -212,6 +220,16 @@ tr[draggable="true"]:active {
 
     .product-editor-header-actions .btn {
         flex: 1 1 auto;
+    }
+
+    .product-editor-panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 1rem;
+    }
+
+    .product-editor-panel-header-action > .btn {
+        align-self: flex-start;
     }
 
     .product-editor-tabs-wrap {
