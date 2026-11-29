@@ -24,6 +24,10 @@ require $rootDir . '/vendor/autoload.php';
 require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
 
 $integration = IntegrationTestBootstrap::boot($rootDir);
+
+// Testovací zápisy nesmí zůstávat v hlavním katalogu.
+$connection = $database->getConnection();
+$connection->beginTransaction();
 /** @var ProductWriteService $service */
 $service = $integration->container->getByType(ProductWriteService::class);
 /** @var LocaleProvider $localeProvider */
@@ -210,6 +214,8 @@ try {
         $database->table('product')->where('id', $productId)->update(['status' => ProductStatus::Archived->value]);
     }
     $database->table('category')->where('id', $categoryId)->delete();
+    // Vrátíme i archivovaný testovací produkt; produkční auditní pravidla zůstávají nedotčena.
+    $connection->rollBack();
 }
 ?>
 --EXPECT--
