@@ -2,6 +2,10 @@
 <p class="{$class}"><span aria-hidden="true"></span>{_$label}</p>
 {/define}
 
+{define catalogMetaBadge, $label, $translate = false, $class = 'text-bg-secondary'}
+<span class="badge {$class}">{if $translate}{_$label}{else}{$label}{/if}</span>
+{/define}
+
 {define catalogStatusBadge, $isActive, $activeLabel, $inactiveLabel}
 <span class="badge {$isActive ? 'text-bg-success' : 'text-bg-secondary'}">
 	{if $isActive}{_$activeLabel}{else}{_$inactiveLabel}{/if}
