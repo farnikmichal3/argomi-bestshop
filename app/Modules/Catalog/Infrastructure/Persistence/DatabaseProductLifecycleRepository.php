@@ -267,6 +267,18 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
                 throw new UnexpectedValueException('Databáze nepotvrdila vytvoření kopie obrázku produktu.');
             }
 
+            // Lokalizované ALT texty patří ke katalogové vazbě obrázku,
+            // proto se při kopírování produktu převedou na nové ID obrázku.
+            foreach ($this->database->table('product_image_alt_translation')
+                ->where('product_image_id', $this->integer($row->id, 'product_image.id'))
+                ->fetchAll() as $translation) {
+                $this->database->table('product_image_alt_translation')->insert([
+                    'product_image_id' => $this->integer($image->id, 'product_image.id'),
+                    'locale' => $translation->locale,
+                    'alt_text' => $translation->alt_text,
+                ]);
+            }
+
             // Kopírujeme pouze katalogovou vazbu derivátu. Fyzický soubor i
             // storage path zůstávají sdílené s původním media_asset.
             foreach ($this->database->table('product_image_derivative')
