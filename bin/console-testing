@@ -11,7 +11,7 @@ try {
         throw new LogicException('Chybí config/local.testing.neon. Vytvoř jej podle přiloženého .example souboru.');
     }
 
-    $config = Nette\\Neon\\Neon::decodeFile($configFile);
+    $config = Nette\Neon\Neon::decodeFile($configFile);
     if (!is_array($config)) {
         throw new LogicException('Testovací konfigurace není platná NEON struktura.');
     }
@@ -54,9 +54,9 @@ try {
         throw new LogicException(sprintf('Příkaz "%s" není v testovací konzoli povolen.', $command));
     }
 
-    $bootstrap = new App\\Bootstrap('local.testing.neon');
+    $bootstrap = new App\Bootstrap('local.testing.neon');
     $container = $bootstrap->bootWebApplication();
-    $application = $container->getByType(Contributte\\Console\\Application::class);
+    $application = $container->getByType(Contributte\Console\Application::class);
 
     exit($application->run());
 } catch (Throwable $exception) {
