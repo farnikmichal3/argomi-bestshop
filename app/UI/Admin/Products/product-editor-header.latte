@@ -1,0 +1,33 @@
+<header class="card-header product-editor-header">
+    <div class="product-editor-header-title">
+        <div class="text-body-secondary small text-uppercase fw-semibold mb-1">ArgoMi BestShop · Catalog</div>
+        <h2 class="h5 mb-0">{if $isCreate}{_'products.editor.create_title'}{else}{_'products.editor.edit_title'}{/if}</h2>
+    </div>
+    <div class="product-editor-header-actions">
+        {if !$isCreate}
+            {if $product->status === 'draft'}
+                {if $isProductTemplate}
+                    <a class="btn btn-outline-primary" n:href=":Admin:Products:Templates:remove, id => $product->id">
+                        <i class="bi bi-bookmark-x me-1" aria-hidden="true"></i>
+                        {_'products.templates.action.remove'}
+                    </a>
+                {else}
+                    <a class="btn btn-outline-primary" n:href=":Admin:Products:Templates:mark, id => $product->id">
+                        <i class="bi bi-bookmark-plus me-1" aria-hidden="true"></i>
+                        {_'products.templates.action.mark'}
+                    </a>
+                {/if}
+            {/if}
+            {if !$isProductTemplate}
+                <a class="btn btn-outline-danger" n:href="archive, id => $product->id">
+                    <i class="bi bi-archive me-1" aria-hidden="true"></i>
+                    {_'products.lifecycle.archive.action'}
+                </a>
+            {/if}
+        {/if}
+        <a class="btn btn-outline-secondary" n:href="default">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+            {_'products.editor.cancel'}
+        </a>
+    </div>
+</header>
