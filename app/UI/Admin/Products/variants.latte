@@ -83,16 +83,16 @@
                                         <td>{$row['sku'] ?? '—'}</td>
                                         <td>
                                             {if $row['exists']}
-                                                <span class="badge text-bg-success">{_'products.variants.existing'}</span>
+                                                {include catalogMetaBadge, label: 'products.variants.existing', translate: true, class: 'text-bg-success'}
                                                 {include catalogStatusBadge,
                                                     isActive: $row['isActive'],
                                                     activeLabel: 'products.variants.active',
                                                     inactiveLabel: 'products.variants.inactive'}
                                                 {if $row['isDefault']}
-                                                    <span class="badge text-bg-warning">{_'products.variants.default'}</span>
+                                                    {include catalogMetaBadge, label: 'products.variants.default', translate: true, class: 'text-bg-warning'}
                                                 {/if}
                                             {else}
-                                                <span class="badge text-bg-light border">{_'products.variants.missing'}</span>
+                                                {include catalogMetaBadge, label: 'products.variants.missing', translate: true, class: 'text-bg-light border'}
                                             {/if}
                                         </td>
                                         <td class="text-end">
