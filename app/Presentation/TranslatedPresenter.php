@@ -63,6 +63,21 @@ abstract class TranslatedPresenter extends Presenter
      */
     private function resolveTranslationLocale(): Locale
     {
+        // Administrace má vlastní jazykovou volbu oddělenou od jazyka Frontu.
+        if (str_starts_with($this->getName(), 'Admin:')) {
+            $adminLocaleCode = $this->getSession()->getSection('admin')->locale;
+            if (is_string($adminLocaleCode)) {
+                try {
+                    $adminLocale = Locale::fromString($adminLocaleCode);
+                    if ($this->localeProvider->isActive($adminLocale)) {
+                        return $adminLocale;
+                    }
+                } catch (InvalidLocaleException) {
+                    // Neplatná nebo deaktivovaná volba se ignoruje.
+                }
+            }
+        }
+
         $language = $this->getParameter('lang');
 
         if ($language === null) {
