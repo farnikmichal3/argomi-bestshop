@@ -74,6 +74,7 @@ $presenter = new ProductsPresenter(
     $taxClassOptionReader,
     $productWriter,
     $integration->container->getByType(ProductLifecycleWriter::class),
+    $integration->container->getByType(\App\Modules\Catalog\Api\ProductTemplateReader::class),
     $integration->container->getByType(ProductEditorConfigurationReader::class),
     $integration->container->getByType(ProductConfigurationWriter::class),
     $integration->container->getByType(ProductCustomerOptionReader::class),
