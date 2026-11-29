@@ -41,6 +41,13 @@ final class NetteTransaction implements Transaction
      */
     public function run(callable $operation): mixed
     {
+        // Testovací a infrastrukturní volající mohou otevřít transakci přímo
+        // přes PDO. V takovém případě se k ní připojíme místo dalšího
+        // beginTransaction(), které by skončilo chybou "already active".
+        if ($this->database->getConnection()->getPdo()->inTransaction()) {
+            return $operation();
+        }
+
         return $this->database->transaction(
             static fn(): mixed => $operation(),
         );
