@@ -1,24 +1,25 @@
 # Konfigurace integračních testů a samostatného ověřování migrací.
-# Zkopíruj jako config/local.testing.neon a použij stejné aplikační přihlašovací údaje jako v config/local.neon.
+# Zkopíruj jako config/local.testing.neon a doplň lokální hesla.
 # Integrační testy pracují s argomi_bestshop stejně jako lokální web.
-# argomi_bestshop_test je vyhrazena výhradně pro testování migrací.
+# argomi_bestshop_test je vyhrazena výhradně pro první ověření nových migrací.
 
 parameters:
-	app:
-		environment: testing
+    app:
+        environment: testing
 
 # Aplikační připojení používané integračními testy.
 database:
-	dsn: 'mysql:host=127.0.0.1;dbname=argomi_bestshop;charset=utf8mb4'
-	user: argomi_app
-	password: 'REPLACE_WITH_LOCAL_APP_PASSWORD'
+    dsn: 'mysql:host=127.0.0.1;dbname=argomi_bestshop;charset=utf8mb4'
+    user: argomi_app
+    password: 'REPLACE_WITH_LOCAL_APP_PASSWORD'
 
 # Nextras DBAL pro migrations:continue v bin/console-testing.
-# DDL oprávnění má pouze nad oddělenou databází argomi_bestshop_test.
+# Tento účet smí provádět migrace pouze v argomi_bestshop_test.
 dbal:
-	driver: mysqli
-	host: 127.0.0.1
-	username: argomi_test_migrator
-	password: 'REPLACE_WITH_LOCAL_TEST_MIGRATOR_PASSWORD'
-	database: argomi_bestshop_test
-	charset: utf8mb4
+    driver: pdo_mysql
+    host: 127.0.0.1
+    database: argomi_bestshop_test
+    username: argomi_migrator
+    password: 'REPLACE_WITH_LOCAL_MIGRATOR_PASSWORD'
+    charset: utf8mb4
+    connectionTz: '+00:00'
