@@ -76,9 +76,13 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.140 (29. 11. 2026)
+- Uživatel potvrdil úspěšné lokální testy i ověření v prohlížeči pro předchozí sjednocení prázdných stavů v matici variant. Tím je změna z commitu `722db75` ověřena.
+- V knihovně Media je stav publikace / soukromí nově vykreslen přes sdílenou komponentu `catalogStatusBadge`; podmínka `publishedAt` a existující překladové klíče zůstaly beze změny. Commit `3f1ca82`. Nová změna čeká na lokální testy a kontrolu knihovny Media; F5-33 zůstává ROZDĚLÁNO.
+
 ### v3.139 (29. 11. 2026)
-- Uživatel potvrdil, že po změnách z v3.138 lokální `check.bat` i ověření v prohlížeči prošly; prázdné stavy v editoru produktu a knihovně Media se zobrazují správně. Předchozí prezentační změny jsou tímto ověřené.
-- Další pokračování F5-33: administrační matice variant nově používá sdílenou komponentu `catalogEmptyState` pro situace bez os variant a bez hodnot os, místo dvou lokálních alertů. Commit `722db75`. Jde pouze o prezentační sjednocení; překladové klíče i podmínky zůstávají beze změny. Nová změna čeká na lokální `check.bat` a ověření matice variant v prohlížeči; F5-33 zůstává ROZDĚLÁNO.
+- Uživatel potvrdil, že lokální testy i ověření v prohlížeči po změnách z v3.138 a v3.139 prošly. Správně se zobrazují prázdné stavy v editoru produktu, knihovně Media i matici variant. Tím jsou ověřeny commity `9a5923b`, `de207ac`, `e665c4e` a `722db75`.
+- Pokračování F5-33: knihovna Media nově používá sdílenou komponentu `catalogStatusBadge` pro stavy publikováno / soukromé místo duplicitního HTML. Podmínka publikace i databázové překladové klíče zůstávají beze změny; jde pouze o prezentační sjednocení. Commit `3f1ca82`. Tato změna čeká na lokální `check.bat` a ověření v prohlížeči; F5-33 zůstává ROZDĚLÁNO.
 
 ### v3.138 (29. 11. 2026)
 - Uživatel potvrdil úspěšné lokální `check.bat` (`All active checks passed`) i správné zobrazení prázdných stavů v editoru produktu a knihovně Media. Tím jsou ověřeny také předchozí změny sdílených komponent z kroků `c724b7b`, `9a5923b`, `de207ac` a `e665c4e`.
