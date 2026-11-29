@@ -33,6 +33,13 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
         return ProductStatus::from($value);
     }
 
+    public function isTemplate(int $productId): bool
+    {
+        return $this->database->table('product_template')
+            ->where('product_id', $productId)
+            ->fetch() !== null;
+    }
+
     public function archiveProduct(int $productId): void
     {
         $this->database->table('product')
@@ -40,11 +47,35 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
             ->update(['status' => ProductStatus::Archived->value]);
     }
 
+    public function markAsTemplate(int $productId): void
+    {
+        $this->database->table('product_template')->insert(['product_id' => $productId]);
+    }
+
+    public function removeTemplate(int $productId): void
+    {
+        $this->database->table('product_template')->where('product_id', $productId)->delete();
+    }
+
     public function cloneArchivedProduct(int $productId): int
     {
+        return $this->cloneProduct($productId, ProductStatus::Archived, true);
+    }
+
+    public function cloneTemplateProduct(int $productId): int
+    {
+        if (!$this->isTemplate($productId)) {
+            throw new UnexpectedValueException('Kopírovat lze pouze označenou produktovou šablonu.');
+        }
+
+        return $this->cloneProduct($productId, ProductStatus::Draft, false);
+    }
+
+    private function cloneProduct(int $productId, ProductStatus $requiredStatus, bool $copyCommercialData): int
+    {
         $source = $this->database->table('product')->get($productId);
-        if (!$source instanceof ActiveRow || $source->status !== ProductStatus::Archived->value) {
-            throw new UnexpectedValueException('Kopírovat lze pouze existující archivovaný produkt.');
+        if (!$source instanceof ActiveRow || $source->status !== $requiredStatus->value) {
+            throw new UnexpectedValueException('Zdrojový produkt nemá očekávaný stav pro kopírování.');
         }
 
         $newCode = $this->createUniqueProductCode($this->string($source->code, 'product.code'));
@@ -65,9 +96,11 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
         $this->copyVariantAxes($productId, $newProductId);
         $variantIds = $this->copyVariants($productId, $newProductId);
         $this->copyVariantAttributeValues($productId, $newProductId, $variantIds);
-        $this->copyVariantPrices($variantIds);
-        $this->copyImages($productId, $newProductId, $variantIds);
-        $this->copyCustomerOptions($productId, $newProductId);
+        if ($copyCommercialData) {
+            $this->copyVariantPrices($variantIds);
+            $this->copyImages($productId, $newProductId, $variantIds);
+        }
+        $this->copyCustomerOptions($productId, $newProductId, $copyCommercialData);
         $this->copyStockSettings($variantIds);
 
         // product_relation se záměrně nekopíruje: vazby jsou směrové a
@@ -298,7 +331,7 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
         }
     }
 
-    private function copyCustomerOptions(int $sourceId, int $targetId): void
+    private function copyCustomerOptions(int $sourceId, int $targetId, bool $copyPrices): void
     {
         $optionIds = [];
         foreach ($this->database->table('product_option')
@@ -347,13 +380,15 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
             }
 
             foreach ($valueIds as $sourceValueId => $targetValueId) {
-                foreach ($this->database->table('option_value_price')
-                    ->where('product_option_value_id', $sourceValueId)->fetchAll() as $price) {
-                    $this->database->table('option_value_price')->insert([
-                        'product_option_value_id' => $targetValueId,
-                        'currency' => $price->currency,
-                        'delta_minor' => $price->delta_minor,
-                    ]);
+                if ($copyPrices) {
+                    foreach ($this->database->table('option_value_price')
+                        ->where('product_option_value_id', $sourceValueId)->fetchAll() as $price) {
+                        $this->database->table('option_value_price')->insert([
+                            'product_option_value_id' => $targetValueId,
+                            'currency' => $price->currency,
+                            'delta_minor' => $price->delta_minor,
+                        ]);
+                    }
                 }
 
                 foreach ($this->database->table('product_option_value_translation')
