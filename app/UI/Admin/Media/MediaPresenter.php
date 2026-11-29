@@ -166,7 +166,7 @@ final class MediaPresenter extends TranslatedPresenter
         $defaultLocaleCode = $this->localeProvider->getDefault()->getCode();
         foreach ($activeLocales as $locale) {
             $localeCode = $locale->getCode();
-            $form->addText('altText_' . $localeCode, 'media.assign.alt_text')
+            $form->addText('altText_' . $localeCode, $translator->translate('media.assign.alt_text') . ' (' . strtoupper($localeCode) . ')')
                 ->setMaxLength(255)
                 ->setHtmlAttribute('class', 'form-control')
                 ->setHtmlAttribute('aria-label', 'ALT text (' . strtoupper($localeCode) . ')');
