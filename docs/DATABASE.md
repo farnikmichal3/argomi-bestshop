@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.9 · 29. 11. 2026  
+**Revize:** 2.10 · 29. 11. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -343,6 +343,7 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 ## 13. Historie
 
 | 29. 11. 2026 | v2.9: integrační testy Nette Testeru používají aplikační databázi `argomi_bestshop`; `argomi_bestshop_test` je vyhrazena pouze pro ověřování migrací. CI zakládá obě databáze v izolované MySQL službě a testuje odděleně aplikační schéma i migrační průchod. |
+| 29. 11. 2026 | v2.10: opraveny souhrnné počty migračních souborů (23/2/37, celkem 62). Integrační test životního cyklu nyní ověřuje kopírování lokalizovaných ALT textů obrázků; kopírování produktu přenáší i záznamy `product_image_alt_translation`. |
 | 29. 11. 2026 | v2.8: 62 SQL migrací (23 structures, 2 basic-data, 37 dummy-data). Migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává lokalizované ALT texty a zvyšuje schéma na 59 tabulek a 83 fyzických FK. Idempotentní seed `2026-11-28-160000-seed-catalog-product-image-management.sql` dodává 20 systémových textů správy obrázků v cs/en. |
 | 27. 11. 2026 | v2.6: 59 SQL migrací (22 structures, 2 basic-data, 35 dummy-data); dopředná migrace `2026-11-27-102000-product-image-derivative-reuse.sql` odstraňuje globální unikátnost cesty z katalogové vazby derivátu. Fyzickou unikátnost nadále vlastní `media_asset_derivative.storage_key`. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 27. 11. 2026 | v2.5: 58 SQL migrací (21 structures, 2 basic-data, 35 dummy-data); nová dopředná migrace `2026-11-27-100000-product-archive-terminal.sql` přidává databázovou ochranu terminálního stavu archived. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
