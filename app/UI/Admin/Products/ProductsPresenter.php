@@ -129,7 +129,7 @@ final class ProductsPresenter extends TranslatedPresenter
         $this->editData = $this->productEditorReader->findForEdit($id);
         if ($this->editData === null) {
             $this->flashMessage(
-                $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->localeProvider->getDefault())
+                $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->getAdminLocale())
                     ->translate('products.editor.not_found'),
                 'warning',
             );
@@ -172,7 +172,7 @@ final class ProductsPresenter extends TranslatedPresenter
         $this->lifecycleProduct = $this->productEditorReader->findForEdit($id);
         if ($this->lifecycleProduct === null) {
             $this->flashMessage(
-                $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->localeProvider->getDefault())
+                $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->getAdminLocale())
                     ->translate('products.lifecycle.error.not_found'),
                 'warning',
             );
@@ -194,7 +194,7 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $form = new Form();
         $form->setTranslator($translator);
@@ -233,7 +233,7 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $form = new Form();
         $form->setTranslator($translator);
@@ -284,7 +284,7 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $form = new Form();
@@ -476,7 +476,7 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $form = new Form();
         $form->setTranslator($translator);
@@ -626,14 +626,14 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $imageOptions = [];
         foreach ($this->productImages as $image) {
             $imageOptions[$image->id] = $image->altText ?? sprintf('Media #%d', $image->mediaAssetId);
         }
         $activeLocales = $this->localeProvider->getActiveLocales();
-        $defaultLocaleCode = $this->localeProvider->getDefault()->getCode();
+        $defaultLocaleCode = $this->getAdminLocale()->getCode();
 
         $form = new Form();
         $form->setTranslator($translator);
@@ -765,7 +765,7 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $form = new Form();
         $form->setTranslator($translator);
@@ -828,7 +828,7 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $relationOptions = [];
         foreach ($this->productRelations as $relation) {
@@ -884,7 +884,7 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $form = new Form();
         $form->setTranslator($translator);
@@ -959,7 +959,7 @@ final class ProductsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $form = new Form();
         $form->setTranslator($translator);
@@ -1298,7 +1298,7 @@ final class ProductsPresenter extends TranslatedPresenter
     private function loadEditorOptions(): void
     {
         $this->categoryOptions = [];
-        $this->appendCategoryOptions($this->categoryTreeReader->findTree($this->localeProvider->getDefault()), 0);
+        $this->appendCategoryOptions($this->categoryTreeReader->findTree($this->getAdminLocale()), 0);
         $this->taxClassOptions = [];
         foreach ($this->taxClassOptionReader->findOptions() as $taxClass) {
             $this->taxClassOptions[$taxClass->id] = $taxClass->name . ' (' . $taxClass->code . ')';
@@ -1321,7 +1321,7 @@ final class ProductsPresenter extends TranslatedPresenter
         $language = $this->getParameter('lang');
 
         if ($language === null) {
-            return $this->localeProvider->getDefault();
+            return $this->getAdminLocale();
         }
 
         if (!is_string($language)) {
