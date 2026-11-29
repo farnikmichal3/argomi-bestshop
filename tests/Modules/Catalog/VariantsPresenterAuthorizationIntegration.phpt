@@ -21,6 +21,7 @@ use Nette\Application\ForbiddenRequestException;
 use Nette\Application\UI\TemplateFactory;
 use Nette\Http\IRequest;
 use Nette\Http\IResponse;
+use Nette\Http\Session;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
 
@@ -100,6 +101,8 @@ $translatorFactory = $integration->container->getByType(TranslatorFactory::class
 $httpRequest = $integration->container->getByType(IRequest::class);
 /** @var IResponse $httpResponse */
 $httpResponse = $integration->container->getByType(IResponse::class);
+/** @var Session $session */
+$session = $integration->container->getByType(Session::class);
 /** @var TemplateFactory $templateFactory */
 $templateFactory = $integration->container->getByType(TemplateFactory::class);
 /** @var TranslationPermission $translationPermission */
@@ -115,6 +118,7 @@ $viewerPresenter = new VariantsPresenter(
     $translatorFactory,
 );
 $viewerPresenter->injectPrimary($httpRequest, $httpResponse, templateFactory: $templateFactory);
+$viewerPresenter->injectSession($session);
 $viewerPresenter->injectAdminAccess($translatorFactory, $localeProvider, $viewerPermission, $translationPermission, $mediaPermission);
 $viewerPresenter->actionDefault(1);
 
@@ -133,6 +137,7 @@ $managerPresenter = new VariantsPresenter(
     $translatorFactory,
 );
 $managerPresenter->injectPrimary($httpRequest, $httpResponse, templateFactory: $templateFactory);
+$managerPresenter->injectSession($session);
 $managerPresenter->injectAdminAccess($translatorFactory, $localeProvider, $managerPermission, $translationPermission, $mediaPermission);
 $managerPresenter->actionDefault(1);
 
