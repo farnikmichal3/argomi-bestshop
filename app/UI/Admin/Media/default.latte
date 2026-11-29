@@ -1,3 +1,5 @@
+{import '../../Shared/Latte/catalog-components.latte'}
+
 {block title}{_'media.title'}{/block}
 
 {block content}
@@ -49,7 +51,7 @@
         </header>
         <div class="card-body">
             {if $assets === []}
-                <p class="text-body-secondary mb-0">{_'media.empty'}</p>
+                {include catalogEmptyState, message: 'media.empty'}
             {else}
                 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
                     {foreach $assets as $asset}
