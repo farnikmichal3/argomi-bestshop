@@ -126,12 +126,13 @@ document.querySelectorAll('form[data-product-image-management]').forEach((form) 
             return;
         }
 
-        Object.entries(selectedImage.altTranslations ?? {}).forEach(([locale, value]) => {
-            const input = form.elements.namedItem(`altText_${locale}`);
-            if (input instanceof HTMLInputElement) {
-                input.value = value;
-                input.dispatchEvent(new Event('input', { bubbles: true }));
+        form.querySelectorAll('input[name^="altText_"]').forEach((input) => {
+            if (!(input instanceof HTMLInputElement)) {
+                return;
             }
+            const locale = input.name.slice('altText_'.length);
+            input.value = selectedImage.altTranslations?.[locale] ?? '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
         });
         sortOrderInput.value = String(selectedImage.sortOrder);
         sortOrderInput.dispatchEvent(new Event('input', { bubbles: true }));
