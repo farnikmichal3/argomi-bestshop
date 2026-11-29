@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.151 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.152 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -49,7 +49,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **560 kroků**: hotovo 208, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 342, zrušeno 7.
+Celkem **561 kroků**: hotovo 209, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 343, zrušeno 7.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,8 +58,8 @@ Celkem **560 kroků**: hotovo 208, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
-| F5 | Catalog (vlna 1) | 41 | 37 | 1 | 0 | 0 | 0 | 3 | 0 |
-| F6 | Tax, Pricing, Inventory | 28 | 0 | 0 | 0 | 0 | 0 | 28 | 0 |
+| F5 | Catalog (vlna 1) | 41 | 38 | 0 | 0 | 0 | 0 | 3 | 0 |
+| F6 | Tax, Pricing, Inventory | 29 | 0 | 0 | 0 | 0 | 0 | 29 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -75,6 +75,10 @@ Celkem **560 kroků**: hotovo 208, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.152 (29. 11. 2026)
+- F5-35 je HOTOVO. Demo produkt č. 4 – kniha „Základy online obchodu“ – je jednoduchý produkt bez variantních os a atributových hodnot, s jedinou aktivní výchozí variantou `BOOK-ECOM-PB`, cenou 299,00 CZK / 11,99 EUR a počáteční zásobou 25 kusů. Uživatel potvrdil úspěšné lokální migrace i `check.bat`; CI rovněž prošlo. Matice variant správně hlásí, že produkt nemá přiřazené osy. Administrace zatím neposkytuje přehled cen a skladu pro jednoduchý produkt; samostatný krok F6-29 to doplní.
+- Další podle schváleného pořadí demo produktů je F5-36: hrnek s vlastním potiskem (produkt č. 5), zákaznické volby a příplatky. F5-41 „Úklid a zkrášlení“ zůstává až po dokončení funkční etapy F5.
 
 ### v3.151 (29. 11. 2026)
 - Audit schváleného scénáře demo produktu č. 4 v `docs/ZAMER.md` odhalil, že původní implementace knihy chybně přidala variantní osu `binding` a nedoplnila pevnou cenu ani sklad. F5-35 proto zůstává ROZDĚLÁNO; původní zelené CI samo o sobě nepotvrzuje soulad s obchodním scénářem.
@@ -911,7 +915,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-33** Šablony komponent katalogu pro Front i Admin – Front přechází na Emporium (uiCookies, Bootstrap 5, vanilla JS); Admin zůstává na AdminLTE 4. Převzít a integrovat pouze prezentační vrstvy, převést layouty a katalogové prvky na Latte/Nette, oddělit skutečnou aplikační logiku od demo JS košíku a demo dat. Vytvořit znovupoužitelné prezentační komponenty bez databázové a obchodní logiky, se samostatným vzhledem Front/Admin.
   - Výsledek: vznikl sdílený prezentační soubor `app/UI/Shared/Latte/catalog-components.latte` s komponentami `catalogEyebrow`, `catalogStatusBadge`, `catalogMetaBadge`, `catalogEmptyRow` a `catalogEmptyState`. Používají se ve Front Home a v administraci kategorií, atributů, matice variant, editoru produktu a knihovně Media. Styly jsou ve společném SCSS; komponenty přijímají pouze prezentační hodnoty, nečtou databázi ani neobsahují obchodní pravidla. Uživatel potvrdil lokální `check.bat` i správné zobrazení v prohlížeči včetně posledních změn ve variantní matici a editaci atributu. Ověřeny jsou také počítadla obrázků a vztahů v editoru produktu bez Tracy warningu. Latte překladové klíče se předávají jako řetězce a překládají uvnitř komponent pomocí `{_$variable}`.
 - `[HOTOVO]` **F5-34** Dokumentace modulu Catalog – `app/Modules/Catalog/README.md` je ověřena proti aktuálním kontraktům, aplikačním službám, persistence, migracím a testům. Dokumentace neobsahuje duplicitní sekci správy souvisejících produktů ani tvrzení o neimplementovaných funkcích.
-- `[ROZDĚLÁNO]` **F5-35** Test: načtení demo produktu 4 – kniha s jedinou osou vazby a jednou hodnotou; ověřit český/anglický detail, jedinou aktivní výchozí variantu a její výběr. Demo data dodává idempotentní migrace `2026-11-29-120000-demo-catalog-product-four.sql`.
+- `[HOTOVO]` **F5-35** Test: demo produkt 4 – kniha s českým/anglickým detailem, bez variantních os a atributových hodnot, s jedinou aktivní výchozí variantou `BOOK-ECOM-PB`, pevnými cenami 299,00 CZK / 11,99 EUR a počáteční zásobou 25 kusů. CI, lokální migrace a `check.bat` prošly; uživatel potvrdil správnou matici bez os.
 - `[PLÁN]` **F5-36** Test: načtení demo produktu 5 – hrnek s vlastním potiskem (zákaznické volby a příplatky)
 - `[HOTOVO]` **F5-37** Admin: bezpečné mazání kategorií — smazat lze pouze kategorii bez podkategorií a přiřazených produktů; databáze vynucuje `ON DELETE RESTRICT`, překlady se odstraní přes FK `ON DELETE CASCADE`; integrační testy, CI i lokální `check.bat` prošly.
 - `[HOTOVO]` **F5-38** Admin: společný `@layout.latte` na AdminLTE 4, responzivní postranní navigace, jednotný vstup JS/CSS a překlady nezávislé na doméně stránky; uživatel potvrdil bezproblémové fungování kompletní administrace v prohlížeči. Tento mezikrok předchází F5-16.
@@ -949,6 +953,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 0 z 28 kroků.
 - `[PLÁN]` **F6-25** Dokumentace modulů Tax, Pricing, Inventory
 - `[PLÁN]` **F6-26** Pricing: zápis `variant_price_history` při každé změně ceny (včetně zdroje změny)- `[PLÁN]` **F6-27** Pricing: nejnižší cena za posledních 30 dní při zobrazení slevy (právní pravidlo, konzultace)
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
+- `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
 
 ### F7: Cart
 _Košík jako doménový objekt, ceny přes Pricing a Tax._ Hotovo 0 z 16 kroků.
