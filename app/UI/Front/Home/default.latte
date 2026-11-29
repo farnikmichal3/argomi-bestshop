@@ -1,3 +1,5 @@
+{import '../../Shared/Latte/catalog-components.latte'}
+
 {block title}{_'front.home.meta_title'}{/block}
 
 {block content}
@@ -5,7 +7,7 @@
 	<div class="container">
 		<div class="front-hero__panel">
 			<div class="front-hero__content">
-				<p class="front-eyebrow"><span></span>{_'front.home.eyebrow'}</p>
+				{include catalogEyebrow, label: _'front.home.eyebrow', class: 'front-eyebrow'}
 				<h1>{_'front.home.title'}</h1>
 				<p class="front-hero__lead">{_'front.home.lead'}</p>
 				<div class="front-hero__note">
