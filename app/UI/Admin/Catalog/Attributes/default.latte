@@ -1,3 +1,5 @@
+{import '../../../Shared/Latte/catalog-components.latte'}
+
 {block title}{_'attributes.title'}{/block}
 
 {block content}
@@ -36,9 +38,9 @@
                         <td><a class="btn btn-sm btn-outline-primary" n:href="edit, id => $attribute->id">{_'attributes.action.edit'}</a></td>
                     {/if}
                 </tr>
-                <tr n:if="$attributes === []">
-                    <td colspan="{if $canManage}8{else}7{/if}">{_'attributes.empty'}</td>
-                </tr>
+                {if $attributes === []}
+                    {include catalogEmptyRow, message: _'attributes.empty', columnCount: $canManage ? 8 : 7}
+                {/if}
             </tbody>
         </table>
     </div>
