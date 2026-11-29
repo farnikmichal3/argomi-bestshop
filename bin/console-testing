@@ -11,7 +11,7 @@ try {
         throw new LogicException('Chybí config/local.testing.neon. Vytvoř jej podle přiloženého .example souboru.');
     }
 
-    $config = Nette\Neon\Neon::decodeFile($configFile);
+    $config = Nette\\Neon\\Neon::decodeFile($configFile);
     if (!is_array($config)) {
         throw new LogicException('Testovací konfigurace není platná NEON struktura.');
     }
@@ -38,11 +38,12 @@ try {
         || !in_array($databaseUser, ['argomi_app', 'argomi_test_app'], true)
         || $migrationHost !== '127.0.0.1'
         || $migrationDatabase !== 'argomi_bestshop_test'
-        || $migrationUser !== 'argomi_test_migrator'
+        || !is_string($migrationUser)
+        || trim($migrationUser) === ''
     ) {
         throw new LogicException(
-            'Testovací konzole odmítla konfiguraci: integrační DB musí být argomi_bestshop '
-            . 'a migrace smějí mířit pouze do argomi_bestshop_test.',
+            'Testovací konzole odmítla konfiguraci: aplikační DB musí být argomi_bestshop '
+            . 'a migrační DB musí být argomi_bestshop_test.',
         );
     }
 
@@ -53,9 +54,9 @@ try {
         throw new LogicException(sprintf('Příkaz "%s" není v testovací konzoli povolen.', $command));
     }
 
-    $bootstrap = new App\Bootstrap('local.testing.neon');
+    $bootstrap = new App\\Bootstrap('local.testing.neon');
     $container = $bootstrap->bootWebApplication();
-    $application = $container->getByType(Contributte\Console\Application::class);
+    $application = $container->getByType(Contributte\\Console\\Application::class);
 
     exit($application->run());
 } catch (Throwable $exception) {
