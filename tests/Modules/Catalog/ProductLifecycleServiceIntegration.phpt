@@ -8,8 +8,8 @@ use App\Modules\Catalog\Application\ProductLifecycleRepository;
 use App\Modules\Catalog\Application\ProductLifecycleService;
 use App\Modules\Catalog\Domain\Product\ProductStatus;
 use App\Modules\Media\Api\MediaPermission;
-use App\Modules\Media\Application\MediaAssetService;
 use App\Modules\Media\Application\MediaAssetRepository;
+use App\Modules\Media\Application\MediaAssetService;
 use App\Modules\Media\Application\MediaFileStorage;
 use App\Modules\Media\Application\MediaImageProcessor;
 use App\Shared\Application\Transaction\Transaction;
@@ -150,7 +150,12 @@ $database->table('product_image_alt_translation')->insert([
     'locale' => $defaultLanguage->code,
     'alt_text' => 'Tričko test',
 ]);
-$derivativePath = 'catalog/test/' . $token . '-listing.webp';
+$listingMediaDerivative = $database->table('media_asset_derivative')
+    ->where('media_asset_id', $mediaAssetId)
+    ->where('variant', 'listing')
+    ->fetch();
+Assert::notNull($listingMediaDerivative);
+$derivativePath = (string) $listingMediaDerivative->storage_key;
 $database->table('product_image_derivative')->insert([
     'product_image_id' => $sourceImageId,
     'format' => 'webp',
