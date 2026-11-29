@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.145 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.147 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,9 @@ Celkem **560 kroků**: hotovo 207, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.147 (29. 11. 2026)
+- F5-34 – audit `app/Modules/Catalog/README.md` proti aktuálním kontraktům, aplikačním službám, persistence a testům. Doplněna pravidla správy hierarchie kategorií, úplného pořadí sourozenců, mazacích blokací, SKU/EAN/gramové hmotnosti, registrace obrázků přes Media a rozdíl mezi chybějícím a explicitně prázdným ALT textem. Popsány obě migrace ALT překladů z 29. 11. 2026 a aktuální testovací pokrytí (46 PHPT souborů). Duplicitní dokumentace správy souvisejících produktů byla sloučena do jedné sekce. Změny README: `4eb8404`, `878b993`. F5-34 zůstává ROZDĚLÁNO do závěrečné kontroly úplnosti a konzistence.
 
 ### v3.146 (29. 11. 2026)
 - Zahájen F5-34 – dokumentace modulu Catalog. Existující `app/Modules/Catalog/README.md` již obsahuje hranice modulu, API/Application/Domain/Infrastructure, pravidla persistence, DI, databáze, překladů a dokumentaci hlavních use-cases F5. Nyní proběhne systematický audit proti aktuálnímu kódu a dokončeným krokům F5; doplníme chybějící či zastaralé informace, zejména produktový editor, varianty, zákaznické volby, média/ALT překlady, životní cyklus a testovací pokrytí. Zatím bez změny aplikační logiky a databázového schématu. F5-34 je ROZDĚLÁNO.
