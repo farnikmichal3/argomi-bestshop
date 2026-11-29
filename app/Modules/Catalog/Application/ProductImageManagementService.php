@@ -43,6 +43,7 @@ final readonly class ProductImageManagementService implements ProductImageReader
                 $image->sourceWidth,
                 $image->sourceHeight,
                 $image->sourceFileSizeBytes,
+                $image->altTranslations,
             ),
             $this->repository->findForManagement($productId),
         );
@@ -55,6 +56,7 @@ final readonly class ProductImageManagementService implements ProductImageReader
         ?string $altText = null,
         int $sortOrder = 0,
         bool $isPrimary = false,
+        array $altTranslations = [],
     ): int {
         $this->assertCanManage();
         if ($productId < 1 || ($variantId !== null && $variantId < 1) || $mediaAssetId < 1 || $sortOrder < 0) {
@@ -63,6 +65,7 @@ final readonly class ProductImageManagementService implements ProductImageReader
         if ($altText !== null && mb_strlen($altText) > 255) {
             throw new InvalidArgumentException('ALT text může mít nejvýše 255 znaků.');
         }
+        $this->validateAltTranslations($altTranslations);
 
         $asset = $this->mediaAssets->find($mediaAssetId);
         if ($asset === null) {
@@ -77,15 +80,18 @@ final readonly class ProductImageManagementService implements ProductImageReader
                 $sortOrder,
                 $asset,
                 $isPrimary,
+                $altTranslations,
             ),
         );
     }
 
-    public function update(int $productId, int $imageId, ?string $altText, int $sortOrder): void
+    /** @param array<string, string> $altTranslations */
+    public function update(int $productId, int $imageId, ?string $altText, int $sortOrder, array $altTranslations = []): void
     {
         $this->assertCanManage();
+        $this->validateAltTranslations($altTranslations);
         $this->transaction->run(
-            fn() => $this->repository->updateMetadata($productId, $imageId, $altText, $sortOrder),
+            fn() => $this->repository->updateMetadata($productId, $imageId, $altText, $sortOrder, $altTranslations),
         );
     }
 
@@ -103,6 +109,17 @@ final readonly class ProductImageManagementService implements ProductImageReader
         $this->transaction->run(
             fn() => $this->repository->setPrimary($productId, $imageId),
         );
+    }
+
+    /** @param array<string, string> $altTranslations */
+    private function validateAltTranslations(array $altTranslations): void
+    {
+        foreach ($altTranslations as $locale => $altText) {
+            if (!is_string($locale) || preg_match('/\\A[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\\z/D', $locale) !== 1
+                || !is_string($altText) || mb_strlen($altText) > 255) {
+                throw new InvalidArgumentException('Překlady ALT textu nejsou platné.');
+            }
+        }
     }
 
     private function assertCanManage(): void
