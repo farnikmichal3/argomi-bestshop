@@ -76,9 +76,13 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.139 (29. 11. 2026)
+- Uživatel potvrdil, že po změnách z v3.138 lokální `check.bat` i ověření v prohlížeči prošly; prázdné stavy v editoru produktu a knihovně Media se zobrazují správně. Předchozí prezentační změny jsou tímto ověřené.
+- Další pokračování F5-33: administrační matice variant nově používá sdílenou komponentu `catalogEmptyState` pro situace bez os variant a bez hodnot os, místo dvou lokálních alertů. Commit `722db75`. Jde pouze o prezentační sjednocení; překladové klíče i podmínky zůstávají beze změny. Nová změna čeká na lokální `check.bat` a ověření matice variant v prohlížeči; F5-33 zůstává ROZDĚLÁNO.
+
 ### v3.138 (29. 11. 2026)
-- Uživatel potvrdil úspěšné lokální `check.bat` (`All active checks passed`) i správné zobrazení administrační matice variant po předchozím kroku `c724b7b`.
-- Pokračování F5-33: do `catalog-components.latte` přidána prezentační komponenta `catalogEmptyState` pro prázdné stavy mimo tabulky. Použita v editoru produktu při absenci obrázků a v knihovně Media při prázdném seznamu. Obě stránky nyní sdílejí stejné sémantické `role="status"` a styl `.ui-catalog-empty-state`; překladové klíče zůstávají v databázovém překladovém systému. Změna je čistě prezentační, bez zásahu do aplikační logiky. Commity `9a5923b`, `de207ac`, `e665c4e`. Čeká na lokální kontrolu a ověření obou prázdných stavů; F5-33 zůstává ROZDĚLÁNO.
+- Uživatel potvrdil úspěšné lokální `check.bat` (`All active checks passed`) i správné zobrazení prázdných stavů v editoru produktu a knihovně Media. Tím jsou ověřeny také předchozí změny sdílených komponent z kroků `c724b7b`, `9a5923b`, `de207ac` a `e665c4e`.
+- Do `catalog-components.latte` byla přidána prezentační komponenta `catalogEmptyState` pro prázdné stavy mimo tabulky. Používá se v editoru produktu při absenci obrázků a v knihovně Media při prázdném seznamu. Obě stránky sdílejí sémantické `role="status"` a styl `.ui-catalog-empty-state`; překladové klíče zůstávají v databázovém překladovém systému. Změny jsou čistě prezentační, bez zásahu do aplikační logiky.
 
 ### v3.137 (29. 11. 2026)
 - Uživatel potvrdil, že po opravách sdílených Latte komponent (`a52d59d`) se Front, kategorie i atributy správně vykreslují a lokální `check.bat` hlásí `All active checks passed`. Oprava překladových parametrů i konfliktu `class`/`n:class` je tímto ověřena.
