@@ -21,7 +21,20 @@
                     </li>
                 </ul>
                 <span class="navbar-text fw-semibold">ArgoMi BestShop</span>
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Admin language: {$adminLocaleCode|upper}">
+                            <i class="bi bi-globe2 me-1" aria-hidden="true"></i>{$adminLocaleCode|upper}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li n:foreach="$adminLocales as $locale">
+                                <a class="dropdown-item d-flex align-items-center justify-content-between {if $locale->getCode() === $adminLocaleCode}active{/if}" n:href="changeAdminLocale!, localeCode => $locale->getCode()" n:attr="aria-current => $locale->getCode() === $adminLocaleCode ? 'true' : null">
+                                    <span>{$locale->getCode()|upper}</span>
+                                    <i n:if="$locale->getCode() === $adminLocaleCode" class="bi bi-check2" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
                     <li class="nav-item d-flex align-items-center">
                         {ifset $showAdminLogout}{control logoutForm}{/ifset}
                     </li>
