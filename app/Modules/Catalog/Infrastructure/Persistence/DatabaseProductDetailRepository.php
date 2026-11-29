@@ -178,7 +178,7 @@ final class DatabaseProductDetailRepository implements ProductDetailRepository
             );
         }
 
-        $images = $this->images->findForProduct($productId, $variantIds);
+        $images = $this->images->findForProduct($productId, $variantIds, $localeCode);
 
         $attributes = [];
         foreach ($productAttributeRows as $row) {
