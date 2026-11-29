@@ -108,7 +108,7 @@ trait AdminAccessTrait
     {
         $translator = $this->adminTranslatorFactory->createTranslator(
             TranslationDomain::Admin,
-            $this->adminLocaleProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $form = new Form();
