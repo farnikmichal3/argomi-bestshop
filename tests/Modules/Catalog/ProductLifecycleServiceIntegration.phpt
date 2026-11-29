@@ -109,12 +109,17 @@ $database->table('stock_item')->insert([
     'quantity_on_hand' => '15.000',
     'quantity_reserved' => '3.000',
 ]);
-$png = base64_decode(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lX8AAAAASUVORK5CYII=',
-    true,
-);
-if ($png === false) {
-    throw new RuntimeException('Testovací PNG fixture není platné Base64.');
+$fixtureImage = imagecreatetruecolor(32, 32);
+if ($fixtureImage === false) {
+    throw new RuntimeException('Nepodařilo se vytvořit testovací obrázek.');
+}
+imagefill($fixtureImage, 0, 0, imagecolorallocate($fixtureImage, 80, 120, 160));
+ob_start();
+imagepng($fixtureImage);
+$png = ob_get_clean();
+imagedestroy($fixtureImage);
+if ($png === false || $png === '') {
+    throw new RuntimeException('Nepodařilo se vytvořit PNG testovací fixture.');
 }
 $mediaAssetId = $mediaAssetService->upload($png, 'shirt-' . $token . '.png');
 $mediaAsset = $database->table('media_asset')->get($mediaAssetId);
