@@ -25,15 +25,16 @@ require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
 
 $integration = IntegrationTestBootstrap::boot($rootDir);
 
-// Testovací zápisy nesmí zůstávat v hlavním katalogu.
-$connection = $database->getConnection();
-$connection->beginTransaction();
 /** @var ProductWriteService $service */
 $service = $integration->container->getByType(ProductWriteService::class);
 /** @var LocaleProvider $localeProvider */
 $localeProvider = $integration->container->getByType(LocaleProvider::class);
 /** @var Explorer $database */
 $database = $integration->database;
+
+// Testovací zápisy nesmí zůstávat v hlavním katalogu.
+$connection = $database->getConnection();
+$connection->beginTransaction();
 
 $token = bin2hex(random_bytes(4));
 $code = 'test-product-' . $token;
