@@ -544,9 +544,56 @@ validaci a normalizaci zákaznického vstupu přes `OptionResolver` a uložené
 příplatky v obou měnách. Samotný výpočet výsledné ceny ze základu a příplatků
 patří do Pricing (F6-08), nikoliv do Catalog.
 
+## Produktové šablony (F5-40)
+
+Produktová šablona není samostatný stav produktu ani další hodnota
+`ProductStatus`. Je to samostatné označení konceptu produktu evidované
+v tabulce `product_template`; `product_id` je unikátní a odkazuje na
+produkt, jehož stav musí zůstat `draft`. Databázová migrace
+`2026-11-29-150000-product-templates.sql` vytváří marker šablony a
+vazbu na produkt s `ON DELETE CASCADE`.
+
+Veřejné API rozšiřuje životní cyklus produktu o operace označení,
+odebrání označení a vytvoření konceptu podle šablony. Čtecí kontrakt
+`Api/ProductTemplateReader` vrací lokalizovaný přehled přes DTO
+`ProductTemplateListItem`; databázovou implementaci zajišťuje
+`Infrastructure/Persistence/DatabaseProductTemplateRepository`.
+Administrační část nabízí přehled šablon, označení/odebrání v editoru
+konceptu a potvrzovací akci pro vytvoření nové kopie.
+
+Kopírování šablony znovu používá společný interní mechanismus
+`DatabaseProductLifecycleRepository::cloneProduct()`, který sdílí
+základ s kopírováním archivovaného produktu z F5-25. Režim šablony
+předvyplní produktovou strukturu, překlady, SEO, kategorie, atributy,
+variantní osy a kombinace, varianty a zákaznické volby včetně jejich
+překladů. Nový produkt i varianty dostávají nová ID a nová SKU; zdrojová
+šablona se nemění.
+
+Záměrně se nepřenášejí obchodní a provozní údaje: ceny variant,
+příplatky zákaznických voleb, obrázky/vazby na média, EAN, skladové
+množství ani rezervace. Nový koncept proto vyžaduje doplnění těchto údajů
+před aktivací. EAN zůstává identitou konkrétní varianty a nevytváří se
+z něj žádná kopírovací výjimka.
+
+Invariant konceptu je chráněn i mimo UI: `ProductWriteService`
+kontroluje označení šablony přes `ProductLifecycleRepository` a odmítne
+změnu jejího stavu na jiný než `draft`. Před aktivací je nutné nejprve
+odebrat označení šablony. Archivace zůstává zakázána podle existujících
+pravidel životního cyklu; šablona se nesmí stát aktivním prodejním
+produktem pouhou změnou stavu.
+
+Integrační testy `ProductTemplateLifecycleIntegration.phpt` a
+`ProductTemplateReaderIntegration.phpt` ověřují životní cyklus,
+kopírování a lokalizované čtení šablon. `ProductWriteServiceIntegration.phpt`
+navíc ověřuje odmítnutí aktivace označené šablony a zachování stavu
+`draft`; `ProductsPresenterAuthorizationIntegration.phpt` pokrývá
+autorizaci administračního presenteru včetně nového parametru čtecí
+služby. F5-40 je ověřeno zeleným CI runem `46260614059`, lokální
+migrací a kompletním `check.bat`.
+
 ## Přehled testovacího pokrytí
 
-V aktuálním stromu repozitáře je **48 PHPT souborů** v
+V aktuálním stromu repozitáře je **50 PHPT souborů** v
 `tests/Modules/Catalog/`. Pokrývají zejména:
 
 - doménové objekty, typy, EAN a deterministický hash kombinace variant;
@@ -555,7 +602,7 @@ V aktuálním stromu repozitáře je **48 PHPT souborů** v
 - transakční zápisy produktů, kategorií, atributů, konfigurace, variant,
   zákaznických voleb, obrázků a vztahů;
 - generování kombinací, výběr variant a řešení zákaznických voleb;
-- životní cyklus produktu, archivaci, kopírování, lokalizované detaily demo produktů 4 a 5, zákaznické volby a ochranu historických vazeb;
+- životní cyklus produktu, archivaci, kopírování, produktové šablony, lokalizované detaily demo produktů 4 a 5, zákaznické volby a ochranu historických vazeb;
 - autorizaci administračních presenterů i aplikačních služeb;
 - registraci DI modulu a administrační datový zdroj DataGridu.
 
