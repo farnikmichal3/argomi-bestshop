@@ -13,9 +13,11 @@ interface ProductImageWriter
         ?string $altText = null,
         int $sortOrder = 0,
         bool $isPrimary = false,
+        array $altTranslations = [],
     ): int;
 
-    public function update(int $productId, int $imageId, ?string $altText, int $sortOrder): void;
+    /** @param array<string, string> $altTranslations */
+    public function update(int $productId, int $imageId, ?string $altText, int $sortOrder, array $altTranslations = []): void;
 
     public function remove(int $productId, int $imageId): void;
 
