@@ -1,0 +1,44 @@
+{block title}
+    {if $actionType === 'mark'}
+        {_'products.templates.action.mark'}
+    {elseif $actionType === 'remove'}
+        {_'products.templates.action.remove'}
+    {else}
+        {_'products.templates.action.create'}
+    {/if}
+{/block}
+
+{block content}
+<div class="product-editor-page py-3">
+    <section class="card">
+        <header class="card-header">
+            <div>
+                <div class="text-body-secondary small text-uppercase fw-semibold mb-1">ArgoMi BestShop · Catalog</div>
+                <h2 class="h5 mb-0">
+                    {if $actionType === 'mark'}
+                        {_'products.templates.action.mark'}
+                    {elseif $actionType === 'remove'}
+                        {_'products.templates.action.remove'}
+                    {else}
+                        {_'products.templates.action.create'}
+                    {/if}
+                </h2>
+            </div>
+        </header>
+        <div class="card-body">
+            <p class="mb-2"><strong>{$productName}</strong> <span class="text-body-secondary">({$product->code})</span></p>
+            {if $actionType === 'mark'}
+                <p>{_'products.templates.mark.description'}</p>
+            {elseif $actionType === 'remove'}
+                <p>{_'products.templates.remove.description'}</p>
+            {else}
+                <p>{_'products.templates.create.description'}</p>
+            {/if}
+            {control templateActionForm}
+            <a class="btn btn-outline-secondary mt-3" n:href="default">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{_'products.editor.cancel'}
+            </a>
+        </div>
+    </section>
+</div>
+{/block}
