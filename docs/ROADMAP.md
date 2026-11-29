@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.147 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.148 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -49,7 +49,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **560 kroků**: hotovo 207, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 343, zrušeno 7.
+Celkem **560 kroků**: hotovo 208, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 343, zrušeno 7.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ Celkem **560 kroků**: hotovo 207, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
-| F5 | Catalog (vlna 1) | 41 | 36 | 1 | 0 | 0 | 0 | 4 | 0 |
+| F5 | Catalog (vlna 1) | 41 | 37 | 0 | 0 | 0 | 0 | 4 | 0 |
 | F6 | Tax, Pricing, Inventory | 28 | 0 | 0 | 0 | 0 | 0 | 28 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
@@ -75,6 +75,10 @@ Celkem **560 kroků**: hotovo 207, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.148 (29. 11. 2026)
+- F5-34 je HOTOVO. Dokumentace `app/Modules/Catalog/README.md` byla porovnána s aktuálními veřejnými kontrakty, aplikačními službami, databázovými adaptéry, migracemi a 46 katalogovými PHPT testy. Doplněna správa hierarchie kategorií, EAN a variant, registrace médií, význam prázdného ALT textu a aktuální pokrytí testy; duplicitní popis souvisejících produktů byl sloučen. Změny dokumentace: `4eb8404`, `878b993`; roadmapa průběžného auditu: `576fba1`. Změna je dokumentační, aplikační logika a databázové schéma se neměnily.
+- Další podle pořadí je F5-35: ověření demo produktu 4 – kniha / výběrová káva. F5-41 „Úklid a zkrášlení“ zůstává až po funkční etapě F5.
 
 ### v3.147 (29. 11. 2026)
 - F5-34 – audit `app/Modules/Catalog/README.md` proti aktuálním kontraktům, aplikačním službám, persistence a testům. Doplněna pravidla správy hierarchie kategorií, úplného pořadí sourozenců, mazacích blokací, SKU/EAN/gramové hmotnosti, registrace obrázků přes Media a rozdíl mezi chybějícím a explicitně prázdným ALT textem. Popsány obě migrace ALT překladů z 29. 11. 2026 a aktuální testovací pokrytí (46 PHPT souborů). Duplicitní dokumentace správy souvisejících produktů byla sloučena do jedné sekce. Změny README: `4eb8404`, `878b993`. F5-34 zůstává ROZDĚLÁNO do závěrečné kontroly úplnosti a konzistence.
@@ -898,7 +902,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-32** Lokalizované ALT texty produktových obrázků: samostatná hodnota pro každý aktivní jazyk (cs/en), dynamická pole v editoru produktu i při přiřazení z Media, zachování neaktivních překladů a fallback na kompatibilní `product_image.alt_text`; CI run `46222433558` a lokální testy i uložení cs/en potvrzeny uživatelem.
 - `[HOTOVO]` **F5-33** Šablony komponent katalogu pro Front i Admin – Front přechází na Emporium (uiCookies, Bootstrap 5, vanilla JS); Admin zůstává na AdminLTE 4. Převzít a integrovat pouze prezentační vrstvy, převést layouty a katalogové prvky na Latte/Nette, oddělit skutečnou aplikační logiku od demo JS košíku a demo dat. Vytvořit znovupoužitelné prezentační komponenty bez databázové a obchodní logiky, se samostatným vzhledem Front/Admin.
   - Výsledek: vznikl sdílený prezentační soubor `app/UI/Shared/Latte/catalog-components.latte` s komponentami `catalogEyebrow`, `catalogStatusBadge`, `catalogMetaBadge`, `catalogEmptyRow` a `catalogEmptyState`. Používají se ve Front Home a v administraci kategorií, atributů, matice variant, editoru produktu a knihovně Media. Styly jsou ve společném SCSS; komponenty přijímají pouze prezentační hodnoty, nečtou databázi ani neobsahují obchodní pravidla. Uživatel potvrdil lokální `check.bat` i správné zobrazení v prohlížeči včetně posledních změn ve variantní matici a editaci atributu. Ověřeny jsou také počítadla obrázků a vztahů v editoru produktu bez Tracy warningu. Latte překladové klíče se předávají jako řetězce a překládají uvnitř komponent pomocí `{_$variable}`.
-- `[ROZDĚLÁNO]` **F5-34** Dokumentace modulu Catalog – audit a aktualizace `app/Modules/Catalog/README.md` podle skutečného aktuálního API, aplikačních use-cases, doménových pravidel, persistence, oprávnění, překladů a testů; bez duplicit a bez popisu neimplementovaných funkcí.
+- `[HOTOVO]` **F5-34** Dokumentace modulu Catalog – `app/Modules/Catalog/README.md` je ověřena proti aktuálním kontraktům, aplikačním službám, persistence, migracím a testům. Dokumentace neobsahuje duplicitní sekci správy souvisejících produktů ani tvrzení o neimplementovaných funkcích.
 - `[PLÁN]` **F5-35** Test: načtení demo produktu 4 – kniha / výběrová káva (jednoduchý produkt s výchozí variantou)
 - `[PLÁN]` **F5-36** Test: načtení demo produktu 5 – hrnek s vlastním potiskem (zákaznické volby a příplatky)
 - `[HOTOVO]` **F5-37** Admin: bezpečné mazání kategorií — smazat lze pouze kategorii bez podkategorií a přiřazených produktů; databáze vynucuje `ON DELETE RESTRICT`, překlady se odstraní přes FK `ON DELETE CASCADE`; integrační testy, CI i lokální `check.bat` prošly.
