@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.129 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.130 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,11 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.130 (29. 11. 2026)
+- Sjednoceno rozhodnutí o lokálních databázích: web a všechny Nette Tester integrační testy používají `argomi_bestshop`; `argomi_bestshop_test` je vyhrazena pouze pro samostatné ověřování dopředných migrací přes `bin/console-testing`. Integrační bootstrap ověřuje skutečný cíl připojení a odmítne jinou databázi.
+- CI nyní zakládá dvě izolované databáze v dočasném MySQL 8.4 service containeru. Do aplikační databáze aplikuje schéma pro integrační testy; migrační sadu navíc ověřuje samostatným průchodem nad `argomi_bestshop_test`. Lokální/produkční připojení se CI nedotkne.
+- Opraven vzor `config/local.testing.neon.example` a vstupní bod `bin/console-testing`: aplikační připojení míří na `argomi_bestshop`, Nextras DBAL pouze na `argomi_bestshop_test`. ALT překlady ani jejich migrace se neměnily; uživatel potvrdil správnou funkčnost ALT překladů na webu. Zbývá ověřit CI a lokální `check.bat` po stažení změn.
 
 ### v3.129 (29. 11. 2026)
 - Zahájen F5-33. Uživatel schválil Emporium od uiCookies jako závazný vizuální základ zákaznického Frontu (Bootstrap 5.3.8, vanilla JavaScript, bez jQuery); administrační rozhraní zůstává na AdminLTE 4. Nahraný ZIP byl rozbalen a zkontrolován: obsahuje `index.html`, `product.html`, `css/style.css`, vlastní Bootstrap 5.3.8 bundle, `js/main.js`, Bootstrap bundle a 32 ukázkových obrázků. Stávající projekt již používá Bootstrap 5.3.8 přes npm, proto nesmíme zavést druhou kopii frameworku; Emporium design CSS se začlení do stávajícího front asset pipeline. Demo košík v `main.js` je pouze klientský, používá demo ceny/produkty a po reloadu se resetuje; jeho Cart část se nepřevezme jako aplikační logika. Převezmeme jen vhodné prezentační interakce (mobilní navigace, reveal, filtrování, galerie, variantní UI, záložky a lightbox) po bezpečnostní revizi. ZIP README uvádí komerční použití; aktuální licenční stránka uiCookies potvrzuje bezplatné komerční použití a dobrovolnou atribuci. Třetí strany si ponechávají vlastní licence; ukázkové fotografie je nutné před produkčním spuštěním nahradit vlastními/licencovanými obrázky. Sdílené UI komponenty zůstanou prezentační, bez databázových dotazů a doménových pravidel.
