@@ -54,7 +54,16 @@ foreach (['cs', 'en'] as $locale) {
     }
 }
 
-Assert::same(0, $database->table('product_image_alt_translation')->count());
+$defaultLanguage = $database->table('language')->where('is_default', 1)->where('is_active', 1)->fetch();
+Assert::notNull($defaultLanguage);
+foreach ($database->table('product_image')->where('alt_text IS NOT NULL')->fetchAll() as $image) {
+    $translation = $database->table('product_image_alt_translation')
+        ->where('product_image_id', $image->id)
+        ->where('locale', $defaultLanguage->code)
+        ->fetch();
+    Assert::notNull($translation, 'Existing ALT text must be migrated to the default language.');
+    Assert::same($image->alt_text, $translation->alt_text);
+}
 
 echo "OK\n";
 ?>
