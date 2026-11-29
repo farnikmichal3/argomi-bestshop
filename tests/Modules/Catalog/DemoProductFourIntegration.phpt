@@ -5,6 +5,7 @@ Catalog demo product 4 loads a localized single-variant book and resolves its de
 
 use App\Modules\Catalog\Application\ProductDetailService;
 use App\Modules\Catalog\Application\VariantSelector;
+use App\Modules\Catalog\Infrastructure\Persistence\DatabaseVariantSelectionRepository;
 use App\Shared\Domain\Locale\Locale;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
@@ -18,8 +19,7 @@ $integration = IntegrationTestBootstrap::boot($rootDir);
 
 /** @var ProductDetailService $details */
 $details = $integration->container->getByType(ProductDetailService::class);
-/** @var VariantSelector $selector */
-$selector = $integration->container->getByType(VariantSelector::class);
+$selector = new VariantSelector(new DatabaseVariantSelectionRepository($integration->database));
 
 $productRow = $integration->database->table('product')
     ->where('code', 'book-online-retail')
