@@ -23,5 +23,7 @@ final readonly class ProductImageDto
         public ?int $sourceHeight,
         public ?int $sourceFileSizeBytes,
         public array $derivatives = [],
+        /** @var array<string, string> */
+        public array $altTranslations = [],
     ) {}
 }
