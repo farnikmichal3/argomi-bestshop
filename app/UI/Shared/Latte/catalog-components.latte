@@ -8,6 +8,10 @@
 </span>
 {/define}
 
+{define catalogEmptyState, $message, $class = 'ui-catalog-empty-state'}
+<div class="{$class}" role="status">{_$message}</div>
+{/define}
+
 {define catalogEmptyRow, $message, $columnCount}
 <tr>
 	<td colspan="{$columnCount}">
