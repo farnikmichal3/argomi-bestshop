@@ -6,6 +6,7 @@ namespace App\Modules\Catalog\Api;
 
 interface ProductImageWriter
 {
+    /** @param array<string, string> $altTranslations */
     public function assign(
         int $productId,
         ?int $variantId,
