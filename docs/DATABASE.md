@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.8 · 29. 11. 2026  
+**Revize:** 2.9 · 29. 11. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -278,93 +278,59 @@ Databáze `argomi_bestshop` používá `utf8mb4` a kolaci `utf8mb4_0900_ai_ci`. 
 
 Hesla jsou generována MySQL a patří pouze do lokální konfigurace/bezpečného úložiště. Nikdy se neukládají do repozitáře ani do dokumentace. Účty nemají globální oprávnění ani `GRANT OPTION`.
 
-## 11. Testovací databáze a integrační testy
+## 11. Oddělení aplikační a migrační databáze
 
-Integrační testy používají samostatnou MySQL databázi `argomi_bestshop_test`. Nesmí sdílet databázi ani přihlašovací účty s lokálním vývojem (`argomi_bestshop`) nebo produkcí.
+Projekt používá dvě lokální databáze s rozdílným účelem:
 
-### Oddělené účty
-
-| Účet | Oprávnění nad `argomi_bestshop_test.*` | Účel |
+| Databáze | Účel | Kdo ji používá |
 |---|---|---|
-| `argomi_test_app` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Aplikační dotazy v integračních testech |
-| `argomi_test_migrator` | `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP`, `INDEX`, `REFERENCES`, `CREATE ROUTINE`, `ALTER ROUTINE`, `EXECUTE`, `TRIGGER` | Aplikace databázových migrací |
+| `argomi_bestshop` | Běžný lokální web a všechny MySQL integrační testy Nette Testeru | `config/local.neon` pro web; aplikační připojení v `config/local.testing.neon` pro integrační testy |
+| `argomi_bestshop_test` | Výhradně ověřování dopředných SQL migrací | Nextras DBAL v `config/local.testing.neon`, spouštěný přes `bin/console-testing` |
 
-Oba účty se vytvářejí pouze pro hostitele `127.0.0.1`; testovací konfigurace se k MySQL připojuje přes tento host. Hesla generuj samostatně a ukládej pouze do lokální konfigurace nebo bezpečného úložiště. Následující SQL spusť pod administrátorským MySQL účtem; nahraď oba zástupné řetězce silnými vlastními hesly:
-
-```sql
-CREATE DATABASE argomi_bestshop_test
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_0900_ai_ci;
-
-CREATE USER 'argomi_test_app'@'127.0.0.1'
-    IDENTIFIED BY 'REPLACE_WITH_STRONG_TEST_APP_PASSWORD';
-
-CREATE USER 'argomi_test_migrator'@'127.0.0.1'
-    IDENTIFIED BY 'REPLACE_WITH_STRONG_TEST_MIGRATOR_PASSWORD';
-
-GRANT SELECT, INSERT, UPDATE, DELETE
-    ON argomi_bestshop_test.*
-    TO 'argomi_test_app'@'127.0.0.1';
-
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES,
-    CREATE ROUTINE, ALTER ROUTINE, EXECUTE, TRIGGER
-    ON argomi_bestshop_test.*
-    TO 'argomi_test_migrator'@'127.0.0.1';
-```
-
-Účty nemají globální oprávnění ani `GRANT OPTION`. Aplikační účet nemůže měnit schéma. Migrační účet má potřebná DDL oprávnění pouze nad testovací databází.
+**Důležité:** Nette Tester nepoužívá `argomi_bestshop_test`. Integrační testy čtou a zapisují do `argomi_bestshop`, tedy do stejné lokální databáze jako web. Testovací účty a náhodné identifikátory v testech musí být používány uvážlivě; testy nesmějí mazat ani přepisovat existující obchodní/demo záznamy. Testovací data, která test vytvoří, mají být po ověření odstraněna, pokud test výslovně neověřuje trvalý/auditní stav.
 
 ### Lokální konfigurace
 
-Vzor je verzovaný v `config/local.testing.neon.example`; skutečný soubor `config/local.testing.neon` je ignorovaný Gitem. V PowerShellu vytvoř kopii:
+Vzor je verzovaný v `config/local.testing.neon.example`; skutečný soubor `config/local.testing.neon` je ignorovaný Gitem. Vytvoř kopii:
 
 ```powershell
 Copy-Item config/local.testing.neon.example config/local.testing.neon
 ```
 
-V kopii dosaď hesla vytvořená v předchozím kroku. Konfigurace obsahuje dvě nezávislá připojení:
+V souboru nastav dvě nezávislá připojení:
 
-- `database:` – Nette Database Explorer a aplikační integrační testy; účet `argomi_test_app`;
-- `dbal:` – Nextras DBAL používaný Nextras Migrations; účet `argomi_test_migrator`.
+- `database:` – Nette Database Explorer integračních testů; musí mířit na `argomi_bestshop` a používat lokální aplikační účet s DML oprávněními;
+- `dbal:` – Nextras Migrations; musí mířit výhradně na `argomi_bestshop_test` a používat účet `argomi_test_migrator`.
 
-Obě připojení musí mířit výhradně na `argomi_bestshop_test`. Hodnota `parameters.app.environment` musí být přesně `testing`. Společný testovací bootstrap navíc kontroluje skutečnou databázi a aplikačního uživatele po navázání spojení.
+Parametr `parameters.app.environment` musí být přesně `testing`. Integrační bootstrap po navázání spojení ověřuje skutečný název databáze a aplikační účet. Pokud připojení míří jinam, test se zastaví ještě před spuštěním vlastního testu.
 
-### Migrace testovací databáze
+### Migrace vyhrazené databáze
 
-Pro migrace slouží samostatný vstupní bod `bin/console-testing`. Na rozdíl od běžného `bin/console` načítá výhradně `local.testing.neon` a před startem kontroluje prostředí, cílovou databázi, hostitele a jména obou vyhrazených účtů v konfiguraci. Povoluje pouze `migrations:continue` a pomocné příkazy; destruktivní `migrations:reset` není přes tento vstupní bod dostupný.
-
-Po vytvoření databáze a konfigurace spusť z kořene projektu:
+Pro ověření migrací slouží vstupní bod `bin/console-testing`. Načítá `local.testing.neon`, kontroluje aplikační databázi `argomi_bestshop` a samostatné migrační připojení do `argomi_bestshop_test`. Povoluje pouze `migrations:continue` a pomocné příkazy; destruktivní `migrations:reset` není dostupný.
 
 ```powershell
 php bin/console-testing migrations:continue
 ```
 
-Konfigurace projektu má explicitně zapnuté skupiny `structures`, `basic-data` i `dummy-data`. Demo seed je součástí testovacího prostředí záměrně: katalogový integrační test ověřuje stabilní demonstrační produkt a jeho český i anglický překlad. Testovací databáze proto musí být naplněna všemi třemi skupinami.
-
-### Spuštění testů
-
-```powershell
-composer run test
-```
-
-Případně spusť celý projektový kontrolní skript `check.bat`, který kromě testů ověřuje i další statické a architektonické kontroly.
+Tento příkaz neprovádí migrace nad aplikační databází. Běžné lokální migrace webové databáze se nadále spouštějí standardním `bin/console` podle provozního postupu projektu.
 
 ### GitHub Actions
 
-Workflow `.github/workflows/composer.yml` spouští integrační testy nad dočasnou službou `mysql:8.4`. V každém běhu vytvoří novou databázi `argomi_bestshop_test`, aplikační a migrační účet, vygeneruje ignorovanou lokální konfiguraci, provede dopředné migrace přes `bin/console-testing` a následně spustí testy.
+CI vytváří dvě nové databáze v dočasné službě MySQL 8.4:
 
-Kvůli síťovému přístupu runneru k service containeru používá CI účty s hostitelským vzorem `%`. Toto nastavení platí pouze pro jednorázový MySQL kontejner daného běhu; hesla jsou testovací a databáze se po dokončení jobu zahodí. `IntegrationTestBootstrap` přijme účet `argomi_test_app@%` pouze při explicitním prostředí GitHub Actions (`GITHUB_ACTIONS=true`). Lokální konfigurace nadále používá účty omezené na `localhost` nebo `127.0.0.1`.
+1. `argomi_bestshop` – aplikační databáze, do které se aplikují migrace a nad kterou běží integrační testy;
+2. `argomi_bestshop_test` – samostatná databáze pro druhý průchod migrační sady přes `bin/console-testing`.
 
-CI nastavuje `TEST_DATABASE_REQUIRED=1`, takže integrační testy nesmějí být přeskočeny kvůli chybějící konfiguraci nebo databázi. Selhání vytvoření DB, migrací či připojení proto ukončí workflow chybou.
+Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nepoužívá lokální ani produkční připojení. `TEST_DATABASE_REQUIRED=1` zajišťuje, že integrační testy nesmějí být v CI přeskočeny kvůli chybějící konfiguraci.
 
 ### Bezpečnostní hranice
 
-- Testovací databáze se nikdy nesmí zaměnit za vývojovou ani produkční databázi.
-- Testy se připojují aplikačním účtem s DML oprávněními; migrace používají samostatný účet s omezenými DDL oprávněními.
-- `tests/Support/IntegrationTestBootstrap.php` odmítne chybějící konfiguraci, pokud jsou integrační testy výslovně vyžadovány, a ověřuje prostředí, databázi i aplikační účet.
-- `bin/console-testing` odmítne jinou databázi, prostředí, hostitele nebo jména účtů v konfiguraci a nepovoluje destruktivní příkaz `migrations:reset`.
-- Příkaz `db:reset` zůstává zakázán v prostředí `testing`; toto pravidlo se nemění.
-- Nikdy nepoužívej `migrations:reset` ani ruční mazání schématu jako náhradu za dopředné migrace. Pokud je třeba testovací databázi znovu vytvořit, proveď to samostatným, vědomým administrátorským postupem po ověření její identity.
+- Integrační testy smějí být spuštěny pouze proti `argomi_bestshop`; jiná databáze je odmítnuta.
+- Migrační testovací účet má DDL oprávnění pouze nad `argomi_bestshop_test`.
+- `bin/console-testing` odmítne jiný migrační cíl a nepovoluje destruktivní `migrations:reset`.
+- CI používá výhradně jednorázovou MySQL službu a oddělené účty.
+- Příkaz `db:reset` zůstává zakázán v prostředí `testing`.
+- Nikdy nepoužívej `migrations:reset` ani ruční mazání schématu jako náhradu za dopředné migrace.
 
 ## 12. Bezpečnost migrací a provozu
 
@@ -376,6 +342,7 @@ CI nastavuje `TEST_DATABASE_REQUIRED=1`, takže integrační testy nesmějí bý
 
 ## 13. Historie
 
+| 29. 11. 2026 | v2.9: integrační testy Nette Testeru používají aplikační databázi `argomi_bestshop`; `argomi_bestshop_test` je vyhrazena pouze pro ověřování migrací. CI zakládá obě databáze v izolované MySQL službě a testuje odděleně aplikační schéma i migrační průchod. |
 | 29. 11. 2026 | v2.8: 62 SQL migrací (23 structures, 2 basic-data, 37 dummy-data). Migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává lokalizované ALT texty a zvyšuje schéma na 59 tabulek a 83 fyzických FK. Idempotentní seed `2026-11-28-160000-seed-catalog-product-image-management.sql` dodává 20 systémových textů správy obrázků v cs/en. |
 | 27. 11. 2026 | v2.6: 59 SQL migrací (22 structures, 2 basic-data, 35 dummy-data); dopředná migrace `2026-11-27-102000-product-image-derivative-reuse.sql` odstraňuje globální unikátnost cesty z katalogové vazby derivátu. Fyzickou unikátnost nadále vlastní `media_asset_derivative.storage_key`. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 27. 11. 2026 | v2.5: 58 SQL migrací (21 structures, 2 basic-data, 35 dummy-data); nová dopředná migrace `2026-11-27-100000-product-archive-terminal.sql` přidává databázovou ochranu terminálního stavu archived. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
