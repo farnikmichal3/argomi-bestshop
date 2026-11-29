@@ -51,14 +51,54 @@ trait AdminAccessTrait
     {
         parent::beforeRender();
         $this->template->showAdminLogout = true;
+        $adminLocale = $this->getAdminLocale();
         $this->template->adminTranslator = $this->adminTranslatorFactory->createTranslator(
             TranslationDomain::Admin,
-            $this->adminLocaleProvider->getDefault(),
+            $adminLocale,
         );
+        $this->template->adminLocales = $this->adminLocaleProvider->getActiveLocales();
+        $this->template->adminLocaleCode = $adminLocale->getCode();
         $this->template->canViewCatalog = $this->adminCatalogPermission->canView();
         $this->template->canViewMedia = $this->adminMediaPermission->canView();
         $this->template->canViewTranslations = $this->adminTranslationPermission->canView();
-        $this->template->adminLocaleCode = $this->adminLocaleProvider->getDefault()->getCode();
+    }
+
+
+    /** Aktuální jazyk administrace uložený v oddělené uživatelské session. */
+    protected function getAdminLocale(): \\App\\Shared\\Domain\\Locale\\Locale
+    {
+        $section = $this->getSession()->getSection('admin');
+        $localeCode = $section->locale;
+
+        if (is_string($localeCode)) {
+            try {
+                $locale = Locale::fromString($localeCode);
+                if ($this->adminLocaleProvider->isActive($locale)) {
+                    return $locale;
+                }
+            } catch (InvalidLocaleException) {
+                // Neplatná nebo deaktivovaná volba se bezpečně vrátí na výchozí jazyk.
+            }
+        }
+
+        return $this->adminLocaleProvider->getDefault();
+    }
+
+    /** Přepne jazyk rozhraní bez změny jazyka obsahu obchodu. */
+    public function handleChangeAdminLocale(string $localeCode): void
+    {
+        try {
+            $locale = Locale::fromString($localeCode);
+        } catch (InvalidLocaleException $exception) {
+            throw new \\Nette\\Application\\BadRequestException('Neplatný jazyk administrace.', previous: $exception);
+        }
+
+        if (!$this->adminLocaleProvider->isActive($locale)) {
+            throw new \\Nette\\Application\\BadRequestException('Jazyk administrace není aktivní.');
+        }
+
+        $this->getSession()->getSection('admin')->locale = $locale->getCode();
+        $this->redirect('this');
     }
 
     protected function createComponentLogoutForm(): Form
