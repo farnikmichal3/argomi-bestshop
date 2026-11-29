@@ -3,16 +3,7 @@
 {block content}
 <div class="product-editor-page py-3">
     <section class="card product-editor-card">
-        <header class="card-header">
-            <div>
-                <div class="text-body-secondary small text-uppercase fw-semibold mb-1">ArgoMi BestShop · Catalog</div>
-                <h2 class="h5 mb-0">{if $isCreate}{_'products.editor.create_title'}{else}{_'products.editor.edit_title'}{/if}</h2>
-            </div>
-            <a class="btn btn-outline-secondary" n:href="default">
-                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                {_'products.editor.cancel'}
-            </a>
-        </header>
+        {include 'product-editor-header.latte'}
         <div class="card-body">
             {include 'product-form.latte'}
         </div>
