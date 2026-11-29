@@ -639,7 +639,7 @@ final class ProductsPresenter extends TranslatedPresenter
             ->setHtmlAttribute('class', 'form-select');
         foreach ($activeLocales as $locale) {
             $localeCode = $locale->getCode();
-            $form->addText('altText_' . $localeCode, 'products.images.form.alt_text')
+            $form->addText('altText_' . $localeCode, $translator->translate('products.images.form.alt_text') . ' (' . strtoupper($localeCode) . ')')
                 ->setMaxLength(255)
                 ->setHtmlAttribute('class', 'form-control')
                 ->setHtmlAttribute('aria-label', 'ALT text (' . strtoupper($localeCode) . ')');
@@ -657,12 +657,15 @@ final class ProductsPresenter extends TranslatedPresenter
             ->setHtmlAttribute('class', 'btn btn-outline-primary');
 
         $firstImage = $this->productImages[0];
+        $imageDefaults = [];
+        foreach ($activeLocales as $locale) {
+            $localeCode = $locale->getCode();
+            $imageDefaults['altText_' . $localeCode] = $firstImage->altTranslations[$localeCode]
+                ?? ($localeCode === $defaultLocaleCode ? ($firstImage->altText ?? '') : '');
+        }
         $form->setDefaults([
             'imageId' => (string) $firstImage->id,
-            ...array_combine(
-                array_map(static fn($locale): string => 'altText_' . $locale->getCode(), $activeLocales),
-                array_map(static fn($locale): string => $firstImage->altTranslations[$locale->getCode()] ?? ($locale->getCode() === $defaultLocaleCode ? ($firstImage->altText ?? '') : ''), $activeLocales),
-            ),
+            ...$imageDefaults,
             'sortOrder' => $firstImage->sortOrder,
             'action' => 'update',
         ]);
