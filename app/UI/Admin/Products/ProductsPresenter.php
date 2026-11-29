@@ -29,6 +29,7 @@ use App\Modules\Catalog\Api\ProductAdminStatus;
 use App\Modules\Catalog\Api\ProductAdminType;
 use App\Modules\Catalog\Api\ProductWriter;
 use App\Modules\Catalog\Api\ProductLifecycleWriter;
+use App\Modules\Catalog\Api\ProductTemplateReader;
 use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslatorFactory;
@@ -83,6 +84,7 @@ final class ProductsPresenter extends TranslatedPresenter
         private readonly TaxClassOptionReader $taxClassOptionReader,
         private readonly ProductWriter $productWriter,
         private readonly ProductLifecycleWriter $productLifecycleWriter,
+        private readonly ProductTemplateReader $productTemplateReader,
         private readonly ProductEditorConfigurationReader $productEditorConfigurationReader,
         private readonly ProductConfigurationWriter $productConfigurationWriter,
         private readonly ProductCustomerOptionReader $productCustomerOptionReader,
@@ -158,6 +160,7 @@ final class ProductsPresenter extends TranslatedPresenter
         $this->template->productRelationOptions = $this->productRelationOptions;
         $this->template->isCreate = false;
         $this->template->product = $this->editData;
+        $this->template->isProductTemplate = $this->productTemplateReader->isTemplate($id);
     }
 
     public function actionArchive(int $id): void
