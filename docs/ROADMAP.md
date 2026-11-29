@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.141 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.142 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,9 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.142 (29. 11. 2026)
+- Pokračování F5-33: do sdílených Latte komponent přidán `catalogMetaBadge` pro neutrální i zvýrazněné informační štítky. Editor produktu jej používá pro počty obrázků/souvisejících produktů, označení hlavního obrázku, úrovně přiřazení a typu vztahu. Prázdný stav souvisejících produktů byl převeden z lokálního alertu na `catalogEmptyState`. Jde pouze o prezentační sjednocení; hodnoty, překladové klíče a aplikační logika zůstávají beze změny. Commity `05b4f4f` a `7324301`. Změny čekají na lokální `check.bat` a ověření editoru produktu v prohlížeči; F5-33 zůstává ROZDĚLÁNO.
 
 ### v3.140 (29. 11. 2026)
 - Uživatel potvrdil úspěšné lokální testy i ověření v prohlížeči pro předchozí sjednocení prázdných stavů v matici variant. Tím je změna z commitu `722db75` ověřena.
@@ -876,7 +879,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-31** Jednotkové testy pro `VariantSelector` a `OptionResolver`: samostatné databázově nezávislé testy s in-memory fake repository; validace kompletních os, deterministický hash, neaktivní/chybějící varianty, typy a hraniční scénáře zákaznických voleb. CI run `46160036541` a lokální `check.bat` prošly.
 - `[HOTOVO]` **F5-32** Lokalizované ALT texty produktových obrázků: samostatná hodnota pro každý aktivní jazyk (cs/en), dynamická pole v editoru produktu i při přiřazení z Media, zachování neaktivních překladů a fallback na kompatibilní `product_image.alt_text`; CI run `46222433558` a lokální testy i uložení cs/en potvrzeny uživatelem.
 - `[ROZDĚLÁNO]` **F5-33** Šablony komponent katalogu pro Front i Admin – Front přechází na Emporium (uiCookies, Bootstrap 5, vanilla JS); Admin zůstává na AdminLTE 4. Převzít a integrovat pouze prezentační vrstvy, převést layouty a katalogové prvky na Latte/Nette, oddělit skutečnou aplikační logiku od demo JS košíku a demo dat. Vytvořit znovupoužitelné prezentační komponenty bez databázové a obchodní logiky, se samostatným vzhledem Front/Admin.
-  - Průběžný výsledek: vznikl sdílený prezentační soubor `app/UI/Shared/Latte/catalog-components.latte` (nadpisový eyebrow, stavový badge a prázdný řádek tabulky); použit ve Front Home a v administraci kategorií/atributů. Styly jsou ve společném SCSS. Komponenty přijímají pouze prezentační hodnoty, nečtou databázi ani neobsahují obchodní pravidla. F5-33 zůstává rozpracovaný – zbývá rozšířit katalogové šablony Front/Admin a ověřit vykreslení/testy. Následná oprava: Latte překladová makra (`{_'...'}`) nelze předávat jako hodnotu výrazu v parametrech `{include}`; komponenty nyní přijímají překladové klíče a překládají je uvnitř šablony pomocí `{_$variable}`.
+  - Průběžný výsledek: vznikl sdílený prezentační soubor `app/UI/Shared/Latte/catalog-components.latte` s komponentami `catalogEyebrow`, `catalogStatusBadge`, `catalogMetaBadge`, `catalogEmptyRow` a `catalogEmptyState`. Používají se ve Front Home a v administraci kategorií, atributů, matice variant, editoru produktu a knihovně Media. Styly jsou ve společném SCSS; komponenty přijímají pouze prezentační hodnoty, nečtou databázi ani neobsahují obchodní pravidla. Ověřené jsou Front Home, kategorie, atributy, matice variant a Media. Nové použití `catalogMetaBadge` a `catalogEmptyState` v editoru produktu čeká na lokální ověření. F5-33 zůstává rozpracovaný – zbývá pokračovat v auditu a sjednocování katalogových šablon Front/Admin. Latte překladové klíče se předávají jako řetězce a překládají uvnitř komponent pomocí `{_$variable}`.
 - `[PLÁN]` **F5-34** Dokumentace modulu Catalog
 - `[PLÁN]` **F5-35** Test: načtení demo produktu 4 – kniha / výběrová káva (jednoduchý produkt s výchozí variantou)
 - `[PLÁN]` **F5-36** Test: načtení demo produktu 5 – hrnek s vlastním potiskem (zákaznické volby a příplatky)
