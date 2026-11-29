@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.138 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.141 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -78,7 +78,7 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 
 ### v3.140 (29. 11. 2026)
 - Uživatel potvrdil úspěšné lokální testy i ověření v prohlížeči pro předchozí sjednocení prázdných stavů v matici variant. Tím je změna z commitu `722db75` ověřena.
-- V knihovně Media je stav publikace / soukromí nově vykreslen přes sdílenou komponentu `catalogStatusBadge`; podmínka `publishedAt` a existující překladové klíče zůstaly beze změny. Commit `3f1ca82`. Nová změna čeká na lokální testy a kontrolu knihovny Media; F5-33 zůstává ROZDĚLÁNO.
+- Uživatel potvrdil `All active checks passed` i správné zobrazení knihovny Media v prohlížeči. Změna z commitu `3f1ca82` je ověřena: stav publikace / soukromí používá sdílenou komponentu `catalogStatusBadge`, podmínka `publishedAt` i překladové klíče zůstaly beze změny. F5-33 pokračuje jako ROZDĚLÁNO.
 
 ### v3.139 (29. 11. 2026)
 - Uživatel potvrdil, že lokální testy i ověření v prohlížeči po změnách z v3.138 a v3.139 prošly. Správně se zobrazují prázdné stavy v editoru produktu, knihovně Media i matici variant. Tím jsou ověřeny commity `9a5923b`, `de207ac`, `e665c4e` a `722db75`.
