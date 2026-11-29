@@ -12,9 +12,9 @@ V aktuálním repozitáři je **62 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| \`structures\` | 22 | Počáteční schéma a všechny dopředné strukturální změny |
+| \`structures\` | 23 | Počáteční schéma a všechny dopředné strukturální změny |
 | \`basic-data\` | 2 | Základní číselníky a referenční data |
-| \`dummy-data\` | 36 | Demo obsah a verzované systémové překlady pro UI |
+| \`dummy-data\` | 37 | Demo obsah a verzované systémové překlady pro UI |
 
 ### Structures (23)
 
