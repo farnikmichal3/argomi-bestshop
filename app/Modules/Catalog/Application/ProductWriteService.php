@@ -27,6 +27,7 @@ final class ProductWriteService implements ProductWriter
         private readonly Transaction $transaction,
         private readonly ProductDescriptionSanitizer $descriptionSanitizer,
         private readonly CatalogPermission $permission,
+        private readonly ProductLifecycleRepository $lifecycleRepository,
     ) {}
 
     /**
@@ -95,6 +96,9 @@ final class ProductWriteService implements ProductWriter
         }
         if ($domainStatus === ProductStatus::Archived) {
             throw new InvalidArgumentException('Archivace se provádí samostatnou nevratnou akcí.');
+        }
+        if ($this->lifecycleRepository->isTemplate($productId) && $domainStatus !== ProductStatus::Draft) {
+            throw new InvalidArgumentException('Produktovou šablonu lze upravovat pouze jako koncept. Nejprve odeberte označení šablony.');
         }
 
         $code = self::normalizeCode($code);
