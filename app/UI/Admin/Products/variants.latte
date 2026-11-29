@@ -1,3 +1,5 @@
+{import '../../Shared/Latte/catalog-components.latte'}
+
 {block title}{_'products.variants.title'}{/block}
 
 {block content}
@@ -84,11 +86,10 @@
                                         <td>
                                             {if $row['exists']}
                                                 <span class="badge text-bg-success">{_'products.variants.existing'}</span>
-                                                {if $row['isActive']}
-                                                    <span class="badge text-bg-primary">{_'products.variants.active'}</span>
-                                                {else}
-                                                    <span class="badge text-bg-secondary">{_'products.variants.inactive'}</span>
-                                                {/if}
+                                                {include catalogStatusBadge,
+                                                    isActive: $row['isActive'],
+                                                    activeLabel: 'products.variants.active',
+                                                    inactiveLabel: 'products.variants.inactive'}
                                                 {if $row['isDefault']}
                                                     <span class="badge text-bg-warning">{_'products.variants.default'}</span>
                                                 {/if}
