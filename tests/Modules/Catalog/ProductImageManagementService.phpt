@@ -119,7 +119,7 @@ $transaction = new class implements Transaction {
 };
 
 $service = new ProductImageManagementService($repository, $mediaReader, $permission, $transaction);
-Assert::same(51, $service->assign(12, 44, 8, 'Variant blue', 3, true));
+Assert::same(51, $service->assign(12, 44, 8, 'Variant blue', 3, true, ['cs' => 'Modrá varianta', 'en' => 'Blue variant']));
 Assert::same([
     'method' => 'assign',
     'productId' => 12,
@@ -128,12 +128,14 @@ Assert::same([
     'sortOrder' => 3,
     'mediaAssetId' => 8,
     'isPrimary' => true,
+    'altTranslations' => ['cs' => 'Modrá varianta', 'en' => 'Blue variant'],
 ], $repository->calls[0]);
 
 $images = $service->findForProduct(12);
 Assert::same(1, count($images));
 Assert::same(8, $images[0]->mediaAssetId);
 Assert::same(true, $images[0]->isPrimary);
+Assert::same([], $images[0]->altTranslations);
 
 $service->update(12, 51, 'Updated ALT', 5, ['cs' => 'Aktualizovaný ALT', 'en' => 'Updated ALT']);
 $service->setPrimary(12, 51);
@@ -142,6 +144,11 @@ Assert::same('update', $repository->calls[1]['method']);
 Assert::same(['cs' => 'Aktualizovaný ALT', 'en' => 'Updated ALT'], $repository->calls[1]['altTranslations']);
 Assert::same('primary', $repository->calls[2]['method']);
 Assert::same('remove', $repository->calls[3]['method']);
+
+Assert::exception(
+    static fn () => $service->update(12, 51, null, 0, ['invalid_locale!' => 'Bad locale']),
+    InvalidArgumentException::class,
+);
 
 Assert::exception(
     static fn () => $service->assign(12, null, 99),
