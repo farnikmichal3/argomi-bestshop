@@ -78,7 +78,7 @@ Celkem **560 kroků**: hotovo 206, rozděláno 0, k úpravě 1, rozhodnout 0, bl
 
 ### v3.128 (29. 11. 2026)
 - F5-32 je HOTOVO. Produktové obrázky nyní podporují samostatný ALT text pro každý aktivní jazyk (aktuálně cs/en) v editoru produktu i při přiřazení z knihovny Media. Hodnoty se ukládají do `product_image_alt_translation`, při výběru obrázku se načtou do odpovídajících polí a při opětovném otevření zůstávají zachovány. Uživatel potvrdil úspěšné lokální testy a ukládání českého i anglického ALT textu.
-- Dopředná migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává tabulku se složeným PK `(product_image_id, locale)`, FK na `product_image` s CASCADE a `language(code)` s RESTRICT; původní `product_image.alt_text` zůstává jako kompatibilní výchozí hodnota a migrační backfill ji převádí do výchozího aktivního jazyka. Aktualizovány DATABASE, schema diagram, STRUKTURA, TRANSLATIONS, Catalog README a audit.
+- Idempotentní seed `2026-11-28-160000-seed-catalog-product-image-management.sql` doplňuje 20 systémových textů pro správu obrázků v cs/en. Dopředná migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává tabulku se složeným PK `(product_image_id, locale)`, FK na `product_image` s CASCADE a `language(code)` s RESTRICT; původní `product_image.alt_text` zůstává jako kompatibilní výchozí hodnota a migrační backfill ji převádí do výchozího aktivního jazyka. Aktualizovány DATABASE, schema diagram, STRUKTURA, TRANSLATIONS, Catalog README a audit.
 - CI run `46222433558` prošel: **92 testovacích souborů**, PHPStan, coding standard a Deptrac. Souhrn F5: **35 hotovo**, **0 rozpracováno**, **6 plán**. Celkem: **206 hotovo**, **0 rozpracováno**, **1 k úpravě**, **345 plán**, **7 zrušeno**.
 
 ### v3.127 (28. 11. 2026)
