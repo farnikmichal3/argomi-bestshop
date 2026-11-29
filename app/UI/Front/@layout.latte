@@ -1,21 +1,84 @@
 <!DOCTYPE html>
-<html>
+<html lang="{$presenter->getParameter('lang')}">
 <head>
 	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width">
-
-	<title>{ifset title}{include title|stripHtml} | {/ifset}ArgoMi BestShop</title>
-
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#0c6b58">
+	<title>{ifset title}{include title|stripHtml} | {/ifset}{_'front.brand.name'}</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="{$basePath}/assets/front.css">
-    {block head}{/block}
+	{block head}{/block}
 </head>
+<body class="front-body">
+	<a class="front-skip-link" href="#main">{_'front.skip'}</a>
 
-<body>
-	<div n:foreach="$flashes as $flash" n:class="flash, $flash->type">{$flash->message}</div>
+	<header class="front-header">
+		<div class="container">
+			<div class="front-header__main">
+				<a class="front-brand" n:href="Home:default" aria-label="{_'front.brand.name'}">
+					<span class="front-brand__mark" aria-hidden="true">
+						<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path d="M5 10h22l-2 12a2.5 2.5 0 0 1-2.5 2H9.5A2.5 2.5 0 0 1 7 22L5 10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+							<path d="M11 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+						</svg>
+					</span>
+					<span class="front-brand__text">{_'front.brand.name'}</span>
+				</a>
 
-	{include content}
+				<div class="front-header__search" role="search" aria-label="{_'front.search.label'}">
+					<input type="search" disabled placeholder="{_'front.search.placeholder'}" aria-label="{_'front.search.label'}">
+					<button type="button" disabled aria-label="{_'front.search.label'}">
+						<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+					</button>
+				</div>
 
-	 <script src="{$basePath}/assets/front.js"></script>
-    {block scripts}{/block}
+				<button class="front-menu-toggle" type="button" aria-expanded="false" aria-controls="front-mobile-menu" aria-label="{_'front.menu.open'}" data-front-menu-toggle>
+					<span></span><span></span><span></span>
+				</button>
+			</div>
+		</div>
+
+		<div class="front-nav">
+			<div class="container">
+				<nav class="front-nav__inner" aria-label="{_'front.navigation.label'}">
+					<a class="front-nav__link is-active" n:href="Home:default">{_'front.navigation.home'}</a>
+				</nav>
+			</div>
+		</div>
+	</header>
+
+	<div class="front-mobile-menu" id="front-mobile-menu" hidden>
+		<nav aria-label="{_'front.navigation.label'}">
+			<a n:href="Home:default">{_'front.navigation.home'}</a>
+		</nav>
+	</div>
+
+	<main id="main">
+		<div class="front-flashes container" n:if="$flashes">
+			<div n:foreach="$flashes as $flash" n:class="front-flash, 'front-flash--' . $flash->type">{$flash->message}</div>
+		</div>
+		{include content}
+	</main>
+
+	<footer class="front-footer">
+		<div class="container front-footer__inner">
+			<a class="front-brand front-brand--footer" n:href="Home:default">
+				<span class="front-brand__mark" aria-hidden="true">
+					<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M5 10h22l-2 12a2.5 2.5 0 0 1-2.5 2H9.5A2.5 2.5 0 0 1 7 22L5 10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+						<path d="M11 10V8a5 5 0 0 1 10 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+					</svg>
+				</span>
+				<span class="front-brand__text">{_'front.brand.name'}</span>
+			</a>
+			<p>{_'front.footer.tagline'}</p>
+			<span class="front-footer__copy">© {=date('Y')} {_'front.brand.name'}</span>
+		</div>
+	</footer>
+
+	<script src="{$basePath}/assets/front.js" defer></script>
+	{block scripts}{/block}
 </body>
 </html>

@@ -1,5 +1,35 @@
+{block title}{_'front.home.meta_title'}{/block}
+
 {block content}
-<main class="container py-5">
-    <h1>Ahoj, tady Front</h1>
-</main>
+<section class="front-hero">
+	<div class="container">
+		<div class="front-hero__panel">
+			<div class="front-hero__content">
+				<p class="front-eyebrow"><span></span>{_'front.home.eyebrow'}</p>
+				<h1>{_'front.home.title'}</h1>
+				<p class="front-hero__lead">{_'front.home.lead'}</p>
+				<div class="front-hero__note">
+					<span class="front-hero__note-icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+					</span>
+					<span>{_'front.home.note'}</span>
+				</div>
+			</div>
+			<div class="front-hero__visual" aria-hidden="true">
+				<div class="front-orbit front-orbit--one"></div>
+				<div class="front-orbit front-orbit--two"></div>
+				<div class="front-bag">
+					<svg viewBox="0 0 180 190" fill="none">
+						<path d="M34 65h112l-10 94a9 9 0 0 1-9 8H53a9 9 0 0 1-9-8L34 65Z" fill="#0c6b58"/>
+						<path d="M65 68V51a25 25 0 0 1 50 0v17" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+						<path d="M66 103h48" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+						<path d="M90 91v42" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+					</svg>
+				</div>
+				<div class="front-orbit-label front-orbit-label--top">ArgoMi</div>
+				<div class="front-orbit-label front-orbit-label--bottom">BestShop</div>
+			</div>
+		</div>
+	</div>
+</section>
 {/block}
