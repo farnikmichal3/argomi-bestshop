@@ -1,3 +1,5 @@
+{import '../../../Shared/Latte/catalog-components.latte'}
+
 {block title}{_'attributes.edit.title'}{/block}
 
 {block content}
@@ -39,9 +41,9 @@
                                 <td>{$value->sortOrder}</td>
                                 <td><a class="btn btn-sm btn-outline-primary" n:href="editValue, id => $attribute->id, valueId => $value->id">{_'attributes.action.edit'}</a></td>
                             </tr>
-                            <tr n:if="$attribute->values === []">
-                                <td colspan="5">{_'attributes.values.empty'}</td>
-                            </tr>
+                            {if $attribute->values === []}
+                                {include catalogEmptyRow, message: 'attributes.values.empty', columnCount: 5}
+                            {/if}
                         </tbody>
                     </table>
                 </div>
