@@ -56,6 +56,7 @@ $expected = [
     'checkout_message_translation' => ['language', 'code', 'RESTRICT'],
     'customer' => ['language', 'code', 'SET NULL'],
     'payment_method_translation' => ['language', 'code', 'RESTRICT'],
+    'product_image_alt_translation' => ['language', 'code', 'RESTRICT'],
     'product_option_translation' => ['language', 'code', 'RESTRICT'],
     'product_option_value_translation' => ['language', 'code', 'RESTRICT'],
     'product_translation' => ['language', 'code', 'RESTRICT'],
