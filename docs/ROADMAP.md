@@ -49,7 +49,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **560 kroků**: hotovo 207, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 344, zrušeno 7.
+Celkem **560 kroků**: hotovo 207, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 343, zrušeno 7.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ Celkem **560 kroků**: hotovo 207, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
-| F5 | Catalog (vlna 1) | 41 | 36 | 0 | 0 | 0 | 0 | 5 | 0 |
+| F5 | Catalog (vlna 1) | 41 | 36 | 1 | 0 | 0 | 0 | 4 | 0 |
 | F6 | Tax, Pricing, Inventory | 28 | 0 | 0 | 0 | 0 | 0 | 28 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
@@ -75,6 +75,10 @@ Celkem **560 kroků**: hotovo 207, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.146 (29. 11. 2026)
+- Zahájen F5-34 – dokumentace modulu Catalog. Existující `app/Modules/Catalog/README.md` již obsahuje hranice modulu, API/Application/Domain/Infrastructure, pravidla persistence, DI, databáze, překladů a dokumentaci hlavních use-cases F5. Nyní proběhne systematický audit proti aktuálnímu kódu a dokončeným krokům F5; doplníme chybějící či zastaralé informace, zejména produktový editor, varianty, zákaznické volby, média/ALT překlady, životní cyklus a testovací pokrytí. Zatím bez změny aplikační logiky a databázového schématu. F5-34 je ROZDĚLÁNO.
+- F5-33 zůstává HOTOVO po potvrzeném lokálním `check.bat` a kontrole v prohlížeči.
 
 ### v3.145 (29. 11. 2026)
 - F5-33 je HOTOVO. Uživatel potvrdil úspěšné lokální testy (`check.bat`) i kontrolu v prohlížeči po závěrečném sjednocení katalogových šablon. Ověřena je varianta matice, editace atributu i prázdný seznam hodnot; předchozí ověření pokrývají Front Home, kategorie, atributy, editor produktu a Media. Uzavřeny jsou také opravy počítadel obrázků/vztahů a jejich zobrazení bez Tracy warningu. Sdílené prezentační komponenty `catalogEyebrow`, `catalogStatusBadge`, `catalogMetaBadge`, `catalogEmptyRow` a `catalogEmptyState` zůstávají bez databázové a obchodní logiky. Závěrečné commity `e63984f`, `d82620b` a dokumentační aktualizace `8729905` jsou ověřeny.
@@ -891,7 +895,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-32** Lokalizované ALT texty produktových obrázků: samostatná hodnota pro každý aktivní jazyk (cs/en), dynamická pole v editoru produktu i při přiřazení z Media, zachování neaktivních překladů a fallback na kompatibilní `product_image.alt_text`; CI run `46222433558` a lokální testy i uložení cs/en potvrzeny uživatelem.
 - `[HOTOVO]` **F5-33** Šablony komponent katalogu pro Front i Admin – Front přechází na Emporium (uiCookies, Bootstrap 5, vanilla JS); Admin zůstává na AdminLTE 4. Převzít a integrovat pouze prezentační vrstvy, převést layouty a katalogové prvky na Latte/Nette, oddělit skutečnou aplikační logiku od demo JS košíku a demo dat. Vytvořit znovupoužitelné prezentační komponenty bez databázové a obchodní logiky, se samostatným vzhledem Front/Admin.
   - Výsledek: vznikl sdílený prezentační soubor `app/UI/Shared/Latte/catalog-components.latte` s komponentami `catalogEyebrow`, `catalogStatusBadge`, `catalogMetaBadge`, `catalogEmptyRow` a `catalogEmptyState`. Používají se ve Front Home a v administraci kategorií, atributů, matice variant, editoru produktu a knihovně Media. Styly jsou ve společném SCSS; komponenty přijímají pouze prezentační hodnoty, nečtou databázi ani neobsahují obchodní pravidla. Uživatel potvrdil lokální `check.bat` i správné zobrazení v prohlížeči včetně posledních změn ve variantní matici a editaci atributu. Ověřeny jsou také počítadla obrázků a vztahů v editoru produktu bez Tracy warningu. Latte překladové klíče se předávají jako řetězce a překládají uvnitř komponent pomocí `{_$variable}`.
-- `[PLÁN]` **F5-34** Dokumentace modulu Catalog
+- `[ROZDĚLÁNO]` **F5-34** Dokumentace modulu Catalog – audit a aktualizace `app/Modules/Catalog/README.md` podle skutečného aktuálního API, aplikačních use-cases, doménových pravidel, persistence, oprávnění, překladů a testů; bez duplicit a bez popisu neimplementovaných funkcí.
 - `[PLÁN]` **F5-35** Test: načtení demo produktu 4 – kniha / výběrová káva (jednoduchý produkt s výchozí variantou)
 - `[PLÁN]` **F5-36** Test: načtení demo produktu 5 – hrnek s vlastním potiskem (zákaznické volby a příplatky)
 - `[HOTOVO]` **F5-37** Admin: bezpečné mazání kategorií — smazat lze pouze kategorii bez podkategorií a přiřazených produktů; databáze vynucuje `ON DELETE RESTRICT`, překlady se odstraní přes FK `ON DELETE CASCADE`; integrační testy, CI i lokální `check.bat` prošly.
