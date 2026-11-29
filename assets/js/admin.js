@@ -12,7 +12,11 @@ import 'hugerte/plugins/table';
 import 'hugerte/plugins/code';
 import 'hugerte/plugins/wordcount';
 
-document.querySelectorAll('textarea[data-hugerte]').forEach((textarea) => {
+const initProductDescriptionEditor = (textarea) => {
+    if (textarea.dataset.hugerteInitialized === 'true') {
+        return;
+    }
+
     let editorInstance;
     hugerte.init({
         target: textarea,
@@ -94,14 +98,84 @@ document.querySelectorAll('textarea[data-hugerte]').forEach((textarea) => {
         content_style: 'body { font-family: system-ui, sans-serif; font-size: 15px; line-height: 1.6; }',
         setup: (editor) => {
             editorInstance = editor;
-            const form = textarea.form;
-            if (form) {
-                form.addEventListener('submit', () => {
-                    editor.save();
-                });
-            }
+            editor.on('init', () => {
+                textarea.dataset.hugerteInitialized = 'true';
+            });
         },
     });
+};
+
+const saveProductDescriptionEditors = (container) => {
+    container.querySelectorAll('textarea[data-hugerte]').forEach((textarea) => {
+        const editor = hugerte.get(textarea.id);
+        editor?.save();
+    });
+};
+
+// Editor se inicializuje až při otevření jazykové záložky. Skryté instance
+// tak nezabírají místo a nezpůsobují problémy s rozměry editoru.
+document.querySelectorAll('[data-product-locale-tabs]').forEach((tabList) => {
+    const form = tabList.closest('form');
+    const tabContainer = tabList.closest('[data-product-locale-editor]');
+    if (!form || !tabContainer) {
+        return;
+    }
+
+    tabList.querySelectorAll('[data-bs-toggle="tab"]').forEach((tab) => {
+        tab.addEventListener('show.bs.tab', () => {
+            saveProductDescriptionEditors(tabContainer);
+        });
+        tab.addEventListener('shown.bs.tab', () => {
+            const target = tab.getAttribute('data-bs-target');
+            if (!target) {
+                return;
+            }
+            const panel = tabContainer.querySelector(target);
+            panel?.querySelectorAll('textarea[data-hugerte]').forEach(initProductDescriptionEditor);
+        });
+    });
+
+    // První aktivní panel může být zobrazen už při načtení stránky.
+    const activePanel = tabContainer.querySelector('.tab-pane.active');
+    activePanel?.querySelectorAll('textarea[data-hugerte]').forEach(initProductDescriptionEditor);
+
+    form.addEventListener('submit', (event) => {
+        saveProductDescriptionEditors(tabContainer);
+
+        // HTML validace ignoruje povinná pole v neaktivních záložkách.
+        // Projdeme proto všechna pole a v případě chyby otevřeme správný jazyk.
+        const invalidControl = Array.from(form.elements).find((control) =>
+            control instanceof HTMLInputElement
+            || control instanceof HTMLSelectElement
+            || control instanceof HTMLTextAreaElement
+                ? control.willValidate && !control.checkValidity()
+                : false,
+        );
+
+        if (!invalidControl) {
+            return;
+        }
+
+        const invalidPanel = invalidControl.closest('[data-product-locale-panel]');
+        if (invalidPanel) {
+            const panelId = invalidPanel.id;
+            const tab = tabList.querySelector(`[data-bs-target="#${panelId}"]`);
+            if (tab && window.bootstrap?.Tab) {
+                window.bootstrap.Tab.getOrCreateInstance(tab).show();
+            }
+        }
+
+        event.preventDefault();
+        window.setTimeout(() => invalidControl.reportValidity(), 0);
+    });
+});
+
+// Ostatní formuláře mohou obsahovat HugeRTE mimo jazykové záložky.
+document.querySelectorAll('textarea[data-hugerte]').forEach((textarea) => {
+    if (textarea.closest('[data-product-locale-editor]')) {
+        return;
+    }
+    initProductDescriptionEditor(textarea);
 });
 
 document.querySelectorAll('form[data-product-image-management]').forEach((form) => {
