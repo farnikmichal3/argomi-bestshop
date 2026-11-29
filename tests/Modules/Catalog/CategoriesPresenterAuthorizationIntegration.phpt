@@ -101,8 +101,8 @@ $createForm = $viewerPresenter->getComponent('createForm');
 Assert::type(Form::class, $createForm);
 foreach ($localeProvider->getActiveLocales() as $locale) {
     $translation = $createForm['translations'][$locale->getCode()];
-    Assert::true($translation->hasComponent('name'));
-    Assert::true($translation->hasComponent('description'));
+    Assert::notNull($translation->getComponent('name', false));
+    Assert::notNull($translation->getComponent('description', false));
 }
 
 
