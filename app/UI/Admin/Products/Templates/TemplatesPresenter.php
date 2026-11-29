@@ -46,6 +46,29 @@ final class TemplatesPresenter extends TranslatedPresenter
         return TranslationDomain::Catalog;
     }
 
+    /**
+     * Šablony tohoto presenteru leží přímo vedle něj.
+     *
+     * Nadřazená složka Products obsahuje adresář Templates, jehož název
+     * koliduje se standardní složkou templates na Windows.
+     *
+     * @return non-empty-list<string>
+     */
+    public function formatTemplateFiles(): array
+    {
+        return [__DIR__ . '/' . $this->getView() . '.latte'];
+    }
+
+    /**
+     * Vnořený presenter používá společný layout administrace.
+     *
+     * @return non-empty-list<string>
+     */
+    public function formatLayoutTemplateFiles(): array
+    {
+        return [dirname(dirname(__DIR__)) . '/@layout.latte'];
+    }
+
     public function renderDefault(): void
     {
         if (!$this->catalogPermission->canView()) {
