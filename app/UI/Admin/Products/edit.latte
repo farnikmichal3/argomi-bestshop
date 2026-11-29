@@ -57,7 +57,7 @@
                         <button class="nav-link" id="product-tab-images" data-bs-toggle="tab" data-bs-target="#product-pane-images" type="button" role="tab" aria-controls="product-pane-images" aria-selected="false">
                             <i class="bi bi-images" aria-hidden="true"></i>
                             <span>{_'products.images.title'}</span>
-                            {include catalogMetaBadge, label: $productImages|length}
+                            {include catalogMetaBadge, label: ($productImages|length)}
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -70,7 +70,7 @@
                         <button class="nav-link" id="product-tab-relations" data-bs-toggle="tab" data-bs-target="#product-pane-relations" type="button" role="tab" aria-controls="product-pane-relations" aria-selected="false">
                             <i class="bi bi-diagram-3" aria-hidden="true"></i>
                             <span>{_'products.relations.title'}</span>
-                            {include catalogMetaBadge, label: $productRelations|length}
+                            {include catalogMetaBadge, label: ($productRelations|length)}
                         </button>
                     </li>
                 </ul>
