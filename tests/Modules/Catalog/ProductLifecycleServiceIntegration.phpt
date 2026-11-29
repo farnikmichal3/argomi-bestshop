@@ -22,6 +22,10 @@ require $rootDir . '/vendor/autoload.php';
 require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
 
 $integration = IntegrationTestBootstrap::boot($rootDir);
+
+// Celý test běží v transakci: ověří i nevratnou archivaci, ale nezanechá produkty v katalogu.
+$connection = $integration->database->getConnection();
+$connection->beginTransaction();
 /** @var Explorer $database */
 $database = $integration->database;
 /** @var ProductLifecycleRepository $repository */
@@ -303,6 +307,9 @@ Assert::null($database->table('media_asset')->get($mediaAssetId));
 foreach ($storedMediaKeys as $storageKey) {
     Assert::false($mediaStorage->exists($storageKey));
 }
+
+// Testovací produkty, varianty, překlady i události vrátíme zpět.
+$connection->rollBack();
 
 echo "OK\n";
 ?>
