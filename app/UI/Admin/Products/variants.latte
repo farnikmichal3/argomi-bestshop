@@ -54,9 +54,7 @@
                     {/foreach}
                 </dl>
             {else}
-                <div class="alert alert-info mb-0" role="status">
-                    {_'products.variants.no_axes'}
-                </div>
+                {include catalogEmptyState, message: 'products.variants.no_axes'}
             {/if}
         </div>
     </section>
@@ -115,9 +113,7 @@
                         </table>
                     </div>
                 {else}
-                    <div class="alert alert-warning m-3 mb-0" role="status">
-                        {_'products.variants.no_values'}
-                    </div>
+                    <div class="m-3">{include catalogEmptyState, message: 'products.variants.no_values'}</div>
                 {/if}
             </div>
         </section>
