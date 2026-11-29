@@ -114,7 +114,6 @@ $viewerPresenter = new VariantsPresenter(
     $matrixReader,
     $generator,
     $viewerPermission,
-    $localeProvider,
     $translatorFactory,
 );
 $viewerPresenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
@@ -132,7 +131,6 @@ $managerPresenter = new VariantsPresenter(
     $matrixReader,
     $generator,
     $managerPermission,
-    $localeProvider,
     $translatorFactory,
 );
 $managerPresenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
@@ -146,7 +144,6 @@ $variantPresenter = new VariantPresenter(
     $integration->container->getByType(ProductVariantEditorReader::class),
     $integration->container->getByType(ProductVariantWriter::class),
     $viewerPermission,
-    $localeProvider,
     $translatorFactory,
 );
 Assert::exception(
