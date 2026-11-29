@@ -117,8 +117,7 @@ $viewerPresenter = new VariantsPresenter(
     $localeProvider,
     $translatorFactory,
 );
-$viewerPresenter->injectPrimary($httpRequest, $httpResponse, templateFactory: $templateFactory);
-$viewerPresenter->injectSession($session);
+$viewerPresenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
 $viewerPresenter->injectAdminAccess($translatorFactory, $localeProvider, $viewerPermission, $translationPermission, $mediaPermission);
 $viewerPresenter->actionDefault(1);
 
@@ -136,8 +135,7 @@ $managerPresenter = new VariantsPresenter(
     $localeProvider,
     $translatorFactory,
 );
-$managerPresenter->injectPrimary($httpRequest, $httpResponse, templateFactory: $templateFactory);
-$managerPresenter->injectSession($session);
+$managerPresenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
 $managerPresenter->injectAdminAccess($translatorFactory, $localeProvider, $managerPermission, $translationPermission, $mediaPermission);
 $managerPresenter->actionDefault(1);
 
