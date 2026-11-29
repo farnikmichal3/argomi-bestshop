@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.142 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.143 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,9 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.143 (29. 11. 2026)
+- Opravena chyba `Array to string conversion` v editoru produktu. Latte kvůli nejednoznačné vazbě filtru `|length` na `{include}` předávalo do `catalogMetaBadge` celé pole obrázků / produktových vztahů a následně se jej pokoušelo escapovat jako text. Výrazy počtu jsou nyní uzavřeny do závorek, takže komponenta dostane číselnou délku pole. Sdílená komponenta ani aplikační data se nemění. Změna čeká na lokální `check.bat` a ověření editoru produktu v prohlížeči; F5-33 zůstává ROZDĚLÁNO.
 
 ### v3.142 (29. 11. 2026)
 - Pokračování F5-33: do sdílených Latte komponent přidán `catalogMetaBadge` pro neutrální i zvýrazněné informační štítky. Editor produktu jej používá pro počty obrázků/souvisejících produktů, označení hlavního obrázku, úrovně přiřazení a typu vztahu. Prázdný stav souvisejících produktů byl převeden z lokálního alertu na `catalogEmptyState`. Jde pouze o prezentační sjednocení; hodnoty, překladové klíče a aplikační logika zůstávají beze změny. Commity `05b4f4f` a `7324301`. Změny čekají na lokální `check.bat` a ověření editoru produktu v prohlížeči; F5-33 zůstává ROZDĚLÁNO.
