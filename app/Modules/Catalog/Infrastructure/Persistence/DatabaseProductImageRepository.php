@@ -113,6 +113,7 @@ final class DatabaseProductImageRepository implements ProductImageRepository
         return $images;
     }
 
+    /** @param array<string, string> $altTranslations */
     public function createForProduct(
         int $productId,
         ?int $variantId,
@@ -248,13 +249,16 @@ final class DatabaseProductImageRepository implements ProductImageRepository
     {
         if ($altTranslations === []) {
             $defaultLocale = $this->database->table('language')->where('is_default', 1)->where('is_active', 1)->fetch();
-            if ($defaultLocale !== null && $defaultAltText !== null && trim($defaultAltText) !== '') {
-                $altTranslations[$this->string($defaultLocale->code, 'language.code')] = $defaultAltText;
+            if ($defaultLocale !== null) {
+                $altTranslations[$this->string($defaultLocale->code, 'language.code')] = $defaultAltText ?? '';
             }
         }
 
-        $this->database->table('product_image_alt_translation')->where('product_image_id', $imageId)->delete();
         foreach ($altTranslations as $locale => $altText) {
+            $translationScope = $this->database->table('product_image_alt_translation')
+                ->where('product_image_id', $imageId)
+                ->where('locale', $locale);
+            $translationScope->delete();
             if (trim($altText) === '') {
                 continue;
             }
