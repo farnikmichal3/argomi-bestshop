@@ -55,9 +55,10 @@ foreach ($primaryKeyRows as $row) {
     $primaryKeys[$row['TABLE_NAME']][] = $row['COLUMN_NAME'];
 }
 
-// Přirozený klíč ISO 4217 je jediná schválená výjimka z konvence primárního klíče id.
+// Přirozené klíče ISO 4217 a vazební překladová tabulka jsou schválené výjimky.
 $naturalPrimaryKeyExceptions = [
     'iso4217_currency' => ['code'],
+    'product_image_alt_translation' => ['product_image_id', 'locale'],
 ];
 
 Assert::true($tables !== [], 'Testovací databáze musí obsahovat tabulky.');
@@ -83,6 +84,10 @@ Assert::true(
 Assert::false(
     isset($columnsByTable['iso4217_currency']['id']),
     'Tabulka iso4217_currency nesmí mít umělý sloupec id.',
+);
+Assert::false(
+    isset($columnsByTable['product_image_alt_translation']['id']),
+    'Překladová tabulka obrázků používá složený přirozený klíč obrázek + jazyk.',
 );
 
 // FK seskupujeme podle tabulky a názvu constraintu. Tím zachováme pořadí
@@ -138,6 +143,7 @@ $expectedExceptions = [
     'unit_translation|locale|language|code',
     'currency|code,minor_units|iso4217_currency|code,minor_units',
     'product_variant_attribute_value|product_id,attribute_id|product_variant_axis|product_id,attribute_id',
+    'product_image_alt_translation|locale|language|code',
 ];
 
 $actualExceptions = [];
