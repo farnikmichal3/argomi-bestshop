@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.10 · 29. 11. 2026  
+**Revize:** 2.11 · 29. 11. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -125,6 +125,10 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history` |
 
 Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+
+### Produktové šablony
+
+Tabulka `product_template` označuje koncept produktu jako opakovaně použitelnou šablonu. `product_id` je unikátní FK na `product(id)` s `ON DELETE CASCADE`; šablona zůstává konceptem a není novým stavem produktu. Životní cyklus a kopírovací pravidla popisuje [Catalog README](../app/Modules/Catalog/README.md).
 
 ## 3. Základní data
 
@@ -341,6 +345,8 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 - Zálohy a obnova jsou provozní požadavek, ne pouze příkaz pro vývojáře.
 
 ## 13. Historie
+
+| 29. 11. 2026 | v2.11: inventář synchronizován se skutečným stromem repozitáře: 70 SQL souborů (25 structures, 2 basic-data, 43 dummy-data), schéma 60 tabulek a 84 fyzických FK; doplněna tabulka `product_template`. |
 
 | 29. 11. 2026 | v2.9: integrační testy Nette Testeru používají aplikační databázi `argomi_bestshop`; `argomi_bestshop_test` je vyhrazena pouze pro ověřování migrací. CI zakládá obě databáze v izolované MySQL službě a testuje odděleně aplikační schéma i migrační průchod. |
 | 29. 11. 2026 | v2.10: opraveny souhrnné počty migračních souborů (23/2/37, celkem 62). Integrační test životního cyklu nyní ověřuje kopírování lokalizovaných ALT textů obrázků; kopírování produktu přenáší i záznamy `product_image_alt_translation`. |
