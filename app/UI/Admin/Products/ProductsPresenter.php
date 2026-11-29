@@ -629,15 +629,21 @@ final class ProductsPresenter extends TranslatedPresenter
         foreach ($this->productImages as $image) {
             $imageOptions[$image->id] = $image->altText ?? sprintf('Media #%d', $image->mediaAssetId);
         }
+        $activeLocales = $this->localeProvider->getActiveLocales();
+        $defaultLocaleCode = $this->localeProvider->getDefault()->getCode();
 
         $form = new Form();
         $form->setTranslator($translator);
         $form->addSelect('imageId', 'products.images.form.image', $imageOptions)
             ->setRequired()
             ->setHtmlAttribute('class', 'form-select');
-        $form->addText('altText', 'products.images.form.alt_text')
-            ->setMaxLength(255)
-            ->setHtmlAttribute('class', 'form-control');
+        foreach ($activeLocales as $locale) {
+            $localeCode = $locale->getCode();
+            $form->addText('altText_' . $localeCode, 'products.images.form.alt_text')
+                ->setMaxLength(255)
+                ->setHtmlAttribute('class', 'form-control')
+                ->setHtmlAttribute('aria-label', 'ALT text (' . strtoupper($localeCode) . ')');
+        }
         $form->addInteger('sortOrder', 'products.images.form.sort_order')
             ->setHtmlAttribute('class', 'form-control');
         $form->addSelect('action', 'products.images.form.action', [
@@ -653,7 +659,10 @@ final class ProductsPresenter extends TranslatedPresenter
         $firstImage = $this->productImages[0];
         $form->setDefaults([
             'imageId' => (string) $firstImage->id,
-            'altText' => $firstImage->altText ?? '',
+            ...array_combine(
+                array_map(static fn($locale): string => 'altText_' . $locale->getCode(), $activeLocales),
+                array_map(static fn($locale): string => $firstImage->altTranslations[$locale->getCode()] ?? ($locale->getCode() === $defaultLocaleCode ? ($firstImage->altText ?? '') : ''), $activeLocales),
+            ),
             'sortOrder' => $firstImage->sortOrder,
             'action' => 'update',
         ]);
@@ -662,6 +671,7 @@ final class ProductsPresenter extends TranslatedPresenter
         foreach ($this->productImages as $image) {
             $imageConfiguration[(string) $image->id] = [
                 'altText' => $image->altText ?? '',
+                'altTranslations' => $image->altTranslations,
                 'sortOrder' => $image->sortOrder,
             ];
         }
@@ -672,7 +682,7 @@ final class ProductsPresenter extends TranslatedPresenter
                 json_encode($imageConfiguration, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
             );
 
-        $form->onSuccess[] = function (Form $form, array $values) use ($translator): void {
+        $form->onSuccess[] = function (Form $form, array $values) use ($translator, $activeLocales, $defaultLocaleCode): void {
             if (!$this->catalogPermission->canManage() || $this->editData === null) {
                 throw new ForbiddenRequestException();
             }
@@ -697,7 +707,17 @@ final class ProductsPresenter extends TranslatedPresenter
                 $this->productImageWriter->setPrimary($this->editData->id, $imageId);
                 $message = 'products.images.form.primary_set';
             } elseif ($action === 'update') {
-                $altText = $values['altText'] ?? null;
+                $altTranslations = [];
+                foreach ($activeLocales as $locale) {
+                    $localeCode = $locale->getCode();
+                    $altTextValue = $values['altText_' . $localeCode] ?? '';
+                    if (!is_string($altTextValue)) {
+                        $form->addError($translator->translate('products.images.form.error.invalid'));
+                        return;
+                    }
+                    $altTranslations[$localeCode] = trim($altTextValue);
+                }
+                $altText = $altTranslations[$defaultLocaleCode] ?? '';
                 $sortOrderRaw = $values['sortOrder'] ?? null;
                 if (
                     !is_string($altText)
@@ -717,6 +737,7 @@ final class ProductsPresenter extends TranslatedPresenter
                     $imageId,
                     trim($altText) === '' ? null : trim($altText),
                     $sortOrder,
+                    $altTranslations,
                 );
                 $message = 'products.images.form.updated';
             } else {
