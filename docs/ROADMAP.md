@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.135 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.136 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,9 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.136 (29. 11. 2026)
+- Opravena další Latte chyba v `catalog-components.latte`: `catalogStatusBadge` již nekombinuje pevný `class` atribut s `n:class`, což Latte zakazuje. Základní třída `badge` a podmíněná stavová třída se nyní skládají v jediném `class` atributu. Jde o opravu syntaxe sdílené prezentační komponenty; F5-33 zůstává ROZDĚLÁNO do potvrzení lokálních kontrol a zobrazení všech dotčených stránek uživatelem. Commit `a52d59d`.
 
 ### v3.133 (29. 11. 2026)
 - Opravena generace odkazů na úvodní stránku ve společném Front layoutu. Jazykový segment je povinnou součástí veřejné routy a při generování interních odkazů se nyní explicitně předává aktuální parametr `lang`; oprava pokrývá logo, hlavní navigaci, mobilní navigaci i odkaz v patičce. Samotné dynamické routování z aktivních jazyků databáze zůstává beze změny. F11-01 zůstává ROZDĚLÁNO do ověření uživatelem v prohlížeči a po lokálních kontrolách.
