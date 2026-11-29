@@ -106,11 +106,9 @@ document.querySelectorAll('textarea[data-hugerte]').forEach((textarea) => {
 
 document.querySelectorAll('form[data-product-image-management]').forEach((form) => {
     const imageSelect = form.elements.namedItem('imageId');
-    const altTextInput = form.elements.namedItem('altText');
     const sortOrderInput = form.elements.namedItem('sortOrder');
 
     if (!(imageSelect instanceof HTMLSelectElement)
-        || !(altTextInput instanceof HTMLInputElement)
         || !(sortOrderInput instanceof HTMLInputElement)) {
         return;
     }
@@ -128,9 +126,14 @@ document.querySelectorAll('form[data-product-image-management]').forEach((form) 
             return;
         }
 
-        altTextInput.value = selectedImage.altText;
+        Object.entries(selectedImage.altTranslations ?? {}).forEach(([locale, value]) => {
+            const input = form.elements.namedItem(`altText_${locale}`);
+            if (input instanceof HTMLInputElement) {
+                input.value = value;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
         sortOrderInput.value = String(selectedImage.sortOrder);
-        altTextInput.dispatchEvent(new Event('input', { bubbles: true }));
         sortOrderInput.dispatchEvent(new Event('input', { bubbles: true }));
     });
 });
