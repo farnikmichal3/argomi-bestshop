@@ -723,8 +723,7 @@ final class ProductsPresenter extends TranslatedPresenter
                 $altText = $altTranslations[$defaultLocaleCode] ?? '';
                 $sortOrderRaw = $values['sortOrder'] ?? null;
                 if (
-                    !is_string($altText)
-                    || (!is_string($sortOrderRaw) && !is_int($sortOrderRaw))
+                    (!is_string($sortOrderRaw) && !is_int($sortOrderRaw))
                 ) {
                     $form->addError($translator->translate('products.images.form.error.invalid'));
                     return;
