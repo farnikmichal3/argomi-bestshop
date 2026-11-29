@@ -95,7 +95,7 @@ final class TemplatesPresenter extends TranslatedPresenter
     public function actionRemove(int $id): void
     {
         $this->assertCanManage();
-        $this->loadProduct($id);
+        $this->product = $this->loadProduct($id);
         if (!$this->productTemplateReader->isTemplate($id)) {
             $this->redirectWithWarning();
         }
@@ -107,7 +107,7 @@ final class TemplatesPresenter extends TranslatedPresenter
     public function actionCreateFrom(int $id): void
     {
         $this->assertCanManage();
-        $this->loadProduct($id);
+        $this->product = $this->loadProduct($id);
         if (!$this->productTemplateReader->isTemplate($id)) {
             $this->redirectWithWarning();
         }
