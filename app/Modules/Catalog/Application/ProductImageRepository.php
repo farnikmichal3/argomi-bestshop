@@ -15,7 +15,7 @@ interface ProductImageRepository
      * @param list<int> $activeVariantIds
      * @return list<ProductImageDto>
      */
-    public function findForProduct(int $productId, array $activeVariantIds): array;
+    public function findForProduct(int $productId, array $activeVariantIds, ?string $locale = null): array;
 
     /** @return list<ProductImageDto> */
     public function findForManagement(int $productId): array;
@@ -32,9 +32,11 @@ interface ProductImageRepository
         int $sortOrder,
         MediaAssetData $asset,
         bool $isPrimary = false,
+        array $altTranslations = [],
     ): int;
 
-    public function updateMetadata(int $productId, int $imageId, ?string $altText, int $sortOrder): void;
+    /** @param array<string, string> $altTranslations */
+    public function updateMetadata(int $productId, int $imageId, ?string $altText, int $sortOrder, array $altTranslations = []): void;
 
     public function remove(int $productId, int $imageId): void;
 
