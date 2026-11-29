@@ -18,21 +18,21 @@ final class DatabaseProductImageRepository implements ProductImageRepository
         private readonly Explorer $database,
     ) {}
 
-    public function findForProduct(int $productId, array $activeVariantIds): array
+    public function findForProduct(int $productId, array $activeVariantIds, ?string $locale = null): array
     {
-        return $this->loadImages($productId, $activeVariantIds);
+        return $this->loadImages($productId, $activeVariantIds, $locale);
     }
 
     public function findForManagement(int $productId): array
     {
-        return $this->loadImages($productId, null);
+        return $this->loadImages($productId, null, null);
     }
 
     /**
      * @param list<int>|null $activeVariantIds
      * @return list<ProductImageDto>
      */
-    private function loadImages(int $productId, ?array $activeVariantIds): array
+    private function loadImages(int $productId, ?array $activeVariantIds, ?string $locale): array
     {
         $activeVariantIdSet = $activeVariantIds === null ? null : array_fill_keys($activeVariantIds, true);
         $rows = $this->database->table('product_image')
@@ -53,6 +53,15 @@ final class DatabaseProductImageRepository implements ProductImageRepository
 
             $selectedRows[] = $row;
             $imageIds[] = $this->integer($row->id, 'product_image.id');
+        }
+
+        $altTranslationsByImage = [];
+        if ($imageIds !== []) {
+            foreach ($this->database->table('product_image_alt_translation')->where('product_image_id', $imageIds)->fetchAll() as $translation) {
+                $imageId = $this->integer($translation->product_image_id, 'product_image_alt_translation.product_image_id');
+                $altTranslationsByImage[$imageId][$this->string($translation->locale, 'product_image_alt_translation.locale')]
+                    = $this->string($translation->alt_text, 'product_image_alt_translation.alt_text');
+            }
         }
 
         $derivativesByImage = [];
@@ -86,7 +95,9 @@ final class DatabaseProductImageRepository implements ProductImageRepository
                     ? null
                     : $this->integer($row->product_variant_id, 'product_image.product_variant_id'),
                 $this->string($row->file_path, 'product_image.file_path'),
-                $this->nullableString($row->alt_text, 'product_image.alt_text'),
+                $locale !== null
+                    ? ($altTranslationsByImage[$id][$locale] ?? $this->nullableString($row->alt_text, 'product_image.alt_text'))
+                    : $this->nullableString($row->alt_text, 'product_image.alt_text'),
                 $this->integer($row->sort_order, 'product_image.sort_order'),
                 $this->integer($row->is_primary, 'product_image.is_primary') === 1,
                 $this->nullableString($row->source_sha256, 'product_image.source_sha256'),
@@ -95,6 +106,7 @@ final class DatabaseProductImageRepository implements ProductImageRepository
                 $this->nullableInteger($row->source_height, 'product_image.source_height'),
                 $this->nullableInteger($row->source_file_size_bytes, 'product_image.source_file_size_bytes'),
                 $derivativesByImage[$id] ?? [],
+                $altTranslationsByImage[$id] ?? [],
             );
         }
 
@@ -108,6 +120,7 @@ final class DatabaseProductImageRepository implements ProductImageRepository
         int $sortOrder,
         MediaAssetData $asset,
         bool $isPrimary = false,
+        array $altTranslations = [],
     ): int {
         if ($productId < 1 || ($variantId !== null && $variantId < 1) || $sortOrder < 0) {
             throw new \InvalidArgumentException('Produkt, varianta a pořadí obrázku mají neplatnou hodnotu.');
@@ -145,6 +158,7 @@ final class DatabaseProductImageRepository implements ProductImageRepository
         }
 
         $imageId = $this->integer($image->id, 'product_image.id');
+        $this->replaceAltTranslations($imageId, $altText, $altTranslations);
         foreach ($asset->derivatives as $derivative) {
             $this->database->table('product_image_derivative')->insert([
                 'product_image_id' => $imageId,
@@ -161,7 +175,7 @@ final class DatabaseProductImageRepository implements ProductImageRepository
         return $imageId;
     }
 
-    public function updateMetadata(int $productId, int $imageId, ?string $altText, int $sortOrder): void
+    public function updateMetadata(int $productId, int $imageId, ?string $altText, int $sortOrder, array $altTranslations = []): void
     {
         if ($productId < 1 || $imageId < 1 || $sortOrder < 0 || ($altText !== null && mb_strlen($altText) > 255)) {
             throw new \InvalidArgumentException('Metadata obrázku nejsou platná.');
@@ -178,6 +192,7 @@ final class DatabaseProductImageRepository implements ProductImageRepository
         $this->database->table('product_image')
             ->where('id', $imageId)
             ->update(['alt_text' => $altText, 'sort_order' => $sortOrder]);
+        $this->replaceAltTranslations($imageId, $altText, $altTranslations);
     }
 
     public function remove(int $productId, int $imageId): void
@@ -226,6 +241,29 @@ final class DatabaseProductImageRepository implements ProductImageRepository
         $this->database->table('product_image')
             ->where('id', $imageId)
             ->update(['is_primary' => 1]);
+    }
+
+    /** @param array<string, string> $altTranslations */
+    private function replaceAltTranslations(int $imageId, ?string $defaultAltText, array $altTranslations): void
+    {
+        if ($altTranslations === []) {
+            $defaultLocale = $this->database->table('language')->where('is_default', 1)->where('is_active', 1)->fetch();
+            if ($defaultLocale !== null && $defaultAltText !== null && trim($defaultAltText) !== '') {
+                $altTranslations[$this->string($defaultLocale->code, 'language.code')] = $defaultAltText;
+            }
+        }
+
+        $this->database->table('product_image_alt_translation')->where('product_image_id', $imageId)->delete();
+        foreach ($altTranslations as $locale => $altText) {
+            if (trim($altText) === '') {
+                continue;
+            }
+            $this->database->table('product_image_alt_translation')->insert([
+                'product_image_id' => $imageId,
+                'locale' => $locale,
+                'alt_text' => trim($altText),
+            ]);
+        }
     }
 
     private function integer(mixed $value, string $field): int
