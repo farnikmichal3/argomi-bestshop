@@ -75,11 +75,10 @@
                                             · {$asset->sourceFileSizeBytes} B
                                         {/if}
                                     </p>
-                                    {if $asset->publishedAt !== null}
-                                        <span class="badge text-bg-success">{_'media.publication.published'}</span>
-                                    {else}
-                                        <span class="badge text-bg-secondary">{_'media.publication.private'}</span>
-                                    {/if}
+                                    {include catalogStatusBadge,
+                                        isActive: $asset->publishedAt !== null,
+                                        activeLabel: 'media.publication.published',
+                                        inactiveLabel: 'media.publication.private'}
                                 </div>
                             </article>
                         </div>
