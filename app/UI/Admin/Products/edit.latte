@@ -57,7 +57,7 @@
                         <button class="nav-link" id="product-tab-images" data-bs-toggle="tab" data-bs-target="#product-pane-images" type="button" role="tab" aria-controls="product-pane-images" aria-selected="false">
                             <i class="bi bi-images" aria-hidden="true"></i>
                             <span>{_'products.images.title'}</span>
-                            <span class="badge text-bg-secondary">{$productImages|length}</span>
+                            {include catalogMetaBadge, label: $productImages|length}
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -70,7 +70,7 @@
                         <button class="nav-link" id="product-tab-relations" data-bs-toggle="tab" data-bs-target="#product-pane-relations" type="button" role="tab" aria-controls="product-pane-relations" aria-selected="false">
                             <i class="bi bi-diagram-3" aria-hidden="true"></i>
                             <span>{_'products.relations.title'}</span>
-                            <span class="badge text-bg-secondary">{$productRelations|length}</span>
+                            {include catalogMetaBadge, label: $productRelations|length}
                         </button>
                     </li>
                 </ul>
@@ -167,12 +167,12 @@
                                                     <p class="small text-break mb-1">{$image->altText ?? ('Media #' . $image->mediaAssetId)}</p>
                                                     <div class="d-flex flex-wrap gap-1">
                                                         {if $image->isPrimary}
-                                                            <span class="badge text-bg-primary">{_'products.images.primary'}</span>
+                                                            {include catalogMetaBadge, label: 'products.images.primary', translate: true, class: 'text-bg-primary'}
                                                         {/if}
                                                         {if $image->variantId === null}
-                                                            <span class="badge text-bg-secondary">{_'products.images.product_level'}</span>
+                                                            {include catalogMetaBadge, label: 'products.images.product_level', translate: true}
                                                         {else}
-                                                            <span class="badge text-bg-secondary">{_'products.images.variant'} #{$image->variantId}</span>
+                                                            {include catalogMetaBadge, label: 'products.images.variant', translate: true} #{$image->variantId}
                                                         {/if}
                                                     </div>
                                                 </div>
@@ -215,7 +215,7 @@
                         </header>
                         <div class="product-editor-panel-body">
                             {if $productRelations === []}
-                                <div class="alert alert-light border mb-4">{_'products.relations.empty'}</div>
+                                {include catalogEmptyState, message: 'products.relations.empty', class: 'ui-catalog-empty-state border rounded-3 mb-4'}
                             {else}
                                 <div class="table-responsive mb-4">
                                     <table class="table table-hover align-middle">
@@ -234,15 +234,7 @@
                                                         <div class="small text-body-secondary">{$relation->productCode}</div>
                                                     </td>
                                                     <td>
-                                                        <span class="badge text-bg-secondary">
-                                                            {if $relation->type->value === 'accessory'}
-                                                                {_'products.relations.type.accessory'}
-                                                            {elseif $relation->type->value === 'alternative'}
-                                                                {_'products.relations.type.alternative'}
-                                                            {else}
-                                                                {_'products.relations.type.compatible'}
-                                                            {/if}
-                                                        </span>
+                                                        {include catalogMetaBadge, label: ($relation->type->value === 'accessory' ? 'products.relations.type.accessory' : ($relation->type->value === 'alternative' ? 'products.relations.type.alternative' : 'products.relations.type.compatible')), translate: true}
                                                     </td>
                                                     <td>{$index + 1}</td>
                                                 </tr>
