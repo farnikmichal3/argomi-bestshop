@@ -12,7 +12,7 @@ use RuntimeException;
 use Tester\Environment;
 
 /**
- * Společný kontext bezpečně připojeného MySQL integračního testu.
+ * Společný kontext MySQL integračního testu.
  */
 final readonly class IntegrationTestContext
 {
@@ -23,13 +23,16 @@ final readonly class IntegrationTestContext
 }
 
 /**
- * Připraví Nette kontejner a ověří, že test míří výhradně do vyhrazené DB.
+ * Integrační testy používají stejnou aplikační DB jako lokální web.
+ * Samostatná argomi_bestshop_test je vyhrazena pouze pro ověřování migrací.
  */
 final class IntegrationTestBootstrap
 {
-    private const DATABASE_NAME = 'argomi_bestshop_test';
+    private const DATABASE_NAME = 'argomi_bestshop';
 
     private const DATABASE_USERS = [
+        'argomi_app@localhost',
+        'argomi_app@127.0.0.1',
         'argomi_test_app@localhost',
         'argomi_test_app@127.0.0.1',
     ];
@@ -75,7 +78,7 @@ final class IntegrationTestBootstrap
             || !self::isAllowedDatabaseUser($identity['database_user'] ?? null)
         ) {
             throw new RuntimeException(
-                'MySQL integration tests may run only against argomi_bestshop_test using argomi_test_app.',
+                'MySQL integration tests may run only against argomi_bestshop using the local application account.',
             );
         }
 
@@ -100,8 +103,6 @@ final class IntegrationTestBootstrap
 
     private static function isDatabaseRequired(): bool
     {
-        // CI začne vyžadovat DB až po přidání MySQL service do workflow F3-15c.
-        // Obecné CI=true nestačí, protože ostatní workflow zatím MySQL nepřipravují.
         return getenv('TEST_DATABASE_REQUIRED') === '1';
     }
 }
