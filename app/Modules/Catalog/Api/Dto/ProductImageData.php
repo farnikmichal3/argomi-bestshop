@@ -17,5 +17,7 @@ final readonly class ProductImageData
         public ?int $sourceWidth,
         public ?int $sourceHeight,
         public ?int $sourceFileSizeBytes,
+        /** @var array<string, string> */
+        public array $altTranslations = [],
     ) {}
 }
