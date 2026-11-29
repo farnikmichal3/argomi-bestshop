@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.149 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.150 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,9 @@ Celkem **560 kroků**: hotovo 208, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.150 (29. 11. 2026)
+- F5-35: demo produkt 4 – lokalizovaná kniha – je implementován. Nová idempotentní migrace zakládá kategorii Knihy/Books, osu `binding` s jedinou enum hodnotou `paperback` a aktivní výchozí variantu `BOOK-ECOM-PB`. Integrační test ověřuje cs/en detail, lokalizaci osy a hodnoty i výběr varianty; kvůli novému kořenovému uzlu byly aktualizovány dva testy stromu kategorií. CI run `46252033537` prošel: dopředné migrace, testy, PHPStan, coding standard a Deptrac. README rozšířeno na 47 katalogových PHPT testů. Commity implementace `e825fea`, `276ad65`, `4426a25`, `8233512`; dokumentace `26145ee`. F5-35 zůstává ROZDĚLÁNO do lokálního ověření uživatelem.
 
 ### v3.149 (29. 11. 2026)
 - Zahájen F5-35 – demo produkt 4 je doplněn idempotentní demo migrací `2026-11-29-120000-demo-catalog-product-four.sql`: lokalizovaná kniha, kategorie Knihy/Books, jedna osa vazby s jedinou hodnotou a jedna aktivní výchozí varianta. Nový integrační test `DemoProductFourIntegration.phpt` ověřuje český i anglický detail, lokalizaci osy/hodnoty, výchozí variantu a její výběr přes `VariantSelector`. Změny: `e825fea`, `4f302fc`, `8e362e0`. F5-35 zůstává ROZDĚLÁNO do lokálního ověření migrace a testů.
