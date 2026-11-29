@@ -118,28 +118,17 @@
 
                 <div class="tab-pane fade" id="product-pane-variants" role="tabpanel" aria-labelledby="product-tab-variants" tabindex="0">
                     <section class="product-editor-panel">
-                        <header class="product-editor-panel-header">
+                        <header class="product-editor-panel-header product-editor-panel-header-action">
                             <div>
                                 <div class="text-body-secondary small text-uppercase fw-semibold mb-1">Catalog · Variants</div>
                                 <h3 class="h5 mb-1">{_'products.variants.title'}</h3>
                                 <p class="text-body-secondary small mb-0">{_'products.variants.manage_description'}</p>
                             </div>
+                            <a class="btn btn-primary flex-shrink-0" n:href=":Admin:Products:Variants:default, id => $product->id">
+                                <i class="bi bi-grid-3x3-gap me-1" aria-hidden="true"></i>
+                                {_'products.variants.manage_button'}
+                            </a>
                         </header>
-                        <div class="product-editor-panel-body">
-                            <div class="product-editor-feature">
-                                <div class="product-editor-feature-icon">
-                                    <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
-                                </div>
-                                <div class="flex-grow-1">
-                                    <h4 class="h6 mb-1">{_'products.variants.title'}</h4>
-                                    <p class="text-body-secondary mb-3">{_'products.variants.manage_description'}</p>
-                                    <a class="btn btn-primary" n:href=":Admin:Products:Variants:default, id => $product->id">
-                                        <i class="bi bi-arrow-up-right-square me-1" aria-hidden="true"></i>
-                                        {_'products.variants.manage_button'}
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
                     </section>
                 </div>
 
