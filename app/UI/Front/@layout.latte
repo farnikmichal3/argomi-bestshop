@@ -17,7 +17,7 @@
 	<header class="front-header">
 		<div class="container">
 			<div class="front-header__main">
-				<a class="front-brand" n:href="Home:default" aria-label="{_'front.brand.name'}">
+				<a class="front-brand" n:href="Home:default, lang => $presenter->getParameter('lang')" aria-label="{_'front.brand.name'}">
 					<span class="front-brand__mark" aria-hidden="true">
 						<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path d="M5 10h22l-2 12a2.5 2.5 0 0 1-2.5 2H9.5A2.5 2.5 0 0 1 7 22L5 10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -43,7 +43,7 @@
 		<div class="front-nav">
 			<div class="container">
 				<nav class="front-nav__inner" aria-label="{_'front.navigation.label'}">
-					<a class="front-nav__link is-active" n:href="Home:default">{_'front.navigation.home'}</a>
+					<a class="front-nav__link is-active" n:href="Home:default, lang => $presenter->getParameter('lang')">{_'front.navigation.home'}</a>
 				</nav>
 			</div>
 		</div>
@@ -51,7 +51,7 @@
 
 	<div class="front-mobile-menu" id="front-mobile-menu" hidden>
 		<nav aria-label="{_'front.navigation.label'}">
-			<a n:href="Home:default">{_'front.navigation.home'}</a>
+			<a n:href="Home:default, lang => $presenter->getParameter('lang')">{_'front.navigation.home'}</a>
 		</nav>
 	</div>
 
@@ -64,7 +64,7 @@
 
 	<footer class="front-footer">
 		<div class="container front-footer__inner">
-			<a class="front-brand front-brand--footer" n:href="Home:default">
+			<a class="front-brand front-brand--footer" n:href="Home:default, lang => $presenter->getParameter('lang')">
 				<span class="front-brand__mark" aria-hidden="true">
 					<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
 						<path d="M5 10h22l-2 12a2.5 2.5 0 0 1-2.5 2H9.5A2.5 2.5 0 0 1 7 22L5 10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
