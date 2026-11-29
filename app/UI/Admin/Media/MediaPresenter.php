@@ -162,9 +162,15 @@ final class MediaPresenter extends TranslatedPresenter
         $form->addSelect('variantId', 'media.assign.variant', $this->assignVariantOptions)
             ->setRequired()
             ->setHtmlAttribute('class', 'form-select');
-        $form->addText('altText', 'media.assign.alt_text')
-            ->setMaxLength(255)
-            ->setHtmlAttribute('class', 'form-control');
+        $activeLocales = $this->localeProvider->getActiveLocales();
+        $defaultLocaleCode = $this->localeProvider->getDefault()->getCode();
+        foreach ($activeLocales as $locale) {
+            $localeCode = $locale->getCode();
+            $form->addText('altText_' . $localeCode, 'media.assign.alt_text')
+                ->setMaxLength(255)
+                ->setHtmlAttribute('class', 'form-control')
+                ->setHtmlAttribute('aria-label', 'ALT text (' . strtoupper($localeCode) . ')');
+        }
         $form->addInteger('sortOrder', 'media.assign.sort_order')
             ->setDefaultValue(0)
             ->setHtmlAttribute('class', 'form-control');
@@ -177,7 +183,7 @@ final class MediaPresenter extends TranslatedPresenter
             'sortOrder' => 0,
             'isPrimary' => false,
         ]);
-        $form->onSuccess[] = function (Form $form, array $values) use ($translator): void {
+        $form->onSuccess[] = function (Form $form, array $values) use ($translator, $activeLocales, $defaultLocaleCode): void {
             if ($this->assignProductId === null || !$this->catalogPermission->canManage()) {
                 throw new ForbiddenRequestException();
             }
@@ -202,11 +208,17 @@ final class MediaPresenter extends TranslatedPresenter
                 return;
             }
 
-            $altText = $values['altText'] ?? null;
-            if (!is_string($altText)) {
-                $form->addError($translator->translate('media.assign.error.invalid'));
-                return;
+            $altTranslations = [];
+            foreach ($activeLocales as $locale) {
+                $localeCode = $locale->getCode();
+                $altTextValue = $values['altText_' . $localeCode] ?? '';
+                if (!is_string($altTextValue)) {
+                    $form->addError($translator->translate('media.assign.error.invalid'));
+                    return;
+                }
+                $altTranslations[$localeCode] = trim($altTextValue);
             }
+            $altText = $altTranslations[$defaultLocaleCode] ?? '';
 
             $this->productImageWriter->assign(
                 $this->assignProductId,
@@ -215,6 +227,7 @@ final class MediaPresenter extends TranslatedPresenter
                 trim($altText) === '' ? null : trim($altText),
                 $sortOrder,
                 (bool) ($values['isPrimary'] ?? false),
+                $altTranslations,
             );
 
             $this->flashMessage($translator->translate('media.assign.success'), 'success');
