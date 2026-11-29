@@ -376,7 +376,7 @@ CI nastavuje `TEST_DATABASE_REQUIRED=1`, takže integrační testy nesmějí bý
 
 ## 13. Historie
 
-| 29. 11. 2026 | v2.8: 62 SQL migrací (23 structures, 2 basic-data, 37 dummy-data). Migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává lokalizované ALT texty a zvyšuje schéma na 59 tabulek a 83 fyzických FK. Seed `2026-11-28-160000-seed-catalog-product-image-management.sql` dodává cs/en texty správy obrázků. |
+| 29. 11. 2026 | v2.8: 62 SQL migrací (23 structures, 2 basic-data, 37 dummy-data). Migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává lokalizované ALT texty a zvyšuje schéma na 59 tabulek a 83 fyzických FK. Idempotentní seed `2026-11-28-160000-seed-catalog-product-image-management.sql` dodává 20 systémových textů správy obrázků v cs/en. |
 | 27. 11. 2026 | v2.6: 59 SQL migrací (22 structures, 2 basic-data, 35 dummy-data); dopředná migrace `2026-11-27-102000-product-image-derivative-reuse.sql` odstraňuje globální unikátnost cesty z katalogové vazby derivátu. Fyzickou unikátnost nadále vlastní `media_asset_derivative.storage_key`. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 27. 11. 2026 | v2.5: 58 SQL migrací (21 structures, 2 basic-data, 35 dummy-data); nová dopředná migrace `2026-11-27-100000-product-archive-terminal.sql` přidává databázovou ochranu terminálního stavu archived. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 18. 11. 2026 | v2.2: doplněna samostatná tabulka `admin_message_translation`, cs/en seed administračních textů a jejich SHA-1 `default_hash` (F4-17/F4-24). |
