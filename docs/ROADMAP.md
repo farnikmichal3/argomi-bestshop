@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.131 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.132 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -64,7 +64,7 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
 | F10 | Shipping, Payments, Mailing | 24 | 0 | 0 | 0 | 0 | 0 | 24 | 0 |
-| F11 | Front UI | 23 | 0 | 0 | 0 | 0 | 0 | 23 | 0 |
+| F11 | Front UI | 23 | 0 | 1 | 0 | 0 | 0 | 22 | 0 |
 | F12 | Admin UI | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
 | F13 | Vyhledávání | 10 | 0 | 0 | 0 | 0 | 0 | 10 | 0 |
 | F14 | Bezpečnost a kvalita | 26 | 0 | 0 | 0 | 0 | 0 | 26 | 0 |
@@ -76,6 +76,8 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.132 (29. 11. 2026)
+- Zahájen F11-01. Do `UI/Front` přibyl společný responzivní layout inspirovaný Emporium, úvodní Latte stránka, vlastní SCSS vrstva nad existujícím Bootstrapem 5.3.8, přístupné mobilní menu a idempotentní cs/en seed systémových textů v `catalog_message_translation`. Vyhledávání je zatím pouze vizuálně připravené a deaktivované; nejsou přidány demo produkty, falešný košík, wishlist ani nefunkční odkazy. Jazyková routa zůstává beze změny. Commit `a002a382` (následná drobná oprava přístupných popisků `e57d8a13`). CI pro první commit prošlo; následný běh po opravě ještě čeká. Lokální migrace, `check.bat` a ruční kontrola vzhledu zatím nebyly uživatelem potvrzeny. F11-01 proto zůstává ROZDĚLÁNO.
 ### v3.131 (29. 11. 2026)
 - Audit opakovaného pádu ALT integračního testu odhalil skutečnou příčinu: test životního cyklu produktu vytvářel obrázky s ALT textem bez odpovídajícího lokalizovaného řádku; navíc kopírování produktu dosud nepřenášelo tabulku `product_image_alt_translation`. Opraveno kopírování překladů na nová ID obrázků a integrační test nyní ověřuje zachování ALT překladu při vytvoření kopie.
 - ALT integrační kontrola ignoruje pouze historické fixture produkty s prefixem `f5-25-source-`, které vznikly v předchozích bězích staré verze testu a zůstaly v lokální DB kvůli záměrně trvalému testu archivace. Nové běhy už vytvářejí konzistentní lokalizovaná data.
@@ -1007,7 +1009,7 @@ _Rozhraní pro dopravu a platby, e-maily s Latte šablonami v repozitáři._ Hot
 ### F11: Front UI
 
 _Veřejná část obchodu: `UI/Front`._ Hotovo 0 z 22 kroků.
-- `[PLÁN]` **F11-01** Základní `@layout.latte`, Bootstrap, responzivita
+- `[ROZDĚLÁNO]` **F11-01** Základní `@layout.latte`, Bootstrap, responzivita – první implementace společného Emporium-inspired shellu: responzivní hlavička, přístupná mobilní navigace, patička, úvodní stránka, SCSS vrstva a cs/en databázové texty. Zatím bez katalogu, košíku a účtu; čeká na CI, lokální kontroly, migraci a ruční ověření.
 - `[PLÁN]` **F11-02** CSP s nonce a bezpečnostní hlavičky pro front
 - `[PLÁN]` **F11-03** Přepínač jazyka a měny se zachováním stavu
 - `[PLÁN]` **F11-04** Domovská stránka- `[PLÁN]` **F11-05** Výpis kategorie s filtry (Naja)
