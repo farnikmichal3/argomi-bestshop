@@ -522,9 +522,31 @@ detail, jedinou výchozí variantu bez atributových hodnot, obě měnové ceny
 a dostupnost 25 kusů přes `ProductAvailabilityService`. ID produktu se
 vyhledává podle stabilního kódu, nikoli podle předpokládaného databázového ID.
 
+## Ověření demo produktu 5 – hrnek s vlastním potiskem (F5-36)
+
+Demo produkt `mug-custom-print` je fyzický jednoduchý produkt s českým a
+anglickým detailem a jedinou aktivní výchozí variantou
+`MUG-CUSTOM-PRINT` (hmotnost 350 g). Základní cena je 249,00 CZK / 9,90 EUR
+(včetně daně); počáteční skladová zásoba je 30 kusů.
+
+Produkt má tři zákaznické volby: povinný výběr umístění potisku
+(jednostranný nebo oboustranný), povinný vlastní text a nepovinné dárkové
+balení. Příplatky jsou uloženy v `option_value_price` v CZK i EUR:
+oboustranný potisk +50,00 CZK / +2,00 EUR a dárková krabička
++25,00 CZK / +1,00 EUR. Výchozí volby mají nulový příplatek.
+
+Idempotentní seed `2026-11-29-140000-demo-catalog-product-five.sql`
+zakládá produkt, lokalizace, jednoduchou variantu, ceny, cenovou historii,
+sklad a konfiguraci zákaznických voleb. Existující upravené ceny, sklad
+ani příplatky nepřepisuje. Integrační test
+`DemoProductFiveIntegration.phpt` ověřuje lokalizovaný detail, volby,
+validaci a normalizaci zákaznického vstupu přes `OptionResolver` a uložené
+příplatky v obou měnách. Samotný výpočet výsledné ceny ze základu a příplatků
+patří do Pricing (F6-08), nikoliv do Catalog.
+
 ## Přehled testovacího pokrytí
 
-V aktuálním stromu repozitáře je **47 PHPT souborů** v
+V aktuálním stromu repozitáře je **48 PHPT souborů** v
 `tests/Modules/Catalog/`. Pokrývají zejména:
 
 - doménové objekty, typy, EAN a deterministický hash kombinace variant;
@@ -533,7 +555,7 @@ V aktuálním stromu repozitáře je **47 PHPT souborů** v
 - transakční zápisy produktů, kategorií, atributů, konfigurace, variant,
   zákaznických voleb, obrázků a vztahů;
 - generování kombinací, výběr variant a řešení zákaznických voleb;
-- životní cyklus produktu, archivaci, kopírování, lokalizovaný detail demo produktu 4 a ochranu historických vazeb;
+- životní cyklus produktu, archivaci, kopírování, lokalizované detaily demo produktů 4 a 5, zákaznické volby a ochranu historických vazeb;
 - autorizaci administračních presenterů i aplikačních služeb;
 - registraci DI modulu a administrační datový zdroj DataGridu.
 
