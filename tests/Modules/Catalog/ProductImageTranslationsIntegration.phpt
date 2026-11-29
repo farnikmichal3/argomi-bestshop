@@ -54,6 +54,8 @@ foreach (['cs', 'en'] as $locale) {
     }
 }
 
+Assert::same(0, $database->table('product_image_alt_translation')->count());
+
 echo "OK\n";
 ?>
 --EXPECT--
