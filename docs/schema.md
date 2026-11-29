@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.0 · 27. 11. 2026  
+**Revize:** 2.1 · 29. 11. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,11 +8,11 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **58 tabulek** a **81 cizích klíčů** po započtení všech 20 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **59 tabulek** a **83 cizích klíčů** po započtení všech 20 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
-| Catalog | 23 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
+| Catalog | 24 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
 | Tax | 2 | Daňové třídy a sazby. |
 | Inventory | 2 | Skladové položky a pohyby. |
@@ -50,6 +50,7 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `currency` / `iso4217_currency` | Obchodní měna je navázána na verzovaný katalog ISO 4217; složený FK vynucuje současnou shodu kódu a počtu minor units. |
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
 | `media_asset` / `media_asset_derivative` | Mediální položka a její odvozené obrazové soubory. Originály zůstávají v úložišti mimo `www/`; veřejný endpoint poskytuje pouze deriváty explicitně publikovaných položek. |
+| `product_image_alt_translation` | Lokalizovaný ALT text katalogové vazby obrázku; složený primární klíč `(product_image_id, locale)`, kaskáda při odstranění vazby obrázku a ochrana jazyka přes `language(code)`. |
 | `product_image_derivative` | Odvozená varianta původní katalogové vazby obrázku; historická migrace zachovává stávající obrazové vazby. |
 | `outbox_message` | Technická integrační zpráva s vlastním životním cyklem. Volitelný `shop_order_id` odkazuje na objednávku; události `order.*` jej musí uvádět a JSON `payload.orderId` musí přesně odpovídat FK; databáze odmítá vazbu na demo objednávku. Stejná ochrana platí pro skladové pohyby s `reference_type = 'shop_order'`. Payload nesmí obsahovat tajné údaje. |
 
@@ -165,6 +166,7 @@ flowchart LR
     product_relation["product_relation"]
     product_image["product_image"]
     product_image_derivative["product_image_derivative"]
+    product_image_alt_translation["product_image_alt_translation"]
     catalog_message_translation["catalog_message_translation"]
   end
   subgraph Pricing["Pricing"]
@@ -290,6 +292,8 @@ flowchart LR
   product_image -->|product_id → id| product
   product_image -->|media_asset_id → id| media_asset
   product_image_derivative -->|product_image_id → id| product_image
+  product_image_alt_translation -->|product_image_id → id| product_image
+  product_image_alt_translation -->|locale → code| language
   media_asset_derivative -->|media_asset_id → id| media_asset
   product_image -->|product_variant_id, product_id → id, product_id| product_variant
   variant_price -->|product_variant_id → id| product_variant
