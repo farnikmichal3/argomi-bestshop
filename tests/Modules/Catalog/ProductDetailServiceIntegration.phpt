@@ -40,8 +40,9 @@ Assert::same('Černá', $variantValues['color']->label);
 Assert::same('Velikost', $variantValues['size']->name);
 Assert::same('S', $variantValues['size']->label);
 
-// Demo produkt zatím nemá přiřazené obrázky ani produktové atributy.
-Assert::same([], $czech->images);
+// Produkt 1 má jeden záměrně přiřazený obrázek.
+Assert::count(1, $czech->images);
+Assert::same(1, $czech->images[0]->mediaAssetId);
 Assert::same([], $czech->attributes);
 Assert::same([], $czech->relations);
 
