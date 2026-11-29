@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.1 · 29. 11. 2026  
+**Revize:** 2.2 · 29. 11. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,11 +8,11 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **59 tabulek** a **83 cizích klíčů** po započtení všech 23 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **60 tabulek** a **84 cizích klíčů** po započtení všech 25 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
-| Catalog | 24 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
+| Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
 | Tax | 2 | Daňové třídy a sazby. |
 | Inventory | 2 | Skladové položky a pohyby. |
@@ -51,6 +51,7 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
 | `media_asset` / `media_asset_derivative` | Mediální položka a její odvozené obrazové soubory. Originály zůstávají v úložišti mimo `www/`; veřejný endpoint poskytuje pouze deriváty explicitně publikovaných položek. |
 | `product_image_alt_translation` | Lokalizovaný ALT text katalogové vazby obrázku; složený primární klíč `(product_image_id, locale)`, kaskáda při odstranění vazby obrázku a ochrana jazyka přes `language(code)`. |
+| `product_template` | Označení konceptu produktu jako opakovaně použitelné šablony. `product_id` je unikátní FK na `product(id)`; šablona musí zůstat ve stavu `draft`. |
 | `product_image_derivative` | Odvozená varianta původní katalogové vazby obrázku; historická migrace zachovává stávající obrazové vazby. |
 | `outbox_message` | Technická integrační zpráva s vlastním životním cyklem. Volitelný `shop_order_id` odkazuje na objednávku; události `order.*` jej musí uvádět a JSON `payload.orderId` musí přesně odpovídat FK; databáze odmítá vazbu na demo objednávku. Stejná ochrana platí pro skladové pohyby s `reference_type = 'shop_order'`. Payload nesmí obsahovat tajné údaje. |
 
@@ -147,6 +148,7 @@ flowchart LR
     unit["unit"]
     unit_translation["unit_translation"]
     product["product"]
+    product_template["product_template"]
     product_translation["product_translation"]
     category["category"]
     category_translation["category_translation"]
@@ -264,6 +266,7 @@ flowchart LR
   customer -->|locale → code| language
   tax_rate -->|tax_class_id → id| tax_class
   product -->|tax_class_id → id| tax_class
+  product_template -->|product_id → id| product
   product_translation -->|product_id → id| product
   category -->|parent_id → id| category
   category_translation -->|category_id → id| category
@@ -362,6 +365,8 @@ flowchart LR
 - `migrations/structures/2026-11-25-090000-media-library.sql` – knihovna Media, deriváty a migrace existujících obrázků bez změny jejich ID.
 - `migrations/structures/2026-11-25-110000-product-image-management.sql` – hlavní obrázek a unikátní slot produktové/variantní skupiny.
 - `migrations/structures/2026-11-25-160000-media-publication.sql` – explicitní publikování; existující média zůstávají neveřejná.
+
+- `migrations/structures/2026-11-29-150000-product-templates.sql` – tabulka `product_template` pro samostatné označení konceptu produktu jako šablony.
 
 ## 9. Demo data
 

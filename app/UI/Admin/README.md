@@ -17,7 +17,7 @@ Administrace používá společný Latte layout \`@layout.latte\` postavený na 
 
 - \`canViewCatalog\` z \`CatalogPermission::canView()\`;
 - \`canViewTranslations\` z \`TranslationPermission::canView()\`;
-- \`adminLocaleCode\` z výchozího aktivního locale;
+- `adminLocaleCode` z administrační session přes `AdminAccessTrait::getAdminLocale()`;
 - \`adminTranslator\`, překladač domény \`Admin\` nezávislý na překladové doméně aktuální stránky.
 
 Navigační popisky Produkty a Kategorie se proto vždy překládají přes doménu Admin, nikoliv přes doménu Catalog právě otevřeného presenteru. Skrytí odkazu je pouze prezentační pomůcka; cílové presentery nadále samostatně kontrolují oprávnění.
@@ -137,3 +137,10 @@ Cenové příplatky zůstávají mimo tuto kartu a patří do Pricing (F6-08).
 
 Ověření mazání proti skutečným položkám košíku bude provedeno po
 implementaci Cart (F7), protože košík zatím není dostupný.
+
+
+## Závěrečný audit UI (F5-41)
+
+Jazyk administračního rozhraní je uložený v session a je nezávislý na jazyku zákaznického Frontu i na jazyku obsahu produktu. Produktový editor používá dynamické záložky podle aktivních jazyků v databázi. Přepnutí záložky zachová rozepsané hodnoty; HugeRTE se inicializuje až při otevření panelu, před odesláním se jeho obsah synchronizuje a validační chyba aktivuje správnou jazykovou záložku.
+
+Vytváření a editace produktu sdílejí prezentační partial a společný header. Akce správy variant je umístěna v hlavičce karty Varianty; duplicitní tlačítko v horní liště bylo odstraněno. Admin karty a DataGrid používají sjednocené styly. Front má vlastní layout a přístupné mobilní menu; jeho katalog, vyhledávání, účet, košík a checkout nejsou součástí hotového rozsahu.

@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.30 · 29. 11. 2026  
+**Revize:** 4.31 · 29. 11. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 29. 11. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -523,6 +523,12 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 27. 11. 2026 je skute�
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
 
 Otevřené technické úkoly se záměrně neduplikují v tomto dokumentu. Autoritativní seznam je ROADMAP.md; architektonická rozhodnutí jsou v ZAMER.md a ADR. Při dokončení kroku se aktualizuje roadmapa i dotčená technická dokumentace.
+
+## 10.1 Jazyk administračního rozhraní a editor produktu
+
+Administrační locale je nezávislé na zákaznickém Frontu a ukládá se do administrační session. `AdminAccessTrait::getAdminLocale()` poskytuje aktuální volbu a `TranslatedPresenter` ji používá pro presentery pod `Admin:`; jazyk Frontu nadále vychází z URL. Přepínač nabízí pouze aktivní jazyky načtené z databáze.
+
+Editor produktu používá samostatné dynamické jazykové záložky pro obsah produktu. Změna záložky nikdy nemění jazyk administračního UI. Hodnoty zůstávají v DOM a HugeRTE se inicializuje až při otevření příslušného panelu; před odesláním formuláře se obsah synchronizuje do textarea a validační chyba otevře jazykovou záložku s chybným polem.
 
 ## 11. Historie
 

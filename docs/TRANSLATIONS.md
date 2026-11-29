@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – překladový subsystém
 
 **Stav:** závazný architektonický standard; implementace postupně  
-**Revize:** 1.30 · 29. 11. 2026
+**Revize:** 1.31 · 29. 11. 2026
 
 ## 1. Základní pravidlo
 
@@ -180,6 +180,10 @@ Příkaz `translations:check` je pouze čtecí diagnostika; nikdy nezapisuje do 
 Modul používá standardní členění projektu: `Api/Dto`, `Api/Event`, `Application/Dto`, `Domain`, `Infrastructure/DI` a `Infrastructure/Persistence`. DI extension je `App\Modules\Translation\Infrastructure\DI\TranslationExtension` a Bootstrap ji automaticky registruje podle `ModuleRegistry` a konvence názvů.
 
 Veřejné API modulu tvoří `Api/TranslationDomain`, `Api/TranslatorFactory`, `Api/MessageTranslationReader`, `Api/MessageTranslationWriter`, `Api/LocaleManager`, `Api/TranslationPermission`, `Api/TranslationDiagnostics`, `Api/TranslationMessageStatus`, `Api/LocaleNumberFormatter`, `Api/NumberFormattingException`, `Api/UnitFormatter` a `Api/UnitFormattingException`. Prezentační vrstvy pro systémové texty používají pouze `TranslationDomain` a `TranslatorFactory`; ostatní moduly mohou formátovat čísla a peníze přes `LocaleNumberFormatter`. Interní `MessageDomain` ani `DatabaseTranslatorFactory` nejsou součástí veřejného kontraktu. Interní továrna mapuje veřejnou doménu na interní enum a vrací standardní `Nette\Localization\Translator`. Modul záměrně nemá `Resources/translations` ani jiné runtime souborové katalogy. Aplikační kontrakt `MessageStore` načítá jednu vlastnickou doménu a locale do neměnného `MessageCatalog`; doménu reprezentuje `MessageDomain` a databázový adaptér `DatabaseMessageStore` vybírá tabulku pevným mapováním enumu. Každé volání provede jediný SELECT filtrovaný podle locale. Databázové `ActiveRow` se mapuje uvnitř persistence vrstvy a nikdy neopouští infrastrukturu. `DatabaseTranslator` implementuje `Nette\Localization\Translator` nad katalogem požadovaného locale a případným katalogem výchozího locale. `DatabaseTranslatorFactory` vytváří překladač pro explicitně předanou doménu a locale; výchozí locale získává z `LocaleProvider`. Překladač využívá cacheovaný `MessageStore`; chybějící klíč nejprve hledá ve výchozím katalogu stejné domény a až poté vrací stabilní klíč. ICU formátování používá locale katalogu, ze kterého byl text skutečně nalezen. Jazyk se neodvozuje ze skrytého globálního kontextu. Veškeré runtime překladové hodnoty se načítají výhradně z databáze. `DatabaseMessageTranslationReader` čte seznamy domén, `DatabaseMessageTranslationWriter` mění výhradně vlastní záznamy a invaliduje cache, `DatabaseLocaleManager` spravuje jazyky. `MissingTranslationDiagnostics` zajišťuje logování a Tracy panel. `NetteTranslationPermissionService` vynucuje přihlášené role `translation_viewer` a `translation_manager`.
+
+## 11.1 Jazyk administrace a jazyk editovaného obsahu
+
+Jazyk administračního rozhraní je samostatná session volba. Pro presentery pod `Admin:` jej poskytuje `AdminAccessTrait::getAdminLocale()`; nemění jazyk zákaznického Frontu ani jazyk obsahu produktu. Produktové jazykové záložky se řídí aktivními jazyky z databáze a ovlivňují pouze hodnoty produktových polí. Přepnutí záložky obsahu nesmí měnit překladač administračního UI ani zahodit rozepsané hodnoty.
 
 ## 12. Použití systémových překladů v Latte
 

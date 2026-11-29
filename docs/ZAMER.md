@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.49 · 27. 11. 2026
+**Revize:** 1.50 · 29. 11. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -663,3 +663,10 @@ Veřejná API modulů mohou vracet více DTO stejného typu. Pro tyto případy 
 - Nové metody lze doplnit pouze tehdy, pokud zachovají typovou přesnost, strukturální neměnnost a obecnou použitelnost. Změna kontraktu musí být zaznamenána v tomto dokumentu a ve `STRUKTURA.md`.
 - Kolekce není služba a neregistruje se v Nette DI. Vytváří se přímo tam, kde vzniká seznam DTO.
 - Testy musí pokrýt prázdnou i neprázdnou kolekci, pořadí, všechny veřejné operace, generátor jako vstup, runtime odmítnutí chybného typu, hranice indexů a nezávislost struktury na původním vstupu i vráceném poli.
+
+
+## 36. Jazyk administračního rozhraní a jazyk obsahu
+
+Jazyk administrace a jazyk obsahu, který obchodník právě vyplňuje, jsou dvě nezávislé volby. Jazyk administračního UI se ukládá do samostatné administrační session a ovlivňuje systémové texty všech chráněných presenterů pod `Admin:`; neřídí se jazykem Frontu ani jazykem právě editovaného produktu. Nabídka přepínače vychází z aktivních jazyků v databázi.
+
+Produktový editor zobrazuje jazykové záložky dynamicky podle aktivních jazyků. Přepnutí záložky nesmí měnit jazyk administrace ani zahodit rozepsané hodnoty. Lazy inicializace HugeRTE, synchronizace obsahu před odesláním a otevření záložky s validační chybou jsou součástí tohoto kontraktu.

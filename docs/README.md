@@ -6,7 +6,8 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 
 | Dokument | Účel |
 |---|---|
-| [Audit 27. 11. 2026](AUDIT-2026-11-27.md) | Ověřený stav migrací, schématu, roadmapy, modulů, technologií a otevřených nesouladů |
+| [Aktuální audit 29. 11. 2026](AUDIT-2026-11-29.md) | Aktuální ověřený stav kódu, migrací, testů, dokumentace a otevřených bodů
+| [Historický audit 27. 11. 2026](AUDIT-2026-11-27.md) | Historický snímek auditu; nepoužívat jako aktuální stav |
 | [ZÁMĚR](ZAMER.md) | Produktová vize, zásady, technologie a schválená rozhodnutí |
 | [STRUKTURA](STRUKTURA.md) | Skutečné členění aplikace, odpovědnosti modulů a pravidla závislostí |
 | [DATABASE](DATABASE.md) | Aktuální databázové schéma, migrace, konvence a seed data |
@@ -37,6 +38,7 @@ Existence adresáře nebo SQL tabulky sama o sobě neznamená, že je hotová fu
 - Konfigurace migrací: `config/common.neon`.
 - Stav vývoje: [ROADMAP](ROADMAP.md).
 - Přesný migrační inventář a počty SQL souborů: [DATABASE](DATABASE.md).
+- Přesný aktuální počet PHPT souborů a jejich rozdělení: aktuální audit a strom `tests/`.
 - Rozhodnutí: [ZÁMĚR](ZAMER.md) a záznamy v [ADR](adr/).
 
 Při rozporu mezi starou verzí dokumentu a tímto souborem platí aktuální kanonické dokumenty a novější výslovné rozhodnutí autora. Historické verze jsou v [archive](archive/).

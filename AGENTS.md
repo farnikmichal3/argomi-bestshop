@@ -14,13 +14,13 @@ Před změnou vždy prohlédni aktuální kód, konfiguraci, migrace a návazné
 
 ## Projekt v kostce
 
-- PHP 8.3+, Nette 3.2, Latte 3.
+- PHP 8.3+ (Composer platform 8.3.0), Nette 3.3.x dle lockfile, Latte 3.
 - MySQL 8.x, InnoDB, utf8mb4.
 - Nette Database Explorer jako jediná databázová vrstva běžného aplikačního kódu.
-- Nextras Migrations a Nextras DBAL pouze pro čisté SQL migrace a související testovací nástroje. Nextras ORM není povoleno v aplikační vrstvě; zbylý model a přímá závislost se odstraní v F1-37.
-- Sass + esbuild, Bootstrap 5.3.8 + Bootswatch Cosmo, Naja 3.
+- Nextras Migrations a Nextras DBAL pouze pro čisté SQL migrace a související testovací nástroje. Nextras ORM není součástí aplikační vrstvy ani aktuálních závislostí.
+- Sass + esbuild, Bootstrap 5.3.8, Naja 3.3.x; Admin používá AdminLTE 4. Bootswatch Cosmo není v aktuálním buildu.
 - PHPStan level max, Nette Tester.
-- Vite se nepoužívá; zbylé balíčky Vite jsou naplánované k odstranění ve F1-36.
+- Vite se nepoužívá; assety sestavují Sass a esbuild přes `npm run build`.
 - Repozitář je veřejný, ale projekt není open source; všechna práva vyhrazena.
 - Během současné vývojové fáze se pracuje přímo ve větvi `main` a udržuje se lokální záloha.
 
@@ -39,7 +39,7 @@ Hlavní strom je `app/Core`, `app/Modules`, `app/Presentation`, `app/Shared` a `
 - Nezaváděj závislosti mezi moduly přes jejich interní třídy.
 - Nepoužívej `noescape` v Latte.
 - Nikdy neskládej SQL z nedůvěryhodných řetězců; používej parametrizované dotazy a API Exploreru.
-- Peníze reprezentuj celočíselnými minor units a měnou, ne floatem. Množství ukládej desetinným typem.
+- Peníze reprezentuj celočíselnými minor units a měnou, ne floatem. Množství reprezentuj přes `Quantity` jako celočíselné tisíciny; nepoužívej float.
 - Systémové překlady dodávané aplikací jsou chráněné. Administrátor smí spravovat vlastní překlady, nikoliv přepisovat systémové zdroje.
 - Neměň historické SQL migrace; změny databáze přidávej novou dopřednou migrací.
 - Demo data zůstávají v produkci. Nikdy však nesmějí spustit skutečnou platbu, expedici ani zákaznický e-mail.
@@ -56,6 +56,8 @@ Hlavní strom je `app/Core`, `app/Modules`, `app/Presentation`, `app/Shared` a `
 - Produkční migrace vyžaduje ověřenou zálohu.
 
 ## Ověření změn
+
+Plný lokální kontrolní běh spouštěj přes `check.bat` (Nette Tester, PHPStan, coding standard a Deptrac). Assety sestavuj přes `npm run build`.
 
 Před označením úkolu jako HOTOVO:
 1. spusť relevantní testy,
