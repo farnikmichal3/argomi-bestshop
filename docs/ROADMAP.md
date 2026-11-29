@@ -79,7 +79,7 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 ### v3.131 (29. 11. 2026)
 - Audit opakovaného pádu ALT integračního testu odhalil skutečnou příčinu: test životního cyklu produktu vytvářel obrázky s ALT textem bez odpovídajícího lokalizovaného řádku; navíc kopírování produktu dosud nepřenášelo tabulku `product_image_alt_translation`. Opraveno kopírování překladů na nová ID obrázků a integrační test nyní ověřuje zachování ALT překladu při vytvoření kopie.
 - ALT integrační kontrola ignoruje pouze historické fixture produkty s prefixem `f5-25-source-`, které vznikly v předchozích bězích staré verze testu a zůstaly v lokální DB kvůli záměrně trvalému testu archivace. Nové běhy už vytvářejí konzistentní lokalizovaná data.
-- Opraveny také počty migračních souborů v `DATABASE.md`: 23 structures, 2 basic-data a 37 dummy-data (celkem 62). Vzor lokální testovací konfigurace používá existující účet `argomi_test_app`.
+- Opraveny také počty migračních souborů v `DATABASE.md`: 23 structures, 2 basic-data a 37 dummy-data (celkem 62). Vzor lokální testovací konfigurace používá stejný aplikační účet `argomi_app` jako web.
 - CI po těchto změnách se znovu ověřuje; F5-25 ani F5-32 se tímto záznamem automaticky neoznačují jako nově ověřené.
 
 ### v3.130 (29. 11. 2026)
