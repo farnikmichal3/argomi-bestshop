@@ -32,6 +32,9 @@ final readonly class ProductLifecycleService implements ProductLifecycleWriter
             if ($status === ProductStatus::Archived) {
                 throw new InvalidArgumentException('Produkt je již archivovaný.');
             }
+            if ($this->repository->isTemplate($productId)) {
+                throw new InvalidArgumentException('Nejprve odeberte označení produktové šablony.');
+            }
 
             $this->repository->archiveProduct($productId);
         });
@@ -43,11 +46,56 @@ final readonly class ProductLifecycleService implements ProductLifecycleWriter
         $this->assertProductId($productId);
 
         return $this->transaction->run(function () use ($productId): int {
-            if ($this->repository->findStatus($productId) !== ProductStatus::Archived) {
-                throw new InvalidArgumentException('Kopii lze vytvořit pouze z archivovaného produktu.');
+            if ($this->repository->findStatus($productId) !== ProductStatus::Archived
+                || $this->repository->isTemplate($productId)) {
+                throw new InvalidArgumentException('Kopii lze vytvořit pouze z archivovaného produktu, který není šablonou.');
             }
 
             return $this->repository->cloneArchivedProduct($productId);
+        });
+    }
+
+    public function markAsTemplate(int $productId): void
+    {
+        $this->assertCanManage();
+        $this->assertProductId($productId);
+
+        $this->transaction->run(function () use ($productId): void {
+            if ($this->repository->findStatus($productId) !== ProductStatus::Draft) {
+                throw new InvalidArgumentException('Šablonou může být pouze koncept produktu.');
+            }
+            if ($this->repository->isTemplate($productId)) {
+                throw new InvalidArgumentException('Produkt je již označen jako šablona.');
+            }
+            $this->repository->markAsTemplate($productId);
+        });
+    }
+
+    public function removeTemplate(int $productId): void
+    {
+        $this->assertCanManage();
+        $this->assertProductId($productId);
+
+        $this->transaction->run(function () use ($productId): void {
+            if (!$this->repository->isTemplate($productId)) {
+                throw new InvalidArgumentException('Produkt není označen jako šablona.');
+            }
+            $this->repository->removeTemplate($productId);
+        });
+    }
+
+    public function createCopyFromTemplate(int $productId): int
+    {
+        $this->assertCanManage();
+        $this->assertProductId($productId);
+
+        return $this->transaction->run(function () use ($productId): int {
+            if ($this->repository->findStatus($productId) !== ProductStatus::Draft
+                || !$this->repository->isTemplate($productId)) {
+                throw new InvalidArgumentException('Vybraný produkt není platná šablona.');
+            }
+
+            return $this->repository->cloneTemplateProduct($productId);
         });
     }
 
