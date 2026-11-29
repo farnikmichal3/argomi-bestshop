@@ -44,11 +44,11 @@ final class VariantPresenter extends TranslatedPresenter
             throw new ForbiddenRequestException();
         }
 
-        $this->variant = $this->variantReader->findForEdit($id, $this->localeProvider->getDefault());
+        $this->variant = $this->variantReader->findForEdit($id, $this->getAdminLocale());
         if ($this->variant === null) {
             $translator = $this->translatorFactory->createTranslator(
                 TranslationDomain::Catalog,
-                $this->localeProvider->getDefault(),
+                $this->getAdminLocale(),
             );
             $this->flashMessage($translator->translate('products.variant_editor.not_found'), 'warning');
             $this->redirect(':Admin:Products:default');
@@ -65,7 +65,7 @@ final class VariantPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $form = new Form();

@@ -70,7 +70,7 @@ final class MediaPresenter extends TranslatedPresenter
         $this->assignVariantOptions = [];
 
         if ($productId !== null && $this->catalogPermission->canManage()) {
-            $matrix = $this->productVariantMatrixReader->findForProduct($productId, $this->localeProvider->getDefault());
+            $matrix = $this->productVariantMatrixReader->findForProduct($productId, $this->getAdminLocale());
             if ($matrix === null) {
                 throw new BadRequestException('Produkt pro přiřazení obrázků nebyl nalezen.');
             }
@@ -147,7 +147,7 @@ final class MediaPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Admin,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $assetOptions = [];
         foreach ($this->libraryAssets as $asset) {
@@ -245,7 +245,7 @@ final class MediaPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Admin,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $assetOptions = [];
         foreach ($this->libraryAssets as $asset) {
@@ -296,7 +296,7 @@ final class MediaPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Admin,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $form = new Form();

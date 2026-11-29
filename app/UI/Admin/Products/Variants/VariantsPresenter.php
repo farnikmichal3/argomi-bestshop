@@ -49,11 +49,11 @@ final class VariantsPresenter extends TranslatedPresenter
         }
 
         try {
-            $this->matrix = $this->matrixReader->findForProduct($id, $this->localeProvider->getDefault());
+            $this->matrix = $this->matrixReader->findForProduct($id, $this->getAdminLocale());
         } catch (VariantMatrixTooLargeException) {
             $translator = $this->translatorFactory->createTranslator(
                 TranslationDomain::Catalog,
-                $this->localeProvider->getDefault(),
+                $this->getAdminLocale(),
             );
             $this->flashMessage($translator->translate('products.variants.limit'), 'warning');
             if ($this->catalogPermission->canManage()) {
@@ -65,7 +65,7 @@ final class VariantsPresenter extends TranslatedPresenter
         if ($this->matrix === null) {
             $translator = $this->translatorFactory->createTranslator(
                 TranslationDomain::Catalog,
-                $this->localeProvider->getDefault(),
+                $this->getAdminLocale(),
             );
             $this->flashMessage($translator->translate('products.variants.product_not_found'), 'warning');
             $this->redirect(':Admin:Products:default');
@@ -73,7 +73,7 @@ final class VariantsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $rows = [];
@@ -119,7 +119,7 @@ final class VariantsPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $options = [];

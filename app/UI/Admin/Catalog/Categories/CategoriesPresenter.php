@@ -56,7 +56,7 @@ final class CategoriesPresenter extends TranslatedPresenter
         }
 
         $groups = [];
-        $tree = $this->categoryTree->findTree($this->localeProvider->getDefault());
+        $tree = $this->categoryTree->findTree($this->getAdminLocale());
         $this->appendSiblingGroups($tree, null, 0, $groups);
 
         $this->template->categoryGroups = $groups;
@@ -78,12 +78,12 @@ final class CategoriesPresenter extends TranslatedPresenter
         $parentId = $post['parentId'] ?? null;
         $orderedCategoryIds = $post['orderedCategoryIds'] ?? null;
         if (!is_string($parentId) || !is_string($orderedCategoryIds)) {
-            $translator = $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->localeProvider->getDefault());
+            $translator = $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->getAdminLocale());
             $this->flashMessage($translator->translate('categories.order.error'), 'danger');
             $this->redirect('default');
         }
 
-        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->localeProvider->getDefault());
+        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->getAdminLocale());
         $parsedParentId = null;
         if ($parentId !== '') {
             $validatedParentId = filter_var($parentId, FILTER_VALIDATE_INT);
@@ -119,7 +119,7 @@ final class CategoriesPresenter extends TranslatedPresenter
         if ($this->editData === null) {
             $this->redirect('default');
         }
-        $tree = $this->categoryTree->findTree($this->localeProvider->getDefault());
+        $tree = $this->categoryTree->findTree($this->getAdminLocale());
         $excludedIds = $this->collectExcludedIds($tree, $id);
         $excludedIds[] = $id;
         $this->editParentOptions = $this->createParentOptions($tree, $excludedIds);
@@ -136,7 +136,7 @@ final class CategoriesPresenter extends TranslatedPresenter
 
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
         $form = new Form();
         $form->setTranslator($translator);
@@ -179,7 +179,7 @@ final class CategoriesPresenter extends TranslatedPresenter
         if ($this->editData === null) {
             throw new ForbiddenRequestException();
         }
-        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->localeProvider->getDefault());
+        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Catalog, $this->getAdminLocale());
         $form = new Form();
         $form->setTranslator($translator);
         $form->addSelect('parentId', 'categories.form.parent', $this->editParentOptions)->setHtmlAttribute('class', 'form-select')->setPrompt('categories.form.parent.none');
@@ -249,7 +249,7 @@ final class CategoriesPresenter extends TranslatedPresenter
     {
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $form = new Form();
@@ -431,7 +431,7 @@ final class CategoriesPresenter extends TranslatedPresenter
     private function getParentOptions(): array
     {
         return $this->createParentOptions(
-            $this->categoryTree->findTree($this->localeProvider->getDefault()),
+            $this->categoryTree->findTree($this->getAdminLocale()),
         );
     }
 }

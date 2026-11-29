@@ -12,6 +12,8 @@ use App\Modules\Catalog\Api\ProductVariantMatrixReader;
 use App\Modules\Catalog\Api\ProductVariantEditorReader;
 use App\Modules\Catalog\Api\ProductVariantWriter;
 use App\Modules\Translation\Api\TranslatorFactory;
+use App\Modules\Translation\Api\TranslationPermission;
+use App\Modules\Media\Api\MediaPermission;
 use App\Shared\Domain\Locale\LocaleProvider;
 use App\UI\Admin\Products\Variants\VariantsPresenter;
 use App\UI\Admin\Products\Variant\VariantPresenter;
@@ -100,6 +102,10 @@ $httpRequest = $integration->container->getByType(IRequest::class);
 $httpResponse = $integration->container->getByType(IResponse::class);
 /** @var TemplateFactory $templateFactory */
 $templateFactory = $integration->container->getByType(TemplateFactory::class);
+/** @var TranslationPermission $translationPermission */
+$translationPermission = $integration->container->getByType(TranslationPermission::class);
+/** @var MediaPermission $mediaPermission */
+$mediaPermission = $integration->container->getByType(MediaPermission::class);
 
 $viewerPresenter = new VariantsPresenter(
     $matrixReader,
@@ -109,6 +115,7 @@ $viewerPresenter = new VariantsPresenter(
     $translatorFactory,
 );
 $viewerPresenter->injectPrimary($httpRequest, $httpResponse, templateFactory: $templateFactory);
+$viewerPresenter->injectAdminAccess($translatorFactory, $localeProvider, $viewerPermission, $translationPermission, $mediaPermission);
 $viewerPresenter->actionDefault(1);
 
 Assert::false($viewerPresenter->template->canManage);
@@ -126,6 +133,7 @@ $managerPresenter = new VariantsPresenter(
     $translatorFactory,
 );
 $managerPresenter->injectPrimary($httpRequest, $httpResponse, templateFactory: $templateFactory);
+$managerPresenter->injectAdminAccess($translatorFactory, $localeProvider, $managerPermission, $translationPermission, $mediaPermission);
 $managerPresenter->actionDefault(1);
 
 Assert::true($managerPresenter->template->canManage);

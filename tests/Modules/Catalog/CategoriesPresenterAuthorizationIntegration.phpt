@@ -8,6 +8,8 @@ use App\Modules\Catalog\Api\CategoryWriter;
 use App\Modules\Catalog\Api\CategoryEditorReader;
 use App\Modules\Catalog\Api\CategoryOrderWriter;
 use App\Modules\Translation\Api\TranslatorFactory;
+use App\Modules\Translation\Api\TranslationPermission;
+use App\Modules\Media\Api\MediaPermission;
 use App\Modules\Catalog\Application\CategoryManagementService;
 use App\Modules\Catalog\Application\CategoryRepository;
 use App\Modules\Catalog\Infrastructure\Api\CategoryTreeQueryService;
@@ -70,8 +72,13 @@ $httpRequest = $integration->container->getByType(IRequest::class);
 $httpResponse = $integration->container->getByType(IResponse::class);
 /** @var TemplateFactory $templateFactory */
 $templateFactory = $integration->container->getByType(TemplateFactory::class);
+/** @var TranslationPermission $translationPermission */
+$translationPermission = $integration->container->getByType(TranslationPermission::class);
+/** @var MediaPermission $mediaPermission */
+$mediaPermission = $integration->container->getByType(MediaPermission::class);
 
 $viewerPresenter->injectPrimary($httpRequest, $httpResponse, templateFactory: $templateFactory);
+$viewerPresenter->injectAdminAccess($translatorFactory, $localeProvider, $viewerPermission, $translationPermission, $mediaPermission);
 $viewerPresenter->renderDefault();
 
 $groups = $viewerPresenter->template->categoryGroups;
