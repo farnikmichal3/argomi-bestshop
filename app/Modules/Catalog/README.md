@@ -503,18 +503,24 @@ záměrně zahrnuje i vazby neaktivních variant.
 ## Ověření demo produktu 4 – kniha (F5-35)
 
 Demo produkt `book-online-retail` je fyzická kniha s českým a anglickým
-překladem a kategorií Knihy/Books. Má jednu variantní osu `binding` s jedinou
-hodnotou `paperback` a jednu aktivní výchozí variantu `BOOK-ECOM-PB`
-(o hmotnosti 420 g). Jediná osa je záměrná: `VariantSelector` odmítá produkty
-bez definovaných os, takže i jednoduchý produkt má zde platnou úplnou
-kombinaci pro ověření výběru.
+překladem a kategorií Knihy/Books. Jde o jednoduchý produkt bez variantních
+os a atributových hodnot, s jedinou aktivní výchozí variantou
+`BOOK-ECOM-PB` (hmotnost 420 g). Pevná cena je 299,00 CZK a 11,99 EUR
+(včetně daně); počáteční skladová zásoba je 25 kusů bez rezervace a bez
+povolení záporného skladu.
 
-Idempotentní demo data dodává
-`migrations/dummy-data/2026-11-29-120000-demo-catalog-product-four.sql`.
-Integrační test `DemoProductFourIntegration.phpt` načítá detail v cs/en,
-ověřuje lokalizované názvy a hodnotu osy, jedinou aktivní výchozí variantu
-a její výběr přes `VariantSelector`. ID produktu se v testu vyhledává podle
-stabilního kódu; není natvrdo svázáno s pořadovým číslem demo produktu.
+Původní idempotentní seed
+`2026-11-29-120000-demo-catalog-product-four.sql` založí lokalizovaný
+produkt a variantu. Dopředná opravná migrace
+`2026-11-29-130000-correct-demo-product-four.sql` odstraní vazbu na
+variantní osu, nastaví stabilní hash jednoduché varianty a doplní pevné ceny,
+počáteční cenovou historii a skladovou položku. Existující upravené ceny
+ani skladové záznamy nepřepisuje.
+
+Integrační test `DemoProductFourIntegration.phpt` ověřuje český i anglický
+detail, jedinou výchozí variantu bez atributových hodnot, obě měnové ceny
+a dostupnost 25 kusů přes `ProductAvailabilityService`. ID produktu se
+vyhledává podle stabilního kódu, nikoli podle předpokládaného databázového ID.
 
 ## Přehled testovacího pokrytí
 
