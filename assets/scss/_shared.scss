@@ -1,1 +1,26 @@
 @import "bootstrap/scss/bootstrap";
+
+.ui-catalog-empty-state {
+	padding: 1.5rem 1rem;
+	color: var(--bs-secondary-color);
+	text-align: center;
+}
+
+.ui-catalog-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: .65rem;
+	margin: 0 0 1.5rem;
+	font-size: .78rem;
+	font-weight: 800;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+}
+
+.ui-catalog-eyebrow > span {
+	width: 8px;
+	height: 8px;
+	flex: 0 0 8px;
+	border-radius: 50%;
+	background: var(--bs-warning);
+}
