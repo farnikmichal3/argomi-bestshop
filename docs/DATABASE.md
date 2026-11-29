@@ -12,13 +12,13 @@ V aktuálním repozitáři je **70 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| \`structures\` | 23 | Počáteční schéma a všechny dopředné strukturální změny |
-| \`basic-data\` | 2 | Základní číselníky a referenční data |
-| \`dummy-data\` | 37 | Demo obsah a verzované systémové překlady pro UI |
+| `structures` | 25 | Počáteční schéma a všechny dopředné strukturální změny |
+| `basic-data` | 2 | Základní číselníky a referenční data |
+| `dummy-data` | 43 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (23)
+### Structures (25)
 
-\`\`\`text
+```text
 migrations/structures/
 2026-11-04-200000-init.sql
 2026-11-15-120000-transactional-outbox.sql
@@ -43,19 +43,21 @@ migrations/structures/
 2026-11-27-100000-product-archive-terminal.sql
 2026-11-27-102000-product-image-derivative-reuse.sql
 2026-11-29-090000-product-image-alt-translations.sql
-\`\`\`
+2026-11-29-091000-preserve-empty-product-image-alt.sql
+2026-11-29-150000-product-templates.sql
+```
 
 ### Basic data (2)
 
-\`\`\`text
+```text
 migrations/basic-data/
 2026-11-04-201000-basic-data.sql
 2026-11-22-111000-admin-identity-roles.sql
-\`\`\`
+```
 
-### Dummy data (37)
+### Dummy data (43)
 
-\`\`\`text
+```text
 migrations/dummy-data/
 2026-11-04-202000-demo-products.sql
 2026-11-15-190000-complete-demo-data.sql
@@ -94,7 +96,13 @@ migrations/dummy-data/
 2026-11-27-101000-seed-catalog-product-lifecycle.sql
 2026-11-27-103000-seed-catalog-product-copy.sql
 2026-11-28-160000-seed-catalog-product-image-management.sql
-\`\`\`
+2026-11-29-110000-seed-front-shell-translations.sql
+2026-11-29-120000-demo-catalog-product-four.sql
+2026-11-29-130000-correct-demo-product-four.sql
+2026-11-29-140000-demo-catalog-product-five.sql
+2026-11-29-160000-seed-catalog-product-templates.sql
+2026-11-29-170000-seed-catalog-product-language-tabs.sql
+```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
 - \`basic-data\` závisí na \`structures\`,
@@ -104,14 +112,14 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 23 aktuálních strukturálních migracích obsahuje schéma **59 tabulek** a **83 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami a lokalizovaných ALT textů katalogových obrázků.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 25 aktuálních strukturálních migracích obsahuje schéma **60 tabulek** a **84 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků a produktových šablon.
 
 | Oblast | Tabulky |
 |---|---|
 | Jazyk a jednotky | `language`, `unit`, `unit_translation` |
 | Systémové překlady | `catalog_message_translation`, `cart_message_translation`, `checkout_message_translation`, `admin_message_translation` (každá doména vlastní svou tabulku) |
 | Daně | `tax_class`, `tax_rate` |
-| Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií) |
+| Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií), `product_template` (označení konceptu jako opakovaně použitelné šablony) |
 | Média | `media_asset`, `media_asset_derivative` |
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
 | Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
@@ -124,7 +132,11 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Košík | `cart`, `cart_item`, `cart_item_option` |
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history` |
 
-Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 25 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+
+### Produktové šablony
+
+Tabulka `product_template` označuje koncept produktu jako opakovaně použitelnou šablonu. `product_id` je unikátní FK na `product(id)` s `ON DELETE CASCADE`; šablona zůstává konceptem a není novým stavem produktu. Životní cyklus a kopírovací pravidla popisuje [Catalog README](../app/Modules/Catalog/README.md).
 
 ### Produktové šablony
 
@@ -347,6 +359,8 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 ## 13. Historie
 
 | 29. 11. 2026 | v2.11: inventář synchronizován se skutečným stromem repozitáře: 70 SQL souborů (25 structures, 2 basic-data, 43 dummy-data), schéma 60 tabulek a 84 fyzických FK; doplněna tabulka `product_template`. |
+
+
 
 | 29. 11. 2026 | v2.9: integrační testy Nette Testeru používají aplikační databázi `argomi_bestshop`; `argomi_bestshop_test` je vyhrazena pouze pro ověřování migrací. CI zakládá obě databáze v izolované MySQL službě a testuje odděleně aplikační schéma i migrační průchod. |
 | 29. 11. 2026 | v2.10: opraveny souhrnné počty migračních souborů (23/2/37, celkem 62). Integrační test životního cyklu nyní ověřuje kopírování lokalizovaných ALT textů obrázků; kopírování produktu přenáší i záznamy `product_image_alt_translation`. |
