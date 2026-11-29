@@ -500,9 +500,25 @@ se validují podle formátu locale a limitu 255 znaků. Veřejný detail produkt
 vrací pouze obrázky produktu a jeho aktivních variant; administrační čtení
 záměrně zahrnuje i vazby neaktivních variant.
 
+## Ověření demo produktu 4 – kniha (F5-35)
+
+Demo produkt `book-online-retail` je fyzická kniha s českým a anglickým
+překladem a kategorií Knihy/Books. Má jednu variantní osu `binding` s jedinou
+hodnotou `paperback` a jednu aktivní výchozí variantu `BOOK-ECOM-PB`
+(o hmotnosti 420 g). Jediná osa je záměrná: `VariantSelector` odmítá produkty
+bez definovaných os, takže i jednoduchý produkt má zde platnou úplnou
+kombinaci pro ověření výběru.
+
+Idempotentní demo data dodává
+`migrations/dummy-data/2026-11-29-120000-demo-catalog-product-four.sql`.
+Integrační test `DemoProductFourIntegration.phpt` načítá detail v cs/en,
+ověřuje lokalizované názvy a hodnotu osy, jedinou aktivní výchozí variantu
+a její výběr přes `VariantSelector`. ID produktu se v testu vyhledává podle
+stabilního kódu; není natvrdo svázáno s pořadovým číslem demo produktu.
+
 ## Přehled testovacího pokrytí
 
-V aktuálním stromu repozitáře je **46 PHPT souborů** v
+V aktuálním stromu repozitáře je **47 PHPT souborů** v
 `tests/Modules/Catalog/`. Pokrývají zejména:
 
 - doménové objekty, typy, EAN a deterministický hash kombinace variant;
@@ -511,7 +527,7 @@ V aktuálním stromu repozitáře je **46 PHPT souborů** v
 - transakční zápisy produktů, kategorií, atributů, konfigurace, variant,
   zákaznických voleb, obrázků a vztahů;
 - generování kombinací, výběr variant a řešení zákaznických voleb;
-- životní cyklus produktu, archivaci, kopírování a ochranu historických vazeb;
+- životní cyklus produktu, archivaci, kopírování, lokalizovaný detail demo produktu 4 a ochranu historických vazeb;
 - autorizaci administračních presenterů i aplikačních služeb;
 - registraci DI modulu a administrační datový zdroj DataGridu.
 
