@@ -451,5 +451,5 @@ Jednotkové testy izolují aplikační pravidla od databáze. Stávající
 nadále ověřují integrační chování včetně databázové persistence a demo dat.
 F5-31 nevyžaduje migraci ani změnu aplikační logiky. CI run
 `46160036541` i lokální `check.bat` uživatele prošly; celková sada má
-91 testovacích souborů.
+92 testovacích souborů.
 
