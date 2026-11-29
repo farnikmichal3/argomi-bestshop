@@ -49,6 +49,7 @@ final readonly class ProductImageManagementService implements ProductImageReader
         );
     }
 
+    /** @param array<string, string> $altTranslations */
     public function assign(
         int $productId,
         ?int $variantId,
@@ -115,8 +116,8 @@ final readonly class ProductImageManagementService implements ProductImageReader
     private function validateAltTranslations(array $altTranslations): void
     {
         foreach ($altTranslations as $locale => $altText) {
-            if (!is_string($locale) || preg_match('/\\A[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\\z/D', $locale) !== 1
-                || !is_string($altText) || mb_strlen($altText) > 255) {
+            if (preg_match('/\\A[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*\\z/D', $locale) !== 1
+                || mb_strlen($altText) > 255) {
                 throw new InvalidArgumentException('Překlady ALT textu nejsou platné.');
             }
         }
