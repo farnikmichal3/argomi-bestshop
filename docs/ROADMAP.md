@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.154 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.155 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -49,7 +49,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **561 kroků**: hotovo 210, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 342, zrušeno 7.
+Celkem **561 kroků**: hotovo 210, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 341, zrušeno 7.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ Celkem **561 kroků**: hotovo 210, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
-| F5 | Catalog (vlna 1) | 41 | 39 | 0 | 0 | 0 | 0 | 2 | 0 |
+| F5 | Catalog (vlna 1) | 41 | 39 | 1 | 0 | 0 | 0 | 1 | 0 |
 | F6 | Tax, Pricing, Inventory | 29 | 0 | 0 | 0 | 0 | 0 | 29 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
@@ -75,6 +75,10 @@ Celkem **561 kroků**: hotovo 210, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.155 (29. 11. 2026)
+- F5-36 je HOTOVO. Demo produkt č. 5 – hrnek s vlastním potiskem – má lokalizovaný jednoduchý produkt s výchozí variantou, zákaznickými volbami (umístění potisku, vlastní text, dárkové balení), základními cenami a příplatky CZK/EUR a počáteční zásobou. Integrační test ověřuje český/anglický detail, konfiguraci, validaci/normalizaci voleb a uložené příplatky. CI run `46255027092` i uživatelovy lokální testy a migrace prošly. Dynamický výpočet výsledné ceny zůstává pro Pricing F6-08.
+- Zahájen F5-40 – produktové šablony. Audit potvrdil, že F5-25 již bezpečně kopíruje archivovaný produkt do nového konceptu včetně překladů, kategorií, atributů, os, variant, cen, médií a zákaznických voleb; nové identity SKU/EAN a nulový sklad jsou záměrné. F5-40 musí nad tímto mechanismem doplnit samostatné označení a správu opakovaně použitelných předloh, aniž by oslabil archivaci nebo duplikoval kopírovací logiku. Před implementací se vyjasní životní cyklus předlohy a oddělení údajů, které se mají předvyplnit, od údajů určených k doplnění (výrobce, EAN, cena, obrázek).
 
 ### v3.154 (29. 11. 2026)
 - F5-36 je HOTOVO. Demo produkt č. 5 – hrnek s vlastním potiskem – má lokalizovaný jednoduchý produkt s výchozí variantou, zákaznickými volbami (umístění potisku, vlastní text, dárkové balení), základními cenami a příplatky CZK/EUR a počáteční zásobou. Integrační test ověřuje český/anglický detail, konfiguraci, validaci/normalizaci voleb a uložené příplatky. CI run `46255027092` i uživatelovy lokální testy a migrace prošly. Dynamický výpočet výsledné ceny zůstává pro Pricing F6-08.
@@ -927,7 +931,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-37** Admin: bezpečné mazání kategorií — smazat lze pouze kategorii bez podkategorií a přiřazených produktů; databáze vynucuje `ON DELETE RESTRICT`, překlady se odstraní přes FK `ON DELETE CASCADE`; integrační testy, CI i lokální `check.bat` prošly.
 - `[HOTOVO]` **F5-38** Admin: společný `@layout.latte` na AdminLTE 4, responzivní postranní navigace, jednotný vstup JS/CSS a překlady nezávislé na doméně stránky; uživatel potvrdil bezproblémové fungování kompletní administrace v prohlížeči. Tento mezikrok předchází F5-16.
 - `[HOTOVO]` **F5-39** Admin: záložková editace produktu – pět responzivních částí (základní údaje, konfigurace, varianty, obrázky a zákaznické volby); zachovány stávající formuláře, oprávnění, validace i rozepsané hodnoty. Uživatel potvrdil funkčnost v prohlížeči.
-- `[PLÁN]` **F5-40** Produktové šablony: samostatná správa znovupoužitelných produktových předloh a založení nového konceptu s předvyplněnými údaji, variantami, atributy a zákaznickými volbami; obchodník upraví pouze rozdílové údaje (např. výrobce, EAN, cenu a obrázek). Naváže na ověřený mechanismus bezpečného kopírování z F5-25 a po dokončení F6 zohlední ceny/příplatky.
+- `[ROZDĚLÁNO]` **F5-40** Produktové šablony: samostatná správa znovupoužitelných produktových předloh a založení nového konceptu s předvyplněnými údaji, variantami, atributy a zákaznickými volbami; obchodník upraví pouze rozdílové údaje (např. výrobce, EAN, cenu a obrázek). Naváže na ověřený mechanismus bezpečného kopírování z F5-25 a po dokončení F6 zohlední ceny/příplatky.
 - `[PLÁN]` **F5-41** Milník „Úklid a zkrášlení“ po F5: audit a sjednocení Latte šablon, CSS/SCSS, JavaScriptu, administračních komponent, responzivity, UX a odstranění nepoužívaného kódu; následně všechny aktivní testy, PHPStan, coding standard a Deptrac.
 
 ### F6: Tax, Pricing, Inventory
