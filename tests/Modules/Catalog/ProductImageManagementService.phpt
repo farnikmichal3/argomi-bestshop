@@ -48,7 +48,7 @@ $repository = new class($image) implements ProductImageRepository {
 
     public function __construct(private ProductImageDto $image) {}
 
-    public function findForProduct(int $productId, array $activeVariantIds): array
+    public function findForProduct(int $productId, array $activeVariantIds, ?string $locale = null): array
     {
         return [];
     }
@@ -65,6 +65,7 @@ $repository = new class($image) implements ProductImageRepository {
         int $sortOrder,
         MediaAssetData $asset,
         bool $isPrimary = false,
+        array $altTranslations = [],
     ): int {
         $this->calls[] = [
             'method' => 'assign',
@@ -74,13 +75,14 @@ $repository = new class($image) implements ProductImageRepository {
             'sortOrder' => $sortOrder,
             'mediaAssetId' => $asset->id,
             'isPrimary' => $isPrimary,
+            'altTranslations' => $altTranslations,
         ];
         return 51;
     }
 
-    public function updateMetadata(int $productId, int $imageId, ?string $altText, int $sortOrder): void
+    public function updateMetadata(int $productId, int $imageId, ?string $altText, int $sortOrder, array $altTranslations = []): void
     {
-        $this->calls[] = ['method' => 'update', 'productId' => $productId, 'imageId' => $imageId, 'altText' => $altText, 'sortOrder' => $sortOrder];
+        $this->calls[] = ['method' => 'update', 'productId' => $productId, 'imageId' => $imageId, 'altText' => $altText, 'sortOrder' => $sortOrder, 'altTranslations' => $altTranslations];
     }
 
     public function remove(int $productId, int $imageId): void
@@ -133,10 +135,11 @@ Assert::same(1, count($images));
 Assert::same(8, $images[0]->mediaAssetId);
 Assert::same(true, $images[0]->isPrimary);
 
-$service->update(12, 51, 'Updated ALT', 5);
+$service->update(12, 51, 'Updated ALT', 5, ['cs' => 'Aktualizovaný ALT', 'en' => 'Updated ALT']);
 $service->setPrimary(12, 51);
 $service->remove(12, 51);
 Assert::same('update', $repository->calls[1]['method']);
+Assert::same(['cs' => 'Aktualizovaný ALT', 'en' => 'Updated ALT'], $repository->calls[1]['altTranslations']);
 Assert::same('primary', $repository->calls[2]['method']);
 Assert::same('remove', $repository->calls[3]['method']);
 
