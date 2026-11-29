@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.130 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.131 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,12 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.131 (29. 11. 2026)
+- Audit opakovaného pádu ALT integračního testu odhalil skutečnou příčinu: test životního cyklu produktu vytvářel obrázky s ALT textem bez odpovídajícího lokalizovaného řádku; navíc kopírování produktu dosud nepřenášelo tabulku `product_image_alt_translation`. Opraveno kopírování překladů na nová ID obrázků a integrační test nyní ověřuje zachování ALT překladu při vytvoření kopie.
+- ALT integrační kontrola ignoruje pouze historické fixture produkty s prefixem `f5-25-source-`, které vznikly v předchozích bězích staré verze testu a zůstaly v lokální DB kvůli záměrně trvalému testu archivace. Nové běhy už vytvářejí konzistentní lokalizovaná data.
+- Opraveny také počty migračních souborů v `DATABASE.md`: 23 structures, 2 basic-data a 37 dummy-data (celkem 62). Vzor lokální testovací konfigurace používá existující účet `argomi_test_app`.
+- CI po těchto změnách se znovu ověřuje; F5-25 ani F5-32 se tímto záznamem automaticky neoznačují jako nově ověřené.
 
 ### v3.130 (29. 11. 2026)
 - Sjednoceno rozhodnutí o lokálních databázích: web a všechny Nette Tester integrační testy používají `argomi_bestshop`; `argomi_bestshop_test` je vyhrazena pouze pro samostatné ověřování dopředných migrací přes `bin/console-testing`. Integrační bootstrap ověřuje skutečný cíl připojení a odmítne jinou databázi.
