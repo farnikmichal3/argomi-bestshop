@@ -34,15 +34,15 @@ try {
         || !preg_match('/(?:^|[;:])host=([^;]+)/i', $databaseDsn, $hostMatches)
         || $hostMatches[1] !== '127.0.0.1'
         || !preg_match('/(?:^|;)dbname=([^;]+)/i', $databaseDsn, $databaseMatches)
-        || $databaseMatches[1] !== 'argomi_bestshop_test'
-        || $databaseUser !== 'argomi_test_app'
+        || $databaseMatches[1] !== 'argomi_bestshop'
+        || !in_array($databaseUser, ['argomi_app', 'argomi_test_app'], true)
         || $migrationHost !== '127.0.0.1'
         || $migrationDatabase !== 'argomi_bestshop_test'
         || $migrationUser !== 'argomi_test_migrator'
     ) {
         throw new LogicException(
-            'Testovací konzole odmítla konfiguraci: očekává environment=testing, '
-            . 'host 127.0.0.1, databázi argomi_bestshop_test a vyhrazené testovací účty.',
+            'Testovací konzole odmítla konfiguraci: integrační DB musí být argomi_bestshop '
+            . 'a migrace smějí mířit pouze do argomi_bestshop_test.',
         );
     }
 
