@@ -1,17 +1,17 @@
 {define catalogEyebrow, $label, $class = 'ui-catalog-eyebrow'}
-<p class="{$class}"><span aria-hidden="true"></span>{$label}</p>
+<p class="{$class}"><span aria-hidden="true"></span>{_$label}</p>
 {/define}
 
 {define catalogStatusBadge, $isActive, $activeLabel, $inactiveLabel}
 <span class="badge" n:class="$isActive ? 'text-bg-success' : 'text-bg-secondary'">
-	{if $isActive}{$activeLabel}{else}{$inactiveLabel}{/if}
+	{if $isActive}{_$activeLabel}{else}{_$inactiveLabel}{/if}
 </span>
 {/define}
 
 {define catalogEmptyRow, $message, $columnCount}
 <tr>
 	<td colspan="{$columnCount}">
-		<div class="ui-catalog-empty-state" role="status">{$message}</div>
+		<div class="ui-catalog-empty-state" role="status">{_$message}</div>
 	</td>
 </tr>
 {/define}
