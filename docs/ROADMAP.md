@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.152 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.153 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -49,7 +49,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **561 kroků**: hotovo 209, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 343, zrušeno 7.
+Celkem **561 kroků**: hotovo 209, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 342, zrušeno 7.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ Celkem **561 kroků**: hotovo 209, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
-| F5 | Catalog (vlna 1) | 41 | 38 | 0 | 0 | 0 | 0 | 3 | 0 |
+| F5 | Catalog (vlna 1) | 41 | 38 | 1 | 0 | 0 | 0 | 2 | 0 |
 | F6 | Tax, Pricing, Inventory | 29 | 0 | 0 | 0 | 0 | 0 | 29 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
@@ -75,6 +75,9 @@ Celkem **561 kroků**: hotovo 209, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.153 (29. 11. 2026)
+- Zahájen F5-36 – demo produkt č. 5 „Hrnek s vlastním potiskem“. Idempotentní seed `2026-11-29-140000-demo-catalog-product-five.sql` připravuje český/anglický jednoduchý produkt s výchozí variantou, základní cenou 249,00 CZK / 9,90 EUR, skladem 30 kusů a třemi zákaznickými volbami (umístění potisku, vlastní text, dárkové balení). Příplatky jsou uloženy pro CZK/EUR; výpočet výsledné ceny zůstává v Pricing F6-08. Integrační test `DemoProductFiveIntegration.phpt` ověřuje detail, konfiguraci, resolver a příplatky. Dokumentace modulu Catalog byla doplněna; CI a lokální ověření zatím čekají.
 
 ### v3.152 (29. 11. 2026)
 - F5-35 je HOTOVO. Demo produkt č. 4 – kniha „Základy online obchodu“ – je jednoduchý produkt bez variantních os a atributových hodnot, s jedinou aktivní výchozí variantou `BOOK-ECOM-PB`, cenou 299,00 CZK / 11,99 EUR a počáteční zásobou 25 kusů. Uživatel potvrdil úspěšné lokální migrace i `check.bat`; CI rovněž prošlo. Matice variant správně hlásí, že produkt nemá přiřazené osy. Administrace zatím neposkytuje přehled cen a skladu pro jednoduchý produkt; samostatný krok F6-29 to doplní.
@@ -916,7 +919,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
   - Výsledek: vznikl sdílený prezentační soubor `app/UI/Shared/Latte/catalog-components.latte` s komponentami `catalogEyebrow`, `catalogStatusBadge`, `catalogMetaBadge`, `catalogEmptyRow` a `catalogEmptyState`. Používají se ve Front Home a v administraci kategorií, atributů, matice variant, editoru produktu a knihovně Media. Styly jsou ve společném SCSS; komponenty přijímají pouze prezentační hodnoty, nečtou databázi ani neobsahují obchodní pravidla. Uživatel potvrdil lokální `check.bat` i správné zobrazení v prohlížeči včetně posledních změn ve variantní matici a editaci atributu. Ověřeny jsou také počítadla obrázků a vztahů v editoru produktu bez Tracy warningu. Latte překladové klíče se předávají jako řetězce a překládají uvnitř komponent pomocí `{_$variable}`.
 - `[HOTOVO]` **F5-34** Dokumentace modulu Catalog – `app/Modules/Catalog/README.md` je ověřena proti aktuálním kontraktům, aplikačním službám, persistence, migracím a testům. Dokumentace neobsahuje duplicitní sekci správy souvisejících produktů ani tvrzení o neimplementovaných funkcích.
 - `[HOTOVO]` **F5-35** Test: demo produkt 4 – kniha s českým/anglickým detailem, bez variantních os a atributových hodnot, s jedinou aktivní výchozí variantou `BOOK-ECOM-PB`, pevnými cenami 299,00 CZK / 11,99 EUR a počáteční zásobou 25 kusů. CI, lokální migrace a `check.bat` prošly; uživatel potvrdil správnou matici bez os.
-- `[PLÁN]` **F5-36** Test: načtení demo produktu 5 – hrnek s vlastním potiskem (zákaznické volby a příplatky)
+- `[ROZDĚLÁNO]` **F5-36** Demo produkt 5 – hrnek s vlastním potiskem: lokalizovaný jednoduchý produkt s jednou výchozí variantou, povinným výběrem umístění potisku, povinným vlastním textem a nepovinným dárkovým balením. Seed ukládá základní ceny a příplatky CZK/EUR; integrační test ověřuje překlady, konfiguraci, validaci/normalizaci přes `OptionResolver` a částky v `option_value_price`. Výpočet dynamické ceny se dokončí v Pricing F6-08.
 - `[HOTOVO]` **F5-37** Admin: bezpečné mazání kategorií — smazat lze pouze kategorii bez podkategorií a přiřazených produktů; databáze vynucuje `ON DELETE RESTRICT`, překlady se odstraní přes FK `ON DELETE CASCADE`; integrační testy, CI i lokální `check.bat` prošly.
 - `[HOTOVO]` **F5-38** Admin: společný `@layout.latte` na AdminLTE 4, responzivní postranní navigace, jednotný vstup JS/CSS a překlady nezávislé na doméně stránky; uživatel potvrdil bezproblémové fungování kompletní administrace v prohlížeči. Tento mezikrok předchází F5-16.
 - `[HOTOVO]` **F5-39** Admin: záložková editace produktu – pět responzivních částí (základní údaje, konfigurace, varianty, obrázky a zákaznické volby); zachovány stávající formuláře, oprávnění, validace i rozepsané hodnoty. Uživatel potvrdil funkčnost v prohlížeči.
