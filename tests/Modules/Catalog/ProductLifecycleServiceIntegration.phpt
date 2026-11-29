@@ -100,6 +100,13 @@ $sourceImage = $database->table('product_image')->insert([
     'is_primary' => 1,
 ]);
 $sourceImageId = (int) $sourceImage->id;
+$defaultLanguage = $database->table('language')->where('is_default', 1)->where('is_active', 1)->fetch();
+Assert::notNull($defaultLanguage);
+$database->table('product_image_alt_translation')->insert([
+    'product_image_id' => $sourceImageId,
+    'locale' => $defaultLanguage->code,
+    'alt_text' => 'Tričko test',
+]);
 $derivativePath = 'catalog/test/' . $token . '-listing.webp';
 $database->table('product_image_derivative')->insert([
     'product_image_id' => $sourceImageId,
@@ -192,6 +199,12 @@ Assert::notNull($copyImage);
 Assert::notSame($sourceImageId, (int) $copyImage->id);
 Assert::same((int) $mediaAsset->id, (int) $copyImage->media_asset_id);
 Assert::same((int) $copyVariant->id, (int) $copyImage->product_variant_id);
+$copyAltTranslation = $database->table('product_image_alt_translation')
+    ->where('product_image_id', $copyImage->id)
+    ->where('locale', $defaultLanguage->code)
+    ->fetch();
+Assert::notNull($copyAltTranslation);
+Assert::same('Tričko test', $copyAltTranslation->alt_text);
 $copyDerivative = $database->table('product_image_derivative')
     ->where('product_image_id', $copyImage->id)->fetch();
 Assert::notNull($copyDerivative);
