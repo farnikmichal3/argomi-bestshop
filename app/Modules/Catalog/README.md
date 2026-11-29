@@ -61,7 +61,7 @@ Catalog vlastní pouze vazby mezi produktem/variantou a položkou z Media. Veře
 
 Každá produktová/variantní vazba obrázku může mít ALT text pro každý aktivní jazyk. Veřejná DTO přenášejí mapu `altTranslations`; administrační formuláře v editoru produktu i přiřazení z knihovny Media vykreslují pole podle aktivních locale (např. ALT (CS), ALT (EN)). Při výběru jiného obrázku JavaScript načte jeho uložené hodnoty do všech jazykových polí. Zápis přes `ProductImageWriter` a `ProductImageManagementService` validuje locale a délku textu (max. 255 znaků); databázový adaptér ukládá jednotlivé překlady. Neodeslané/neaktivní locale se při aktualizaci nemažou.
 
-Tabulka `product_image_alt_translation` používá složený primární klíč `(product_image_id, locale)`. Původní `product_image.alt_text` zůstává jako kompatibilní fallback a hodnota výchozího jazyka. Migrace převádí dosavadní ALT text do výchozího aktivního locale. Detail produktu vybírá ALT podle požadovaného locale a při chybějícím překladu použije výchozí hodnotu. Ověření pokrývá `ProductImageTranslationsIntegration.phpt` a rozšířený `ProductImageManagementService.phpt`; uživatel potvrdil lokální testy i uložení a opětovné načtení českého a anglického ALT textu.
+Tabulka `product_image_alt_translation` používá složený primární klíč `(product_image_id, locale)`. Původní `product_image.alt_text` zůstává jako kompatibilní fallback a hodnota výchozího jazyka. Migrace převádí dosavadní ALT text do výchozího aktivního locale. Detail produktu vybírá ALT podle požadovaného locale; pokud překlad pro dané locale chybí, použije kompatibilní `product_image.alt_text`. Výslovně uložený prázdný řetězec se zachovává jako platný dekorativní ALT (není zaměněn za chybějící překlad). Migrace `2026-11-29-090000-product-image-alt-translations.sql` přenesla dosavadní neprázdné ALT do výchozího aktivního jazyka; navazující `2026-11-29-091000-preserve-empty-product-image-alt.sql` doplnila i původně prázdné hodnoty pomocí `INSERT IGNORE`, aniž by přepsala již existující překlady. Ověření pokrývá `ProductImageTranslationsIntegration.phpt` a rozšířený `ProductImageManagementService.phpt`; uživatel potvrdil lokální testy i uložení a opětovné načtení českého a anglického ALT textu.
 
 ## Administrační výpis produktů (F5-15)
 
@@ -452,4 +452,82 @@ nadále ověřují integrační chování včetně databázové persistence a de
 F5-31 nevyžaduje migraci ani změnu aplikační logiky. CI run
 `46160036541` i lokální `check.bat` uživatele prošly; celková sada má
 92 testovacích souborů.
+## Správa kategorií a jejich hierarchie
 
+Veřejné kontrakty `Api/CategoryTreeReader`, `CategoryEditorReader`,
+`CategoryWriter` a `CategoryOrderWriter` oddělují čtení stromu, načtení
+editoru, zápis kategorie a změnu pořadí. `CategoryManagementService`
+zajišťuje lokalizované čtení stromu; zápisy provádí `CategoryWriteService`
+a řazení `CategoryOrderService`. Databázové adaptéry zůstávají v
+`Infrastructure/Persistence` a UI nepracuje přímo s tabulkami.
+
+- Kód kategorie se normalizuje na malá ASCII písmena, číslice, pomlčku
+  a podtržítko (1–100 znaků) a musí být unikátní.
+- Každá aktivní jazyková mutace musí mít neprázdný název; popis je volitelný.
+  Seznam jazyků poskytuje `LocaleProvider`, nikoliv pevný seznam cs/en.
+  Slug se generuje samostatně pro každý locale přes `SlugService`.
+- Kategorie může mít rodiče. Zápis ověřuje existenci rodiče a odmítá
+  přiřazení sebe sama i změnu, která by vytvořila cyklus v hierarchii.
+- Pořadí přijímá úplný seznam přímých sourozenců pro konkrétního rodiče
+  (včetně kořenové úrovně); částečný seznam, duplicity a cizí ID jsou odmítnuty.
+  Aktualizace pořadí probíhá v jedné transakci.
+- Smazání je povoleno pouze u existující kategorie bez potomků a bez
+  přiřazených produktů. Blokující důvody se vracejí přes
+  `CategoryDeletionBlockedException`; produktová přiřazení se nemažou
+  implicitně ani se nepřesouvají.
+- Zápis i řazení vyžadují `CatalogPermission::canManage()`, čtení stromu
+  `canView()`. Testy pokrývají správu, mazání, řazení, strom i databázové
+  mapování kategorií.
+
+## EAN a správa konkrétní varianty
+
+`Api/ProductVariantWriter` zpřístupňuje změnu SKU, EAN, hmotnosti a výchozího
+příznaku varianty. `ProductVariantWriteService` provádí validaci před
+transakčním zápisem:
+
+- SKU se ořezává a musí mít 1–64 povolených ASCII znaků; jeho unikátnost
+  je globální a kontroluje ji aplikační vrstva i databázový index.
+- EAN je volitelný. Prázdný vstup se normalizuje na `null`; jinak se přijímá
+  pouze EAN-8 nebo EAN-13 s platnou kontrolní číslicí. Unikátnost je globální.
+- Hmotnost je volitelná a ukládá se v celých gramech v rozsahu
+  `0..4294967295`, odpovídajícím `INT UNSIGNED`.
+- Výchozí může být pouze aktivní varianta. Při nastavení nové výchozí varianty
+  se v téže transakci nejprve zruší dosavadní výchozí příznak produktu.
+  Ceny, sklad a kombinace atributů tato operace nemění.
+
+Formát a kontrolní číslici ověřuje `Domain/Variant/VariantEan` a test
+`VariantEan.phpt`; transakční zápis pokrývá `ProductVariantWriteIntegration.phpt`.
+
+## Registrace obrázku a vlastnictví médií
+
+Při nahrání přes `ProductImageRegistrationService` předává Catalog zdrojový
+soubor do veřejného `MediaAssetWriter`, následně načte mediální položku přes
+`MediaAssetReader` a v transakci vytvoří produktovou/variantní vazbu.
+Pokud vytvoření vazby selže, služba se pokusí nově nahrané médium odstranit;
+případná chyba úklidu nepřekryje původní výjimku. Správa již existujících
+vazeb přes `ProductImageManagementService` médium fyzicky nemaže.
+
+`ProductImageReader` vrací typovaná `ProductImageData` včetně metadat
+zdrojového souboru a ALT překladů. `ProductImageWriter` podporuje přiřazení,
+úpravu ALT/pořadí, odebrání vazby a nastavení hlavního obrázku. ALT překlady
+se validují podle formátu locale a limitu 255 znaků. Veřejný detail produktu
+vrací pouze obrázky produktu a jeho aktivních variant; administrační čtení
+záměrně zahrnuje i vazby neaktivních variant.
+
+## Přehled testovacího pokrytí
+
+V aktuálním stromu repozitáře je **46 PHPT souborů** v
+`tests/Modules/Catalog/`. Pokrývají zejména:
+
+- doménové objekty, typy, EAN a deterministický hash kombinace variant;
+- čtení stromu kategorií, produktových seznamů a detailů včetně databázových
+  repository adaptérů;
+- transakční zápisy produktů, kategorií, atributů, konfigurace, variant,
+  zákaznických voleb, obrázků a vztahů;
+- generování kombinací, výběr variant a řešení zákaznických voleb;
+- životní cyklus produktu, archivaci, kopírování a ochranu historických vazeb;
+- autorizaci administračních presenterů i aplikačních služeb;
+- registraci DI modulu a administrační datový zdroj DataGridu.
+
+Přesné názvy a aktuální rozsah testů jsou zdrojem pravdy v adresáři
+`tests/Modules/Catalog/`; počet souborů se může s dalším vývojem měnit.
