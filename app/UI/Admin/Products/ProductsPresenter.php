@@ -115,6 +115,16 @@ final class ProductsPresenter extends TranslatedPresenter
         return [__DIR__ . '/' . $this->getView() . '.latte'];
     }
 
+    /**
+     * Společný administrační layout leží o úroveň výše vedle ostatních presenterů.
+     *
+     * @return non-empty-list<string>
+     */
+    public function formatLayoutTemplateFiles(): array
+    {
+        return [dirname(__DIR__) . '/@layout.latte'];
+    }
+
     public function renderDefault(): void
     {
         if (!$this->catalogPermission->canView()) {
