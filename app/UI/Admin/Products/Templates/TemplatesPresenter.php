@@ -59,7 +59,7 @@ final class TemplatesPresenter extends TranslatedPresenter
     public function actionMark(int $id): void
     {
         $this->assertCanManage();
-        $this->loadProduct($id);
+        $this->product = $this->loadProduct($id);
         if ($this->product->status !== ProductAdminStatus::Draft->value
             || $this->productTemplateReader->isTemplate($id)) {
             $this->redirectWithWarning();
@@ -151,10 +151,10 @@ final class TemplatesPresenter extends TranslatedPresenter
         }
     }
 
-    private function loadProduct(int $id): void
+    private function loadProduct(int $id): ProductEditorData
     {
-        $this->product = $this->productEditorReader->findForEdit($id);
-        if ($this->product === null) {
+        $product = $this->productEditorReader->findForEdit($id);
+        if ($product === null) {
             $translator = $this->translatorFactory->createTranslator(
                 TranslationDomain::Catalog,
                 $this->resolveLocale(),
@@ -162,6 +162,8 @@ final class TemplatesPresenter extends TranslatedPresenter
             $this->flashMessage($translator->translate('products.editor.not_found'), 'warning');
             $this->redirect(':Admin:Products:default');
         }
+
+        return $product;
     }
 
     private function prepareActionTemplate(): void
@@ -174,6 +176,7 @@ final class TemplatesPresenter extends TranslatedPresenter
         $this->template->product = $this->product;
         $this->template->productName = $this->product->translations[$localeCode]['name'] ?? $this->product->code;
         $this->template->actionType = $this->actionType;
+        $this->setView('action');
     }
 
     private function redirectWithWarning(): never
