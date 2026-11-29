@@ -16,6 +16,7 @@ use App\Modules\Catalog\Infrastructure\Api\CategoryTreeQueryService;
 use App\Shared\Domain\Locale\LocaleProvider;
 use App\UI\Admin\Catalog\Categories\CategoriesPresenter;
 use Nette\Application\ForbiddenRequestException;
+use Nette\Application\UI\Form;
 use Nette\Application\UI\TemplateFactory;
 use Nette\Http\IRequest;
 use Nette\Http\IResponse;
@@ -95,6 +96,15 @@ foreach ($groups as $group) {
 Assert::contains('clothing', $codes);
 Assert::contains('electronics', $codes);
 Assert::false($viewerPresenter->template->canManage);
+
+$createForm = $viewerPresenter->getComponent('createForm');
+Assert::type(Form::class, $createForm);
+foreach ($localeProvider->getActiveLocales() as $locale) {
+    $translation = $createForm['translations'][$locale->getCode()];
+    Assert::true($translation->hasComponent('name'));
+    Assert::true($translation->hasComponent('description'));
+}
+
 
 echo "OK\n";
 ?>

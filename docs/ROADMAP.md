@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.158 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.159 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -49,7 +49,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **561 kroků**: hotovo 212, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 340, zrušeno 7.
+Celkem **561 kroků**: hotovo 211, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 340, zrušeno 7.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ Celkem **561 kroků**: hotovo 212, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
-| F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
+| F5 | Catalog (vlna 1) | 41 | 40 | 1 | 0 | 0 | 0 | 0 | 0 |
 | F6 | Tax, Pricing, Inventory | 29 | 0 | 0 | 0 | 0 | 0 | 29 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
@@ -76,8 +76,14 @@ Celkem **561 kroků**: hotovo 212, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.159 (29. 11. 2026)
+- F5-41 bylo po uživatelské kontrole znovu otevřeno: jazykové záložky byly implementovány pouze v editoru produktů, nikoliv ve všech vícejazyčných administračních formulářích. Konkrétní nedostatek potvrzený uživatelem: vytváření a editace kategorií stále vykreslovaly název a popis všech aktivních jazyků pod sebou.
+- Pro kategorie je nyní připravena společná Latte šablona formuláře s dynamickými jazykovými záložkami, obecné JS přepínání a klientská validace skrytých panelů; přidána idempotentní seed migrace pro popisky. Ještě čeká CI, lokální testy a kontrola v prohlížeči.
+- Audit F5-41 rozšiřujeme na všechny vícejazyčné formuláře administrace: kategorie, atributy a hodnoty atributů, zákaznické volby produktu a lokalizované ALT texty médií. Jazyk obsahu zůstává nezávislý na jazyku administračního UI.
+- F5: **40 hotovo**, **1 rozděláno**. Celkem: **211 hotovo**, **2 rozděláno** (F5-41 a F11-01), **1 k úpravě**, **340 plán**, **7 zrušeno**.
+
 ### v3.158 (29. 11. 2026)
-- F5-41 „Úklid a zkrášlení“ je HOTOVO. Dokončené a uživatelem ověřené jsou oddělený jazyk administrace (session) a jazyk obsahu produktu (dynamické záložky), odložená inicializace HugeRTE se zachováním rozepsaného obsahu a validací, sjednocený produktový editor, admin navigace/karty/DataGrid, přístupná responzivní navigace Frontu a audit Latte/SCSS/JS.
+- F5-41 původně uzavřeno, ale po následné uživatelské kontrole znovu otevřeno ve v3.159 kvůli chybějícím jazykovým záložkám v kategoriích a dalším vícejazyčným administračním formulářům. Původní rozsah (jazyk administrace, produktové záložky, editor, Admin UI, Front a responzivita) zůstává hotový, závěrečný audit všech lokalizovaných formulářů však nebyl úplný.
 - Odstraněny prokazatelně osiřelé CSS selektory po odstranění starého bloku variant. Front zůstává prezentačním základem; vyhledávání je záměrně neaktivní a katalog, účet, košík i checkout nejsou dokončené.
 - Uživatel potvrdil, že všechny lokální kontroly jsou v pořádku. Závěrečná dokumentační revize srovnává roadmapu, záměr, strukturu, databázi, schéma, překlady, README a pokyny pro agenty.
 - F5: **41 hotovo**, **0 rozděláno**, **0 plán**. Celkem: **212 hotovo**, **1 rozděláno** (F11-01), **1 k úpravě**, **340 plán**, **7 zrušeno**.
@@ -945,7 +951,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-38** Admin: společný `@layout.latte` na AdminLTE 4, responzivní postranní navigace, jednotný vstup JS/CSS a překlady nezávislé na doméně stránky; uživatel potvrdil bezproblémové fungování kompletní administrace v prohlížeči. Tento mezikrok předchází F5-16.
 - `[HOTOVO]` **F5-39** Admin: záložková editace produktu – pět responzivních částí (základní údaje, konfigurace, varianty, obrázky a zákaznické volby); zachovány stávající formuláře, oprávnění, validace i rozepsané hodnoty. Uživatel potvrdil funkčnost v prohlížeči.
 - `[HOTOVO]` **F5-40** Produktové šablony: samostatná entita `product_template` nad konceptem produktu, přehled a správa šablon v administraci a založení nového konceptu přes sdílený kopírovací mechanismus. Kopírují se překlady, kategorie, atributy, osy/varianty a zákaznické volby; nepřenášejí se ceny, příplatky, obrázky, EAN ani sklad. Nový produkt a varianty mají nové ID a SKU. Šablonu nelze aktivovat, dokud není odebráno její označení. CI run `46260614059`, lokální migrace a `check.bat` uživatelem potvrzeny.
-- `[HOTOVO]` **F5-41** Milník „Úklid a zkrášlení“ po F5: session jazyk administrace je oddělený od jazyka obsahu produktu; dynamické jazykové záložky zachovávají rozepsané hodnoty, synchronizují HugeRTE a při validační chybě otevřou správný jazyk. Sjednocený produktový editor, admin navigace/karty/DataGrid, přístupné responzivní mobilní menu Frontu, audit Latte/SCSS/JS a odstranění prokazatelně osiřelých stylů. Uživatel potvrdil všechny lokální kontroly a funkčnost v prohlížeči.
+- `[ROZDĚLÁNO]` **F5-41** Milník „Úklid a zkrášlení“: původní úpravy jazyka administrace, produktových jazykových záložek, produktového editoru, Admin UI, Frontu a responzivity jsou hotové. Při závěrečné uživatelské kontrole byl nalezen chybějící přepínač jazyků v editoru kategorií; audit musí pokrýt také atributy/hodnoty atributů, zákaznické volby a lokalizované ALT texty. Znovu otevřeno ve v3.159; CI a lokální ověření nových úprav čekají.
 
 ### F6: Tax, Pricing, Inventory
 

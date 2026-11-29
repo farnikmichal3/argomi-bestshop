@@ -1,0 +1,95 @@
+{form $formName, class => 'category-main-form', novalidate => true}
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="form-group">
+                {label $form['parentId'] /}
+                {input $form['parentId']}
+                {inputError $form['parentId']}
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="form-group">
+                {label $form['code'] /}
+                {input $form['code']}
+                {inputError $form['code']}
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                {label $form['sortOrder'] /}
+                {input $form['sortOrder']}
+                {inputError $form['sortOrder']}
+            </div>
+        </div>
+        <div class="col-12 col-md-6 d-flex align-items-center">
+            <div class="form-check">
+                {input $form['isActive']}
+                {label $form['isActive']}
+                {inputError $form['isActive']}
+            </div>
+        </div>
+    </div>
+
+    <section class="category-locale-editor" data-locale-editor>
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h3 class="h6 mb-1">{_'categories.editor.translations'}</h3>
+                <p class="small text-body-secondary mb-0">{_'categories.editor.translations_description'}</p>
+            </div>
+            <span class="badge text-bg-light border">{count($locales)} {_'categories.editor.languages_count'}</span>
+        </div>
+        <ul class="nav nav-pills category-locale-tabs" data-locale-tabs role="tablist">
+            {foreach $locales as $locale}
+                <li class="nav-item" role="presentation">
+                    <button
+                        class="nav-link{if $iterator->first} active{/if}"
+                        id="category-locale-tab-{$locale->getCode()}"
+                        data-bs-toggle="tab"
+                        data-bs-target="#category-locale-pane-{$locale->getCode()}"
+                        type="button"
+                        role="tab"
+                        aria-controls="category-locale-pane-{$locale->getCode()}"
+                        aria-selected="{if $iterator->first}true{else}false{/if}"
+                    >
+                        <span class="locale-code">{$locale->getCode()}</span>
+                        <span>{strtoupper($locale->getCode())}</span>
+                    </button>
+                </li>
+            {/foreach}
+        </ul>
+        <div class="tab-content category-locale-content">
+            {foreach $locales as $locale}
+                {var $translation = $form['translations'][$locale->getCode()]}
+                <div
+                    class="tab-pane fade{if $iterator->first} show active{/if}"
+                    id="category-locale-pane-{$locale->getCode()}"
+                    data-locale-panel
+                    role="tabpanel"
+                    aria-labelledby="category-locale-tab-{$locale->getCode()}"
+                    tabindex="0"
+                >
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-group">
+                                {label $translation['name'] /}
+                                {input $translation['name']}
+                                {inputError $translation['name']}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group">
+                                {label $translation['description'] /}
+                                {input $translation['description']}
+                                {inputError $translation['description']}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {/foreach}
+        </div>
+    </section>
+
+    <div class="product-editor-actions">
+        {input $form['submit']}
+    </div>
+{/form}

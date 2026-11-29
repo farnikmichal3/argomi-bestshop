@@ -28,6 +28,8 @@ Navigační popisky Produkty a Kategorie se proto vždy překládají přes dom�
 
 Editor produktu má vlastní dynamické jazykové záložky pro obsah produktu. Tyto záložky se řídí aktivními jazyky z databáze, ale nemění jazyk administrace. Dlouhé popisy používají HugeRTE s odloženou inicializací; před přepnutím záložky a odesláním formuláře se obsah editorů synchronizuje do textarea. Při validační chybě se otevře záložka s chybným polem.
 
+Editor kategorií nově používá stejný princip jazykových záložek pro název a popis. Přepnutí jazyka obsahu nemění administrační locale. Obecný JavaScript obsluhuje přepínání záložek a před odesláním aktivuje panel s první validační chybou; při serverové chybě se znovu otevře příslušný jazyk. Další vícejazyčné formuláře (atributy, hodnoty atributů, zákaznické volby a ALT texty) zůstávají předmětem pokračujícího auditu F5-41.
+
 ## Knihovna médií (F5-22)
 
 `Admin:Media` poskytuje autorizovanou knihovnu mediálních položek a nahrávání přes `MediaAssetWriter`. Náhledy se čtou přes veřejný `MediaAssetContentReader`; fyzické cesty a souborové úložiště zůstávají skryté uvnitř Media. Přístup k náhledům i uploadu kontroluje MediaPermission na serveru a aplikační službě. Role `catalog_viewer` může knihovnu prohlížet, `catalog_manager` a `admin` mohou nahrávat a mazat.

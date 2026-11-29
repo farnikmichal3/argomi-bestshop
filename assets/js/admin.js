@@ -171,6 +171,50 @@ document.querySelectorAll('[data-product-locale-tabs]').forEach((tabList) => {
     });
 });
 
+// Obecné jazykové záložky lokalizovaných formulářů (kategorie a další entity).
+document.querySelectorAll('[data-locale-tabs]').forEach((tabList) => {
+    const form = tabList.closest('form');
+    const localeEditor = tabList.closest('[data-locale-editor]');
+    if (!form || !localeEditor) {
+        return;
+    }
+
+    const activatePanelFor = (control) => {
+        const panel = control.closest('[data-locale-panel]');
+        if (!panel) {
+            return;
+        }
+        const tab = tabList.querySelector(`[data-bs-target="#${panel.id}"]`);
+        if (tab) {
+            Tab.getOrCreateInstance(tab).show();
+        }
+    };
+
+    // Po serverové validaci otevři jazyk, ve kterém formulář obsahuje chybu.
+    const serverInvalidControl = localeEditor.querySelector('[aria-invalid="true"], .is-invalid');
+    if (serverInvalidControl) {
+        activatePanelFor(serverInvalidControl);
+    }
+
+    form.addEventListener('submit', (event) => {
+        const invalidControl = Array.from(form.elements).find((control) =>
+            control instanceof HTMLInputElement
+            || control instanceof HTMLSelectElement
+            || control instanceof HTMLTextAreaElement
+                ? control.willValidate && !control.checkValidity()
+                : false,
+        );
+
+        if (!invalidControl) {
+            return;
+        }
+
+        activatePanelFor(invalidControl);
+        event.preventDefault();
+        window.setTimeout(() => invalidControl.reportValidity(), 0);
+    });
+});
+
 // Ostatní formuláře mohou obsahovat HugeRTE mimo jazykové záložky.
 document.querySelectorAll('textarea[data-hugerte]').forEach((textarea) => {
     if (textarea.closest('[data-product-locale-editor]')) {

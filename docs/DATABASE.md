@@ -8,13 +8,13 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **70 SQL migračních souborů**:
+V aktuálním repozitáři je **71 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
 | `structures` | 25 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 2 | Základní číselníky a referenční data |
-| `dummy-data` | 43 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 44 | Demo obsah a verzované systémové překlady pro UI |
 
 ### Structures (25)
 
@@ -55,7 +55,7 @@ migrations/basic-data/
 2026-11-22-111000-admin-identity-roles.sql
 ```
 
-### Dummy data (43)
+### Dummy data (44)
 
 ```text
 migrations/dummy-data/
@@ -102,6 +102,7 @@ migrations/dummy-data/
 2026-11-29-140000-demo-catalog-product-five.sql
 2026-11-29-160000-seed-catalog-product-templates.sql
 2026-11-29-170000-seed-catalog-product-language-tabs.sql
+2026-11-29-180000-seed-catalog-category-language-tabs.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
@@ -358,7 +359,7 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 
 ## 13. Historie
 
-| 29. 11. 2026 | v2.11: inventář synchronizován se skutečným stromem repozitáře: 70 SQL souborů (25 structures, 2 basic-data, 43 dummy-data), schéma 60 tabulek a 84 fyzických FK; doplněna tabulka `product_template`. |
+| 29. 11. 2026 | v2.11: inventář synchronizován se skutečným stromem repozitáře: 71 SQL souborů (25 structures, 2 basic-data, 44 dummy-data), schéma 60 tabulek a 84 fyzických FK; doplněna tabulka `product_template`. |
 
 
 
