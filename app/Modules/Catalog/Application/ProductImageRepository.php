@@ -25,6 +25,7 @@ interface ProductImageRepository
      *
      * Volající musí metodu spustit uvnitř aplikační databázové transakce.
      */
+    /** @param array<string, string> $altTranslations */
     public function createForProduct(
         int $productId,
         ?int $variantId,
