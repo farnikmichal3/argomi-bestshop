@@ -1,14 +1,14 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.7 · 28. 11. 2026  
+**Revize:** 2.8 · 29. 11. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **60 SQL migračních souborů**:
+V aktuálním repozitáři je **62 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
@@ -16,7 +16,7 @@ V aktuálním repozitáři je **60 SQL migračních souborů**:
 | \`basic-data\` | 2 | Základní číselníky a referenční data |
 | \`dummy-data\` | 36 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (22)
+### Structures (23)
 
 \`\`\`text
 migrations/structures/
@@ -52,7 +52,7 @@ migrations/basic-data/
 2026-11-22-111000-admin-identity-roles.sql
 \`\`\`
 
-### Dummy data (36)
+### Dummy data (37)
 
 \`\`\`text
 migrations/dummy-data/
@@ -102,14 +102,15 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 22 aktuálních strukturálních migracích obsahuje schéma **58 tabulek**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny databázového vynucení nevratného archivovaného stavu produktu a sdílení obrazových derivátů mezi produktovými vazbami.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 23 aktuálních strukturálních migracích obsahuje schéma **59 tabulek** a **83 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny databázového vynucení nevratného archivovaného stavu produktu sdílení obrazových derivátů mezi produktovými vazbami a lokalizované ALT texty katalogových obrázků.
 
 | Oblast | Tabulky |
 |---|---|
 | Jazyk a jednotky | `language`, `unit`, `unit_translation` |
 | Systémové překlady | `catalog_message_translation`, `cart_message_translation`, `checkout_message_translation`, `admin_message_translation` (každá doména vlastní svou tabulku) |
 | Daně | `tax_class`, `tax_rate` |
-| Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_derivative` |
+| Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation` | Lokalizované ALT texty vazeb obrázků podle locale; složený primární klíč `(product_image_id, locale)`, FK na `product_image(id)` s CASCADE a `language(code)` s RESTRICT. |
+| `product_image_derivative` |
 | Média | `media_asset`, `media_asset_derivative` |
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
 | Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
@@ -258,7 +259,7 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 ## 9. Známé mezery a navazující práce
 
 - ověřit všechny FK, CHECK a mazací strategie,
-- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 58 tabulek a 81 fyzických FK podle aktuálních strukturálních migrací,
+- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 59 tabulek a 83 fyzických FK podle aktuálních strukturálních migrací,
 - doplnit testy součtů objednávek a snapshotů,
 - dokončit pravidla archivace produktů/variant,
 - doplnit úplné demo snapshoty a další vlny produktů,
@@ -374,7 +375,7 @@ CI nastavuje `TEST_DATABASE_REQUIRED=1`, takže integrační testy nesmějí bý
 
 ## 13. Historie
 
-| 28. 11. 2026 | v2.7: 60 SQL migrací (22 structures, 2 basic-data, 36 dummy-data). Samostatný idempotentní seed `2026-11-27-103000-seed-catalog-product-copy.sql` doplňuje šest textů pro kopírování produktu; historický seed archivace zůstává beze změny. Produkční i testovací databáze mají dopředné migrace aplikované. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
+| 28. 11. 2026 | v2.7: 62 SQL migrací (23 structures, 2 basic-data, 37 dummy-data). Samostatný idempotentní seed `2026-11-27-103000-seed-catalog-product-copy.sql` doplňuje šest textů pro kopírování produktu; historický seed archivace zůstává beze změny. Produkční i testovací databáze mají dopředné migrace aplikované. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 27. 11. 2026 | v2.6: 59 SQL migrací (22 structures, 2 basic-data, 35 dummy-data); dopředná migrace `2026-11-27-102000-product-image-derivative-reuse.sql` odstraňuje globální unikátnost cesty z katalogové vazby derivátu. Fyzickou unikátnost nadále vlastní `media_asset_derivative.storage_key`. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 27. 11. 2026 | v2.5: 58 SQL migrací (21 structures, 2 basic-data, 35 dummy-data); nová dopředná migrace `2026-11-27-100000-product-archive-terminal.sql` přidává databázovou ochranu terminálního stavu archived. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 18. 11. 2026 | v2.2: doplněna samostatná tabulka `admin_message_translation`, cs/en seed administračních textů a jejich SHA-1 `default_hash` (F4-17/F4-24). |
@@ -392,3 +393,8 @@ CI nastavuje `TEST_DATABASE_REQUIRED=1`, takže integrační testy nesmějí bý
 | 15. 11. 2026 | v1.7: popsáno povinné spuštění MySQL integračních testů nad izolovanou MySQL 8.4 službou v GitHub Actions (F3-15c). |
 | 15. 11. 2026 | v1.9: doplněno explicitní označení demo objednávek a databázová ochrana Outboxu i skladových pohybů (F3-32). |
 | 15. 11. 2026 | v2.0: F3-32 lokálně ověřen; obě migrace aplikovány, integrační ochrany a aktivní kontroly prošly. |
+
+
+## Lokalizované ALT texty katalogových obrázků (F5-32)
+
+Dopředná migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává `product_image_alt_translation`. Každá vazba obrázku produktu může mít samostatný ALT text pro každý aktivní jazyk. Přirozený složený primární klíč tvoří `(product_image_id, locale)`; FK na `product_image(id)` používá `ON DELETE CASCADE`, FK na `language(code)` používá `ON DELETE RESTRICT`. Existující `product_image.alt_text` zůstává zachován jako kompatibilní výchozí hodnota a migrace jej převede do výchozího aktivního jazyka. Při čtení se upřednostní požadované locale a při chybějícím překladu se použije kompatibilní výchozí hodnota. Aplikační zápis ukládá jednotlivá locale; překlady neaktivních jazyků, které formulář neposílá, se nemažou.
