@@ -1,3 +1,5 @@
+{import '../../../Shared/Latte/catalog-components.latte'}
+
 {block title}{_'categories.title'}{/block}
 
 {block content}
@@ -54,11 +56,10 @@
                         </td>
                         <td>{$row['category']->name ?? '—'}</td>
                         <td>
-                            {if $row['category']->isActive}
-                                {_'categories.status.active'}
-                            {else}
-                                {_'categories.status.inactive'}
-                            {/if}
+                            {include catalogStatusBadge,
+                                isActive: $row['category']->isActive,
+                                activeLabel: _'categories.status.active',
+                                inactiveLabel: _'categories.status.inactive'}
                         </td>
                         {if $canManage}
                             <td class="d-flex flex-wrap gap-2">
@@ -69,9 +70,7 @@
                 </tbody>
             {/foreach}
             <tbody n:if="$categoryGroups === []">
-                <tr>
-                    <td colspan="{if $canManage}6{else}4{/if}">{_'categories.empty'}</td>
-                </tr>
+                {include catalogEmptyRow, message: _'categories.empty', columnCount: $canManage ? 6 : 4}
             </tbody>
         </table>
     </div>
