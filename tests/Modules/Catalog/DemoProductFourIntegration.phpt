@@ -36,7 +36,6 @@ Assert::same('Základy online obchodu', $czech->translation?->name);
 Assert::count(1, $czech->variants);
 Assert::same('BOOK-ECOM-PB', $czech->variants[0]->sku);
 Assert::true($czech->variants[0]->isDefault);
-Assert::true($czech->variants[0]->isDefault);
 Assert::same(420, $czech->variants[0]->weightG);
 Assert::count(1, $czech->variants[0]->attributeValues);
 Assert::same('binding', $czech->variants[0]->attributeValues[0]->code);
