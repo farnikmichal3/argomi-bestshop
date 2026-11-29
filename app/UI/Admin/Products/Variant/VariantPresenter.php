@@ -10,7 +10,6 @@ use App\Modules\Catalog\Api\ProductVariantWriter;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\Presentation\TranslatedPresenter;
-use App\Shared\Domain\Locale\LocaleProvider;
 use App\UI\Admin\AdminAccessTrait;
 use InvalidArgumentException;
 use Nette\Application\ForbiddenRequestException;
@@ -27,7 +26,6 @@ final class VariantPresenter extends TranslatedPresenter
         private readonly ProductVariantEditorReader $variantReader,
         private readonly ProductVariantWriter $variantWriter,
         private readonly CatalogPermission $catalogPermission,
-        private readonly LocaleProvider $localeProvider,
         private readonly TranslatorFactory $translatorFactory,
     ) {
         parent::__construct();
