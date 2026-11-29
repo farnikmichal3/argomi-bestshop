@@ -1,6 +1,7 @@
 import './shared.js';
 import 'admin-lte';
 import hugerte from 'hugerte';
+import { Tab } from 'bootstrap';
 import 'hugerte/models/dom';
 import 'hugerte/themes/silver';
 import 'hugerte/icons/default';
@@ -160,8 +161,8 @@ document.querySelectorAll('[data-product-locale-tabs]').forEach((tabList) => {
         if (invalidPanel) {
             const panelId = invalidPanel.id;
             const tab = tabList.querySelector(`[data-bs-target="#${panelId}"]`);
-            if (tab && window.bootstrap?.Tab) {
-                window.bootstrap.Tab.getOrCreateInstance(tab).show();
+            if (tab) {
+                Tab.getOrCreateInstance(tab).show();
             }
         }
 
