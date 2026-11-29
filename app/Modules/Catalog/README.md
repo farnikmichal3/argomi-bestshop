@@ -45,7 +45,11 @@ přiřazení produktu do kategorie, nikoli automaticky její potomky.
 
 ## Administrační správa souvisejících produktů (F5-23)
 
-Editor produktu obsahuje samostatnou záložku Související produkty. Veřejné kontrakty `ProductRelationReader` a `ProductRelationWriter` zpřístupňují UI pouze typovaná DTO a enum `ProductRelationKind`; interní aplikační služba ani databázové řádky neopouštějí modul. Lze přidávat, odebírat a kompletně přeřazovat směrové vztahy typu doplněk, alternativa a kompatibilní produkt. Kandidáty tvoří pouze jiné aktivní produkty; duplicitní vazbu odmítá aplikační vrstva i unikátní databázový index. Přesun pořadí posílá úplný seznam vztahů a probíhá transakčně. Opačný vztah se automaticky nevytváří.
+Editor produktu obsahuje samostatnou záložku Související produkty. Veřejné kontrakty `ProductRelationReader` a `ProductRelationWriter` zpřístupňují UI pouze typovaná DTO a enum `ProductRelationKind`; interní aplikační služba ani databázové řádky neopouštějí modul. Lze přidávat, odebírat a kompletně přeřazovat směrové vztahy typu doplněk, alternativa a kompatibilní produkt.
+
+Změny provádí aplikační `ProductRelationService`; každá operace probíhá ve sdílené transakci. Zdrojový i cílový produkt při přidání musí být aktivní, sebevazba není povolena a duplicitní vazbu odmítá aplikační vrstva i unikátní databázový index. Odebrání cílí na přesnou kombinaci zdrojového produktu, cílového produktu a typu vztahu.
+
+Přeřazení přijímá úplný seznam `ProductRelationOrderDto`: musí obsahovat všechny aktuální vztahy zdrojového produktu právě jednou. Částečné pořadí ani duplicitní položky se nepřijímají; nové pořadí se ukládá jako souvislá řada od nuly. Směrovost je zachována a opačný vztah se automaticky nevytváří. Ověření F5-23 zahrnovalo testy i ruční kontrolu přidávání, odebírání, řazení a opětovného načtení v administraci.
 
 ## Výběr médií v HugeRTE (F5-22)
 
@@ -253,24 +257,6 @@ Historické migrace se neupravují, změny se dodávají dopřednými migracemi.
 ## Další rozvoj
 
 Podrobný postup implementace je veden v `docs/ROADMAP.md` pod F5.
-
-## Správa souvisejících produktů
-
-Změny vztahů probíhají přes aplikační `ProductRelationService`, která každou operaci
-obaluje sdílenou transakcí. Zdrojový i cílový produkt při přidání musí být aktivní;
-sebevazba není povolena. Odebrání odstraňuje pouze přesnou kombinaci zdrojového
-produktu, cílového produktu a typu vztahu.
-
-Přeřazení používá úplný seznam `ProductRelationOrderDto`: musí obsahovat všechny
-aktuální vztahy zdrojového produktu právě jednou. Částečné pořadí ani duplicitní
-položky se nepřijímají. Nové pořadí se ukládá jako souvislá řada od nuly. Směrovost
-je zachována a opačný vztah se nikdy nevytváří automaticky.
-
-Administrační editor poskytuje samostatnou záložku pro správu těchto vztahů.
-Přidávat lze pouze jiné aktivní produkty; typ vztahu je explicitní
-(doplněk, alternativa nebo kompatibilní produkt). Ověření dokončení F5-23
-zahrnovalo úspěšné lokální migrace a testy i ruční kontrolu přidávání,
-odebírání, řazení a opětovného načtení v administraci.
 
 ## Generování slugů
 
