@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.127 · 28. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.128 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -49,7 +49,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **560 kroků**: hotovo 205, rozděláno 0, k úpravě 1, rozhodnout 0, blokováno 0, plán 346, zrušeno 7.
+Celkem **560 kroků**: hotovo 206, rozděláno 0, k úpravě 1, rozhodnout 0, blokováno 0, plán 345, zrušeno 7.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ Celkem **560 kroků**: hotovo 205, rozděláno 0, k úpravě 1, rozhodnout 0, bl
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
-| F5 | Catalog (vlna 1) | 41 | 34 | 0 | 0 | 0 | 0 | 7 | 0 |
+| F5 | Catalog (vlna 1) | 41 | 35 | 0 | 0 | 0 | 0 | 6 | 0 |
 | F6 | Tax, Pricing, Inventory | 28 | 0 | 0 | 0 | 0 | 0 | 28 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
@@ -76,9 +76,14 @@ Celkem **560 kroků**: hotovo 205, rozděláno 0, k úpravě 1, rozhodnout 0, bl
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.128 (29. 11. 2026)
+- F5-32 je HOTOVO. Produktové obrázky nyní podporují samostatný ALT text pro každý aktivní jazyk (aktuálně cs/en) v editoru produktu i při přiřazení z knihovny Media. Hodnoty se ukládají do `product_image_alt_translation`, při výběru obrázku se načtou do odpovídajících polí a při opětovném otevření zůstávají zachovány. Uživatel potvrdil úspěšné lokální testy a ukládání českého i anglického ALT textu.
+- Dopředná migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává tabulku se složeným PK `(product_image_id, locale)`, FK na `product_image` s CASCADE a `language(code)` s RESTRICT; původní `product_image.alt_text` zůstává jako kompatibilní výchozí hodnota a migrační backfill ji převádí do výchozího aktivního jazyka. Aktualizovány DATABASE, schema diagram, STRUKTURA, TRANSLATIONS, Catalog README a audit.
+- CI run `46222433558` prošel: **92 testovacích souborů**, PHPStan, coding standard a Deptrac. Souhrn F5: **35 hotovo**, **0 rozpracováno**, **6 plán**. Celkem: **206 hotovo**, **0 rozpracováno**, **1 k úpravě**, **345 plán**, **7 zrušeno**.
+
 ### v3.127 (28. 11. 2026)
 - Uživatel potvrdil úspěšné GitHub Actions CI i lokální `check.bat` pro F5-31. Přidány samostatné databázově nezávislé jednotkové testy `VariantSelector.phpt` a `OptionResolver.phpt`, které používají in-memory fake repository. Pokryt je deterministický výběr a validace úplných os variant, chybějící/neaktivní produkty a varianty, normalizace a řazení zákaznických voleb, povinné/volitelné hodnoty i neplatné vstupy včetně limitu 500 UTF-8 znaků.
-- Testovací sada nyní obsahuje **91 testovacích souborů**. Nebyla změněna aplikační logika ani databázové schéma; integrační testy nad MySQL zůstávají samostatným ověřením persistence a skutečných demo dat. CI run `46160036541` prošel a uživatel potvrdil `All active checks passed.`. F5-31 je HOTOVO.
+- Testovací sada nyní obsahuje **92 testovacích souborů**. Nebyla změněna aplikační logika ani databázové schéma; integrační testy nad MySQL zůstávají samostatným ověřením persistence a skutečných demo dat. CI run `46160036541` prošel a uživatel potvrdil `All active checks passed.`. F5-31 je HOTOVO.
 - Souhrn F5: **34 hotovo**, **0 rozpracováno**, **7 plán**. Celkem: **205 hotovo**, **0 rozpracováno**, **1 k úpravě**, **346 plán**, **7 zrušeno**.
 
 ### v3.126 (28. 11. 2026)
@@ -831,7 +836,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-29** Test: načtení demo produktu 3 (DB ID 2) – USB-C kabel (varianty délky × počet konektorů × barva). Lokalizovaný detail cs/en, úplná matice 2 × 2 × 2 (5 existujících, 3 chybějící kombinace), výběr všech pěti SKU a odmítnutí chybějících kombinací; CI i lokální `check.bat` uživatel potvrdil jako úspěšné.
 - `[HOTOVO]` **F5-30** Test generování správného hashe kombinace varianty; všech 15 demo SKU, shoda PHP SHA-256 / MySQL SHA2 / uloženého DB hashe, CI run `46083987812` a lokální `check.bat` prošly.
 - `[HOTOVO]` **F5-31** Jednotkové testy pro `VariantSelector` a `OptionResolver`: samostatné databázově nezávislé testy s in-memory fake repository; validace kompletních os, deterministický hash, neaktivní/chybějící varianty, typy a hraniční scénáře zákaznických voleb. CI run `46160036541` a lokální `check.bat` prošly.
-- `[PLÁN]` **F5-32** Texty modulu Catalog (cs, en)
+- `[HOTOVO]` **F5-32** Lokalizované ALT texty produktových obrázků: samostatná hodnota pro každý aktivní jazyk (cs/en), dynamická pole v editoru produktu i při přiřazení z Media, zachování neaktivních překladů a fallback na kompatibilní `product_image.alt_text`; CI run `46222433558` a lokální testy i uložení cs/en potvrzeny uživatelem.
 - `[PLÁN]` **F5-33** Šablony komponent katalogu pro Front i Admin
 - `[PLÁN]` **F5-34** Dokumentace modulu Catalog
 - `[PLÁN]` **F5-35** Test: načtení demo produktu 4 – kniha / výběrová káva (jednoduchý produkt s výchozí variantou)
