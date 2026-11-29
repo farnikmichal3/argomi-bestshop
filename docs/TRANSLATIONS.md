@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – překladový subsystém
 
 **Stav:** závazný architektonický standard; implementace postupně  
-**Revize:** 1.29 · 28. 11. 2026
+**Revize:** 1.30 · 29. 11. 2026
 
 ## 1. Základní pravidlo
 
@@ -109,6 +109,12 @@ Import znamená databázovou operaci, nikoliv načítání textových katalogů:
 První potvrzený katalogový systémový klíč je `button.add_to_cart` se zněními `cs` = „Přidat do košíku“ a `en` = „Add to cart“. Vlastníkem je Catalog. Seed `2026-11-17-140000-seed-catalog-add-to-cart.sql` vkládá oba jazykové řádky do `catalog_message_translation`; při existujícím klíči ponechá celý řádek beze změny. Ostatní klíče se přidávají až po definování skutečných stabilních klíčů a zdrojových znění v příslušných modulech. Testovací klíče smějí vznikat pouze v integračních testech a jejich transakce se vždy vrací zpět.
 
 F5-23 přidává systémové texty administrační záložky souvisejících produktů do stejné vlastnické domény Catalog. Seed `2026-11-25-190000-seed-catalog-product-relations-admin.sql` dodává české a anglické znění typů vztahů, formulářů, stavových hlášek a validace; používá `ON DUPLICATE KEY UPDATE id = id` a nepřepisuje existující ani vlastní překlady.
+
+
+
+### Lokalizované ALT texty produktových obrázků (F5-32)
+
+ALT text je obsahový překlad vlastněný modulem Catalog, nikoliv systémový UI text. Ukládá se v tabulce `product_image_alt_translation` pod identitou vazby obrázku a locale. Administrační formuláře vytvářejí pole dynamicky podle aktivních jazyků z databáze; aktuálně se proto zobrazují samostatná pole pro češtinu a angličtinu. Překlady neaktivních jazyků se při běžné editaci zachovávají. Čtecí model produktu vybírá ALT text podle explicitního locale a při chybějícím řádku použije kompatibilní výchozí hodnotu z `product_image.alt_text`. Tato obsahová lokalizace nemění vlastnickou doménu systémových překladů ani pravidla jejich cache.
 
 ## 8. Cache a diagnostika
 
