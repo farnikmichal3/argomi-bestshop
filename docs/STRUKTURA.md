@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.28 · 28. 11. 2026  
-**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 27. 11. 2026
+**Revize:** 4.29 · 29. 11. 2026  
+**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 29. 11. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
 
@@ -609,3 +609,6 @@ Tyto jednotkové testy doplňují, nikoliv nahrazují integrační testy
 `VariantSelectorIntegration.phpt` a `OptionResolverIntegration.phpt`,
 které ověřují databázové adaptéry a skutečné chování nad MySQL.
 
+## Lokalizované ALT texty katalogových obrázků (F5-32)
+
+Catalog rozšiřuje správu obrazových vazeb o lokalizovaná ALT metadata. Veřejná obrazová DTO nesou mapu `altTranslations`; `ProductImageWriter` a aplikační `ProductImageManagementService` předávají překlady do databázového adaptéru. Admin UI v editoru produktu i v Media přiřazení dynamicky vykresluje pole podle aktivních jazyků. JavaScript při změně vybraného obrázku načítá odpovídající ALT hodnoty pro jednotlivá locale. Persistence používá `product_image_alt_translation`; původní `product_image.alt_text` zůstává kompatibilní výchozí hodnotou. Lokalizovaný read model detailu produktu vybere ALT podle explicitního locale a při chybějícím překladu použije výchozí hodnotu. Změny jsou dopředné a původní migrační soubory zůstávají neměnné.
