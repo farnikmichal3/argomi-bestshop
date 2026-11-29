@@ -85,6 +85,7 @@ try {
                 return true;
             }
         },
+        $integration->container->getByType(\App\Modules\Catalog\Application\ProductLifecycleRepository::class),
     );
 
     Assert::exception(
@@ -129,6 +130,15 @@ try {
         ProductActivationRequirementsNotMet::class,
     );
     Assert::same('draft', $database->table('product')->where('id', $productId)->fetch()->status);
+
+    // Produkt označený jako šablona musí zůstat konceptem i při přímém volání ProductWriter.
+    $database->table('product_template')->insert(['product_id' => $productId]);
+    Assert::exception(
+        fn () => $service->update($productId, $code, ProductAdminStatus::Active, ProductAdminType::Digital, $taxClassId, $updatedTranslations, []),
+        InvalidArgumentException::class,
+    );
+    Assert::same('draft', $database->table('product')->where('id', $productId)->fetch()->status);
+    $database->table('product_template')->where('product_id', $productId)->delete();
 
     // Aktivace bez varianty ani s aktivní, ale nevýchozí variantou nesmí projít.
     $variant = $database->table('product_variant')->insert([
