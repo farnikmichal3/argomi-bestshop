@@ -80,8 +80,7 @@ $translationPermission = $integration->container->getByType(TranslationPermissio
 /** @var MediaPermission $mediaPermission */
 $mediaPermission = $integration->container->getByType(MediaPermission::class);
 
-$viewerPresenter->injectPrimary($httpRequest, $httpResponse, templateFactory: $templateFactory);
-$viewerPresenter->injectSession($session);
+$viewerPresenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
 $viewerPresenter->injectAdminAccess($translatorFactory, $localeProvider, $viewerPermission, $translationPermission, $mediaPermission);
 $viewerPresenter->renderDefault();
 
