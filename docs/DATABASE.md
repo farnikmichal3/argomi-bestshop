@@ -42,6 +42,7 @@ migrations/structures/
 2026-11-25-160000-media-publication.sql
 2026-11-27-100000-product-archive-terminal.sql
 2026-11-27-102000-product-image-derivative-reuse.sql
+2026-11-29-090000-product-image-alt-translations.sql
 \`\`\`
 
 ### Basic data (2)
@@ -92,6 +93,7 @@ migrations/dummy-data/
 2026-11-27-093500-seed-catalog-product-activation-validation.sql
 2026-11-27-101000-seed-catalog-product-lifecycle.sql
 2026-11-27-103000-seed-catalog-product-copy.sql
+2026-11-28-160000-seed-catalog-product-image-management.sql
 \`\`\`
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
