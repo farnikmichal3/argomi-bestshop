@@ -100,6 +100,21 @@ final class ProductsPresenter extends TranslatedPresenter
         return TranslationDomain::Catalog;
     }
 
+    /**
+     * Produkty mají Latte šablony přímo vedle presenteru.
+     *
+     * Sousední adresář Templates obsahuje presenter pro správu šablon produktů.
+     * Na Windows je jeho název při kontrole is_dir() nerozlišitelný od
+     * standardního adresáře templates, který očekává výchozí Nette resolver.
+     * Proto zde cestu k šabloně určujeme explicitně.
+     *
+     * @return non-empty-list<string>
+     */
+    public function formatTemplateFiles(): array
+    {
+        return [__DIR__ . '/' . $this->getView() . '.latte'];
+    }
+
     public function renderDefault(): void
     {
         if (!$this->catalogPermission->canView()) {
