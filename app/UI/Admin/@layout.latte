@@ -15,15 +15,15 @@
             <div class="container-fluid">
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="{$adminTranslator->translate('admin.navigation.toggle')}">
+                        <button class="nav-link border-0 bg-transparent" type="button" data-lte-toggle="sidebar" aria-label="{$adminTranslator->translate('admin.navigation.toggle')}">
                             <i class="bi bi-list" aria-hidden="true"></i>
-                        </a>
+                        </button>
                     </li>
                 </ul>
                 <span class="navbar-text fw-semibold">ArgoMi BestShop</span>
                 <ul class="navbar-nav ms-auto align-items-center gap-2">
                     <li class="nav-item dropdown">
-                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Admin language: {$adminLocaleCode|upper}">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" >
                             <i class="bi bi-globe2 me-1" aria-hidden="true"></i>{$adminLocaleCode|upper}
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
@@ -59,7 +59,7 @@
                         </li>
                         <li class="nav-header" n:if="$canViewCatalog">{$adminTranslator->translate('admin.navigation.catalog')}</li>
                         <li class="nav-item" n:if="$canViewCatalog">
-                            <a class="nav-link {if $presenter->getName() === 'Admin:Products'}active{/if}" n:href=":Admin:Products:default" n:attr="aria-current => $presenter->getName() === 'Admin:Products' ? 'page' : null">
+                            <a class="nav-link {if str_starts_with($presenter->getName(), 'Admin:Products')}active{/if}" n:href=":Admin:Products:default" n:attr="aria-current => $presenter->getName() === 'Admin:Products' ? 'page' : null">
                                 <i class="nav-icon bi bi-box-seam" aria-hidden="true"></i>
                                 <p>{$adminTranslator->translate('admin.navigation.products')}</p>
                             </a>
