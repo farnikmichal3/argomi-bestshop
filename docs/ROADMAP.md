@@ -83,7 +83,7 @@ Celkem **560 kroků**: hotovo 206, rozděláno 0, k úpravě 1, rozhodnout 0, bl
 
 ### v3.127 (28. 11. 2026)
 - Uživatel potvrdil úspěšné GitHub Actions CI i lokální `check.bat` pro F5-31. Přidány samostatné databázově nezávislé jednotkové testy `VariantSelector.phpt` a `OptionResolver.phpt`, které používají in-memory fake repository. Pokryt je deterministický výběr a validace úplných os variant, chybějící/neaktivní produkty a varianty, normalizace a řazení zákaznických voleb, povinné/volitelné hodnoty i neplatné vstupy včetně limitu 500 UTF-8 znaků.
-- Testovací sada nyní obsahuje **92 testovacích souborů**. Nebyla změněna aplikační logika ani databázové schéma; integrační testy nad MySQL zůstávají samostatným ověřením persistence a skutečných demo dat. CI run `46160036541` prošel a uživatel potvrdil `All active checks passed.`. F5-31 je HOTOVO.
+- Testovací sada nyní obsahuje **91 testovacích souborů**. Nebyla změněna aplikační logika ani databázové schéma; integrační testy nad MySQL zůstávají samostatným ověřením persistence a skutečných demo dat. CI run `46160036541` prošel a uživatel potvrdil `All active checks passed.`. F5-31 je HOTOVO.
 - Souhrn F5: **34 hotovo**, **0 rozpracováno**, **7 plán**. Celkem: **205 hotovo**, **0 rozpracováno**, **1 k úpravě**, **346 plán**, **7 zrušeno**.
 
 ### v3.126 (28. 11. 2026)
