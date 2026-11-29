@@ -20,8 +20,8 @@ $repository = $integration->container->getByType(CategoryRepository::class);
 
 $tree = $repository->findTree(Locale::fromString('cs'));
 
-Assert::count(2, $tree);
-Assert::same(['clothing', 'electronics'], array_map(
+Assert::count(3, $tree);
+Assert::same(['clothing', 'electronics', 'books'], array_map(
     static fn ($node): string => $node->category->code,
     $tree,
 ));
@@ -50,9 +50,11 @@ Assert::same(
 );
 
 $withoutTranslation = $repository->findTree(Locale::fromString('de'));
-Assert::count(2, $withoutTranslation);
+Assert::count(3, $withoutTranslation);
 Assert::same(null, $withoutTranslation[0]->translation);
 Assert::same(null, $withoutTranslation[1]->children[0]->translation);
+Assert::same('books', $withoutTranslation[2]->category->code);
+Assert::same(null, $withoutTranslation[2]->translation);
 
 echo "OK\n";
 ?>
