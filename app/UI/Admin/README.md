@@ -22,6 +22,12 @@ Administrace používá společný Latte layout \`@layout.latte\` postavený na 
 
 Navigační popisky Produkty a Kategorie se proto vždy překládají přes doménu Admin, nikoliv přes doménu Catalog právě otevřeného presenteru. Skrytí odkazu je pouze prezentační pomůcka; cílové presentery nadále samostatně kontrolují oprávnění.
 
+## Jazyk administračního rozhraní
+
+`AdminAccessTrait::getAdminLocale()` čte volbu administrátora ze session a společný `TranslatedPresenter` ji používá pro všechny presentery pod `Admin:`. Přepínač v horní liště nabízí aktivní jazyky z databáze; změna jazyka nemění URL ani jazyk zákaznického Frontu.
+
+Editor produktu má vlastní dynamické jazykové záložky pro obsah produktu. Tyto záložky se řídí aktivními jazyky z databáze, ale nemění jazyk administrace. Dlouhé popisy používají HugeRTE s odloženou inicializací; před přepnutím záložky a odesláním formuláře se obsah editorů synchronizuje do textarea. Při validační chybě se otevře záložka s chybným polem.
+
 ## Knihovna médií (F5-22)
 
 `Admin:Media` poskytuje autorizovanou knihovnu mediálních položek a nahrávání přes `MediaAssetWriter`. Náhledy se čtou přes veřejný `MediaAssetContentReader`; fyzické cesty a souborové úložiště zůstávají skryté uvnitř Media. Přístup k náhledům i uploadu kontroluje MediaPermission na serveru a aplikační službě. Role `catalog_viewer` může knihovnu prohlížet, `catalog_manager` a `admin` mohou nahrávat a mazat.
@@ -90,6 +96,12 @@ Administrace atributů je dostupná přes `Admin:Catalog:Attributes` a použív�
 - \`assets/scss/admin.scss\` obsahuje pouze vlastní styly administrace a DataGridu; Sass jej sestavuje do \`www/assets/admin-custom.css\`.
 - Layout načítá \`admin.css\` a \`admin-custom.css\` právě jednou. Jednotlivé šablony nesmějí znovu vkládat ani inicializovat Bootstrap, Naja, Nette Forms nebo AdminLTE.
 - Presenterové skripty patří do Latte bloku \`scripts\`, který se vykreslí až po společném bundle.
+
+## Front UI – současný rozsah
+
+Zákaznický Front má vlastní `app/UI/Front/@layout.latte`, domovskou stránku `Home/default.latte` a samostatné vstupy `assets/scss/front.scss` a `assets/js/front.js`. Layout obsahuje responzivní hlavičku, navigaci, přístupný odkaz pro přeskočení navigace, mobilní menu a patičku. Mobilní menu podporuje otevření/zavření tlačítkem, Escape a přesun fokusu; text přístupného popisku se mění podle stavu.
+
+Front je zatím prezentační základ, nikoliv hotový obchod. Vyhledávací pole je záměrně neaktivní; katalog, účet, košík a checkout se implementují v navazujících etapách. Veřejný `MediaPresenter` poskytuje pouze publikované odvozené varianty médií.
 
 ## Login
 
