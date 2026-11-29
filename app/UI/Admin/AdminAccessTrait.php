@@ -9,7 +9,10 @@ use App\Modules\Media\Api\MediaPermission;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslationPermission;
 use App\Modules\Translation\Api\TranslatorFactory;
+use App\Shared\Domain\Locale\InvalidLocaleException;
+use App\Shared\Domain\Locale\Locale;
 use App\Shared\Domain\Locale\LocaleProvider;
+use Nette\Application\BadRequestException;
 use Nette\Application\UI\Form;
 use stdClass;
 
@@ -65,7 +68,7 @@ trait AdminAccessTrait
 
 
     /** Aktuální jazyk administrace uložený v oddělené uživatelské session. */
-    protected function getAdminLocale(): \\App\\Shared\\Domain\\Locale\\Locale
+    protected function getAdminLocale(): Locale
     {
         $section = $this->getSession()->getSection('admin');
         $localeCode = $section->locale;
@@ -90,11 +93,11 @@ trait AdminAccessTrait
         try {
             $locale = Locale::fromString($localeCode);
         } catch (InvalidLocaleException $exception) {
-            throw new \\Nette\\Application\\BadRequestException('Neplatný jazyk administrace.', previous: $exception);
+            throw new BadRequestException('Neplatný jazyk administrace.', previous: $exception);
         }
 
         if (!$this->adminLocaleProvider->isActive($locale)) {
-            throw new \\Nette\\Application\\BadRequestException('Jazyk administrace není aktivní.');
+            throw new BadRequestException('Jazyk administrace není aktivní.');
         }
 
         $this->getSession()->getSection('admin')->locale = $locale->getCode();
