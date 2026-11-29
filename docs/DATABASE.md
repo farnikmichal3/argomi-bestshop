@@ -102,15 +102,14 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 23 aktuálních strukturálních migracích obsahuje schéma **59 tabulek** a **83 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny databázového vynucení nevratného archivovaného stavu produktu sdílení obrazových derivátů mezi produktovými vazbami a lokalizované ALT texty katalogových obrázků.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 23 aktuálních strukturálních migracích obsahuje schéma **59 tabulek** a **83 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami a lokalizovaných ALT textů katalogových obrázků.
 
 | Oblast | Tabulky |
 |---|---|
 | Jazyk a jednotky | `language`, `unit`, `unit_translation` |
 | Systémové překlady | `catalog_message_translation`, `cart_message_translation`, `checkout_message_translation`, `admin_message_translation` (každá doména vlastní svou tabulku) |
 | Daně | `tax_class`, `tax_rate` |
-| Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation` | Lokalizované ALT texty vazeb obrázků podle locale; složený primární klíč `(product_image_id, locale)`, FK na `product_image(id)` s CASCADE a `language(code)` s RESTRICT. |
-| `product_image_derivative` |
+| Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií) |
 | Média | `media_asset`, `media_asset_derivative` |
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
 | Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
@@ -375,7 +374,7 @@ CI nastavuje `TEST_DATABASE_REQUIRED=1`, takže integrační testy nesmějí bý
 
 ## 13. Historie
 
-| 28. 11. 2026 | v2.7: 62 SQL migrací (23 structures, 2 basic-data, 37 dummy-data). Samostatný idempotentní seed `2026-11-27-103000-seed-catalog-product-copy.sql` doplňuje šest textů pro kopírování produktu; historický seed archivace zůstává beze změny. Produkční i testovací databáze mají dopředné migrace aplikované. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
+| 29. 11. 2026 | v2.8: 62 SQL migrací (23 structures, 2 basic-data, 37 dummy-data). Migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává lokalizované ALT texty a zvyšuje schéma na 59 tabulek a 83 fyzických FK. Seed `2026-11-28-160000-seed-catalog-product-image-management.sql` dodává cs/en texty správy obrázků. |
 | 27. 11. 2026 | v2.6: 59 SQL migrací (22 structures, 2 basic-data, 35 dummy-data); dopředná migrace `2026-11-27-102000-product-image-derivative-reuse.sql` odstraňuje globální unikátnost cesty z katalogové vazby derivátu. Fyzickou unikátnost nadále vlastní `media_asset_derivative.storage_key`. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 27. 11. 2026 | v2.5: 58 SQL migrací (21 structures, 2 basic-data, 35 dummy-data); nová dopředná migrace `2026-11-27-100000-product-archive-terminal.sql` přidává databázovou ochranu terminálního stavu archived. Schéma zůstává na 58 tabulkách a 81 fyzických FK. |
 | 18. 11. 2026 | v2.2: doplněna samostatná tabulka `admin_message_translation`, cs/en seed administračních textů a jejich SHA-1 `default_hash` (F4-17/F4-24). |
