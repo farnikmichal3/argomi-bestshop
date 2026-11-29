@@ -3,7 +3,7 @@
 {/define}
 
 {define catalogStatusBadge, $isActive, $activeLabel, $inactiveLabel}
-<span class="badge" n:class="$isActive ? 'text-bg-success' : 'text-bg-secondary'">
+<span class="badge {$isActive ? 'text-bg-success' : 'text-bg-secondary'}">
 	{if $isActive}{_$activeLabel}{else}{_$inactiveLabel}{/if}
 </span>
 {/define}
