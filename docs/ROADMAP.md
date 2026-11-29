@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.143 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.144 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,10 @@ Celkem **560 kroků**: hotovo 206, rozděláno 1, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.144 (29. 11. 2026)
+- Uživatel potvrdil `check.bat` i prohlížeč po opravě počítadel obrázků a vztahů v editoru produktu; chyba `Array to string conversion` je uzavřena.
+- Závěrečný audit katalogových Latte šablon doplnil opětovné použití `catalogMetaBadge` ve variantní matici (existující / výchozí / chybějící kombinace) a `catalogEmptyRow` v editaci atributu při prázdném seznamu hodnot. Hodnotové čipy, stavové alerty a překladové texty zůstávají zachovány tam, kde mají odlišný význam. Commity `e63984f` a `d82620b` čekají na lokální `check.bat` a ověření variantní matice i editace atributu. F5-33 zůstává ROZDĚLÁNO.
 
 ### v3.143 (29. 11. 2026)
 - Opravena chyba `Array to string conversion` v editoru produktu. Latte kvůli nejednoznačné vazbě filtru `|length` na `{include}` předávalo do `catalogMetaBadge` celé pole obrázků / produktových vztahů a následně se jej pokoušelo escapovat jako text. Výrazy počtu jsou nyní uzavřeny do závorek, takže komponenta dostane číselnou délku pole. Sdílená komponenta ani aplikační data se nemění. Změna čeká na lokální `check.bat` a ověření editoru produktu v prohlížeči; F5-33 zůstává ROZDĚLÁNO.
@@ -882,7 +886,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-31** Jednotkové testy pro `VariantSelector` a `OptionResolver`: samostatné databázově nezávislé testy s in-memory fake repository; validace kompletních os, deterministický hash, neaktivní/chybějící varianty, typy a hraniční scénáře zákaznických voleb. CI run `46160036541` a lokální `check.bat` prošly.
 - `[HOTOVO]` **F5-32** Lokalizované ALT texty produktových obrázků: samostatná hodnota pro každý aktivní jazyk (cs/en), dynamická pole v editoru produktu i při přiřazení z Media, zachování neaktivních překladů a fallback na kompatibilní `product_image.alt_text`; CI run `46222433558` a lokální testy i uložení cs/en potvrzeny uživatelem.
 - `[ROZDĚLÁNO]` **F5-33** Šablony komponent katalogu pro Front i Admin – Front přechází na Emporium (uiCookies, Bootstrap 5, vanilla JS); Admin zůstává na AdminLTE 4. Převzít a integrovat pouze prezentační vrstvy, převést layouty a katalogové prvky na Latte/Nette, oddělit skutečnou aplikační logiku od demo JS košíku a demo dat. Vytvořit znovupoužitelné prezentační komponenty bez databázové a obchodní logiky, se samostatným vzhledem Front/Admin.
-  - Průběžný výsledek: vznikl sdílený prezentační soubor `app/UI/Shared/Latte/catalog-components.latte` s komponentami `catalogEyebrow`, `catalogStatusBadge`, `catalogMetaBadge`, `catalogEmptyRow` a `catalogEmptyState`. Používají se ve Front Home a v administraci kategorií, atributů, matice variant, editoru produktu a knihovně Media. Styly jsou ve společném SCSS; komponenty přijímají pouze prezentační hodnoty, nečtou databázi ani neobsahují obchodní pravidla. Ověřené jsou Front Home, kategorie, atributy, matice variant a Media. Nové použití `catalogMetaBadge` a `catalogEmptyState` v editoru produktu čeká na lokální ověření. F5-33 zůstává rozpracovaný – zbývá pokračovat v auditu a sjednocování katalogových šablon Front/Admin. Latte překladové klíče se předávají jako řetězce a překládají uvnitř komponent pomocí `{_$variable}`.
+  - Průběžný výsledek: vznikl sdílený prezentační soubor `app/UI/Shared/Latte/catalog-components.latte` s komponentami `catalogEyebrow`, `catalogStatusBadge`, `catalogMetaBadge`, `catalogEmptyRow` a `catalogEmptyState`. Používají se ve Front Home a v administraci kategorií, atributů, matice variant, editoru produktu a knihovně Media. Styly jsou ve společném SCSS; komponenty přijímají pouze prezentační hodnoty, nečtou databázi ani neobsahují obchodní pravidla. Ověřené jsou Front Home, kategorie, atributy, matice variant a Media. Použití `catalogMetaBadge` a `catalogEmptyState` v editoru produktu je uživatelem ověřeno; závěrečný audit doplnil sjednocení variantní matice a prázdného seznamu hodnot atributu, které čeká na lokální ověření. F5-33 zůstává rozpracovaný do potvrzení těchto posledních změn. Latte překladové klíče se předávají jako řetězce a překládají uvnitř komponent pomocí `{_$variable}`.
 - `[PLÁN]` **F5-34** Dokumentace modulu Catalog
 - `[PLÁN]` **F5-35** Test: načtení demo produktu 4 – kniha / výběrová káva (jednoduchý produkt s výchozí variantou)
 - `[PLÁN]` **F5-36** Test: načtení demo produktu 5 – hrnek s vlastním potiskem (zákaznické volby a příplatky)
