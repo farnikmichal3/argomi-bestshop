@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Catalog\Api\CatalogPermission;
+use App\Modules\Catalog\Api\Dto\ProductCustomerOptionConfigurationData;
+use App\Modules\Catalog\Api\Dto\ProductCustomerOptionData;
+use App\Modules\Catalog\Api\Dto\ProductCustomerOptionValueData;
+use App\Modules\Catalog\Api\Dto\ProductEditorData;
+use App\Modules\Catalog\Api\ProductCustomerOptionReader;
+use App\Modules\Catalog\Api\ProductCustomerOptionWriter;
+use App\Modules\Catalog\Api\ProductEditorReader;
+use App\Modules\Catalog\Api\ProductImageReader;
+use App\Modules\Catalog\Api\ProductImageWriter;
+use App\Modules\Catalog\Api\ProductRelationReader;
+use App\Modules\Catalog\Api\ProductRelationWriter;
+use App\Modules\Catalog\Api\ProductEditorConfigurationReader;
+use App\Modules\Catalog\Api\ProductConfigurationWriter;
+use App\Modules\Catalog\Api\ProductWriter;
+use App\Modules\Catalog\Api\ProductLifecycleWriter;
+use App\Modules\Catalog\Api\ProductTemplateReader;
+use App\Modules\Catalog\Api\CategoryTreeReader;
+use App\Modules\Tax\Api\TaxClassOptionReader;
+use App\Modules\Translation\Api\TranslatorFactory;
+use App\Modules\Translation\Api\TranslationPermission;
+use App\Modules\Media\Api\MediaPermission;
+use App\Shared\Domain\Locale\LocaleProvider;
+use App\UI\Admin\Products\ProductAdminDataGridFactory;
+use App\UI\Admin\Products\ProductsPresenter;
+use Nette\Application\UI\Form;
+use Nette\Application\UI\TemplateFactory;
+use Nette\Http\IRequest;
+use Nette\Http\IResponse;
+use Nette\Http\Session;
+use Tester\Assert;
+use Tests\Support\IntegrationTestBootstrap;
+
+$rootDir = dirname(__DIR__, 3);
+require $rootDir . '/vendor/autoload.php';
+require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
+
+$integration = IntegrationTestBootstrap::boot($rootDir);
+
+/** @var CatalogPermission $permission */
+$permission = new class implements CatalogPermission {
+    public function canView(): bool
+    {
+        return true;
+    }
+
+    public function canManage(): bool
+    {
+        return true;
+    }
+};
+
+/** @var LocaleProvider $localeProvider */
+$localeProvider = $integration->container->getByType(LocaleProvider::class);
+/** @var TranslatorFactory $translatorFactory */
+$translatorFactory = $integration->container->getByType(TranslatorFactory::class);
+
+$presenter = new ProductsPresenter(
+    $integration->container->getByType(ProductAdminDataGridFactory::class),
+    $permission,
+    $localeProvider,
+    $integration->container->getByType(ProductEditorReader::class),
+    $integration->container->getByType(ProductImageReader::class),
+    $integration->container->getByType(ProductImageWriter::class),
+    $integration->container->getByType(ProductRelationReader::class),
+    $integration->container->getByType(ProductRelationWriter::class),
+    $integration->container->getByType(TaxClassOptionReader::class),
+    $integration->container->getByType(ProductWriter::class),
+    $integration->container->getByType(ProductLifecycleWriter::class),
+    $integration->container->getByType(ProductTemplateReader::class),
+    $integration->container->getByType(ProductEditorConfigurationReader::class),
+    $integration->container->getByType(ProductConfigurationWriter::class),
+    $integration->container->getByType(ProductCustomerOptionReader::class),
+    $integration->container->getByType(ProductCustomerOptionWriter::class),
+    $integration->container->getByType(CategoryTreeReader::class),
+    $translatorFactory,
+);
+
+/** @var IRequest $httpRequest */
+$httpRequest = $integration->container->getByType(IRequest::class);
+/** @var IResponse $httpResponse */
+$httpResponse = $integration->container->getByType(IResponse::class);
+/** @var Session $session */
+$session = $integration->container->getByType(Session::class);
+/** @var TemplateFactory $templateFactory */
+$templateFactory = $integration->container->getByType(TemplateFactory::class);
+/** @var TranslationPermission $translationPermission */
+$translationPermission = $integration->container->getByType(TranslationPermission::class);
+/** @var MediaPermission $mediaPermission */
+$mediaPermission = $integration->container->getByType(MediaPermission::class);
+
+$presenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
+$presenter->injectTranslation($translatorFactory, $localeProvider);
+$presenter->injectAdminAccess($translatorFactory, $localeProvider, $permission, $translationPermission, $mediaPermission);
+
+$editData = new ProductEditorData(1, 'locale-tabs-test', 'draft', 'physical', 1, [], []);
+(new ReflectionProperty(ProductsPresenter::class, 'editData'))->setValue($presenter, $editData);
+(new ReflectionProperty(ProductsPresenter::class, 'customerOptionData'))->setValue(
+    $presenter,
+    new ProductCustomerOptionConfigurationData([
+        new ProductCustomerOptionData(
+            10,
+            'print_placement',
+            'choice',
+            true,
+            0,
+            ['cs' => 'Umístění potisku', 'en' => 'Print placement'],
+            [
+                new ProductCustomerOptionValueData(
+                    11,
+                    'single_sided',
+                    0,
+                    ['cs' => 'Jednostranný', 'en' => 'Single-sided'],
+                ),
+            ],
+        ),
+    ]),
+);
+
+/** @var Form $form */
+$form = $presenter->getComponent('productCustomerOptionsForm');
+Assert::type(Form::class, $form);
+
+foreach ($localeProvider->getActiveLocales() as $locale) {
+    $code = $locale->getCode();
+    Assert::notNull($form['options']['option_10']['translations']->getComponent($code, false));
+    Assert::notNull($form['options']['option_10']['values']['value_11']['translations']->getComponent($code, false));
+    Assert::notNull($form['options']['option_10']['values']['newValue']['translations']->getComponent($code, false));
+    Assert::notNull($form['newOption']['translations']->getComponent($code, false));
+    Assert::notNull($form['newOption']['values']['newValue']['translations']->getComponent($code, false));
+}
+
+$template = file_get_contents($rootDir . '/app/UI/Admin/Products/customer-options-form.latte');
+Assert::type('string', $template);
+Assert::contains('data-locale-tabs', $template);
+Assert::contains('data-locale-panel', $template);
+
+echo "OK\n";
+?>
+--EXPECT--
+OK
