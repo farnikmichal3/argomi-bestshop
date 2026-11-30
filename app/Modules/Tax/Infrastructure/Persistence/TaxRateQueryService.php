@@ -52,7 +52,9 @@ final readonly class TaxRateQueryService implements TaxRateReader
             return null;
         }
 
-        $row = $rows[0];
+        // Nette Selection může vracet fetchAll() s klíči podle primárního klíče.
+        // Proto nesmíme předpokládat, že první řádek má index 0.
+        $row = array_values($rows)[0];
 
         return new TaxRate(
             $this->readInteger($row->getPrimary(), 'ID sazby'),
