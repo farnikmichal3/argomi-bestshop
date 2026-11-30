@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.2 · 29. 11. 2026  
+**Revize:** 2.3 · 30. 11. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -380,3 +380,8 @@ Demo seed rozšiřuje základní katalog a obchodní příklady; samostatná see
 
 Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušná migrace. Nikdy neupravuj historické migrace jen kvůli změně diagramu.
 
+
+
+## Plánovaná změna mimo aktuální diagram
+
+Aktuální diagram zobrazuje skutečný stav po 25 strukturálních migracích: 60 tabulek a 84 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 88 fyzických FK; počet tabulek zůstane 60.
