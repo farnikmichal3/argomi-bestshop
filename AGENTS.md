@@ -75,3 +75,4 @@ Nespouštěj destruktivní příkazy typu reset databáze bez výslovného pokyn
 - Nejvýše tři úkoly mohou být ROZDĚLÁNO současně.
 - Každou změnu architektonického rozhodnutí zapiš do ZÁMĚRU nebo ADR.
 - HOTOVO znamená ověřený výsledek, ne pouze vytvořený soubor nebo prázdnou složku.
+- Po dokončení každé etapy F vždy založ samostatný kontrolní mezikrok před další etapou. Připomínky autora nejprve klasifikuj jako již naplánované, opomenuté, nové funkcionality nebo opravy; teprve poté uprav roadmapu a dokumentaci. Následující etapa nezačne bez výslovného uzavření kontrolního mezikroku autorem. Mezikroky se nezapočítávají mezi očíslované implementační úkoly.
