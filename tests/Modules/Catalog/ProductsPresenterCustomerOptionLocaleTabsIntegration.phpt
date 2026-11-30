@@ -97,6 +97,7 @@ $mediaPermission = $integration->container->getByType(MediaPermission::class);
 $presenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
 $presenter->injectTranslation($translatorFactory, $localeProvider);
 $presenter->injectAdminAccess($translatorFactory, $localeProvider, $permission, $translationPermission, $mediaPermission);
+$session->getSection('admin')->locale = 'en';
 
 $editData = new ProductEditorData(1, 'locale-tabs-test', 'draft', 'physical', 1, [], []);
 (new ReflectionProperty(ProductsPresenter::class, 'editData'))->setValue($presenter, $editData);
@@ -149,7 +150,7 @@ foreach ($localeProvider->getActiveLocales() as $locale) {
             640,
             480,
             12345,
-            ['cs' => 'Český ALT text', 'en' => 'English ALT text'],
+            ['en' => 'English ALT text'],
         ),
     ],
 );
@@ -157,9 +158,14 @@ foreach ($localeProvider->getActiveLocales() as $locale) {
 /** @var Form $imageForm */
 $imageForm = $presenter->getComponent('productImageManagementForm');
 Assert::type(Form::class, $imageForm);
+$defaultLocaleCode = $localeProvider->getDefault()->getCode();
 foreach ($localeProvider->getActiveLocales() as $locale) {
     $code = $locale->getCode();
     Assert::notNull($imageForm->getComponent('altText_' . $code, false));
+    $expectedAltText = $code === 'en'
+        ? 'English ALT text'
+        : ($code === $defaultLocaleCode ? 'Výchozí ALT text' : '');
+    Assert::same($expectedAltText, $imageForm['altText_' . $code]->getValue());
 }
 
 $imageTemplate = file_get_contents($rootDir . '/app/UI/Admin/Products/product-image-management-form.latte');
