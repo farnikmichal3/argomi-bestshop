@@ -1,0 +1,61 @@
+{form assignForm, class => 'media-assign-form'}
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="form-group">
+                {label $form['mediaAssetId'] /}
+                {input $form['mediaAssetId']}
+                {inputError $form['mediaAssetId']}
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="form-group">
+                {label $form['variantId'] /}
+                {input $form['variantId']}
+                {inputError $form['variantId']}
+            </div>
+        </div>
+    </div>
+
+    <section class="media-alt-locale-editor mt-3" data-locale-editor>
+        <h3 class="h6 mb-1">{_'media.assign.alt_text'}</h3>
+        <p class="small text-body-secondary mb-3">{_'media.assign.alt_text_description'}</p>
+        <ul class="nav nav-pills media-alt-locale-tabs" data-locale-tabs role="tablist">
+            {foreach $adminLocales as $locale}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link{if $iterator->first} active{/if}" id="media-assign-alt-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#media-assign-alt-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="media-assign-alt-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                        <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                    </button>
+                </li>
+            {/foreach}
+        </ul>
+        <div class="tab-content media-alt-locale-content">
+            {foreach $adminLocales as $locale}
+                {var $altField = $form['altText_' . $locale->getCode()]}
+                <div class="tab-pane fade{if $iterator->first} show active{/if}" id="media-assign-alt-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="media-assign-alt-tab-{$locale->getCode()}" tabindex="0">
+                    <div class="form-group">
+                        {label $altField /}
+                        {input $altField}
+                        {inputError $altField}
+                    </div>
+                </div>
+            {/foreach}
+        </div>
+    </section>
+
+    <div class="row g-3 mt-1">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                {label $form['sortOrder'] /}
+                {input $form['sortOrder']}
+                {inputError $form['sortOrder']}
+            </div>
+        </div>
+        <div class="col-12 col-md-6 d-flex align-items-end">
+            <div class="form-check mb-2">
+                {input $form['isPrimary']}
+                {label $form['isPrimary'] /}
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">{input $form['submit']}</div>
+{/form}
