@@ -4,7 +4,7 @@
 <div class="py-3">
     <section class="card">
         <div class="card-body">
-            {control createForm}
+            {include 'attribute-form.latte', formName: 'createForm'}
             <a class="btn btn-outline-secondary mt-3" n:href="default">{_'attributes.form.cancel'}</a>
         </div>
     </section>

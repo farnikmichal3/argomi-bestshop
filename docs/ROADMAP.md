@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.159 · 29. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.160 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
 
@@ -75,6 +75,11 @@ Celkem **561 kroků**: hotovo 211, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.160 (30. 11. 2026)
+- Uživatel ověřil kategoriové jazykové záložky v prohlížeči a potvrdil úspěšné testy; tento dílčí výsledek F5-41 je dokončen.
+- Doplněny dynamické jazykové záložky do vytváření a editace atributů (lokalizovaný název) a enum hodnot (lokalizovaný popisek). Formuláře zachovávají nezávislost jazyka administračního UI a jazyka obsahu; obecná validace automaticky otevře panel s chybou.
+- Atributové formuláře čekají na CI a uživatelské lokální ověření. F5-41 zůstává ROZDĚLÁNO; další zbývající oblasti jsou zákaznické volby a ALT texty.
 
 ### v3.159 (29. 11. 2026)
 - F5-41 bylo po uživatelské kontrole znovu otevřeno: jazykové záložky byly implementovány pouze v editoru produktů, nikoliv ve všech vícejazyčných administračních formulářích. Konkrétní nedostatek potvrzený uživatelem: vytváření a editace kategorií stále vykreslovaly název a popis všech aktivních jazyků pod sebou.

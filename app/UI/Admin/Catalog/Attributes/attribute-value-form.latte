@@ -1,0 +1,26 @@
+{form $formName, class => 'attribute-value-form', novalidate => true}
+    <div class="row g-3">
+        <div class="col-12 col-md-6"><div class="form-group">{label $form['code'] /}{input $form['code']}{inputError $form['code']}</div></div>
+        <div class="col-12 col-md-6"><div class="form-group">{label $form['sortOrder'] /}{input $form['sortOrder']}{inputError $form['sortOrder']}</div></div>
+    </div>
+    <section class="attribute-locale-editor" data-locale-editor>
+        <ul class="nav nav-pills attribute-locale-tabs" data-locale-tabs role="tablist">
+            {foreach $locales as $locale}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link{if $iterator->first} active{/if}" id="attribute-value-{$formName}-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#attribute-value-{$formName}-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="attribute-value-{$formName}-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                        <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                    </button>
+                </li>
+            {/foreach}
+        </ul>
+        <div class="tab-content attribute-locale-content">
+            {foreach $locales as $locale}
+                {var $translation = $form['translations'][$locale->getCode()]}
+                <div class="tab-pane fade{if $iterator->first} show active{/if}" id="attribute-value-{$formName}-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="attribute-value-{$formName}-tab-{$locale->getCode()}" tabindex="0">
+                    <div class="form-group">{label $translation['label'] /}{input $translation['label']}{inputError $translation['label']}</div>
+                </div>
+            {/foreach}
+        </div>
+    </section>
+    <div class="product-editor-actions">{input $form['submit']}</div>
+{/form}

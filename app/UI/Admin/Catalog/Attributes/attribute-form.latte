@@ -1,0 +1,29 @@
+{form $formName, class => 'attribute-main-form', novalidate => true}
+    <div class="row g-3">
+        <div class="col-12 col-md-6"><div class="form-group">{label $form['code'] /}{input $form['code']}{inputError $form['code']}</div></div>
+        <div class="col-12 col-md-6"><div class="form-group">{label $form['type'] /}{input $form['type']}{inputError $form['type']}</div></div>
+        <div class="col-12 col-md-6"><div class="form-group">{label $form['unitId'] /}{input $form['unitId']}{inputError $form['unitId']}</div></div>
+        <div class="col-12 col-md-6"><div class="form-group">{label $form['sortOrder'] /}{input $form['sortOrder']}{inputError $form['sortOrder']}</div></div>
+        <div class="col-12"><div class="form-check">{input $form['isFilterable']}{label $form['isFilterable'] /}{inputError $form['isFilterable']}</div></div>
+    </div>
+    <section class="attribute-locale-editor" data-locale-editor>
+        <ul class="nav nav-pills attribute-locale-tabs" data-locale-tabs role="tablist">
+            {foreach $locales as $locale}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link{if $iterator->first} active{/if}" id="attribute-{$formName}-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#attribute-{$formName}-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="attribute-{$formName}-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                        <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                    </button>
+                </li>
+            {/foreach}
+        </ul>
+        <div class="tab-content attribute-locale-content">
+            {foreach $locales as $locale}
+                {var $translation = $form['translations'][$locale->getCode()]}
+                <div class="tab-pane fade{if $iterator->first} show active{/if}" id="attribute-{$formName}-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="attribute-{$formName}-tab-{$locale->getCode()}" tabindex="0">
+                    <div class="form-group">{label $translation['name'] /}{input $translation['name']}{inputError $translation['name']}</div>
+                </div>
+            {/foreach}
+        </div>
+    </section>
+    <div class="product-editor-actions">{input $form['submit']}</div>
+{/form}
