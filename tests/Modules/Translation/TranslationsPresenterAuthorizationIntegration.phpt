@@ -7,11 +7,17 @@ use App\Modules\Translation\Api\MessageTranslationReader;
 use App\Modules\Translation\Api\MessageTranslationWriter;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslationPermission;
+use App\Modules\Catalog\Api\CatalogPermission as AdminCatalogPermission;
+use App\Modules\Media\Api\MediaPermission;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\Shared\Domain\Locale\LocaleProvider;
 use App\UI\Admin\Translations\TranslationsPresenter;
 use Nette\Application\ForbiddenRequestException;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\TemplateFactory;
+use Nette\Http\IRequest;
+use Nette\Http\IResponse;
+use Nette\Http\Session;
 use Nette\Database\Explorer;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
@@ -45,6 +51,43 @@ $getManageForm = static function (TranslationsPresenter $presenter): Form {
     }
 
     return $form;
+};
+
+/** @var IRequest $httpRequest */
+$httpRequest = $integration->container->getByType(IRequest::class);
+/** @var IResponse $httpResponse */
+$httpResponse = $integration->container->getByType(IResponse::class);
+/** @var Session $session */
+$session = $integration->container->getByType(Session::class);
+/** @var TemplateFactory $templateFactory */
+$templateFactory = $integration->container->getByType(TemplateFactory::class);
+/** @var AdminCatalogPermission $adminCatalogPermission */
+$adminCatalogPermission = $integration->container->getByType(AdminCatalogPermission::class);
+/** @var MediaPermission $mediaPermission */
+$mediaPermission = $integration->container->getByType(MediaPermission::class);
+
+$preparePresenter = static function (
+    TranslationsPresenter $presenter,
+    TranslationPermission $permission,
+) use (
+    $httpRequest,
+    $httpResponse,
+    $session,
+    $templateFactory,
+    $translatorFactory,
+    $localeProvider,
+    $adminCatalogPermission,
+    $mediaPermission,
+): void {
+    $presenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
+    $presenter->injectTranslation($translatorFactory, $localeProvider);
+    $presenter->injectAdminAccess(
+        $translatorFactory,
+        $localeProvider,
+        $adminCatalogPermission,
+        $permission,
+        $mediaPermission,
+    );
 };
 
 $coreKey = 'button.add_to_cart';
@@ -88,6 +131,7 @@ $viewerPresenter = new TranslationsPresenter(
     $viewerPermission,
     $localeProvider,
 );
+$preparePresenter($viewerPresenter, $viewerPermission);
 
 $viewerForm = $getManageForm($viewerPresenter);
 $viewerSubmit = $viewerForm->onSuccess[0];
@@ -127,6 +171,7 @@ $managerPresenter = new TranslationsPresenter(
     $managerPermission,
     $localeProvider,
 );
+$preparePresenter($managerPresenter, $managerPermission);
 
 foreach (['update', 'delete'] as $operation) {
     $managerForm = $getManageForm($managerPresenter);
@@ -164,6 +209,7 @@ $deniedViewPresenter = new TranslationsPresenter(
     $deniedViewPermission,
     $localeProvider,
 );
+$preparePresenter($deniedViewPresenter, $deniedViewPermission);
 
 Assert::exception(
     static fn () => $deniedViewPresenter->renderDefault(),
