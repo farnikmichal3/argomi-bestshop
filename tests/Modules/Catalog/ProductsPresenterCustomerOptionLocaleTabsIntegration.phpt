@@ -139,6 +139,22 @@ Assert::type('string', $template);
 Assert::contains('data-locale-tabs', $template);
 Assert::contains('data-locale-panel', $template);
 
+$messageKeys = [
+    'products.customer_options.option.title',
+    'products.customer_options.values.title',
+    'products.customer_options.value.new',
+    'products.customer_options.option.new',
+];
+foreach (['cs', 'en'] as $localeCode) {
+    foreach ($messageKeys as $messageKey) {
+        $message = $integration->database->table('catalog_message_translation')
+            ->where('message_key', $messageKey)
+            ->where('locale', $localeCode)
+            ->fetch();
+        Assert::notNull($message, sprintf('Missing %s translation for %s.', $localeCode, $messageKey));
+    }
+}
+
 echo "OK\n";
 ?>
 --EXPECT--
