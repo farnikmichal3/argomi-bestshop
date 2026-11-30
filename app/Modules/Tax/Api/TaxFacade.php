@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Tax\Api;
 
 use App\Modules\Tax\Api\Dto\TaxClassOption;
+use App\Modules\Tax\Api\Dto\TaxRate;
+use DateTimeImmutable;
 
 /**
  * Veřejná vstupní fasáda modulu Tax.
@@ -17,11 +19,23 @@ final readonly class TaxFacade
 {
     public function __construct(
         private TaxClassOptionReader $taxClassOptionReader,
+        private TaxRateReader $taxRateReader,
     ) {}
 
     /** @return list<TaxClassOption> */
     public function findTaxClassOptions(): array
     {
         return $this->taxClassOptionReader->findOptions();
+    }
+
+    /**
+     * Vrátí sazbu platnou pro daňovou třídu, zemi a zadaný kalendářní den.
+     */
+    public function findEffectiveRate(
+        int $taxClassId,
+        string $countryCode,
+        DateTimeImmutable $date,
+    ): ?TaxRate {
+        return $this->taxRateReader->findEffectiveRate($taxClassId, $countryCode, $date);
     }
 }
