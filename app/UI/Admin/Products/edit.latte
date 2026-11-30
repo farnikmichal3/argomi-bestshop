@@ -122,13 +122,13 @@
                                                 <div class="ratio ratio-1x1 bg-body-tertiary">
                                                     <img
                                                         src="{link :Admin:Media:image, id => $image->mediaAssetId, variant => 'thumbnail'}"
-                                                        alt="{$image->altText ?? ''}"
+                                                        alt="{$image->altTranslations[$adminLocaleCode] ?? $image->altText ?? ''}"
                                                         class="w-100 h-100 object-fit-contain"
                                                         loading="lazy"
                                                     >
                                                 </div>
                                                 <div class="card-body">
-                                                    <p class="small text-break mb-1">{$image->altText ?? ('Media #' . $image->mediaAssetId)}</p>
+                                                    <p class="small text-break mb-1">{$image->altTranslations[$adminLocaleCode] ?? $image->altText ?? ('Media #' . $image->mediaAssetId)}</p>
                                                     <div class="d-flex flex-wrap gap-1">
                                                         {if $image->isPrimary}
                                                             {include catalogMetaBadge, label: 'products.images.primary', translate: true, class: 'text-bg-primary'}
