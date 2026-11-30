@@ -9,7 +9,6 @@ use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Tax\Api\TaxFacade;
 use App\Modules\Tax\Api\TaxRateReader;
 use App\Shared\Domain\Percentage\Percentage;
-use DateTimeImmutable;
 use Tester\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
