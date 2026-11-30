@@ -81,7 +81,7 @@ Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 2, k úpravě 1, 
 - Zahájen **F6-01 – Tax**. Přidána veřejná fasáda `TaxFacade`, která používá existující úzký kontrakt `TaxClassOptionReader` z F5-16; ten zůstává kompatibilní pro přímé použití katalogovým editorem.
 - Přidána modulová DI extension `TaxExtension`, kterou automaticky objeví `Bootstrap` podle `ModuleRegistry`. Fasáda a query service se registrují stávající konvencí `*Facade` / `*Service`, bez duplicitních explicitních registrací.
 - Přidány testy delegace fasády a skutečné kompilace DI kontejneru v `tests/Modules/Tax/TaxFacade.phpt` a `TaxExtension.phpt`.
-- F6-01 je **ROZPRACOVÁNO** do úspěšného CI a lokálního ověření. Databázové schéma se nemění; daňové třídy, sazby a výpočty zůstávají v dalších krocích F6-02 až F6-05.
+- F6-01 je **ROZPRACOVÁNO**; CI run `46417105315` je úspěšný, lokální ověření uživatelem ještě čeká. Databázové schéma se nemění; daňové třídy, sazby a výpočty zůstávají v dalších krocích F6-02 až F6-05.
 - Celkem **562 očíslovaných kroků**: 212 hotovo, 2 rozděláno (F6-01 a F11-01), 1 k úpravě, 340 plán, 7 zrušeno.
 
 ### v3.163 (30. 11. 2026)
@@ -992,7 +992,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 0 z 29 kroků; F6-01 je rozpracován.
 
-- `[ROZPRACOVÁNO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Existující veřejný kontrakt `TaxClassOptionReader` z F5-16 zůstává zachován; přidává se stabilní veřejná fasáda pro sdílené daňové operace a DI composition root `TaxExtension`. Testy ověřují delegaci fasády a skutečnou registraci modulu přes `Bootstrap`. Bez změny databázového schématu a bez implementace sazeb/výpočtů, které patří do F6-02 až F6-05.
+- `[ROZPRACOVÁNO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Existující veřejný kontrakt `TaxClassOptionReader` z F5-16 zůstává zachován; přidává se stabilní veřejná fasáda pro sdílené daňové operace a DI composition root `TaxExtension`. Testy ověřují delegaci fasády a skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; čeká se na uživatelovo lokální `check.bat`. Bez změny databázového schématu a bez implementace sazeb/výpočtů, které patří do F6-02 až F6-05.
 - `[PLÁN]` **F6-02** Daňové třídy a sazby podle země a data platnosti
 - `[PLÁN]` **F6-03** `TaxCalculator`: DPH z ceny s DPH i bez DPH
 - `[PLÁN]` **F6-04** Zaokrouhlování podle rozhodnutí z F0 a testy
