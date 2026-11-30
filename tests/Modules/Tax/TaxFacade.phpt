@@ -8,7 +8,7 @@ use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Tax\Api\TaxFacade;
 use Tester\Assert;
 
-require __DIR__ . '/../../bootstrap.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 $options = [
     new TaxClassOption(1, 'standard', 'Standardní'),
