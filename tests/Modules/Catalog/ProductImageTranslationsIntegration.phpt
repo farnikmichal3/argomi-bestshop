@@ -26,6 +26,7 @@ $messageKeys = [
     'products.images.form.title',
     'products.images.form.image',
     'products.images.form.alt_text',
+    'products.images.form.alt_text_description',
     'products.images.form.sort_order',
     'products.images.form.action',
     'products.images.form.action.update',
@@ -53,6 +54,26 @@ foreach (['cs', 'en'] as $locale) {
         Assert::same(0, (int) $row->is_customized);
     }
 }
+
+foreach (['cs', 'en'] as $locale) {
+    $row = $database->table('admin_message_translation')
+        ->where('message_key', 'media.assign.alt_text_description')
+        ->where('locale', $locale)
+        ->fetch();
+    Assert::notNull($row, sprintf('Media ALT guidance must have a %s translation.', $locale));
+    Assert::same('core', $row->source);
+    Assert::same(0, (int) $row->is_customized);
+}
+
+$mediaTemplate = file_get_contents($rootDir . '/app/UI/Admin/Media/assign-form.latte');
+Assert::type('string', $mediaTemplate);
+Assert::contains('data-locale-tabs', $mediaTemplate);
+Assert::contains('data-locale-panel', $mediaTemplate);
+
+$productImageTemplate = file_get_contents($rootDir . '/app/UI/Admin/Products/product-image-management-form.latte');
+Assert::type('string', $productImageTemplate);
+Assert::contains('data-locale-tabs', $productImageTemplate);
+Assert::contains('data-locale-panel', $productImageTemplate);
 
 $defaultLanguage = $database->table('language')->where('is_default', 1)->where('is_active', 1)->fetch();
 Assert::notNull($defaultLanguage);
