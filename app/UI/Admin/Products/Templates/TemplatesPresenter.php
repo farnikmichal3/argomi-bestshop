@@ -14,7 +14,6 @@ use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\Presentation\TranslatedPresenter;
 use App\Shared\Domain\Locale\Locale;
-use App\Shared\Domain\Locale\LocaleProvider;
 use App\UI\Admin\AdminAccessTrait;
 use InvalidArgumentException;
 use Nette\Application\ForbiddenRequestException;
@@ -33,7 +32,6 @@ final class TemplatesPresenter extends TranslatedPresenter
         private readonly ProductTemplateReader $productTemplateReader,
         private readonly ProductEditorReader $productEditorReader,
         private readonly ProductLifecycleWriter $productLifecycleWriter,
-        private readonly LocaleProvider $localeProvider,
         private readonly TranslatorFactory $translatorFactory,
     ) {
         parent::__construct();
