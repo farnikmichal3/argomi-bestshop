@@ -52,7 +52,7 @@ final class AttributesPresenter extends TranslatedPresenter
         if (!$this->catalogPermission->canView()) {
             throw new ForbiddenRequestException();
         }
-        $locale = $this->localeProvider->getDefault();
+        $locale = $this->getAdminLocale();
         $this->template->attributes = $this->attributeReader->findAll($locale);
         $this->template->canManage = $this->catalogPermission->canManage();
     }
