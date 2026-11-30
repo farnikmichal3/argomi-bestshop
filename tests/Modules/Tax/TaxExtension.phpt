@@ -6,6 +6,7 @@ Tax module DI extension and public facade are discovered by the application Boot
 use App\Core\Module\ModuleRegistry;
 use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Tax\Api\TaxFacade;
+use App\Modules\Tax\Api\TaxRateReader;
 use App\Modules\Tax\Infrastructure\DI\TaxExtension;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Container;
@@ -29,6 +30,7 @@ Assert::true($context->container instanceof Container);
 // Fasáda i úzký read kontrakt jsou dostupné přes automatické vyhledávání služeb.
 Assert::type(TaxFacade::class, $context->container->getByType(TaxFacade::class));
 Assert::type(TaxClassOptionReader::class, $context->container->getByType(TaxClassOptionReader::class));
+Assert::type(TaxRateReader::class, $context->container->getByType(TaxRateReader::class));
 
 echo "OK\n";
 ?>
