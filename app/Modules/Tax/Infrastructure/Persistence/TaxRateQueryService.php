@@ -66,8 +66,11 @@ final readonly class TaxRateQueryService implements TaxRateReader
 
     private function readInteger(mixed $value, string $field): int
     {
-        if (is_string($value) && ctype_digit($value)) {
-            $value = filter_var($value, FILTER_VALIDATE_INT);
+        if (is_string($value)) {
+            $value = trim($value);
+            if ($value !== '' && preg_match('/\\A\\d+\\z/', $value) === 1) {
+                $value = filter_var($value, FILTER_VALIDATE_INT);
+            }
         }
 
         if (!is_int($value)) {
