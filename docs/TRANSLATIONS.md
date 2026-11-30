@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – překladový subsystém
 
 **Stav:** závazný architektonický standard; implementace postupně  
-**Revize:** 1.31 · 29. 11. 2026
+**Revize:** 1.32 · 30. 11. 2026
 
 ## 1. Základní pravidlo
 
@@ -183,7 +183,11 @@ Veřejné API modulu tvoří `Api/TranslationDomain`, `Api/TranslatorFactory`, `
 
 ## 11.1 Jazyk administrace a jazyk editovaného obsahu
 
-Jazyk administračního rozhraní je samostatná session volba. Pro presentery pod `Admin:` jej poskytuje `AdminAccessTrait::getAdminLocale()`; nemění jazyk zákaznického Frontu ani jazyk obsahu produktu. Produktové jazykové záložky se řídí aktivními jazyky z databáze a ovlivňují pouze hodnoty produktových polí. Přepnutí záložky obsahu nesmí měnit překladač administračního UI ani zahodit rozepsané hodnoty.
+Jazyk administračního rozhraní je samostatná session volba. Pro presentery pod `Admin:` jej poskytuje `AdminAccessTrait::getAdminLocale()`; nemění jazyk zákaznického Frontu ani jazyk editovaného obsahu. Dynamické jazykové záložky podle aktivních jazyků z databáze používají produktové a kategoriové překlady, atributy a enum hodnoty, zákaznické volby a jejich hodnoty i ALT texty produktových/variantních vazeb obrázků. Přepnutí záložky obsahu nesmí měnit překladač administračního UI ani zahodit rozepsané hodnoty. Systémové popisky formulářů se překládají podle admin locale; obchodní fallback ALT textu se nadále řídí výchozím aktivním locale z `LocaleProvider`, nikoliv jazykem UI. Obecná klientská validace otevře panel s první chybou.
+
+## 11.2 Kontrola jazykových formulářů v administraci
+
+Jazykové záložky jsou prezentačním způsobem editace obsahových překladů, nikoliv změnou překladového modelu. Formulář musí vytvářet pole pro všechna aktivní locale z `LocaleProvider`, zachovat hodnoty ostatních jazyků a po validační chybě zobrazit odpovídající panel. Překladač systémových popisků formuláře musí používat administrační session locale. Nikdy nezaměňovat admin locale, locale editovaného obsahu a obchodní default locale používané pro fallbacky.
 
 ## 12. Použití systémových překladů v Latte
 
