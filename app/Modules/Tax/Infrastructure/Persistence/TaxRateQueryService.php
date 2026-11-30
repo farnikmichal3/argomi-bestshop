@@ -68,18 +68,42 @@ final readonly class TaxRateQueryService implements TaxRateReader
     {
         if (is_string($value)) {
             $value = trim($value);
+
             if ($value !== '' && preg_match('/\\A\\d+\\z/', $value) === 1) {
-                $value = filter_var($value, FILTER_VALIDATE_INT);
+                // MySQL/PDO může BIGINT vracet jako řetězec; normalizujeme i úvodní nuly.
+                $normalized = ltrim($value, '0');
+                $normalized = $normalized === '' ? '0' : $normalized;
+                $maxInteger = (string) PHP_INT_MAX;
+
+                if (
+                    strlen($normalized) < strlen($maxInteger)
+                    || (
+                        strlen($normalized) === strlen($maxInteger)
+                        && strcmp($normalized, $maxInteger) <= 0
+                    )
+                ) {
+                    return (int) $normalized;
+                }
             }
+        } elseif (is_int($value)) {
+            return $value;
+        } elseif (
+            is_float($value)
+            && is_finite($value)
+            && floor($value) === $value
+            && $value >= 0
+            && $value <= PHP_INT_MAX
+        ) {
+            // Některé PDO konfigurace vrací celočíselné SQL hodnoty jako float.
+            return (int) $value;
         }
 
-        if (!is_int($value)) {
-            throw new UnexpectedValueException(sprintf('Daňová sazba obsahuje neplatné pole %s.', $field));
-        }
-
-        return $value;
+        throw new UnexpectedValueException(sprintf(
+            'Daňová sazba obsahuje neplatné pole %s (typ: %s).',
+            $field,
+            get_debug_type($value),
+        ));
     }
-
     private function readString(mixed $value, string $field): string
     {
         if (!is_string($value)) {
