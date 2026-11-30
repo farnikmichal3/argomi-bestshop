@@ -10,9 +10,15 @@ use App\Modules\Catalog\Api\Dto\AttributeEditorData;
 use App\Modules\Catalog\Api\Dto\AttributeValueEditorData;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\Modules\Translation\Api\UnitFormatter;
+use App\Modules\Translation\Api\TranslationPermission;
+use App\Modules\Media\Api\MediaPermission;
 use App\Shared\Domain\Locale\LocaleProvider;
 use App\UI\Admin\Catalog\Attributes\AttributesPresenter;
 use Nette\Application\UI\Form;
+use Nette\Application\UI\TemplateFactory;
+use Nette\Http\IRequest;
+use Nette\Http\IResponse;
+use Nette\Http\Session;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
 
@@ -53,6 +59,23 @@ $presenter = new AttributesPresenter(
     $translatorFactory,
     $unitFormatter,
 );
+
+/** @var IRequest $httpRequest */
+$httpRequest = $integration->container->getByType(IRequest::class);
+/** @var IResponse $httpResponse */
+$httpResponse = $integration->container->getByType(IResponse::class);
+/** @var Session $session */
+$session = $integration->container->getByType(Session::class);
+/** @var TemplateFactory $templateFactory */
+$templateFactory = $integration->container->getByType(TemplateFactory::class);
+/** @var TranslationPermission $translationPermission */
+$translationPermission = $integration->container->getByType(TranslationPermission::class);
+/** @var MediaPermission $mediaPermission */
+$mediaPermission = $integration->container->getByType(MediaPermission::class);
+
+$presenter->injectPrimary($httpRequest, $httpResponse, session: $session, templateFactory: $templateFactory);
+$presenter->injectTranslation($translatorFactory, $localeProvider);
+$presenter->injectAdminAccess($translatorFactory, $localeProvider, $permission, $translationPermission, $mediaPermission);
 
 /** @var Form $createForm */
 $createForm = $presenter->getComponent('createForm');
