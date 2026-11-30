@@ -1,20 +1,20 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.11 · 29. 11. 2026  
+**Revize:** 2.12 · 30. 11. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **71 SQL migračních souborů**:
+V aktuálním repozitáři je **73 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
 | `structures` | 25 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 2 | Základní číselníky a referenční data |
-| `dummy-data` | 44 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 46 | Demo obsah a verzované systémové překlady pro UI |
 
 ### Structures (25)
 
@@ -103,6 +103,8 @@ migrations/dummy-data/
 2026-11-29-160000-seed-catalog-product-templates.sql
 2026-11-29-170000-seed-catalog-product-language-tabs.sql
 2026-11-29-180000-seed-catalog-category-language-tabs.sql
+2026-11-30-080000-seed-catalog-customer-option-locale-tabs.sql
+2026-11-30-090000-seed-catalog-image-alt-locale-tabs.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
@@ -359,7 +361,7 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 
 ## 13. Historie
 
-| 29. 11. 2026 | v2.11: inventář synchronizován se skutečným stromem repozitáře: 71 SQL souborů (25 structures, 2 basic-data, 44 dummy-data), schéma 60 tabulek a 84 fyzických FK; doplněna tabulka `product_template`. |
+| 30. 11. 2026 | v2.12: inventář synchronizován se skutečným stromem repozitáře: 73 SQL souborů (25 structures, 2 basic-data, 46 dummy-data), schéma zůstává na 60 tabulkách a 84 fyzických FK. Doplněny seedy jazykových záložek zákaznických voleb a ALT textů obrázků; schéma se nemění. |
 
 
 
