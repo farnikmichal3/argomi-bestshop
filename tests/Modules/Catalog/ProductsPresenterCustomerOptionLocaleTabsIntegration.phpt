@@ -134,6 +134,38 @@ foreach ($localeProvider->getActiveLocales() as $locale) {
     Assert::notNull($form['newOption']['values']['newValue']['translations']->getComponent($code, false));
 }
 
+(new ReflectionProperty(ProductsPresenter::class, 'productImages'))->setValue(
+    $presenter,
+    [
+        new ProductImageData(
+            20,
+            30,
+            null,
+            'Výchozí ALT text',
+            0,
+            true,
+            'image/jpeg',
+            640,
+            480,
+            12345,
+            ['cs' => 'Český ALT text', 'en' => 'English ALT text'],
+        ),
+    ],
+);
+
+/** @var Form $imageForm */
+$imageForm = $presenter->getComponent('productImageManagementForm');
+Assert::type(Form::class, $imageForm);
+foreach ($localeProvider->getActiveLocales() as $locale) {
+    $code = $locale->getCode();
+    Assert::notNull($imageForm->getComponent('altText_' . $code, false));
+}
+
+$imageTemplate = file_get_contents($rootDir . '/app/UI/Admin/Products/product-image-management-form.latte');
+Assert::type('string', $imageTemplate);
+Assert::contains('data-locale-tabs', $imageTemplate);
+Assert::contains('data-locale-panel', $imageTemplate);
+
 $template = file_get_contents($rootDir . '/app/UI/Admin/Products/customer-options-form.latte');
 Assert::type('string', $template);
 Assert::contains('data-locale-tabs', $template);
