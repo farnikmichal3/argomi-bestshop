@@ -4,8 +4,6 @@ TaxRateQueryService resolves the unique tax rate for country and inclusive valid
 <?php
 
 use App\Modules\Tax\Api\TaxRateReader;
-use DateTimeImmutable;
-use InvalidArgumentException;
 use Tests\Support\IntegrationTestBootstrap;
 use Tester\Assert;
 
