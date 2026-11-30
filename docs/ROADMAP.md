@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.161 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.162 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
-Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy.
+Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
 ## 1. Jak s plánem pracovat
 
@@ -25,6 +25,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 3. **Commit a pull request** obsahují ID kroku v názvu (např. `F5-10: Repozitář produktů`).
 4. **Rozhodnutí** nejdřív do ZAMER (nebo ADR), potom se mění stav kroku.
 5. Při změně stavu se mění i souhrn v kapitole 2 (pokud je plán generovaný skriptem, přegeneruje se).
+6. Po každé etapě F se provede samostatný kontrolní mezikrok mezi dokončenou a následující etapou. V něm se připomínky autora klasifikují jako již plánované, opomenuté, nové funkcionality nebo opravy; podle výsledku se ověří a aktualizuje roadmapa a dokumentace. Mezikrok je řízená brána, nikoliv implementační krok a nezapočítává se do počtu očíslovaných úkolů.
 
 ### Definice hotovo pro kódové kroky
 
@@ -49,7 +50,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **561 kroků**: hotovo 211, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 340, zrušeno 7.
+Celkem **561 očíslovaných kroků**: hotovo 212, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 340, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,7 +59,7 @@ Celkem **561 kroků**: hotovo 211, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
-| F5 | Catalog (vlna 1) | 41 | 40 | 1 | 0 | 0 | 0 | 0 | 0 |
+| F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F6 | Tax, Pricing, Inventory | 29 | 0 | 0 | 0 | 0 | 0 | 29 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
@@ -76,11 +77,14 @@ Celkem **561 kroků**: hotovo 211, rozděláno 2, k úpravě 1, rozhodnout 0, bl
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.161 (30. 11. 2026)
-- Uživatel ověřil kategoriové jazykové záložky v prohlížeči a potvrdil úspěšné testy; tento dílčí výsledek F5-41 je dokončen.
-- Doplněny dynamické jazykové záložky do vytváření a editace atributů (lokalizovaný název) a enum hodnot (lokalizovaný popisek). Formuláře zachovávají nezávislost jazyka administračního UI a jazyka obsahu; obecná validace automaticky otevře panel s chybou.
-- Integrační test `AttributesPresenterLocaleTabsIntegration.phpt` ověřuje lokalizovaná pole ve formulářích vytvoření/editace atributu i vytvoření/editace enum hodnot. CI run `46363262252` prošel. Lokální `check.bat` a ruční kontrola všech čtyř formulářů čekají na uživatele.
-- F5-41 zůstává ROZDĚLÁNO; další zbývající oblasti jsou zákaznické volby a ALT texty.
+### v3.162 (30. 11. 2026)
+- F5-41 „Úklid a zkrášlení“ je po uživatelském ověření **HOTOVO**. Dokončeny a ověřeny jazykové záložky kategorií (název/popisek), atributů (název), enum hodnot (popisek), zákaznických voleb a jejich hodnot, ALT textů při přiřazení médií i ALT textů obrázků v editoru produktu. Všechny formuláře používají aktivní jazyky z databáze; validační chyba otevře odpovídající panel.
+- Administrační jazyk v session je oddělený od jazyka právě editovaného obsahu i od obchodního výchozího jazyka. Překladače popisků formulářů a seznamů používají admin locale; fallback ALT textu nadále používá výchozí obchodní locale. Tato hranice byla pokryta integračními testy.
+- Zákaznické volby mají jazykové záložky pro existující/nové volby a hodnoty. ALT formuláře Media i produktových obrázků mají vlastní záložky; výběr obrázku načítá hodnoty všech locale a neaktivní překlady se zachovávají.
+- Závěrečné CI run `46381908748` pro commit `5af546105aebc150313fac1d4a905e66b18b28b5` prošel: migrace, integrační testy, PHPStan, coding standard a architektonické kontroly. Uživatel potvrdil úspěšné lokální testy, migraci i ruční ověření rozhraní.
+- Inventář ověřený ze skutečného stromu: 73 SQL migrací (25 structures, 2 basic-data, 46 dummy-data), 98 PHPT souborů (52 Catalog), 60 tabulek a 84 fyzických FK.
+- F5: **41/41 hotovo**. Celkem **561 očíslovaných kroků**: 212 hotovo, 1 rozděláno (F11-01), 1 k úpravě, 340 plán, 7 zrušeno.
+- Otevřen samostatný kontrolní mezikrok **F5 → F6**. F6 nezačne, dokud nebudou projednány uživatelovy připomínky, každá zařazena (již v plánu / opomenuto / nová funkcionalita / oprava), doplněna roadmapa a uzavřena dokumentace. Tento kontrolní mezikrok se nezapočítává do 561 očíslovaných kroků.
 
 ### v3.159 (29. 11. 2026)
 - F5-41 bylo po uživatelské kontrole znovu otevřeno: jazykové záložky byly implementovány pouze v editoru produktů, nikoliv ve všech vícejazyčných administračních formulářích. Konkrétní nedostatek potvrzený uživatelem: vytváření a editace kategorií stále vykreslovaly název a popis všech aktivních jazyků pod sebou.
@@ -957,7 +961,15 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-38** Admin: společný `@layout.latte` na AdminLTE 4, responzivní postranní navigace, jednotný vstup JS/CSS a překlady nezávislé na doméně stránky; uživatel potvrdil bezproblémové fungování kompletní administrace v prohlížeči. Tento mezikrok předchází F5-16.
 - `[HOTOVO]` **F5-39** Admin: záložková editace produktu – pět responzivních částí (základní údaje, konfigurace, varianty, obrázky a zákaznické volby); zachovány stávající formuláře, oprávnění, validace i rozepsané hodnoty. Uživatel potvrdil funkčnost v prohlížeči.
 - `[HOTOVO]` **F5-40** Produktové šablony: samostatná entita `product_template` nad konceptem produktu, přehled a správa šablon v administraci a založení nového konceptu přes sdílený kopírovací mechanismus. Kopírují se překlady, kategorie, atributy, osy/varianty a zákaznické volby; nepřenášejí se ceny, příplatky, obrázky, EAN ani sklad. Nový produkt a varianty mají nové ID a SKU. Šablonu nelze aktivovat, dokud není odebráno její označení. CI run `46260614059`, lokální migrace a `check.bat` uživatelem potvrzeny.
-- `[ROZDĚLÁNO]` **F5-41** Milník „Úklid a zkrášlení“: původní úpravy jazyka administrace, produktových jazykových záložek, produktového editoru, Admin UI, Frontu a responzivity jsou hotové. Při závěrečné uživatelské kontrole byl nalezen chybějící přepínač jazyků v editoru kategorií; audit musí pokrýt také atributy/hodnoty atributů, zákaznické volby a lokalizované ALT texty. Znovu otevřeno ve v3.159; CI a lokální ověření nových úprav čekají.
+- `[HOTOVO]` **F5-41** Milník „Úklid a zkrášlení“: sjednocení Latte, CSS/SCSS, JavaScriptu, UI/UX a responzivity; audit všech lokalizovaných administračních formulářů. Ověřené dynamické jazykové záložky: produkt, kategorie, atributy, enum hodnoty, zákaznické volby/hodnoty, ALT texty přiřazení Media i produktových obrázků. Admin locale, obsahové locale a obchodní default locale zůstávají nezávislé; validační chyby otevřou správnou záložku. CI run `46381908748`, lokální migrace, `check.bat` i ruční ověření uživatelem potvrzeny.
+
+### Kontrolní mezikrok F5 → F6 – připomínky a audit
+- **Stav: [ROZDĚLÁNO] – povinná kontrolní brána před zahájením F6.**
+- Uživatel předá připomínky z používání a kontroly projektu; každá se samostatně prověří proti aktuálnímu kódu, schválenému záměru a roadmapě.
+- Každá položka se zařadí do jedné kategorie: (1) již naplánováno – doplní se odkaz na konkrétní krok a ověří se jeho rozsah; (2) opomenutý požadavek – doplní se do správné etapy; (3) nová funkcionalita – vyhodnotí se a naplánuje; (4) oprava/nedostatek – zaznamená se reprodukce, příčina a plán opravy.
+- Po projednání se aktualizuje ROADMAP, ZÁMĚR/ADR podle povahy rozhodnutí, dotčená technická README a audit. Změny se implementují v pořadí stanoveném roadmapou; tento mezikrok není záminkou k přeskočení schválených kroků.
+- **F6-01 lze zahájit až po výslovném uzavření tohoto mezikroku uživatelem.**
+- Mezikrok je procesní brána mimo očíslované implementační kroky a nezapočítává se do statistik etap.
 
 ### F6: Tax, Pricing, Inventory
 
