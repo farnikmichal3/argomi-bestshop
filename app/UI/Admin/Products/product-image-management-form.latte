@@ -1,0 +1,55 @@
+{form productImageManagementForm, class => 'product-image-management-form'}
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="form-group">
+                {label $form['imageId'] /}
+                {input $form['imageId']}
+                {inputError $form['imageId']}
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="form-group">
+                {label $form['action'] /}
+                {input $form['action']}
+                {inputError $form['action']}
+            </div>
+        </div>
+    </div>
+
+    <section class="product-image-alt-locale-editor mt-3" data-locale-editor>
+        <h5 class="h6 mb-1">{_'products.images.form.alt_text'}</h5>
+        <p class="small text-body-secondary mb-3">{_'products.images.form.alt_text_description'}</p>
+        <ul class="nav nav-pills product-image-alt-locale-tabs" data-locale-tabs role="tablist">
+            {foreach $adminLocales as $locale}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link{if $iterator->first} active{/if}" id="product-image-alt-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#product-image-alt-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="product-image-alt-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                        <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                    </button>
+                </li>
+            {/foreach}
+        </ul>
+        <div class="tab-content product-image-alt-locale-content">
+            {foreach $adminLocales as $locale}
+                {var $altField = $form['altText_' . $locale->getCode()]}
+                <div class="tab-pane fade{if $iterator->first} show active{/if}" id="product-image-alt-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="product-image-alt-tab-{$locale->getCode()}" tabindex="0">
+                    <div class="form-group">
+                        {label $altField /}
+                        {input $altField}
+                        {inputError $altField}
+                    </div>
+                </div>
+            {/foreach}
+        </div>
+    </section>
+
+    <div class="row g-3 mt-1">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                {label $form['sortOrder'] /}
+                {input $form['sortOrder']}
+                {inputError $form['sortOrder']}
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">{input $form['submit']}</div>
+{/form}
