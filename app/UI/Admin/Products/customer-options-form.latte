@@ -1,0 +1,160 @@
+{form productCustomerOptionsForm, class => 'customer-options-form', novalidate => true}
+    {foreach $customerOptionData->options as $option}
+        {var $optionKey = 'option_' . $option->id}
+        {var $optionForm = $form['options'][$optionKey]}
+        <section class="border rounded-3 p-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h4 class="h6 mb-0">{_'products.customer_options.option.title'}: {$option->code}</h4>
+                <div class="form-check">{input $optionForm['delete']}{label $optionForm['delete'] /}</div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-6"><div class="form-group">{label $optionForm['code'] /}{input $optionForm['code']}{inputError $optionForm['code']}</div></div>
+                <div class="col-12 col-md-6"><div class="form-group">{label $optionForm['type'] /}{input $optionForm['type']}{inputError $optionForm['type']}</div></div>
+                <div class="col-12 col-md-6"><div class="form-group">{label $optionForm['sortOrder'] /}{input $optionForm['sortOrder']}{inputError $optionForm['sortOrder']}</div></div>
+                <div class="col-12 col-md-6"><div class="form-check mt-4">{input $optionForm['isRequired']}{label $optionForm['isRequired'] /}</div></div>
+            </div>
+            <section class="customer-option-locale-editor" data-locale-editor>
+                <ul class="nav nav-pills customer-option-locale-tabs" data-locale-tabs role="tablist">
+                    {foreach $adminLocales as $locale}
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link{if $iterator->first} active{/if}" id="customer-option-{$option->id}-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#customer-option-{$option->id}-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="customer-option-{$option->id}-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                                <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                            </button>
+                        </li>
+                    {/foreach}
+                </ul>
+                <div class="tab-content customer-option-locale-content">
+                    {foreach $adminLocales as $locale}
+                        {var $translation = $optionForm['translations'][$locale->getCode()]}
+                        <div class="tab-pane fade{if $iterator->first} show active{/if}" id="customer-option-{$option->id}-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="customer-option-{$option->id}-tab-{$locale->getCode()}" tabindex="0">
+                            <div class="form-group">{label $translation /}{input $translation}{inputError $translation}</div>
+                        </div>
+                    {/foreach}
+                </div>
+            </section>
+            {if $option->type === 'choice'}
+                <div class="mt-4">
+                    <h5 class="h6 mb-3">{_'products.customer_options.values.title'}</h5>
+                    {foreach $option->values as $value}
+                        {var $valueKey = 'value_' . $value->id}
+                        {var $valueForm = $optionForm['values'][$valueKey]}
+                        <div class="border rounded-3 p-3 mb-3">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                <strong>{$value->code}</strong>
+                                <div class="form-check">{input $valueForm['delete']}{label $valueForm['delete'] /}</div>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-md-6"><div class="form-group">{label $valueForm['code'] /}{input $valueForm['code']}{inputError $valueForm['code']}</div></div>
+                                <div class="col-12 col-md-6"><div class="form-group">{label $valueForm['sortOrder'] /}{input $valueForm['sortOrder']}{inputError $valueForm['sortOrder']}</div></div>
+                            </div>
+                            <section class="customer-option-locale-editor" data-locale-editor>
+                                <ul class="nav nav-pills customer-option-locale-tabs" data-locale-tabs role="tablist">
+                                    {foreach $adminLocales as $locale}
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link{if $iterator->first} active{/if}" id="customer-option-{$option->id}-value-{$value->id}-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#customer-option-{$option->id}-value-{$value->id}-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="customer-option-{$option->id}-value-{$value->id}-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                                                <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                                            </button>
+                                        </li>
+                                    {/foreach}
+                                </ul>
+                                <div class="tab-content customer-option-locale-content">
+                                    {foreach $adminLocales as $locale}
+                                        {var $translation = $valueForm['translations'][$locale->getCode()]}
+                                        <div class="tab-pane fade{if $iterator->first} show active{/if}" id="customer-option-{$option->id}-value-{$value->id}-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="customer-option-{$option->id}-value-{$value->id}-tab-{$locale->getCode()}" tabindex="0">
+                                            <div class="form-group">{label $translation /}{input $translation}{inputError $translation}</div>
+                                        </div>
+                                    {/foreach}
+                                </div>
+                            </section>
+                        </div>
+                    {/foreach}
+                    {var $newValueForm = $optionForm['values']['newValue']}
+                    <div class="border border-dashed rounded-3 p-3">
+                        <h6 class="small fw-semibold mb-3">{_'products.customer_options.value.new'}</h6>
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6"><div class="form-group">{label $newValueForm['code'] /}{input $newValueForm['code']}{inputError $newValueForm['code']}</div></div>
+                            <div class="col-12 col-md-6"><div class="form-group">{label $newValueForm['sortOrder'] /}{input $newValueForm['sortOrder']}{inputError $newValueForm['sortOrder']}</div></div>
+                        </div>
+                        <section class="customer-option-locale-editor" data-locale-editor>
+                            <ul class="nav nav-pills customer-option-locale-tabs" data-locale-tabs role="tablist">
+                                {foreach $adminLocales as $locale}
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link{if $iterator->first} active{/if}" id="customer-option-{$option->id}-new-value-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#customer-option-{$option->id}-new-value-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="customer-option-{$option->id}-new-value-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                                            <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                                        </button>
+                                    </li>
+                                {/foreach}
+                            </ul>
+                            <div class="tab-content customer-option-locale-content">
+                                {foreach $adminLocales as $locale}
+                                    {var $translation = $newValueForm['translations'][$locale->getCode()]}
+                                    <div class="tab-pane fade{if $iterator->first} show active{/if}" id="customer-option-{$option->id}-new-value-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="customer-option-{$option->id}-new-value-tab-{$locale->getCode()}" tabindex="0">
+                                        <div class="form-group">{label $translation /}{input $translation}{inputError $translation}</div>
+                                    </div>
+                                {/foreach}
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            {/if}
+        </section>
+    {/foreach}
+
+    {var $newOptionForm = $form['newOption']}
+    <section class="border rounded-3 p-3">
+        <h4 class="h6 mb-3">{_'products.customer_options.option.new'}</h4>
+        <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6"><div class="form-group">{label $newOptionForm['code'] /}{input $newOptionForm['code']}{inputError $newOptionForm['code']}</div></div>
+            <div class="col-12 col-md-6"><div class="form-group">{label $newOptionForm['type'] /}{input $newOptionForm['type']}{inputError $newOptionForm['type']}</div></div>
+            <div class="col-12 col-md-6"><div class="form-group">{label $newOptionForm['sortOrder'] /}{input $newOptionForm['sortOrder']}{inputError $newOptionForm['sortOrder']}</div></div>
+            <div class="col-12 col-md-6"><div class="form-check mt-4">{input $newOptionForm['isRequired']}{label $newOptionForm['isRequired'] /}</div></div>
+        </div>
+        <section class="customer-option-locale-editor" data-locale-editor>
+            <ul class="nav nav-pills customer-option-locale-tabs" data-locale-tabs role="tablist">
+                {foreach $adminLocales as $locale}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link{if $iterator->first} active{/if}" id="customer-option-new-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#customer-option-new-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="customer-option-new-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                            <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                        </button>
+                    </li>
+                {/foreach}
+            </ul>
+            <div class="tab-content customer-option-locale-content">
+                {foreach $adminLocales as $locale}
+                    {var $translation = $newOptionForm['translations'][$locale->getCode()]}
+                    <div class="tab-pane fade{if $iterator->first} show active{/if}" id="customer-option-new-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="customer-option-new-tab-{$locale->getCode()}" tabindex="0">
+                        <div class="form-group">{label $translation /}{input $translation}{inputError $translation}</div>
+                    </div>
+                {/foreach}
+            </div>
+        </section>
+        {var $newOptionValueForm = $newOptionForm['values']['newValue']}
+        <div class="mt-4 border rounded-3 p-3">
+            <h5 class="h6 mb-3">{_'products.customer_options.value.new'}</h5>
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-6"><div class="form-group">{label $newOptionValueForm['code'] /}{input $newOptionValueForm['code']}{inputError $newOptionValueForm['code']}</div></div>
+                <div class="col-12 col-md-6"><div class="form-group">{label $newOptionValueForm['sortOrder'] /}{input $newOptionValueForm['sortOrder']}{inputError $newOptionValueForm['sortOrder']}</div></div>
+            </div>
+            <section class="customer-option-locale-editor" data-locale-editor>
+                <ul class="nav nav-pills customer-option-locale-tabs" data-locale-tabs role="tablist">
+                    {foreach $adminLocales as $locale}
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link{if $iterator->first} active{/if}" id="customer-option-new-value-tab-{$locale->getCode()}" data-bs-toggle="tab" data-bs-target="#customer-option-new-value-pane-{$locale->getCode()}" type="button" role="tab" aria-controls="customer-option-new-value-pane-{$locale->getCode()}" aria-selected="{if $iterator->first}true{else}false{/if}">
+                                <span class="locale-code">{$locale->getCode()}</span><span>{strtoupper($locale->getCode())}</span>
+                            </button>
+                        </li>
+                    {/foreach}
+                </ul>
+                <div class="tab-content customer-option-locale-content">
+                    {foreach $adminLocales as $locale}
+                        {var $translation = $newOptionValueForm['translations'][$locale->getCode()]}
+                        <div class="tab-pane fade{if $iterator->first} show active{/if}" id="customer-option-new-value-pane-{$locale->getCode()}" data-locale-panel role="tabpanel" aria-labelledby="customer-option-new-value-tab-{$locale->getCode()}" tabindex="0">
+                            <div class="form-group">{label $translation /}{input $translation}{inputError $translation}</div>
+                        </div>
+                    {/foreach}
+                </div>
+            </section>
+        </div>
+    </section>
+    <div class="product-editor-actions">{input $form['submit']}</div>
+{/form}
