@@ -510,7 +510,7 @@ Tato hranice je automaticky vynucována Deptrac pravidlem `Shared: [External]` a
 
 ## 10. Stav implementace modulů a otevřené práce
 
-Adresáře modulů nejsou důkazem hotové funkčnosti. K 27. 11. 2026 je skutečný rozsah následující:
+Adresáře modulů nejsou důkazem hotové funkčnosti. K 30. 11. 2026 je skutečný rozsah následující:
 
 | Modul/oblast | Skutečný stav |
 |---|---|
