@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.12 · 30. 11. 2026  
+**Revize:** 2.13 · 30. 11. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -390,3 +390,19 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 ## Lokalizované ALT texty katalogových obrázků (F5-32)
 
 Dopředná migrace `2026-11-29-090000-product-image-alt-translations.sql` přidává `product_image_alt_translation`. Každá vazba obrázku produktu může mít samostatný ALT text pro každý aktivní jazyk. Přirozený složený primární klíč tvoří `(product_image_id, locale)`; FK na `product_image(id)` používá `ON DELETE CASCADE`, FK na `language(code)` používá `ON DELETE RESTRICT`. Existující `product_image.alt_text` zůstává zachován jako kompatibilní výchozí hodnota a migrace jej převede do výchozího aktivního jazyka. Při čtení se upřednostní požadované locale a při chybějícím překladu se použije kompatibilní výchozí hodnota. Aplikační zápis ukládá jednotlivá locale; překlady neaktivních jazyků, které formulář neposílá, se nemažou.
+
+
+## 10. Plánovaná oprava referenční integrity auditních překladů (F3-35)
+
+Čtyři systémové překladové tabulky obsahují volitelný sloupec `updated_by`, ale v aktuálním schématu nemají vazbu na administrační identitu:
+
+- `admin_message_translation.updated_by`
+- `catalog_message_translation.updated_by`
+- `cart_message_translation.updated_by`
+- `checkout_message_translation.updated_by`
+
+Plánovaný F3-35 doplní u všech čtyř sloupců FK na `admin_user(id)` s akcí `ON DELETE SET NULL`. Překlad tak zůstane zachován i po odstranění účtu, který jej naposledy upravil; odstraní se pouze odkaz na auditního aktéra.
+
+Před aplikací migrace se musí ověřit, že žádná existující nenulová hodnota `updated_by` neodkazuje na neexistujícího administrátora. Případná nekonzistence se musí vyřešit explicitně, nikoliv skrytě odstranit při migraci. Integrační test ověří odmítnutí neexistujícího ID a nastavení `updated_by = NULL` po smazání administrátora při zachování překladu.
+
+Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **60 tabulek a 84 fyzických FK**. Po dokončení F3-35 bude mít 60 tabulek a 88 fyzických FK. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
