@@ -55,7 +55,7 @@ final readonly class TaxRateQueryService implements TaxRateReader
         $row = $rows[0];
 
         return new TaxRate(
-            $this->readInteger($row->id, 'ID sazby'),
+            $this->readInteger($row->getPrimary(), 'ID sazby'),
             $this->readInteger($row->tax_class_id, 'ID daňové třídy'),
             $this->readString($row->country_code, 'kód země'),
             Percentage::fromBasisPoints($this->readInteger($row->rate_bp, 'sazba v bazických bodech')),
