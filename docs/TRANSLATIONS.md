@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – překladový subsystém
 
 **Stav:** závazný architektonický standard; implementace postupně  
-**Revize:** 1.32 · 30. 11. 2026
+**Revize:** 1.33 · 30. 11. 2026
 
 ## 1. Základní pravidlo
 
@@ -150,6 +150,8 @@ Příkaz `translations:check` je pouze čtecí diagnostika; nikdy nezapisuje do 
 - Vlastní překlady lze vytvořit, upravit a odstranit pouze se `source = 'custom'`. Databázový writer odmítá HTML a nikdy nezapisuje do řádku `source = 'core'`; po úspěšné změně invaliduje přesnou cache domény a locale.
 - Formuláře používají výchozí CSRF ochranu Nette Forms. Zobrazení textu používá standardní escapování Latte.
 - Jazyk se přidává nejprve jako neaktivní; aktivace/deaktivace je samostatná operace. Výchozí jazyk nelze deaktivovat. Aktivní jazyky se automaticky promítnou do `LocaleProvider` a jazykových rout.
+
+- Aktuální administrační přehled ještě nemá přímou akci pro úpravu jednotlivé fráze z jejího řádku. F12-16 doplní kontextovou akci „Upravit“ a předvyplněný formulář pro vybranou frázi. Jde výhradně o administrační workflow; správa překladů se nepřesouvá do zákaznického Frontu. Implementace musí zachovat již přijaté rozhodnutí o rozsahu editace, zdroji překladu, oprávněních, validaci prostého textu a invalidaci cache. Dokumentační formulace o read-only systémových řádcích se před implementací srovná s dříve přijatým rozhodnutím; toto rozhodnutí se znovu neotevírá.
 
 
 ## 9. Minimální ověření
