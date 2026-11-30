@@ -103,7 +103,7 @@ final class TranslationsPresenter extends TranslatedPresenter
     {
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Admin,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $domains = [];
@@ -215,7 +215,7 @@ final class TranslationsPresenter extends TranslatedPresenter
     {
         $translator = $this->translatorFactory->createTranslator(
             TranslationDomain::Admin,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
 
         $form = new Form();
