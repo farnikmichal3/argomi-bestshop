@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.31 · 29. 11. 2026  
-**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 29. 11. 2026
+**Revize:** 4.32 · 30. 11. 2026  
+**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 30. 11. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
 
@@ -528,9 +528,11 @@ Otevřené technické úkoly se záměrně neduplikují v tomto dokumentu. Autor
 
 Administrační locale je nezávislé na zákaznickém Frontu a ukládá se do administrační session. `AdminAccessTrait::getAdminLocale()` poskytuje aktuální volbu a `TranslatedPresenter` ji používá pro presentery pod `Admin:`; jazyk Frontu nadále vychází z URL. Přepínač nabízí pouze aktivní jazyky načtené z databáze.
 
-Editor produktu používá samostatné dynamické jazykové záložky pro obsah produktu. Změna záložky nikdy nemění jazyk administračního UI. Hodnoty zůstávají v DOM a HugeRTE se inicializuje až při otevření příslušného panelu; před odesláním formuláře se obsah synchronizuje do textarea a validační chyba otevře jazykovou záložku s chybným polem.
+Editor produktu používá samostatné dynamické jazykové záložky pro obsah produktu. Stejný vzor se používá u kategorií, atributů, enum hodnot, zákaznických voleb/hodnot a ALT textů obrázků v editoru produktu i přiřazení z Media. Změna záložky nikdy nemění jazyk administračního UI. Hodnoty zůstávají ve formuláři; HugeRTE se inicializuje až při otevření příslušného panelu, před odesláním se obsah synchronizuje do textarea a validační chyba otevře jazykovou záložku s chybným polem. Admin locale řídí systémové popisky, zatímco obsahové překlady a obchodní fallback locale zůstávají nezávislé.
 
 ## 11. Historie
+
+| 30. 11. 2026 | v4.32: dokončen F5-41; zdokumentovány jazykové záložky všech lokalizovaných administračních formulářů a nezávislost admin locale, content locale a obchodního default locale. |
 
 | 18. 11. 2026 | v4.8: doplněn skutečný strom Admin správy překladů, veřejných kontraktů pro vlastní překlady/jazyky/oprávnění, runtime diagnostiky a Tracy panelu podle F4-07 a F4-17–F4-29. |
 | 10. 11. 2026 | v1.3: aktualizován strom `Shared` podle skutečného repozitáře; odstraněna zastaralá reference na `OrmModel.php`, který byl odstraněn v F1-37. |
