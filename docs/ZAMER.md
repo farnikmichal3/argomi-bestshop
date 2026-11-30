@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.50 · 29. 11. 2026
+**Revize:** 1.51 · 30. 11. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -669,4 +669,12 @@ Veřejná API modulů mohou vracet více DTO stejného typu. Pro tyto případy 
 
 Jazyk administrace a jazyk obsahu, který obchodník právě vyplňuje, jsou dvě nezávislé volby. Jazyk administračního UI se ukládá do samostatné administrační session a ovlivňuje systémové texty všech chráněných presenterů pod `Admin:`; neřídí se jazykem Frontu ani jazykem právě editovaného produktu. Nabídka přepínače vychází z aktivních jazyků v databázi.
 
-Produktový editor zobrazuje jazykové záložky dynamicky podle aktivních jazyků. Přepnutí záložky nesmí měnit jazyk administrace ani zahodit rozepsané hodnoty. Lazy inicializace HugeRTE, synchronizace obsahu před odesláním a otevření záložky s validační chybou jsou součástí tohoto kontraktu.
+Produktový editor, kategorie, atributy, enum hodnoty, zákaznické volby a jejich hodnoty i ALT texty obrázků zobrazují jazykové záložky dynamicky podle aktivních jazyků z databáze. Přepnutí záložky nesmí měnit jazyk administrace ani zahodit rozepsané hodnoty. Lazy inicializace HugeRTE, synchronizace obsahu před odesláním a otevření záložky s validační chybou jsou součástí tohoto kontraktu. Systémové popisky formulářů se překládají jazykem admin UI; obchodní fallback ALT textu zůstává navázán na výchozí aktivní jazyk obchodu.
+
+## 37. Povinný kontrolní mezikrok po každé etapě F
+
+Po dokončení každé funkční etapy F následuje samostatná kontrolní brána mezi dokončenou a další etapou (například F5 → F6). Další etapa nezačne, dokud autor nepředá a neprojedná své připomínky a mezikrok není výslovně uzavřen.
+
+Každá připomínka se nejprve porovná s aktuálním kódem, tímto záměrem, ADR a roadmapou. Zařadí se jako: (1) již naplánovaný požadavek – ověří se konkrétní krok a jeho úplnost; (2) opomenutý schválený požadavek – doplní se na správné místo; (3) nová funkcionalita – vyhodnotí se a naplánuje; (4) oprava/nedostatek – zdokumentuje se reprodukce, příčina a nápravný krok. Nic se automaticky nepovažuje za novou funkci ani se bez posouzení nepřeskakuje pořadí roadmapy.
+
+Výsledkem mezikroku je aktualizovaná roadmapa a podle povahy rozhodnutí také ZÁMĚR/ADR, technická dokumentace modulů a audit. Kontrolní brána je procesní milník, nikoliv očíslovaný implementační úkol; nezapočítává se do souhrnných počtů roadmapy. Stejné pravidlo platí po každé další etapě F.
