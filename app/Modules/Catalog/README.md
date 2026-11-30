@@ -593,7 +593,7 @@ migrací a kompletním `check.bat`.
 
 ## Přehled testovacího pokrytí
 
-V aktuálním stromu repozitáře je **50 PHPT souborů** v
+V aktuálním stromu repozitáře je **51 PHPT souborů** v
 `tests/Modules/Catalog/`. Pokrývají zejména:
 
 - doménové objekty, typy, EAN a deterministický hash kombinace variant;
@@ -605,6 +605,8 @@ V aktuálním stromu repozitáře je **50 PHPT souborů** v
 - životní cyklus produktu, archivaci, kopírování, produktové šablony, lokalizované detaily demo produktů 4 a 5, zákaznické volby a ochranu historických vazeb;
 - autorizaci administračních presenterů i aplikačních služeb;
 - registraci DI modulu a administrační datový zdroj DataGridu.
+
+`AttributesPresenterLocaleTabsIntegration.phpt` navíc ověřuje lokalizovaná pole ve formulářích vytvoření a editace atributů i enum hodnot.
 
 Přesné názvy a aktuální rozsah testů jsou zdrojem pravdy v adresáři
 `tests/Modules/Catalog/`; počet souborů se může s dalším vývojem měnit.
