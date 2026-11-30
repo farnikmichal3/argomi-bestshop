@@ -654,11 +654,15 @@ final class ProductsPresenter extends TranslatedPresenter
             $this->getAdminLocale(),
         );
         $imageOptions = [];
+        $adminLocaleCode = $this->getAdminLocale()->getCode();
         foreach ($this->productImages as $image) {
-            $imageOptions[$image->id] = $image->altText ?? sprintf('Media #%d', $image->mediaAssetId);
+            $imageOptions[$image->id] = $image->altTranslations[$adminLocaleCode]
+                ?? $image->altText
+                ?? sprintf('Media #%d', $image->mediaAssetId);
         }
         $activeLocales = $this->localeProvider->getActiveLocales();
-        $defaultLocaleCode = $this->getAdminLocale()->getCode();
+        // Ukládané product_image.alt_text je obchodní výchozí jazyk, nikoliv jazyk UI.
+        $defaultLocaleCode = $this->localeProvider->getDefault()->getCode();
 
         $form = new Form();
         $form->setTranslator($translator);
