@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.163 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.164 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -50,7 +50,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 341, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 340, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -60,7 +60,7 @@ Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 1, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 29 | 0 | 0 | 0 | 0 | 0 | 29 | 0 |
+| F6 | Tax, Pricing, Inventory | 29 | 0 | 1 | 0 | 0 | 0 | 28 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -76,6 +76,13 @@ Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 1, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.164 (30. 11. 2026)
+- Zahájen **F6-01 – Tax**. Přidána veřejná fasáda `TaxFacade`, která používá existující úzký kontrakt `TaxClassOptionReader` z F5-16; ten zůstává kompatibilní pro přímé použití katalogovým editorem.
+- Přidána modulová DI extension `TaxExtension`, kterou automaticky objeví `Bootstrap` podle `ModuleRegistry`. Fasáda a query service se registrují stávající konvencí `*Facade` / `*Service`, bez duplicitních explicitních registrací.
+- Přidány testy delegace fasády a skutečné kompilace DI kontejneru v `tests/Modules/Tax/TaxFacade.phpt` a `TaxExtension.phpt`.
+- F6-01 je **ROZPRACOVÁNO** do úspěšného CI a lokálního ověření. Databázové schéma se nemění; daňové třídy, sazby a výpočty zůstávají v dalších krocích F6-02 až F6-05.
+- Celkem **562 očíslovaných kroků**: 212 hotovo, 2 rozděláno (F6-01 a F11-01), 1 k úpravě, 340 plán, 7 zrušeno.
 
 ### v3.163 (30. 11. 2026)
 - Uzavřen kontrolní mezikrok **F5 → F6** po projednání všech čtyř uživatelských připomínek. F6-01 lze zahájit; samotná implementace F6 v rámci tohoto auditu zahájena nebyla.
@@ -983,9 +990,9 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 ### F6: Tax, Pricing, Inventory
 
-_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 0 z 29 kroků.
+_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 0 z 29 kroků; F6-01 je rozpracován.
 
-- `[PLÁN]` **F6-01** Modul `Tax`: struktura, `TaxFacade`
+- `[ROZPRACOVÁNO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Existující veřejný kontrakt `TaxClassOptionReader` z F5-16 zůstává zachován; přidává se stabilní veřejná fasáda pro sdílené daňové operace a DI composition root `TaxExtension`. Testy ověřují delegaci fasády a skutečnou registraci modulu přes `Bootstrap`. Bez změny databázového schématu a bez implementace sazeb/výpočtů, které patří do F6-02 až F6-05.
 - `[PLÁN]` **F6-02** Daňové třídy a sazby podle země a data platnosti
 - `[PLÁN]` **F6-03** `TaxCalculator`: DPH z ceny s DPH i bez DPH
 - `[PLÁN]` **F6-04** Zaokrouhlování podle rozhodnutí z F0 a testy
@@ -1007,9 +1014,11 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 0 z 29 kroků.
 - `[PLÁN]` **F6-20** Souběh: dvě objednávky na poslední kus (zámek nebo podmíněný update) a test
 - `[PLÁN]` **F6-21** Události `StockLow` a `OutOfStock`
 - `[PLÁN]` **F6-22** Admin: příjem zboží a korekce skladu
-- `[PLÁN]` **F6-23** Testy rezervace a odpisu- `[PLÁN]` **F6-24** Texty modulů (cs, en)
+- `[PLÁN]` **F6-23** Testy rezervace a odpisu
+- `[PLÁN]` **F6-24** Texty modulů (cs, en)
 - `[PLÁN]` **F6-25** Dokumentace modulů Tax, Pricing, Inventory
-- `[PLÁN]` **F6-26** Pricing: zápis `variant_price_history` při každé změně ceny (včetně zdroje změny)- `[PLÁN]` **F6-27** Pricing: nejnižší cena za posledních 30 dní při zobrazení slevy (právní pravidlo, konzultace)
+- `[PLÁN]` **F6-26** Pricing: zápis `variant_price_history` při každé změně ceny (včetně zdroje změny)
+- `[PLÁN]` **F6-27** Pricing: nejnižší cena za posledních 30 dní při zobrazení slevy (právní pravidlo, konzultace)
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
 
