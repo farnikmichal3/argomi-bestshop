@@ -5,8 +5,6 @@ TaxRate DTO enforces country, identifiers, non-negative rate and inclusive date 
 
 use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Shared\Domain\Percentage\Percentage;
-use DateTimeImmutable;
-use InvalidArgumentException;
 use Tester\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
