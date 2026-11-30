@@ -109,6 +109,8 @@ Front je zatím prezentační základ, nikoliv hotový obchod. Vyhledávací pol
 
 Login používá vlastní jednoduchou šablonu bez administračního layoutu a navigace. Sdílí pouze CSS bundle a formulářové styly.
 
+V rámci F12-01 se přihlašovací stránka vizuálně dokončí s využitím schváleného vzhledu AdminLTE 4 (samostatná login karta, identita ArgoMi BestShop, responzivní rozložení a přístupná práce s heslem). Zůstává bez administrační navigace a nesmí se tím měnit autentizační tok, oddělení administrační session/cookie, CSRF ochrana ani serverová validace.
+
 
 ## Oprávnění katalogu (F5-26)
 
@@ -146,3 +148,8 @@ implementaci Cart (F7), protože košík zatím není dostupný.
 Jazyk administračního rozhraní je uložený v session a je nezávislý na jazyku zákaznického Frontu, jazyku editovaného obsahu i obchodním výchozím locale. Dynamické jazykové záložky podle aktivních jazyků v databázi používají produktový editor, kategorie, atributy, enum hodnoty, zákaznické volby a hodnoty i ALT texty médií/produktových obrázků. Při validační chybě se aktivuje správný panel. U ALT textů zůstává kompatibilní fallback navázán na obchodní default locale, nikoliv na jazyk administračního UI.
 
 Vytváření a editace produktu sdílejí prezentační partial a společný header. Akce správy variant je umístěna v hlavičce karty Varianty; duplicitní tlačítko v horní liště bylo odstraněno. Admin karty a DataGrid používají sjednocené styly. Front má vlastní layout a přístupné mobilní menu; jeho katalog, vyhledávání, účet, košík a checkout nejsou součástí hotového rozsahu.
+
+
+## Dokončení hromadných akcí v knihovně Media (F12-21)
+
+Knihovna médií má dostat hromadné označování položek a hromadné odstranění s potvrzením. Výběr „označit vše“ se vztahuje pouze na položky aktuálně zobrazené na stránce; výběr se nesmí nepozorovaně rozšířit na další stránky výsledků. Akce musí být autorizována na serveru a respektovat ochranu referencí Media. Pokud je médium stále použito produktem nebo jiným záznamem, hromadné mazání je nesmí obejít ani fyzicky odstranit. UI musí jasně odlišit odebrání produktové vazby od odstranění mediální položky.
