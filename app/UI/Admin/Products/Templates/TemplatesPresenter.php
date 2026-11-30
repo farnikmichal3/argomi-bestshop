@@ -13,12 +13,10 @@ use App\Modules\Catalog\Api\ProductTemplateReader;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\Presentation\TranslatedPresenter;
-use App\Shared\Domain\Locale\InvalidLocaleException;
 use App\Shared\Domain\Locale\Locale;
 use App\Shared\Domain\Locale\LocaleProvider;
 use App\UI\Admin\AdminAccessTrait;
 use InvalidArgumentException;
-use Nette\Application\BadRequestException;
 use Nette\Application\ForbiddenRequestException;
 use Nette\Application\UI\Form;
 
@@ -214,21 +212,6 @@ final class TemplatesPresenter extends TranslatedPresenter
 
     private function resolveLocale(): Locale
     {
-        $language = $this->getParameter('lang');
-        if ($language === null) {
-            return $this->localeProvider->getDefault();
-        }
-        if (!is_string($language)) {
-            throw new BadRequestException('Neplatný jazyk požadavku.');
-        }
-        try {
-            $locale = Locale::fromString($language);
-        } catch (InvalidLocaleException $exception) {
-            throw new BadRequestException('Neplatný jazyk požadavku.', previous: $exception);
-        }
-        if (!$this->localeProvider->isActive($locale)) {
-            throw new BadRequestException('Požadovaný jazyk není aktivní.');
-        }
-        return $locale;
+        return $this->getAdminLocale();
     }
 }
