@@ -35,7 +35,10 @@ final readonly class TaxRate
             throw new InvalidArgumentException('Daňová sazba nesmí být záporná.');
         }
 
-        if ($validTo !== null && $validTo < $validFrom) {
+        if (
+            $validTo !== null
+            && $validTo->format('Y-m-d') < $validFrom->format('Y-m-d')
+        ) {
             throw new InvalidArgumentException('Konec platnosti daňové sazby nesmí předcházet jejímu začátku.');
         }
     }
