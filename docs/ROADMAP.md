@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.162 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.163 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -50,14 +50,14 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **561 očíslovaných kroků**: hotovo 212, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 340, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 341, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | F0 | Rozhodnutí a dokumentace | 54 | 54 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F1 | Prostředí a repozitář | 39 | 38 | 0 | 0 | 0 | 0 | 0 | 1 |
 | F2 | Sdílené jádro (Shared) | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F3 | Databáze a migrace | 34 | 33 | 0 | 0 | 0 | 0 | 0 | 1 |
+| F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
 | F6 | Tax, Pricing, Inventory | 29 | 0 | 0 | 0 | 0 | 0 | 29 | 0 |
@@ -77,6 +77,15 @@ Celkem **561 očíslovaných kroků**: hotovo 212, rozděláno 1, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.163 (30. 11. 2026)
+- Uzavřen kontrolní mezikrok **F5 → F6** po projednání všech čtyř uživatelských připomínek. F6-01 lze zahájit; samotná implementace F6 v rámci tohoto auditu zahájena nebyla.
+- **Databáze – opomenutí:** přidán plánovaný F3-35 pro čtyři FK z `updated_by` na `admin_user(id)` s `ON DELETE SET NULL`. Historické migrace zůstávají neměnné; migrace a testy se provedou v rámci F3-35.
+- **Admin login – rozšíření F12-01:** existující jednoduchá přihlašovací stránka se má vizuálně dokončit v souladu s AdminLTE 4; zachovat oddělený login layout, autentizaci, CSRF a validační chování.
+- **Hromadná správa médií – rozšíření F12-21:** doplněno hromadné označení položek v knihovně a bezpečné hromadné mazání s potvrzením. Mazání musí respektovat existující reference; odebrání produktové vazby, smazání záznamu Media a fyzické odstranění souboru jsou odlišné operace.
+- **Editace překladů – rozšíření F12-16:** doplnit přímou akci pro úpravu jednotlivé fráze z jejího řádku v administrační správě překladů. Platí již dohodnuté řešení pro Admin; nevytváří se překladová správa ve Frontu ani nové rozhodování o vlastnictví domén. Před implementací se srovná nesoulad dokumentace s dříve přijatým rozhodnutím a zachová se jeho přesný rozsah.
+- F5 zůstává **41/41 HOTOVO**. F3 má 33 hotových kroků, 1 plánovaný (F3-35) a 1 zrušený. Celkem **562 očíslovaných kroků**: 212 hotovo, 1 rozděláno (F11-01), 1 k úpravě, 341 plán, 7 zrušeno.
+- Kontrolní mezikrok se nezapočítává do statistik. Další etapa může pokračovat podle pořadí od **F6-01**.
+
 ### v3.162 (30. 11. 2026)
 - F5-41 „Úklid a zkrášlení“ je po uživatelském ověření **HOTOVO**. Dokončeny a ověřeny jazykové záložky kategorií (název/popisek), atributů (název), enum hodnot (popisek), zákaznických voleb a jejich hodnot, ALT textů při přiřazení médií i ALT textů obrázků v editoru produktu. Všechny formuláře používají aktivní jazyky z databáze; validační chyba otevře odpovídající panel.
 - Administrační jazyk v session je oddělený od jazyka právě editovaného obsahu i od obchodního výchozího jazyka. Překladače popisků formulářů a seznamů používají admin locale; fallback ALT textu nadále používá výchozí obchodní locale. Tato hranice byla pokryta integračními testy.
@@ -84,7 +93,7 @@ Celkem **561 očíslovaných kroků**: hotovo 212, rozděláno 1, k úpravě 1, 
 - Závěrečné CI run `46381908748` pro commit `5af546105aebc150313fac1d4a905e66b18b28b5` prošel: migrace, integrační testy, PHPStan, coding standard a architektonické kontroly. Uživatel potvrdil úspěšné lokální testy, migraci i ruční ověření rozhraní.
 - Inventář ověřený ze skutečného stromu: 73 SQL migrací (25 structures, 2 basic-data, 46 dummy-data), 98 PHPT souborů (52 Catalog), 60 tabulek a 84 fyzických FK.
 - F5: **41/41 hotovo**. Celkem **561 očíslovaných kroků**: 212 hotovo, 1 rozděláno (F11-01), 1 k úpravě, 340 plán, 7 zrušeno.
-- Otevřen samostatný kontrolní mezikrok **F5 → F6**. F6 nezačne, dokud nebudou projednány uživatelovy připomínky, každá zařazena (již v plánu / opomenuto / nová funkcionalita / oprava), doplněna roadmapa a uzavřena dokumentace. Tento kontrolní mezikrok se nezapočítává do 561 očíslovaných kroků.
+- Kontrolní mezikrok **F5 → F6** byl otevřen ve v3.162 a uzavřen ve v3.163 po zapracování všech čtyř připomínek do roadmapy a navazující dokumentace. F6-01 je nyní dalším krokem. Mezikrok se nezapočítává do očíslovaných úkolů.
 
 ### v3.159 (29. 11. 2026)
 - F5-41 bylo po uživatelské kontrole znovu otevřeno: jazykové záložky byly implementovány pouze v editoru produktů, nikoliv ve všech vícejazyčných administračních formulářích. Konkrétní nedostatek potvrzený uživatelem: vytváření a editace kategorií stále vykreslovaly název a popis všech aktivních jazyků pod sebou.
@@ -761,7 +770,7 @@ _Malá sada hodnotových objektů a aplikačních kontraktů, na kterých stojí
 
 ### F3: Databáze a migrace
 
-_Schéma vlny 1 spuštěné, ověřené a napojené na Nette Database Explorer._ Hotovo 31 z 34 kroků; žádný krok není rozpracován ani k úpravě.
+_Schéma vlny 1 spuštěné, ověřené a napojené na Nette Database Explorer._ Hotovo 33 z 35 očíslovaných kroků; 1 krok je plánovaný a 1 byl zrušen.
 
 - `[HOTOVO]` **F3-01** Počáteční schéma, základní data a demo data v časově značených Nextras migracích načtené v MySQL bez chyb
 - `[HOTOVO]` **F3-02** Nainstalovat Nextras Migrations a nastavit adresáře `structures`, `basic-data`, `dummy-data` (integrováno v Nette DI)
@@ -797,6 +806,7 @@ _Schéma vlny 1 spuštěné, ověřené a napojené na Nette Database Explorer._
 - `[HOTOVO]` **F3-32** Všechny čtyři demo objednávky (`2026-000001` až `2026-000004`) mají explicitní `shop_order.is_demo`; klasifikaci nelze změnit. Databáze vyžaduje `shop_order_id` u událostí `order.*`, kontroluje shodu `payload.orderId` s FK a odmítá demo objednávky v Outboxu. Triggery blokují také skladové pohyby s `reference_type = 'shop_order'` pro demo objednávky, zatímco `demo_opening_balance` zůstává povolen. Doplněn kontrakt `OutboxWriter` a integrační test `DemoOrderIsolationIntegration.phpt`; uživatel potvrdil úspěšné lokální aplikování obou migrací, žádné čekající migrace a `All active checks passed.`
 - `[HOTOVO]` **F3-33** Ochrana `DbResetCommand`: zavedena samostatná `DbResetEnvironmentPolicy`; `common.neon` má fail-closed výchozí hodnotu `app.environment: null`; příkaz odmítá vše kromě přesné hodnoty `development` ještě před prvním DB dotazem. Negativní test politiky pokrývá chybějící, neznámé, testing, staging a production. Uživatel potvrdil čisté aktivní kontroly přes `check.bat` a bezpečné odmítnutí příkazu při `environment: null`.
 - `[HOTOVO]` **F3-34** Databázová persistence Transactional Outbox: dopředná migrace samostatné tabulky `outbox_message` byla úspěšně aplikována v lokálním prostředí. Aplikační `OutboxWriter` a `DatabaseOutboxWriter` vyžadují aktivní PDO transakci, používají sdílený Explorer, `Clock` a `PublicIdGenerator` a vlastní transakci nezahajují. Doplněny `OutboxMessage`, kontrakt `OutboxMessageHandler` a `DatabaseOutboxWorker`: bezpečný claim přes `FOR UPDATE SKIP LOCKED`, vždy po jedné zprávě bez předčasného spuštění lease dalších položek dávky, náhodný 128bitový lease token, zpracování mimo claim transakci, guarded dokončení/retry, exponenciální backoff, přechod do `dead` a evidence pouze typu výjimky. CLI příkaz `outbox:work` spouští jednu omezenou dávku pro periodické volání cronem. MySQL integrační test pokrývá doručení, retry/dead, obnovu expirovaného lease a ochranu proti opožděnému workeru. Uživatel následně potvrdil úspěšné opakované spuštění `check.bat` po změně strategie claimování. Nové řešení claimuje vždy jednu zprávu a ihned ji zpracuje, čímž zabraňuje vypršení lease u položek čekajících v lokální dávce.
+- `[PLÁN]` **F3-35** Doplnit čtyři chybějící cizí klíče `updated_by` z tabulek `admin_message_translation`, `catalog_message_translation`, `cart_message_translation` a `checkout_message_translation` na `admin_user(id)` s `ON DELETE SET NULL`. Připravit dopřednou migraci, před migrací ověřit, že všechny existující nenulové hodnoty odkazují na existujícího administrátora, a integračně otestovat odmítnutí neexistujícího ID i zachování překladu po smazání administrátora. Historické migrace se neupravují; po aplikaci vzroste počet fyzických FK z 84 na 88, počet tabulek zůstane 60.
 
 ### F4: Překlady v databázi
 
