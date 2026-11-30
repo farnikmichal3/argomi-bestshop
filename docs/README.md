@@ -6,7 +6,8 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 
 | Dokument | Účel |
 |---|---|
-| [Aktuální audit 29. 11. 2026](AUDIT-2026-11-29.md) | Aktuální ověřený stav kódu, migrací, testů, dokumentace a otevřených bodů
+| [Aktuální audit 30. 11. 2026](AUDIT-2026-11-30.md) | Konečný stav F5-41, inventář migrací/testů a otevřený kontrolní mezikrok F5 → F6 |
+| [Historický audit 29. 11. 2026](AUDIT-2026-11-29.md) | Průběžný historický snímek před dokončením F5-41
 | [Historický audit 27. 11. 2026](AUDIT-2026-11-27.md) | Historický snímek auditu; nepoužívat jako aktuální stav |
 | [ZÁMĚR](ZAMER.md) | Produktová vize, zásady, technologie a schválená rozhodnutí |
 | [STRUKTURA](STRUKTURA.md) | Skutečné členění aplikace, odpovědnosti modulů a pravidla závislostí |
@@ -50,3 +51,5 @@ Po každé pracovní session:
 2. zapsat nové trvalé rozhodnutí do ZÁMĚRU nebo ADR,
 3. aktualizovat STRUKTURU či DATABASE, pokud se změnila architektura nebo schéma,
 4. ověřit, že README a AGENTS.md neobsahují zastaralé instrukce.
+
+Po každé dokončené etapě F navíc povinně uzavřít samostatný kontrolní mezikrok před další etapou. Připomínky autora se nejprve porovnají s plánem a zařadí jako již plánované / opomenuté / nové / oprava. Další etapa se nesmí zahájit před výslovným uzavřením mezikroku.
