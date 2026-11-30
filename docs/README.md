@@ -6,7 +6,7 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 
 | Dokument | Účel |
 |---|---|
-| [Aktuální audit 30. 11. 2026](AUDIT-2026-11-30.md) | Konečný stav F5-41, inventář migrací/testů a otevřený kontrolní mezikrok F5 → F6 |
+| [Aktuální audit 30. 11. 2026](AUDIT-2026-11-30.md) | Konečný stav F5-41, inventář migrací/testů a uzavřený kontrolní mezikrok F5 → F6 |
 | [Historický audit 29. 11. 2026](AUDIT-2026-11-29.md) | Průběžný historický snímek před dokončením F5-41
 | [Historický audit 27. 11. 2026](AUDIT-2026-11-27.md) | Historický snímek auditu; nepoužívat jako aktuální stav |
 | [ZÁMĚR](ZAMER.md) | Produktová vize, zásady, technologie a schválená rozhodnutí |
