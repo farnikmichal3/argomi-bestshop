@@ -63,7 +63,7 @@ Catalog vlastní pouze vazby mezi produktem/variantou a položkou z Media. Veře
 
 ## Lokalizované ALT texty obrázků (F5-32)
 
-Každá produktová/variantní vazba obrázku může mít ALT text pro každý aktivní jazyk. Veřejná DTO přenášejí mapu `altTranslations`; administrační formuláře v editoru produktu i přiřazení z knihovny Media vykreslují pole podle aktivních locale (např. ALT (CS), ALT (EN)). Při výběru jiného obrázku JavaScript načte jeho uložené hodnoty do všech jazykových polí. Zápis přes `ProductImageWriter` a `ProductImageManagementService` validuje locale a délku textu (max. 255 znaků); databázový adaptér ukládá jednotlivé překlady. Neodeslané/neaktivní locale se při aktualizaci nemažou.
+Každá produktová/variantní vazba obrázku může mít ALT text pro každý aktivní jazyk. Veřejná DTO přenášejí mapu `altTranslations`; administrační formuláře v editoru produktu i přiřazení z knihovny Media vykreslují pole v dynamických jazykových záložkách podle aktivních locale. Při výběru jiného obrázku JavaScript načte uložené hodnoty do všech jazykových polí. Zápis přes `ProductImageWriter` a `ProductImageManagementService` validuje locale a délku textu (max. 255 znaků); databázový adaptér ukládá jednotlivé překlady. Neodeslané/neaktivní locale se při aktualizaci nemažou. Jazyk administračního UI je nezávislý na obsahu; kompatibilní fallback `product_image.alt_text` se vždy vyhodnocuje vůči obchodnímu výchozímu locale.
 
 Tabulka `product_image_alt_translation` používá složený primární klíč `(product_image_id, locale)`. Původní `product_image.alt_text` zůstává jako kompatibilní fallback a hodnota výchozího jazyka. Migrace převádí dosavadní ALT text do výchozího aktivního locale. Detail produktu vybírá ALT podle požadovaného locale; pokud překlad pro dané locale chybí, použije kompatibilní `product_image.alt_text`. Výslovně uložený prázdný řetězec se zachovává jako platný dekorativní ALT (není zaměněn za chybějící překlad). Migrace `2026-11-29-090000-product-image-alt-translations.sql` přenesla dosavadní neprázdné ALT do výchozího aktivního jazyka; navazující `2026-11-29-091000-preserve-empty-product-image-alt.sql` doplnila i původně prázdné hodnoty pomocí `INSERT IGNORE`, aniž by přepsala již existující překlady. Ověření pokrývá `ProductImageTranslationsIntegration.phpt` a rozšířený `ProductImageManagementService.phpt`; uživatel potvrdil lokální testy i uložení a opětovné načtení českého a anglického ALT textu.
 
@@ -593,7 +593,7 @@ migrací a kompletním `check.bat`.
 
 ## Přehled testovacího pokrytí
 
-V aktuálním stromu repozitáře je **51 PHPT souborů** v
+V aktuálním stromu repozitáře je **52 PHPT souborů** v
 `tests/Modules/Catalog/`. Pokrývají zejména:
 
 - doménové objekty, typy, EAN a deterministický hash kombinace variant;
@@ -606,7 +606,7 @@ V aktuálním stromu repozitáře je **51 PHPT souborů** v
 - autorizaci administračních presenterů i aplikačních služeb;
 - registraci DI modulu a administrační datový zdroj DataGridu.
 
-`AttributesPresenterLocaleTabsIntegration.phpt` navíc ověřuje lokalizovaná pole ve formulářích vytvoření a editace atributů i enum hodnot.
+`AttributesPresenterLocaleTabsIntegration.phpt` ověřuje lokalizovaná pole ve formulářích vytvoření a editace atributů i enum hodnot. `ProductsPresenterCustomerOptionLocaleTabsIntegration.phpt` ověřuje jazykové záložky zákaznických voleb/hodnot i produktového ALT formuláře; `ProductImageTranslationsIntegration.phpt` pokrývá ALT překlady a jejich zobrazení.
 
 Přesné názvy a aktuální rozsah testů jsou zdrojem pravdy v adresáři
 `tests/Modules/Catalog/`; počet souborů se může s dalším vývojem měnit.
