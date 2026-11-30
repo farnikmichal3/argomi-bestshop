@@ -14,7 +14,7 @@ Modul `Media` vlastní obecné mediální soubory nezávisle na jejich obchodní
 
 Media spravuje identitu souboru, neměnný originál, ověřená metadata, znovu vytvořitelné deriváty, bezpečné fyzické uložení a knihovnu médií. Nezná produkty, varianty, objednávky ani editor obsahu.
 
-Catalog spravuje produktové a variantní vazby na mediální položky. Odstranění vazby nesmí automaticky odstranit soubor; Media odmítne smazání položky, dokud existuje aktivní reference.
+Catalog spravuje produktové a variantní vazby na mediální položky včetně pořadí, hlavního obrázku a lokalizovaných ALT textů. Odstranění vazby nesmí automaticky odstranit soubor; Media odmítne smazání položky, dokud existuje aktivní reference. ALT texty jsou obsahová data vlastněná Catalog, nikoliv metadata obecného souboru v Media; administrační formulář přiřazení média pouze zprostředkuje jejich editaci v dynamických jazykových záložkách.
 
 ## Aktuální implementační základ
 
@@ -32,6 +32,7 @@ Catalog spravuje produktové a variantní vazby na mediální položky. Odstran�
 - Veřejný endpoint poskytuje pouze povolené deriváty thumbnail/listing/detail, nikdy originál. Odpověď nastavuje bezpečnostní hlavičky a nepoužívá veřejný filesystem path.
 - Zrušení publikování vymaže published_at; soubor ani identifikátor se nemusí mazat.
 - HugeRTE picker čte pouze explicitně publikované položky a vrací jejich veřejnou detail URL a ALT text.
+- Veřejný Media reader neposkytuje jazykovou správu ALT textů; jazykové hodnoty patří produktové vazbě v Catalog.
 
 ## Bezpečnostní pravidla
 
