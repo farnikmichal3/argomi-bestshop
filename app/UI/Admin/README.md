@@ -28,7 +28,7 @@ Navigační popisky Produkty a Kategorie se proto vždy překládají přes dom�
 
 Editor produktu má vlastní dynamické jazykové záložky pro obsah produktu. Tyto záložky se řídí aktivními jazyky z databáze, ale nemění jazyk administrace. Dlouhé popisy používají HugeRTE s odloženou inicializací; před přepnutím záložky a odesláním formuláře se obsah editorů synchronizuje do textarea. Při validační chybě se otevře záložka s chybným polem.
 
-Editor kategorií používá dynamické jazykové záložky pro název a popis. Stejný vzor nyní používá vytváření a editace atributů (lokalizovaný název) i enum hodnot (lokalizovaný popisek). Přepnutí jazyka obsahu nemění administrační locale. Obecný JavaScript obsluhuje přepínání záložek, po serverové validaci otevře jazyk s chybou a před odesláním aktivuje panel s první klientskou validační chybou. Zákaznické volby a lokalizované ALT texty zůstávají předmětem pokračujícího auditu F5-41.
+Editor kategorií používá dynamické jazykové záložky pro název a popis. Stejný vzor používá vytváření/editace atributů (lokalizovaný název), enum hodnot (lokalizovaný popisek), zákaznických voleb a jejich hodnot i ALT textů médií a produktových obrázků. Záložky se vytvářejí z aktivních jazyků v databázi. Přepnutí jazyka obsahu nemění administrační locale. Obecný JavaScript obsluhuje přepínání záložek, po serverové validaci otevře jazyk s chybou a před odesláním aktivuje panel s první klientskou validační chybou. Neaktivní překlady se při běžné editaci zachovávají.
 
 ## Knihovna médií (F5-22)
 
@@ -143,6 +143,6 @@ implementaci Cart (F7), protože košík zatím není dostupný.
 
 ## Závěrečný audit UI (F5-41)
 
-Jazyk administračního rozhraní je uložený v session a je nezávislý na jazyku zákaznického Frontu i na jazyku obsahu produktu. Produktový editor používá dynamické záložky podle aktivních jazyků v databázi. Přepnutí záložky zachová rozepsané hodnoty; HugeRTE se inicializuje až při otevření panelu, před odesláním se jeho obsah synchronizuje a validační chyba aktivuje správnou jazykovou záložku.
+Jazyk administračního rozhraní je uložený v session a je nezávislý na jazyku zákaznického Frontu, jazyku editovaného obsahu i obchodním výchozím locale. Dynamické jazykové záložky podle aktivních jazyků v databázi používají produktový editor, kategorie, atributy, enum hodnoty, zákaznické volby a hodnoty i ALT texty médií/produktových obrázků. Při validační chybě se aktivuje správný panel. U ALT textů zůstává kompatibilní fallback navázán na obchodní default locale, nikoliv na jazyk administračního UI.
 
 Vytváření a editace produktu sdílejí prezentační partial a společný header. Akce správy variant je umístěna v hlavičce karty Varianty; duplicitní tlačítko v horní liště bylo odstraněno. Admin karty a DataGrid používají sjednocené styly. Front má vlastní layout a přístupné mobilní menu; jeho katalog, vyhledávání, účet, košík a checkout nejsou součástí hotového rozsahu.
