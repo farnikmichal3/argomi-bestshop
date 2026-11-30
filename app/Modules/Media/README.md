@@ -40,3 +40,10 @@ Catalog spravuje produktové a variantní vazby na mediální položky včetně 
 - Typ souboru se určuje dekódováním obsahu, nikoliv podle přípony nebo klientského MIME typu.
 - Animované a nedekódovatelné soubory se odmítají.
 - Všechny cesty úložiště jsou interní neprůhledné klíče; uživatelský vstup nikdy neurčuje cestu souboru.
+
+
+## Plánované hromadné akce v administraci (F12-21)
+
+Administrační knihovna doplní označení více mediálních položek, označení všech položek na aktuální stránce a hromadné odstranění po potvrzení. Tato funkce patří do administrační vrstvy; Media nadále vlastní autoritativní kontrolu referencí a bezpečné mazání.
+
+Hromadná akce nesmí obcházet existující FK ani mazací blokace. Položku používanou produktem nebo jinou entitou nelze odstranit. Odebrání produktové vazby v Catalog, odstranění záznamu `media_asset` a fyzické odstranění originálu/derivátů jsou odlišné kroky a musí zůstat oddělené. Výběr všech položek se omezuje na aktuální stránku seznamu, nikoliv na skryté další stránky.
