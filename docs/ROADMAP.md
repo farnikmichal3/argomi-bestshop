@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.164 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.165 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -50,7 +50,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 340, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 213, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 339, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -60,7 +60,7 @@ Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 29 | 0 | 1 | 0 | 0 | 0 | 28 | 0 |
+| F6 | Tax, Pricing, Inventory | 29 | 1 | 1 | 0 | 0 | 0 | 27 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -76,6 +76,11 @@ Celkem **562 očíslovaných kroků**: hotovo 212, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.165 (30. 11. 2026)
+- F6-01 uzavřen jako **HOTOVO** po potvrzení uživatelem `All active checks passed.`; CI run `46417105315` pro commit `48f9610` zůstal úspěšný.
+- Zahájen **F6-02 – daňové třídy a sazby podle země a data platnosti**. Přidán typovaný `TaxRate` snapshot, veřejný `TaxRateReader`, databázový `TaxRateQueryService` a delegace přes `TaxFacade::findEffectiveRate()`. Existující `tax_class` a `tax_rate` se znovu používají bez migrace. Platnost je vyhodnocována po kalendářních dnech s inkluzivními hranicemi; překrývající se platné řádky se odmítají. Přidány unit a MySQL integrační testy; čeká se na CI a lokální ověření.
+- Celkem **562 očíslovaných kroků**: 213 hotovo, 2 rozděláno (F6-02 a F11-01), 1 k úpravě, 339 plán, 7 zrušeno.
 
 ### v3.164 (30. 11. 2026)
 - Zahájen **F6-01 – Tax**. Přidána veřejná fasáda `TaxFacade`, která používá existující úzký kontrakt `TaxClassOptionReader` z F5-16; ten zůstává kompatibilní pro přímé použití katalogovým editorem.
@@ -990,10 +995,11 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 ### F6: Tax, Pricing, Inventory
 
-_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 0 z 29 kroků; F6-01 je rozpracován.
+_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 1 z 29 kroků; F6-02 je rozpracován.
 
-- `[ROZPRACOVÁNO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Existující veřejný kontrakt `TaxClassOptionReader` z F5-16 zůstává zachován; přidává se stabilní veřejná fasáda pro sdílené daňové operace a DI composition root `TaxExtension`. Testy ověřují delegaci fasády a skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; čeká se na uživatelovo lokální `check.bat`. Bez změny databázového schématu a bez implementace sazeb/výpočtů, které patří do F6-02 až F6-05.
-- `[PLÁN]` **F6-02** Daňové třídy a sazby podle země a data platnosti
+- `[HOTOVO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Zachován úzký veřejný kontrakt `TaxClassOptionReader` z F5-16; doplněna stabilní fasáda a DI composition root `TaxExtension`. Testy ověřují delegaci i skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; uživatel následně potvrdil `All active checks passed.` Bez změny databázového schématu.
+- `[ROZPRACOVÁNO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Přidány unit a MySQL integrační testy; CI a lokální ověření F6-02 čekají.
+
 - `[PLÁN]` **F6-03** `TaxCalculator`: DPH z ceny s DPH i bez DPH
 - `[PLÁN]` **F6-04** Zaokrouhlování podle rozhodnutí z F0 a testy
 - `[PLÁN]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti
