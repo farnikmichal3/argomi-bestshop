@@ -7,6 +7,7 @@ use App\Modules\Catalog\Api\Dto\ProductCustomerOptionConfigurationData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionValueData;
 use App\Modules\Catalog\Api\Dto\ProductEditorData;
+use App\Modules\Catalog\Api\Dto\ProductImageData;
 use App\Modules\Catalog\Api\ProductCustomerOptionReader;
 use App\Modules\Catalog\Api\ProductCustomerOptionWriter;
 use App\Modules\Catalog\Api\ProductEditorReader;
