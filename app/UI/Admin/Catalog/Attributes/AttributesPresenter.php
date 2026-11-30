@@ -422,14 +422,16 @@ final class AttributesPresenter extends TranslatedPresenter
     {
         return $this->translatorFactory->createTranslator(
             TranslationDomain::Catalog,
-            $this->localeProvider->getDefault(),
+            $this->getAdminLocale(),
         );
     }
 
     /** @return array<int|string, string> */
     private function getFormattedUnitOptions(): array
     {
-        $locale = $this->localeProvider->getDefault();
+        // Popisky formuláře a názvy jednotek patří do jazyka administračního UI,
+        // nikoliv automaticky do výchozího jazyka obsahu obchodu.
+        $locale = $this->getAdminLocale();
         $options = $this->attributeReader->findUnitOptions($locale);
         foreach ($options as $id => $namePattern) {
             $options[$id] = $this->unitFormatter->formatName($namePattern, Quantity::fromInteger(1), $locale);
