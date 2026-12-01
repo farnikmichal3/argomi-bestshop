@@ -372,6 +372,7 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
                     'product_option_id' => $targetOptionId,
                     'code' => $row->code,
                     'sort_order' => $row->sort_order,
+                    'tax_class_id' => $row->tax_class_id,
                 ]);
                 if (!$value instanceof ActiveRow) {
                     throw new UnexpectedValueException('Databáze nepotvrdila kopii hodnoty zákaznické volby.');
@@ -387,6 +388,7 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
                             'product_option_value_id' => $targetValueId,
                             'currency' => $price->currency,
                             'delta_minor' => $price->delta_minor,
+                            'tax_included' => $price->tax_included,
                         ]);
                     }
                 }
