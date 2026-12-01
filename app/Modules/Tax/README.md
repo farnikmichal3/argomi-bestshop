@@ -14,8 +14,9 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/Dto/TaxRate` je neměnný veřejný snapshot sazby. Procento reprezentuje
   sdílený hodnotový objekt `Percentage` v bazických bodech; interval platnosti
   má inkluzivní hranice a `validTo = null` znamená neomezený konec.
-- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace.
-  Poskytuje `findTaxClassOptions()` a `findEffectiveRate()`.
+- `Api/TaxCalculator` je veřejný kontrakt pro výpočet DPH z ceny bez DPH i z ceny včetně DPH.
+- `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `TaxCalculation` sdružuje základ, daň a celkovou částku. Tyto výsledky se záměrně nepřevádějí na `Money`, protože by to vyžadovalo zaokrouhlení.
+- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `calculateFromNet()` a `calculateFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
 
@@ -30,8 +31,9 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
   `ActiveRow` neopouští persistence vrstvu.
 - `Infrastructure/DI/TaxExtension` je DI composition root modulu a registruje
   se automaticky přes `ModuleRegistry` a konvenci `<Module>Extension`.
-- Fasáda a query služby se registrují automatickým vyhledáváním tříd se suffixy
-  `Facade` a `Service`; extension je neregistruje podruhé.
+- Fasáda a služby se registrují automatickým vyhledáváním tříd se suffixy
+  `Facade` a `Service`; `TaxCalculatorService` je jedinou implementací veřejného
+  kontraktu `TaxCalculator` a autowiruje se bez duplicitního aliasu.
 
 ## Datový model a pravidla
 
@@ -54,8 +56,12 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - F6-01 připravil veřejnou fasádu a modulovou DI hranici.
 - F6-02 je dokončeno: typovaný read kontrakt a vyhledání platné sazby podle
   země a kalendářního dne. Využívá existující tabulky bez nové migrace.
-- F6-03 implementuje výpočet DPH z částky s DPH i bez DPH; F6-04 řeší
-  peněžní zaokrouhlování a F6-05 doplňuje samostatné hraniční testy sazeb.
+- F6-03 je rozpracováno: `TaxCalculatorService` počítá základ, DPH a celkovou
+  cenu oběma směry. Výsledky jsou přesné zlomky minor units, používají pouze
+  integerovou aritmetiku a při přetečení vyvolají `OverflowException`.
+  Žádné zaokrouhlování ani převod na `Money` se v tomto kroku neprovádí.
+- F6-04 stanoví peněžní zaokrouhlování a převod přesného výsledku na `Money`;
+  F6-05 doplňuje samostatné hraniční testy sazeb a dat.
 
 ## Ověření F6-02
 
@@ -63,3 +69,14 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - Lokální ověření uživatelem: `check.bat` – `All active checks passed.`
 - Nette Database `Selection::fetchAll()` může vrátit řádky v poli klíčovaném primárním klíčem. Query service proto nepředpokládá index `0`, ale vezme první hodnotu pomocí `array_values()`; primární klíč čte z `ActiveRow` přes `getPrimary()`.
 - Integrační test ověřuje existující sazby, intervaly platnosti a nenalezenou sazbu; unit test ověřuje veřejné DTO.
+
+## Implementace F6-03 – průběžný stav
+
+- Veřejné API: `TaxCalculator`, `TaxAmount`, `TaxCalculation` a metody
+  `TaxFacade::calculateFromNet()` / `calculateFromGross()`.
+- Implementace: `Infrastructure/Calculation/TaxCalculatorService`; výpočty
+  používají sazbu v bazických bodech a přesný zlomek minor units. Měna se
+  zachovává v každé výsledné částce.
+- Test `tests/Modules/Tax/TaxCalculator.phpt` ověřuje obě cesty, zlomkové
+  minor units, nulovou sazbu a zápornou částku (např. vratku). DI test ověřuje
+  autowiring veřejného kontraktu. CI a lokální ověření zatím čekají.
