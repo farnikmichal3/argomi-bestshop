@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.172 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.173 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,9 @@ Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.173 (1. 12. 2026)
+- Při závěrečné kontrole detailních částí roadmapy opraven také historický kontrolní mezikrok F5 → F6: jeho stav je nyní HOTOVO a je výslovně uvedeno, že F6-01 bylo zahájeno až po jeho uzavření. Souhrn etap a počty očíslovaných kroků se tím nemění.
 
 ### v3.172 (1. 12. 2026)
 - Proveden dokumentační audit po F6-05. Opraveny rozpory v `STRUKTURA.md` a `app/Modules/Tax/README.md`: F6-03, F6-04 a F6-05 jsou dokončené; CI i lokální `check.bat` jsou potvrzené. Doplněny dohledatelné CI runy a historie revizí.
@@ -1021,11 +1024,11 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 - `[HOTOVO]` **F5-41** Milník „Úklid a zkrášlení“: sjednocení Latte, CSS/SCSS, JavaScriptu, UI/UX a responzivity; audit všech lokalizovaných administračních formulářů. Ověřené dynamické jazykové záložky: produkt, kategorie, atributy, enum hodnoty, zákaznické volby/hodnoty, ALT texty přiřazení Media i produktových obrázků. Admin locale, obsahové locale a obchodní default locale zůstávají nezávislé; validační chyby otevřou správnou záložku. CI run `46381908748`, lokální migrace, `check.bat` i ruční ověření uživatelem potvrzeny.
 
 ### Kontrolní mezikrok F5 → F6 – připomínky a audit
-- **Stav: [ROZDĚLÁNO] – povinná kontrolní brána před zahájením F6.**
+- **Stav: [HOTOVO] – kontrolní brána F5 → F6 byla výslovně uzavřena 30. 11. 2026 před zahájením F6-01.**
 - Uživatel předá připomínky z používání a kontroly projektu; každá se samostatně prověří proti aktuálnímu kódu, schválenému záměru a roadmapě.
 - Každá položka se zařadí do jedné kategorie: (1) již naplánováno – doplní se odkaz na konkrétní krok a ověří se jeho rozsah; (2) opomenutý požadavek – doplní se do správné etapy; (3) nová funkcionalita – vyhodnotí se a naplánuje; (4) oprava/nedostatek – zaznamená se reprodukce, příčina a plán opravy.
 - Po projednání se aktualizuje ROADMAP, ZÁMĚR/ADR podle povahy rozhodnutí, dotčená technická README a audit. Změny se implementují v pořadí stanoveném roadmapou; tento mezikrok není záminkou k přeskočení schválených kroků.
-- **F6-01 lze zahájit až po výslovném uzavření tohoto mezikroku uživatelem.**
+- F6-01 bylo zahájeno až po výslovném uzavření tohoto mezikroku uživatelem; F6-01 až F6-05 jsou nyní dokončeny a pokračuje F6-06.
 - Mezikrok je procesní brána mimo očíslované implementační kroky a nezapočítává se do statistik etap.
 
 ### F6: Tax, Pricing, Inventory
