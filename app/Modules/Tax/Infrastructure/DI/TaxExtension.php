@@ -12,9 +12,8 @@ use Nette\DI\CompilerExtension;
  * DI composition root modulu Tax.
  *
  * TaxFacade a TaxClassOptionQueryService se registrují automatickým
- * vyhledáváním tříd se suffixy Facade a Service. Extension je připravena
- * pro budoucí explicitní vazby a konfiguraci modulu; služby neregistruje
- * podruhé.
+ * vyhledáváním tříd se suffixy Facade a Service. Veřejný kontrakt
+ * TaxCalculator se explicitně váže na jeho přesnou implementaci.
  */
 final class TaxExtension extends CompilerExtension
 {
