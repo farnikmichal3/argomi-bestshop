@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Tax\\Infrastructure\\Calculation;
+namespace App\Modules\Tax\Infrastructure\Calculation;
 
-use App\\Modules\\Tax\\Api\\Dto\\TaxAmount;
-use App\\Modules\\Tax\\Api\\Dto\\TaxCalculation;
-use App\\Modules\\Tax\\Api\\Dto\\TaxRate;
-use App\\Modules\\Tax\\Api\\TaxCalculator;
-use App\\Shared\\Domain\\Money\\Money;
+use App\Modules\Tax\Api\Dto\TaxAmount;
+use App\Modules\Tax\Api\Dto\TaxCalculation;
+use App\Modules\Tax\Api\Dto\TaxRate;
+use App\Modules\Tax\Api\TaxCalculator;
+use App\Shared\Domain\Money\Money;
 use OverflowException;
 
 /**
