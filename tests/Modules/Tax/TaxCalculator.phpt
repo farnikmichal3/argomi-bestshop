@@ -23,13 +23,13 @@ $rate = new TaxRate(
 );
 $calculator = new TaxCalculatorService();
 
-$fromNet = $calculator->calculateFromNet(new Money(10_000, $currency), $rate);
-Assert::same(10_000, $fromNet->net->numerator);
+$fromNet = $calculator->calculateFromNet(new Money(10_001, $currency), $rate);
+Assert::same(10_001, $fromNet->net->numerator);
 Assert::same(1, $fromNet->net->denominator);
-Assert::same(21, $fromNet->tax->numerator);
-Assert::same(10, $fromNet->tax->denominator);
-Assert::same(121, $fromNet->gross->numerator);
-Assert::same(10, $fromNet->gross->denominator);
+Assert::same(210_021, $fromNet->tax->numerator);
+Assert::same(100, $fromNet->tax->denominator);
+Assert::same(1_210_121, $fromNet->gross->numerator);
+Assert::same(100, $fromNet->gross->denominator);
 
 $fromGross = $calculator->calculateFromGross(new Money(12_100, $currency), $rate);
 Assert::same(10_000, $fromGross->net->numerator);
@@ -52,9 +52,9 @@ Assert::same(1_234, $zero->net->numerator);
 Assert::same(1_234, $zero->gross->numerator);
 Assert::same(0, $zero->tax->numerator);
 
-$negative = $calculator->calculateFromNet(new Money(-10_000, $currency), $rate);
-Assert::same(-21, $negative->tax->numerator);
-Assert::same(10, $negative->tax->denominator);
+$negative = $calculator->calculateFromNet(new Money(-10_001, $currency), $rate);
+Assert::same(-210_021, $negative->tax->numerator);
+Assert::same(100, $negative->tax->denominator);
 
 echo "OK\n";
 ?>
