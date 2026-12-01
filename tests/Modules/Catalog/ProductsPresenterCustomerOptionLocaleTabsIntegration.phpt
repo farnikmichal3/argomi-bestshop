@@ -123,6 +123,7 @@ $editData = new ProductEditorData(1, 'locale-tabs-test', 'draft', 'physical', 1,
         ),
     ]),
 );
+(new ReflectionProperty(ProductsPresenter::class, 'taxClassOptions'))->setValue($presenter, [1 => 'Standard (standard)']);
 
 /** @var Form $form */
 $form = $presenter->getComponent('productCustomerOptionsForm');
