@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.171 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.172 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -26,6 +26,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 4. **Rozhodnutí** nejdřív do ZAMER (nebo ADR), potom se mění stav kroku.
 5. Při změně stavu se mění i souhrn v kapitole 2 (pokud je plán generovaný skriptem, přegeneruje se).
 6. Po každé etapě F se provede samostatný kontrolní mezikrok mezi dokončenou a následující etapou. V něm se připomínky autora klasifikují jako již plánované, opomenuté, nové funkcionality nebo opravy; podle výsledku se ověří a aktualizuje roadmapa a dokumentace. Mezikrok je řízená brána, nikoliv implementační krok a nezapočítává se do počtu očíslovaných úkolů.
+7. Každá obsahová změna dokumentace zvýší její vlastní verzi/revizi a aktualizuje datum i historii změn. Záznam musí popisovat skutečný stav implementace a uvádět CI i lokální ověření pouze tehdy, když jsou skutečně potvrzené. Před zahájením další etapy se opraví zastaralé nebo rozporné údaje v dotčených dokumentech.
 
 ### Definice hotovo pro kódové kroky
 
@@ -50,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 336, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 335, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -60,7 +61,7 @@ Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 1, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 29 | 5 | 0 | 0 | 0 | 0 | 24 | 0 |
+| F6 | Tax, Pricing, Inventory | 29 | 5 | 1 | 0 | 0 | 0 | 23 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -76,6 +77,12 @@ Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 1, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.172 (1. 12. 2026)
+- Proveden dokumentační audit po F6-05. Opraveny rozpory v `STRUKTURA.md` a `app/Modules/Tax/README.md`: F6-03, F6-04 a F6-05 jsou dokončené; CI i lokální `check.bat` jsou potvrzené. Doplněny dohledatelné CI runy a historie revizí.
+- Do pravidel vedení dokumentace přidána povinnost při každé obsahové změně zvýšit verzi/revizi, aktualizovat datum a historii a uvádět pouze skutečně potvrzená ověření.
+- Kontrolní mezikrok F5 → F6 zůstává uzavřen. F6-01 až F6-05 jsou HOTOVO; zahájen F6-06 „Modul Pricing: struktura a PricingFacade“. Další pořadí zůstává beze změny.
+- Celkem **562 očíslovaných kroků**: 217 hotovo, 2 rozděláno (F6-06 a F11-01), 1 k úpravě, 335 plán, 7 zrušeno.
 
 ### v3.171 (1. 12. 2026)
 - **F6-05 – hraniční testy daňových sazeb – HOTOVO.** Integrační test ověřuje standardní sazbu 21 % a sníženou sazbu 12 %, datum před začátkem platnosti, den začátku a následující den; kontroluje také otevřený konec platnosti (`valid_to = NULL`). CI i lokální `check.bat` uživatelem potvrzeny jako úspěšné (`All active checks passed`).
@@ -1023,14 +1030,14 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 ### F6: Tax, Pricing, Inventory
 
-_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 2 z 29 kroků; 1 krok je rozpracován.
+_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 5 z 29 kroků; 1 krok je rozpracován.
 
 - `[HOTOVO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Zachován úzký veřejný kontrakt `TaxClassOptionReader` z F5-16; doplněna stabilní fasáda a DI composition root `TaxExtension`. Testy ověřují delegaci i skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; uživatel následně potvrdil `All active checks passed.` Bez změny databázového schématu.
 - `[HOTOVO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Ověřeno unit a MySQL integračním testem. GitHub Actions run `46508262831` pro commit `529a2568c8be68b2b99ae88f27596af5e8272d99` prošel; uživatel potvrdil lokální `All active checks passed.` Bez nové migrace.
 - `[HOTOVO]` **F6-03** `TaxCalculator`: přesný výpočet DPH z ceny bez DPH i z ceny včetně DPH. Výsledky jsou přesné zlomky minor units; bez `float`, zaokrouhlování a předčasného převodu na `Money`. CI run `46587066543` a lokální `check.bat` prošly.
 - `[HOTOVO]` **F6-04** Zaokrouhlování podle schváleného pravidla a převod přesného výsledku na `Money`; testy poloviny, záporných částek, měnových přesností a zachování součtu. Lokální `check.bat`: `All active checks passed`.
 - `[HOTOVO]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti; CI i lokální `check.bat` úspěšné.
-- `[PLÁN]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`
+- `[ROZDĚLÁNO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`
 - `[PLÁN]` **F6-07** Cena varianty v měně jako `Money`
 - `[PLÁN]` **F6-08** Příplatky za volby zákazníka
 - `[PLÁN]` **F6-09** Jednotková cena konfigurace (základ plus příplatky)
