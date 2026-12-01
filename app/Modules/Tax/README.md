@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.0 · 1. 12. 2026
+**Revize:** 1.1 · 1. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -93,7 +93,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `TaxAmount::toMoneyRounded()` převádí přesný zlomek na `Money` komerčním zaokrouhlením od nuly; přesná polovina se zaokrouhlí od nuly i pro záporné hodnoty. Výpočet používá pouze integerovou aritmetiku.
 - `TaxCalculatorService` a `TaxFacade` poskytují `calculateRoundedFromNet()` a `calculateRoundedFromGross()`. V prvním směru se zachovává netto, ve druhém brutto; zaokrouhluje se pouze daň.
 - `RoundedTaxCalculation` ověřuje shodu měn a invariant `net + tax = gross`.
-- `tests/Modules/Tax/TaxRounding.phpt` pokrývá přesné poloviny, obě znaménka, měnové přesnosti 0–4 a zachování zadaného základu nebo celkové částky. Uživatel potvrdil lokální `check.bat`: `All active checks passed`.
+- `tests/Modules/Tax/TaxRounding.phpt` pokrývá přesné poloviny, obě znaménka, měnové přesnosti 0–4 a zachování zadaného základu nebo celkové částky. GitHub Actions run `46592582122` prošel; uživatel potvrdil lokální `check.bat`: `All active checks passed`.
 
 ## Implementace F6-05 – dokončeno
 
@@ -104,4 +104,5 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 
 ## Historie revizí
 
+- **1.1 · 1. 12. 2026:** doplněn konkrétní úspěšný CI run pro F6-04.
 - **1.0 · 1. 12. 2026:** zavedeno verzování README a sjednocen popis dokončení F6-01 až F6-05 včetně dohledatelných výsledků CI a lokálního ověření.
