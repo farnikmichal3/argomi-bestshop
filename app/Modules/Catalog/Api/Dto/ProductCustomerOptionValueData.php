@@ -11,6 +11,7 @@ final readonly class ProductCustomerOptionValueData
         public int $id,
         public string $code,
         public int $sortOrder,
+        public int $taxClassId,
         public array $translations,
     ) {}
 }
