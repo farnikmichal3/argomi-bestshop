@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.174 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.175 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,9 @@ Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.175 (1. 12. 2026)
+- CI run `46598615578` pro F6-06 prošel kompletně: migrace, Nette Tester, PHPStan, coding standard a Deptrac. F6-06 zůstává ROZDĚLÁNO pouze do potvrzení lokálního `check.bat` uživatelem.
 
 ### v3.174 (1. 12. 2026)
 - Zahájen F6-06. Modul Pricing nyní obsahuje veřejnou `PricingFacade`, automaticky objevovanou `PricingExtension`, test fasády a integrační test skutečné registrace přes Bootstrap. Přidána dokumentace modulu; databázové schéma se nemění. CI a lokální `check.bat` čekají.
@@ -1044,7 +1047,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 5 z 29 kroků; 1 kr
 - `[HOTOVO]` **F6-03** `TaxCalculator`: přesný výpočet DPH z ceny bez DPH i z ceny včetně DPH. Výsledky jsou přesné zlomky minor units; bez `float`, zaokrouhlování a předčasného převodu na `Money`. CI run `46587066543` a lokální `check.bat` prošly.
 - `[HOTOVO]` **F6-04** Zaokrouhlování podle schváleného pravidla a převod přesného výsledku na `Money`; testy poloviny, záporných částek, měnových přesností a zachování součtu. Lokální `check.bat`: `All active checks passed`.
 - `[HOTOVO]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti; CI i lokální `check.bat` úspěšné.
-- `[ROZDĚLÁNO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`. Přidány `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy veřejné hranice a automatické DI registrace přes Bootstrap a `app/Modules/Pricing/README.md`; bez změny schématu. CI i lokální ověření čekají.
+- `[ROZDĚLÁNO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`. Přidány `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy veřejné hranice a automatické DI registrace přes Bootstrap a `app/Modules/Pricing/README.md`; bez změny schématu. CI run `46598615578` prošel; lokální `check.bat` čeká na uživatele.
 - `[PLÁN]` **F6-07** Cena varianty v měně jako `Money`
 - `[PLÁN]` **F6-08** Příplatky za volby zákazníka
 - `[PLÁN]` **F6-09** Jednotková cena konfigurace (základ plus příplatky)
