@@ -5,6 +5,7 @@ TaxFacade delegates tax-class options and effective-rate lookups to narrow reade
 
 use App\Modules\Tax\Api\Dto\TaxClassOption;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
+use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Modules\Tax\Api\TaxCalculator;
 use App\Shared\Domain\Money\Money;
 use App\Modules\Tax\Api\Dto\TaxRate;
@@ -53,7 +54,14 @@ $rateReader = new class($rate) implements TaxRateReader {
     }
 };
 
-$calculator = new class implements TaxCalculator {
+$roundedCalculation = new RoundedTaxCalculation(
+    new Money(100, new \App\Shared\Domain\Money\Currency('CZK', 2)),
+    new Money(21, new \App\Shared\Domain\Money\Currency('CZK', 2)),
+    new Money(121, new \App\Shared\Domain\Money\Currency('CZK', 2)),
+);
+$calculator = new class($roundedCalculation) implements TaxCalculator {
+    public function __construct(private RoundedTaxCalculation $roundedCalculation) {}
+
     public function calculateFromNet(Money $net, TaxRate $rate): TaxCalculation
     {
         throw new LogicException('Not used.');
@@ -64,14 +72,14 @@ $calculator = new class implements TaxCalculator {
         throw new LogicException('Not used.');
     }
 
-    public function calculateRoundedFromNet(Money $net, TaxRate $rate): \App\Modules\Tax\Api\Dto\RoundedTaxCalculation
+    public function calculateRoundedFromNet(Money $net, TaxRate $rate): RoundedTaxCalculation
     {
-        throw new LogicException('Not used.');
+        return $this->roundedCalculation;
     }
 
-    public function calculateRoundedFromGross(Money $gross, TaxRate $rate): \App\Modules\Tax\Api\Dto\RoundedTaxCalculation
+    public function calculateRoundedFromGross(Money $gross, TaxRate $rate): RoundedTaxCalculation
     {
-        throw new LogicException('Not used.');
+        return $this->roundedCalculation;
     }
 };
 
@@ -79,6 +87,8 @@ $facade = new TaxFacade($classReader, $rateReader, $calculator);
 
 Assert::same($options, $facade->findTaxClassOptions());
 Assert::same($rate, $facade->findEffectiveRate(1, 'CZ', $date));
+Assert::same($roundedCalculation, $facade->calculateRoundedFromNet(new Money(100, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
+Assert::same($roundedCalculation, $facade->calculateRoundedFromGross(new Money(121, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
 
 echo "OK\n";
 ?>
