@@ -60,11 +60,13 @@ try {
                     [
                         'code' => 'front',
                         'sortOrder' => 0,
+                        'taxClassId' => (int) $taxClass->id,
                         'translations' => ['cs' => 'Přední strana', 'en' => 'Front'],
                     ],
                     [
                         'code' => 'back',
                         'sortOrder' => 1,
+                        'taxClassId' => (int) $taxClass->id,
                         'translations' => ['cs' => 'Zadní strana', 'en' => 'Back'],
                     ],
                 ],
@@ -124,6 +126,7 @@ try {
                     [
                         'code' => 'sleeve',
                         'sortOrder' => 2,
+                        'taxClassId' => (int) $taxClass->id,
                         'translations' => ['cs' => 'Rukáv', 'en' => 'Sleeve'],
                     ],
                 ],
