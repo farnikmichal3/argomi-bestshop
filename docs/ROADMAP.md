@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.175 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.176 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 335, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 218, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 334, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 29 | 5 | 1 | 0 | 0 | 0 | 23 | 0 |
+| F6 | Tax, Pricing, Inventory | 29 | 6 | 1 | 0 | 0 | 0 | 22 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -78,12 +78,17 @@ Celkem **562 očíslovaných kroků**: hotovo 217, rozděláno 2, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.176 (1. 12. 2026)
+- F6-06 dokončeno: uživatel potvrdil lokální `check.bat` jako úspěšný. Spolu s CI runem `46598615578` je ověřena veřejná fasáda Pricing, DI registrace a testy; F6-06 se uzavírá.
+- Zahájen F6-07 „Cena varianty v měně jako `Money`“. Stávající `Money` a `Currency` hodnotové objekty i tabulka `variant_price` již existují; implementace se zaměří na bezpečné typované mapování přes Nette Database Explorer, bez raw SQL v aplikaci a bez změny schématu, pokud audit potvrdí dostatečnost tabulky.
+- Celkem **562 očíslovaných kroků**: 218 hotovo, 2 rozpracováno (F6-07 a F11-01), 1 k úpravě, 334 plán, 7 zrušeno.
+
 ### v3.175 (1. 12. 2026)
-- CI run `46598615578` pro F6-06 prošel kompletně: migrace, Nette Tester, PHPStan, coding standard a Deptrac. F6-06 zůstává ROZDĚLÁNO pouze do potvrzení lokálního `check.bat` uživatelem.
+- CI run `46598615578` pro F6-06 prošel kompletně: migrace, Nette Tester, PHPStan, coding standard a Deptrac. F6-06 je uzavřeno: CI i lokální `check.bat` jsou potvrzeny jako úspěšné.
 
 ### v3.174 (1. 12. 2026)
 - Zahájen F6-06. Modul Pricing nyní obsahuje veřejnou `PricingFacade`, automaticky objevovanou `PricingExtension`, test fasády a integrační test skutečné registrace přes Bootstrap. Přidána dokumentace modulu; databázové schéma se nemění. CI a lokální `check.bat` čekají.
-- F6-06 zůstává ROZDĚLÁNO do úspěšného CI a potvrzeného lokálního ověření. Souhrn zůstává 562 kroků: 217 hotovo, 2 rozpracováno (F6-06 a F11-01), 1 k úpravě, 335 plán, 7 zrušeno.
+- F6-06 bylo dokončeno po úspěšném CI i lokálním ověření. Souhrn je nyní 562 kroků: 218 hotovo, 2 rozpracováno (F6-07 a F11-01), 1 k úpravě, 334 plán, 7 zrušeno.
 
 ### v3.173 (1. 12. 2026)
 - Při závěrečné kontrole detailních částí roadmapy opraven také historický kontrolní mezikrok F5 → F6: jeho stav je nyní HOTOVO a je výslovně uvedeno, že F6-01 bylo zahájeno až po jeho uzavření. Souhrn etap a počty očíslovaných kroků se tím nemění.
@@ -1047,8 +1052,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 5 z 29 kroků; 1 kr
 - `[HOTOVO]` **F6-03** `TaxCalculator`: přesný výpočet DPH z ceny bez DPH i z ceny včetně DPH. Výsledky jsou přesné zlomky minor units; bez `float`, zaokrouhlování a předčasného převodu na `Money`. CI run `46587066543` a lokální `check.bat` prošly.
 - `[HOTOVO]` **F6-04** Zaokrouhlování podle schváleného pravidla a převod přesného výsledku na `Money`; testy poloviny, záporných částek, měnových přesností a zachování součtu. Lokální `check.bat`: `All active checks passed`.
 - `[HOTOVO]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti; CI i lokální `check.bat` úspěšné.
-- `[ROZDĚLÁNO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`. Přidány `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy veřejné hranice a automatické DI registrace přes Bootstrap a `app/Modules/Pricing/README.md`; bez změny schématu. CI run `46598615578` prošel; lokální `check.bat` čeká na uživatele.
-- `[PLÁN]` **F6-07** Cena varianty v měně jako `Money`
+- `[HOTOVO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`. Přidány `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy veřejné hranice a automatické DI registrace přes Bootstrap a `app/Modules/Pricing/README.md`; bez změny schématu. CI run `46598615578` i lokální `check.bat` uživatelem potvrzeny jako úspěšné.
+- `[ROZDĚLÁNO]` **F6-07** Cena varianty v měně jako `Money`
 - `[PLÁN]` **F6-08** Příplatky za volby zákazníka
 - `[PLÁN]` **F6-09** Jednotková cena konfigurace (základ plus příplatky)
 - `[PLÁN]` **F6-10** Chování při chybějící ceně v měně (chyba, ne přepočet)
