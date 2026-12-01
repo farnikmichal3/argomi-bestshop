@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Tax\\Api\\Dto;
+namespace App\Modules\Tax\Api\Dto;
 
-use App\\Shared\\Domain\\Money\\Currency;
+use App\Shared\Domain\Money\Currency;
 use InvalidArgumentException;
 
 /**
