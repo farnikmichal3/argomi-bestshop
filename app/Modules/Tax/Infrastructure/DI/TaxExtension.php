@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Tax\Infrastructure\DI;
 
+use App\Modules\Tax\Api\TaxCalculator;
+use App\Modules\Tax\Infrastructure\Calculation\TaxCalculatorService;
 use Nette\DI\CompilerExtension;
 
 /**
