@@ -7,6 +7,7 @@ use App\Modules\Tax\Api\Dto\TaxClassOption;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
 use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Modules\Tax\Api\TaxCalculator;
+use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Money\Money;
 use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Modules\Tax\Api\TaxClassOptionReader;
