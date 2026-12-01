@@ -27,6 +27,7 @@ final readonly class ProductCustomerOptionQueryService implements ProductCustome
                     $value['id'],
                     $value['code'],
                     $value['sortOrder'],
+                    $value['taxClassId'],
                     $value['translations'],
                 );
             }
