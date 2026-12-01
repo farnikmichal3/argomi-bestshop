@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.52 · 1. 12. 2026
+**Revize:** 1.53 · 1. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -370,6 +370,7 @@ Pro budoucí hostovanou službu stanovujeme tyto základní zásady zálohován�
 
 | Datum | Změna |
 |---|---|
+| 1. 12. 2026 | v1.53: zavedeno závazné pravidlo správy dokumentace – každá obsahová změna zvyšuje verzi/revizi, aktualizuje datum a historii; stav implementace, CI a lokální ověření se zapisují pouze podle skutečně potvrzených výsledků. |
 | 4. 11. 2026 | Původní dokument ZÁMĚR v0.1/v0.2. |
 | 8. 11. 2026 | v1.0: sjednocení s potvrzenou strukturou aplikace, veřejným repozitářem s vyhrazenými právy, doménovým přístupem k překladům a skutečným stavem databáze. |
 | 8. 11. 2026 | Rozhodnutí: PHP kód se řídí PER Coding Style 3.0 (PER-CS 3.0). |
@@ -691,3 +692,8 @@ Výpočet DPH nejprve zachovává přesný výsledek jako zlomek minor units. P�
 - Výsledkem musí vždy být přesná rovnost `net + tax = gross`; jednotlivé složky se nezaokrouhlují nezávisle.
 - Přesný výsledek zůstává dostupný přes `TaxCalculation` / `TaxAmount`. Zaokrouhlený peněžní výsledek se předává samostatným DTO `RoundedTaxCalculation`. Volající si musí zvolit, zda potřebuje přesný nebo peněžní výsledek.
 
+## 39. Verze a historie projektové dokumentace
+
+Každý obsahově změněný projektový dokument musí při úpravě dostat zvýšenou vlastní verzi nebo revizi, aktuální datum a stručný záznam v historii změn. Platí to pro roadmapu, architektonickou a databázovou dokumentaci i README modulů, pokud daný dokument používá nebo nově zavede verzování.
+
+Historie musí rozlišovat zahájení práce od dokončení. Za dokončený krok se označí pouze výsledek, který splňuje definici hotovo v roadmapě. CI run se uvádí jen u skutečně úspěšného běhu a lokální ověření jen po výslovném potvrzení uživatelem. Při zahájení navazující etapy se nejprve srovnají rozpory v dokumentech dotčených předchozí etapou; žádný dokument nesmí ponechat starý stav, který odporuje aktuální roadmapě nebo implementaci.
