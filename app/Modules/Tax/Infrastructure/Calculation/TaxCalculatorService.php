@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tax\Infrastructure\Calculation;
 
+use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Modules\Tax\Api\Dto\TaxAmount;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
 use App\Modules\Tax\Api\Dto\TaxRate;
@@ -12,7 +13,7 @@ use App\Shared\Domain\Money\Money;
 use OverflowException;
 
 /**
- * Přesná aritmetika DPH. Zaokrouhlování zůstává mimo F6-03.
+ * Přesná i zaokrouhlená aritmetika DPH bez použití float.
  */
 final readonly class TaxCalculatorService implements TaxCalculator
 {
@@ -56,6 +57,24 @@ final readonly class TaxCalculatorService implements TaxCalculator
         $grossAmount = new TaxAmount($gross->minorAmount, 1, $gross->currency);
 
         return new TaxCalculation($netAmount, $taxAmount, $grossAmount);
+    }
+
+    public function calculateRoundedFromNet(Money $net, TaxRate $rate): RoundedTaxCalculation
+    {
+        $exact = $this->calculateFromNet($net, $rate);
+        $tax = $exact->tax->toMoneyRounded();
+
+        // Při výpočtu z ceny bez DPH nesmíme měnit zadaný základ.
+        return new RoundedTaxCalculation($net, $tax, $net->add($tax));
+    }
+
+    public function calculateRoundedFromGross(Money $gross, TaxRate $rate): RoundedTaxCalculation
+    {
+        $exact = $this->calculateFromGross($gross, $rate);
+        $tax = $exact->tax->toMoneyRounded();
+
+        // Při výpočtu z ceny včetně DPH nesmíme měnit zadanou celkovou cenu.
+        return new RoundedTaxCalculation($gross->subtract($tax), $tax, $gross);
     }
 
     private function checkedAdd(int $left, int $right): int
