@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 1.3 · 1. 12. 2026
+**Revize:** 1.4 · 1. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -49,11 +49,16 @@ F6. Historické migrace se kvůli zahájení modulu nemění.
 - **F6-06 – HOTOVO:** veřejná fasáda, DI extension a testy skutečné registrace
   modulu přes Bootstrap. CI run `46598615578` i lokální `check.bat` jsou potvrzeny
   jako úspěšné.
-- **F6-07 – ROZDĚLÁNO:** typované načtení ceny varianty v konkrétní měně jako
-  `Money`; ověřit mapování existující tabulky `variant_price` a pokrytí testy.
+- **F6-07 – ROZDĚLÁNO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
+  `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Cena se mapuje
+  z `amount_minor` na `Money` s předanou `Currency`; zachovává se `tax_included`.
+  Chybějící cena vrací `null`, automatický kurzový přepočet neexistuje. Integrační
+  test ověřuje přesné uložení i načtení, daňový příznak a chybějící cenu. CI a
+  lokální `check.bat` čekají.
 
 ## Historie revizí
 
+- **1.4 · 1. 12. 2026:** doplněn veřejný read kontrakt a přesné mapování ceny varianty na `Money`.
 - **1.3 · 1. 12. 2026:** odstraněna duplicitní položka F6-07 ve stavu etapy.
 - **1.2 · 1. 12. 2026:** F6-06 uzavřeno po CI i lokálním ověření; zahájeno F6-07.
 - **1.1 · 1. 12. 2026:** doplněn úspěšný CI run `46598615578` pro F6-06.
