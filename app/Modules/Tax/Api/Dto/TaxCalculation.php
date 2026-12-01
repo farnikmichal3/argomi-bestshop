@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Tax\\Api\\Dto;
+namespace App\Modules\Tax\Api\Dto;
 
 use InvalidArgumentException;
 
