@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.38 · 1. 12. 2026  
+**Revize:** 4.39 · 1. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -534,10 +534,16 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 1. 12. 2026 | v4.39: dokončeno závěrečné srovnání dokumentační historie F6; revize seřazeny chronologicky a všechny výsledky CI/lokálních kontrol dohledatelné. |
+| 1. 12. 2026 | v4.38: dokumentační audit F6. F6-03 až F6-05 mají opravené stavy a ověřovací údaje; F6-05 uzavřeno po CI runu `46596358183` a uživatelem potvrzeném lokálním `check.bat`. Tax je dokončen v rozsahu F6-01 až F6-05; pokračuje Pricing. |
 | 1. 12. 2026 | v4.37: F6-04 dokončeno. Zaokrouhlování DPH od nuly, zachování vstupního netto/brutto a invariant `net + tax = gross`; CI run `46592582122` úspěšný a uživatel potvrdil lokální `check.bat`: `All active checks passed`. |
 | 1. 12. 2026 | v4.35: F6-03 dokončeno. Doplněn veřejný kontrakt `TaxCalculator`, přesné zlomkové částky `TaxAmount`/`TaxCalculation` a výpočet DPH oběma směry bez zaokrouhlování; CI run `46587066543` i lokální `check.bat` uživatelem potvrzeny. |
-| 1. 12. 2026 | v4.38: dokumentační audit F6. F6-03 až F6-05 mají opravené stavy a ověřovací údaje; F6-05 uzavřeno po CI runu `46596358183` a uživatelem potvrzeném lokálním `check.bat`. Tax je dokončen v rozsahu F6-01 až F6-05; pokračuje Pricing. |
 | 1. 12. 2026 | v4.34: F6-02 ověřeno a uzavřeno. TaxFacade nyní veřejně zpřístupňuje typované čtení sazby podle daňové třídy, země a kalendářního dne; zdokumentována práce s klíčovanými výsledky Nette Selection a potvrzené CI i lokální kontroly. |
+
+
+
+
+
 
 | 30. 11. 2026 | v4.32: dokončen F5-41; zdokumentovány jazykové záložky všech lokalizovaných administračních formulářů a nezávislost admin locale, content locale a obchodního default locale. |
 
