@@ -1,5 +1,7 @@
 # Modul Tax
 
+**Revize:** 1.0 · 1. 12. 2026
+
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
 číst daňové tabulky přímo.
@@ -61,7 +63,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
   integerovou aritmetiku a při přetečení vyvolají `OverflowException`.
   Žádné zaokrouhlování ani převod na `Money` se v tomto kroku neprovádí.
 - F6-04 je dokončeno a lokálně ověřeno: `TaxAmount::toMoneyRounded()` používá komerční zaokrouhlení od nuly; zaokrouhluje se pouze DPH a vstupní netto/brutto zůstává zachováno podle směru výpočtu. `RoundedTaxCalculation` vynucuje `net + tax = gross`. Testy pokrývají přesné poloviny, záporné hodnoty a přesnosti měn 0–4.
-- F6-05 rozšiřuje MySQL integrační testy o sazby 21 % a 12 % a přesné hraniční dny jejich platnosti.
+- F6-05 je dokončeno: MySQL integrační testy ověřují sazby 21 % a 12 %, den před začátkem platnosti, den začátku, následující den a otevřený konec intervalu (`valid_to = NULL`). CI run `46596358183` prošel a uživatel potvrdil lokální `check.bat`: `All active checks passed`.
 
 ## Ověření F6-02
 
@@ -97,4 +99,9 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 
 - `tests/Modules/Tax/TaxRateQueryServiceIntegration.phpt` výslovně ověřuje standardní sazbu 21 % a sníženou sazbu 12 %.
 - Pro obě sazby testuje datum před `valid_from`, přesný den `valid_from` a následující den. Zároveň ověřuje, že `valid_to = NULL` představuje otevřený konec platnosti.
-- Změna se týká pouze integračního testu; databázové schéma ani historické migrace se nemění. CI i lokální `check.bat` uživatelem potvrzeny jako úspěšné (`All active checks passed`).
+- Změna se týká pouze integračního testu; databázové schéma ani historické migrace se nemění.
+- GitHub Actions run `46596358183` prošel; uživatel potvrdil lokální `check.bat`: `All active checks passed`.
+
+## Historie revizí
+
+- **1.0 · 1. 12. 2026:** zavedeno verzování README a sjednocen popis dokončení F6-01 až F6-05 včetně dohledatelných výsledků CI a lokálního ověření.
