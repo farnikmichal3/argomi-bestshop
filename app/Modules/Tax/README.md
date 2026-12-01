@@ -93,8 +93,8 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `RoundedTaxCalculation` ověřuje shodu měn a invariant `net + tax = gross`.
 - `tests/Modules/Tax/TaxRounding.phpt` pokrývá přesné poloviny, obě znaménka, měnové přesnosti 0–4 a zachování zadaného základu nebo celkové částky. Uživatel potvrdil lokální `check.bat`: `All active checks passed`.
 
-## Implementace F6-05 – rozpracováno
+## Implementace F6-05 – dokončeno
 
 - `tests/Modules/Tax/TaxRateQueryServiceIntegration.phpt` výslovně ověřuje standardní sazbu 21 % a sníženou sazbu 12 %.
 - Pro obě sazby testuje datum před `valid_from`, přesný den `valid_from` a následující den. Zároveň ověřuje, že `valid_to = NULL` představuje otevřený konec platnosti.
-- Změna se týká pouze integračního testu; databázové schéma ani historické migrace se nemění. CI a lokální ověření F6-05 čekají.
+- Změna se týká pouze integračního testu; databázové schéma ani historické migrace se nemění. CI i lokální `check.bat` uživatelem potvrzeny jako úspěšné (`All active checks passed`).
