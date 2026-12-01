@@ -50,7 +50,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 215, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 337, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 215, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 338, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -80,7 +80,7 @@ Celkem **562 očíslovaných kroků**: hotovo 215, rozděláno 1, k úpravě 1, 
 ### v3.168 (1. 12. 2026)
 - **F6-03 – přesný výpočet DPH – HOTOVO.** Veřejný kontrakt `TaxCalculator`, přesná DTO `TaxAmount` a `TaxCalculation`, implementace `TaxCalculatorService` a delegace přes `TaxFacade` počítají z ceny bez DPH i z ceny včetně DPH. Výsledky zůstávají zkrácenými zlomky minor units; nepoužívá se `float`, zaokrouhlování ani předčasný převod na `Money`. Přetečení celočíselné aritmetiky se odmítá výjimkou. Testy pokrývají oba směry, zlomkové minor units, nulovou sazbu a zápornou částku.
 - GitHub Actions run `46587066543` pro commit `9ef0bd20ac56cb552d931cb2456b8f4f6426c9af` prošel; uživatel potvrdil lokální `check.bat`: **All active checks passed**. F6-03 je uzavřen.
-- Celkem **562 očíslovaných kroků**: 215 hotovo, 1 rozděláno (F11-01), 1 k úpravě, 337 plán, 7 zrušeno.
+- Celkem **562 očíslovaných kroků**: 215 hotovo, 1 rozděláno (F11-01), 1 k úpravě, 338 plán, 7 zrušeno.
 
 ### v3.166 (1. 12. 2026)
 - F6-02 – daňové sazby podle země a data platnosti – je **HOTOVO**. Zachovány existující tabulky `tax_class` a `tax_rate` bez nové migrace. Veřejný `TaxRate` snapshot, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()` jsou pokryty jednotkovým a MySQL integračním testem. Opraveno načítání výsledků `fetchAll()`: Nette může vracet pole klíčované primárním klíčem, proto se neindexuje natvrdo přes `[0]`; mapování primárního klíče probíhá přes `ActiveRow`.
