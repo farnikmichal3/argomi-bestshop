@@ -268,7 +268,7 @@
     MediaInternal: [MediaApi, Shared, External]
     OrdersInternal: [Shared, External]
     PaymentsInternal: [Shared, External]
-    PricingInternal: [Shared, External]
+    PricingInternal: [PricingApi, Shared, External]
     SettingsInternal: [Shared, External]
     ShippingInternal: [Shared, External]
     TaxInternal: [TaxApi, Shared, External]
