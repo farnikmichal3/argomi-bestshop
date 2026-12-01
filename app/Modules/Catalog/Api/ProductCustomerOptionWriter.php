@@ -19,7 +19,7 @@ interface ProductCustomerOptionWriter
      *     isRequired:bool,
      *     sortOrder:int,
      *     translations:array<string,string>,
-     *     values:list<array{id?:int,code:string,sortOrder:int,translations:array<string,string>}>
+     *     values:list<array{id?:int,code:string,sortOrder:int,taxClassId?:int,translations:array<string,string>}>
      * }> $options
      */
     public function save(int $productId, array $options): void;
