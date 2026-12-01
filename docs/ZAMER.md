@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.51 · 30. 11. 2026
+**Revize:** 1.52 · 1. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -678,3 +678,16 @@ Po dokončení každé funkční etapy F následuje samostatná kontrolní brán
 Každá připomínka se nejprve porovná s aktuálním kódem, tímto záměrem, ADR a roadmapou. Zařadí se jako: (1) již naplánovaný požadavek – ověří se konkrétní krok a jeho úplnost; (2) opomenutý schválený požadavek – doplní se na správné místo; (3) nová funkcionalita – vyhodnotí se a naplánuje; (4) oprava/nedostatek – zdokumentuje se reprodukce, příčina a nápravný krok. Nic se automaticky nepovažuje za novou funkci ani se bez posouzení nepřeskakuje pořadí roadmapy.
 
 Výsledkem mezikroku je aktualizovaná roadmapa a podle povahy rozhodnutí také ZÁMĚR/ADR, technická dokumentace modulů a audit. Kontrolní brána je procesní milník, nikoliv očíslovaný implementační úkol; nezapočítává se do souhrnných počtů roadmapy. Stejné pravidlo platí po každé další etapě F.
+
+
+## 38. Přesné výpočty a zaokrouhlování DPH
+
+Výpočet DPH nejprve zachovává přesný výsledek jako zlomek minor units. Převod na peněžní částku `Money` se provádí až při explicitně zaokrouhleném výpočtu. Nepoužívá se `float` ani desetinná aritmetika.
+
+- Zaokrouhluje se na nejbližší nejmenší peněžní jednotku měny podle `Currency::minorUnits`; interní hodnota `Money` je vždy celočíselný počet těchto minor units.
+- Používá se komerční zaokrouhlení od nuly. Při přesné polovině se zaokrouhlí směrem od nuly: například `1,5 → 2` a `−1,5 → −2`. Pravidlo je symetrické pro kladné i záporné částky, včetně vratek a dobropisů.
+- Zaokrouhluje se pouze vypočtená daň. Při výpočtu z částky bez DPH zůstává zadaný základ beze změny a celková částka s DPH se dopočítá jako základ plus zaokrouhlená daň.
+- Při výpočtu z částky včetně DPH zůstává zadaná celková částka beze změny a základ bez DPH se dopočítá jako celková částka minus zaokrouhlená daň.
+- Výsledkem musí vždy být přesná rovnost `net + tax = gross`; jednotlivé složky se nezaokrouhlují nezávisle.
+- Přesný výsledek zůstává dostupný přes `TaxCalculation` / `TaxAmount`. Zaokrouhlený peněžní výsledek se předává samostatným DTO `RoundedTaxCalculation`. Volající si musí zvolit, zda potřebuje přesný nebo peněžní výsledek.
+
