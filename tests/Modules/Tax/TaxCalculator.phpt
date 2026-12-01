@@ -3,12 +3,12 @@ TaxCalculator calculates exact VAT from net and gross without rounding
 --FILE--
 <?php
 
-use App\\Modules\\Tax\\Api\\Dto\\TaxRate;
-use App\\Modules\\Tax\\Infrastructure\\Calculation\\TaxCalculatorService;
-use App\\Shared\\Domain\\Money\\Currency;
-use App\\Shared\\Domain\\Money\\Money;
-use App\\Shared\\Domain\\Percentage\\Percentage;
-use Tester\\Assert;
+use App\Modules\Tax\Api\Dto\TaxRate;
+use App\Modules\Tax\Infrastructure\Calculation\TaxCalculatorService;
+use App\Shared\Domain\Money\Currency;
+use App\Shared\Domain\Money\Money;
+use App\Shared\Domain\Percentage\Percentage;
+use Tester\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
@@ -56,7 +56,7 @@ $negative = $calculator->calculateFromNet(new Money(-10_000, $currency), $rate);
 Assert::same(-21, $negative->tax->numerator);
 Assert::same(10, $negative->tax->denominator);
 
-echo "OK\\n";
+echo "OK\n";
 ?>
 --EXPECT--
 OK
