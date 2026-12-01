@@ -25,13 +25,19 @@ Assert::same(2100, $standard->rate->toBasisPoints());
 Assert::same('21.00', $standard->rate->toPercentString());
 Assert::same('2024-01-01', $standard->validFrom->format('Y-m-d'));
 Assert::same(null, $standard->validTo);
+Assert::same(null, $reader->findEffectiveRate(1, 'CZ', new DateTimeImmutable('2023-12-31')));
+Assert::notNull($reader->findEffectiveRate(1, 'CZ', new DateTimeImmutable('2024-01-01')));
+Assert::notNull($reader->findEffectiveRate(1, 'CZ', new DateTimeImmutable('2024-01-02')));
 
 $reduced = $reader->findEffectiveRate(2, 'CZ', new DateTimeImmutable('2024-01-01'));
 Assert::notNull($reduced);
 Assert::same(1200, $reduced->rate->toBasisPoints());
-
-Assert::notNull($reader->findEffectiveRate(1, 'CZ', new DateTimeImmutable('2024-01-01')));
-Assert::same(null, $reader->findEffectiveRate(1, 'CZ', new DateTimeImmutable('2023-12-31')));
+Assert::same('12.00', $reduced->rate->toPercentString());
+Assert::same('2024-01-01', $reduced->validFrom->format('Y-m-d'));
+Assert::same(null, $reduced->validTo);
+Assert::same(null, $reader->findEffectiveRate(2, 'CZ', new DateTimeImmutable('2023-12-31')));
+Assert::notNull($reader->findEffectiveRate(2, 'CZ', new DateTimeImmutable('2024-01-01')));
+Assert::notNull($reader->findEffectiveRate(2, 'CZ', new DateTimeImmutable('2024-01-02')));
 Assert::same(null, $reader->findEffectiveRate(1, 'DE', new DateTimeImmutable('2026-01-01')));
 
 Assert::exception(
