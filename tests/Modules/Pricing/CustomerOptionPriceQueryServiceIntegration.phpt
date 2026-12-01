@@ -21,7 +21,8 @@ $reader = $integration->container->getByType(CustomerOptionPriceReader::class);
 $currency = new Currency('CZK', 2);
 $token = bin2hex(random_bytes(5));
 
-$database->beginTransaction();
+$connection = $database->getConnection();
+$connection->beginTransaction();
 
 try {
     $taxClasses = $database->table('tax_class')->order('id ASC')->fetchAll();
@@ -81,7 +82,7 @@ try {
         InvalidArgumentException::class,
     );
 } finally {
-    $database->rollBack();
+    $connection->rollBack();
 }
 
 echo "OK\n";
