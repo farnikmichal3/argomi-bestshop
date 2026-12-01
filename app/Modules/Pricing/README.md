@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 1.2 · 1. 12. 2026
+**Revize:** 1.3 · 1. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -51,10 +51,10 @@ F6. Historické migrace se kvůli zahájení modulu nemění.
   jako úspěšné.
 - **F6-07 – ROZDĚLÁNO:** typované načtení ceny varianty v konkrétní měně jako
   `Money`; ověřit mapování existující tabulky `variant_price` a pokrytí testy.
-- **F6-07 a další:** viz autoritativní pořadí v `docs/ROADMAP.md`.
 
 ## Historie revizí
 
+- **1.3 · 1. 12. 2026:** odstraněna duplicitní položka F6-07 ve stavu etapy.
 - **1.2 · 1. 12. 2026:** F6-06 uzavřeno po CI i lokálním ověření; zahájeno F6-07.
 - **1.1 · 1. 12. 2026:** doplněn úspěšný CI run `46598615578` pro F6-06.
 - **1.0 · 1. 12. 2026:** založen modul Pricing, veřejná fasáda, DI hranice
