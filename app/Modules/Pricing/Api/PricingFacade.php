@@ -10,6 +10,4 @@ namespace App\Modules\Pricing\Api;
  * Ostatní moduly budou používat tuto hranici místo interních tříd Pricing.
  * Konkrétní cenové operace se přidávají v navazujících krocích F6.
  */
-final readonly class PricingFacade
-{
-}
+final readonly class PricingFacade {}
