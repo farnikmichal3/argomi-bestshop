@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.37 · 1. 12. 2026  
+**Revize:** 4.38 · 1. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -519,7 +519,7 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 1. 12. 2026 je skuteč
 | Translation | Implementovaná databázová překladová infrastruktura, cache, diagnostika a správa jazyků/vlastních textů. |
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
 | Inventory | Implementované čtení dostupnosti produktu/variant; správa skladových operací a UI zůstávají další prací. |
-| Tax | Veřejný `TaxFacade`, úzký `TaxClassOptionReader`, typovaný `TaxRateReader`, sazby podle země a data platnosti a přesný výpočet DPH přes `TaxCalculator`; zaokrouhlování pokračuje ve F6-04. |
+| Tax | Veřejný `TaxFacade`, úzký `TaxClassOptionReader`, typovaný `TaxRateReader`, sazby podle země a data platnosti a přesný i zaokrouhlený výpočet DPH přes `TaxCalculator`. F6-01 až F6-05 jsou dokončeny a ověřeny CI i lokálním `check.bat`. |
 | Cart, Checkout, Customer, Mailing, Orders, Payments, Pricing, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
 
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
@@ -534,8 +534,9 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
-| 1. 12. 2026 | v4.37: zahájen F6-04. Zapsáno závazné pravidlo zaokrouhlení DPH od nuly, zachování vstupního netto/brutto a invariantu `net + tax = gross`; doplněno veřejné API pro peněžní výsledek a testy. Ověření CI a lokální kontroly čeká. |
-| 1. 12. 2026 | v4.35: zahájen F6-03. Doplněn veřejný kontrakt `TaxCalculator`, přesné zlomkové částky `TaxAmount`/`TaxCalculation` a výpočet DPH oběma směry bez zaokrouhlování. CI a lokální ověření čekají. |
+| 1. 12. 2026 | v4.37: F6-04 dokončeno. Zaokrouhlování DPH od nuly, zachování vstupního netto/brutto a invariant `net + tax = gross`; CI run `46592582122` úspěšný a uživatel potvrdil lokální `check.bat`: `All active checks passed`. |
+| 1. 12. 2026 | v4.35: F6-03 dokončeno. Doplněn veřejný kontrakt `TaxCalculator`, přesné zlomkové částky `TaxAmount`/`TaxCalculation` a výpočet DPH oběma směry bez zaokrouhlování; CI run `46587066543` i lokální `check.bat` uživatelem potvrzeny. |
+| 1. 12. 2026 | v4.38: dokumentační audit F6. F6-03 až F6-05 mají opravené stavy a ověřovací údaje; F6-05 uzavřeno po CI runu `46596358183` a uživatelem potvrzeném lokálním `check.bat`. Tax je dokončen v rozsahu F6-01 až F6-05; pokračuje Pricing. |
 | 1. 12. 2026 | v4.34: F6-02 ověřeno a uzavřeno. TaxFacade nyní veřejně zpřístupňuje typované čtení sazby podle daňové třídy, země a kalendářního dne; zdokumentována práce s klíčovanými výsledky Nette Selection a potvrzené CI i lokální kontroly. |
 
 | 30. 11. 2026 | v4.32: dokončen F5-41; zdokumentovány jazykové záložky všech lokalizovaných administračních formulářů a nezávislost admin locale, content locale a obchodního default locale. |
