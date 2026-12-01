@@ -4,6 +4,9 @@ TaxFacade delegates tax-class options and effective-rate lookups to narrow reade
 <?php
 
 use App\Modules\Tax\Api\Dto\TaxClassOption;
+use App\Modules\Tax\Api\Dto\TaxCalculation;
+use App\Modules\Tax\Api\TaxCalculator;
+use App\Shared\Domain\Money\Money;
 use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Tax\Api\TaxFacade;
