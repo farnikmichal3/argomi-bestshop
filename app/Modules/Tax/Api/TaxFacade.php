@@ -7,6 +7,7 @@ namespace App\Modules\Tax\Api;
 use App\Modules\Tax\Api\Dto\TaxClassOption;
 use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
+use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Shared\Domain\Money\Money;
 use DateTimeImmutable;
 
@@ -14,8 +15,6 @@ use DateTimeImmutable;
  * Veřejná vstupní fasáda modulu Tax.
  *
  * Ostatní moduly používají fasádu pro společné daňové operace.
- * Úzký TaxClassOptionReader zůstává dostupný pro případy, které potřebují
- * pouze nabídku daňových tříd, například katalogový editor.
  */
 final readonly class TaxFacade
 {
@@ -31,9 +30,7 @@ final readonly class TaxFacade
         return $this->taxClassOptionReader->findOptions();
     }
 
-    /**
-     * Vrátí sazbu platnou pro daňovou třídu, zemi a zadaný kalendářní den.
-     */
+    /** Vrátí sazbu platnou pro daňovou třídu, zemi a zadaný kalendářní den. */
     public function findEffectiveRate(
         int $taxClassId,
         string $countryCode,
@@ -52,5 +49,17 @@ final readonly class TaxFacade
     public function calculateFromGross(Money $gross, TaxRate $rate): TaxCalculation
     {
         return $this->taxCalculator->calculateFromGross($gross, $rate);
+    }
+
+    /** Zaokrouhlí DPH a zachová zadanou cenu bez DPH. */
+    public function calculateRoundedFromNet(Money $net, TaxRate $rate): RoundedTaxCalculation
+    {
+        return $this->taxCalculator->calculateRoundedFromNet($net, $rate);
+    }
+
+    /** Zaokrouhlí DPH a zachová zadanou cenu včetně DPH. */
+    public function calculateRoundedFromGross(Money $gross, TaxRate $rate): RoundedTaxCalculation
+    {
+        return $this->taxCalculator->calculateRoundedFromGross($gross, $rate);
     }
 }
