@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.167 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.168 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -50,7 +50,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 214, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 338, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 215, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 337, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -60,7 +60,7 @@ Celkem **562 očíslovaných kroků**: hotovo 214, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 29 | 2 | 0 | 0 | 0 | 0 | 27 | 0 |
+| F6 | Tax, Pricing, Inventory | 29 | 3 | 0 | 0 | 0 | 0 | 26 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,9 +77,10 @@ Celkem **562 očíslovaných kroků**: hotovo 214, rozděláno 2, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.167 (1. 12. 2026)
-- Zahájen **F6-03 – přesný výpočet DPH z ceny bez DPH i z ceny včetně DPH**. Přidán veřejný kontrakt `TaxCalculator`, přesné DTO `TaxAmount` a `TaxCalculation`, implementace `TaxCalculatorService` a delegace přes `TaxFacade`. Výsledky jsou zkrácené zlomky minor units, bez `float`, bez zaokrouhlování a bez předčasného převodu na `Money`; celočíselné přetečení se odmítá výjimkou. Testy pokrývají oba směry výpočtu, zlomkové minor units, nulovou sazbu a zápornou částku. F6-03 čeká na CI a lokální ověření.
-- Celkem **562 očíslovaných kroků**: 214 hotovo, 2 rozděláno (F6-03 a F11-01), 1 k úpravě, 338 plán, 7 zrušeno.
+### v3.168 (1. 12. 2026)
+- **F6-03 – přesný výpočet DPH – HOTOVO.** Veřejný kontrakt `TaxCalculator`, přesná DTO `TaxAmount` a `TaxCalculation`, implementace `TaxCalculatorService` a delegace přes `TaxFacade` počítají z ceny bez DPH i z ceny včetně DPH. Výsledky zůstávají zkrácenými zlomky minor units; nepoužívá se `float`, zaokrouhlování ani předčasný převod na `Money`. Přetečení celočíselné aritmetiky se odmítá výjimkou. Testy pokrývají oba směry, zlomkové minor units, nulovou sazbu a zápornou částku.
+- GitHub Actions run `46587066543` pro commit `9ef0bd20ac56cb552d931cb2456b8f4f6426c9af` prošel; uživatel potvrdil lokální `check.bat`: **All active checks passed**. F6-03 je uzavřen.
+- Celkem **562 očíslovaných kroků**: 215 hotovo, 1 rozděláno (F11-01), 1 k úpravě, 337 plán, 7 zrušeno.
 
 ### v3.166 (1. 12. 2026)
 - F6-02 – daňové sazby podle země a data platnosti – je **HOTOVO**. Zachovány existující tabulky `tax_class` a `tax_rate` bez nové migrace. Veřejný `TaxRate` snapshot, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()` jsou pokryty jednotkovým a MySQL integračním testem. Opraveno načítání výsledků `fetchAll()`: Nette může vracet pole klíčované primárním klíčem, proto se neindexuje natvrdo přes `[0]`; mapování primárního klíče probíhá přes `ActiveRow`.
@@ -1009,7 +1010,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 2 z 29 kroků; 1 kr
 
 - `[HOTOVO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Zachován úzký veřejný kontrakt `TaxClassOptionReader` z F5-16; doplněna stabilní fasáda a DI composition root `TaxExtension`. Testy ověřují delegaci i skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; uživatel následně potvrdil `All active checks passed.` Bez změny databázového schématu.
 - `[HOTOVO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Ověřeno unit a MySQL integračním testem. GitHub Actions run `46508262831` pro commit `529a2568c8be68b2b99ae88f27596af5e8272d99` prošel; uživatel potvrdil lokální `All active checks passed.` Bez nové migrace.
-- `[ROZDĚLÁNO]` **F6-03** `TaxCalculator`: přesný výpočet DPH z ceny bez DPH i z ceny včetně DPH. Veřejný kontrakt `TaxCalculator`, přesné DTO `TaxAmount`/`TaxCalculation` a implementace `TaxCalculatorService` jsou doplněny; výstup je zlomek minor units a nezaokrouhluje se. Testy pokrývají oba směry, zlomky, nulovou sazbu a záporné částky. Čeká na CI a lokální `check.bat`.
+- `[HOTOVO]` **F6-03** `TaxCalculator`: přesný výpočet DPH z ceny bez DPH i z ceny včetně DPH. Výsledky jsou přesné zlomky minor units; bez `float`, zaokrouhlování a předčasného převodu na `Money`. CI run `46587066543` a lokální `check.bat` prošly.
 - `[PLÁN]` **F6-04** Zaokrouhlování podle rozhodnutí z F0 a testy
 - `[PLÁN]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti
 - `[PLÁN]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`
