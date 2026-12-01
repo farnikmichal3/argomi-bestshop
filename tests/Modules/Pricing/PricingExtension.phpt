@@ -29,7 +29,7 @@ Assert::type(PricingFacade::class, $context->container->getByType(PricingFacade:
 Assert::type(VariantPriceReader::class, $context->container->getByType(VariantPriceReader::class));
 Assert::type(CustomerOptionPriceReader::class, $context->container->getByType(CustomerOptionPriceReader::class));
 
-echo "OK\\n";
+echo "OK\n";
 ?>
 --EXPECT--
 OK

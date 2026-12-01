@@ -84,7 +84,7 @@ try {
     $database->rollBack();
 }
 
-echo "OK\\n";
+echo "OK\n";
 ?>
 --EXPECT--
 OK

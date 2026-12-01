@@ -49,7 +49,7 @@ Assert::true((new ReflectionClass(PricingFacade::class))->isReadOnly());
 Assert::same($expectedVariant, $facade->findVariantPrice(15, $currency));
 Assert::same($expectedOption, $facade->findCustomerOptionPrice(27, $currency));
 
-echo "OK\\n";
+echo "OK\n";
 ?>
 --EXPECT--
 OK

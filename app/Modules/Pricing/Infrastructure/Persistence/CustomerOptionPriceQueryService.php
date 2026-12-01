@@ -79,7 +79,7 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
             return $value;
         }
 
-        if (is_string($value) && preg_match('/\\A\\d+\\z/', $value) === 1) {
+        if (is_string($value) && preg_match('/\A\d+\z/', $value) === 1) {
             $normalized = ltrim($value, '0');
             $normalized = $normalized === '' ? '0' : $normalized;
             $maxInteger = (string) PHP_INT_MAX;
@@ -105,7 +105,7 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
             return $value;
         }
 
-        if (!is_string($value) || preg_match('/\\A-?\\d+\\z/', $value) !== 1) {
+        if (!is_string($value) || preg_match('/\A-?\d+\z/', $value) !== 1) {
             throw new UnexpectedValueException(sprintf(
                 'Databázové pole %s neobsahuje přesnou celočíselnou hodnotu (typ: %s).',
                 $field,
