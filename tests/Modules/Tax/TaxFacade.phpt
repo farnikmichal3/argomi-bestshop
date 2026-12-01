@@ -53,7 +53,19 @@ $rateReader = new class($rate) implements TaxRateReader {
     }
 };
 
-$calculator = new class implements TaxCalculator {\n    public function calculateFromNet(Money $net, TaxRate $rate): TaxCalculation { throw new LogicException('Not used.'); }\n    public function calculateFromGross(Money $gross, TaxRate $rate): TaxCalculation { throw new LogicException('Not used.'); }\n};\n\n$facade = new TaxFacade($classReader, $rateReader, $calculator);
+$calculator = new class implements TaxCalculator {
+    public function calculateFromNet(Money $net, TaxRate $rate): TaxCalculation
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function calculateFromGross(Money $gross, TaxRate $rate): TaxCalculation
+    {
+        throw new LogicException('Not used.');
+    }
+};
+
+$facade = new TaxFacade($classReader, $rateReader, $calculator);
 
 Assert::same($options, $facade->findTaxClassOptions());
 Assert::same($rate, $facade->findEffectiveRate(1, 'CZ', $date));
