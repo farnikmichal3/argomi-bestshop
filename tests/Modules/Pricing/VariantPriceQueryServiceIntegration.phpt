@@ -53,6 +53,10 @@ try {
 
     Assert::same(null, $reader->findPrice(999999999, $currency));
     Assert::exception(
+        static fn () => $reader->findPrice($variantId, new Currency('CZK', 3)),
+        InvalidArgumentException::class,
+    );
+    Assert::exception(
         static fn () => $reader->findPrice(0, $currency),
         InvalidArgumentException::class,
     );
