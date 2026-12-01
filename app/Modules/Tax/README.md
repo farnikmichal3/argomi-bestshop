@@ -14,9 +14,9 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/Dto/TaxRate` je neměnný veřejný snapshot sazby. Procento reprezentuje
   sdílený hodnotový objekt `Percentage` v bazických bodech; interval platnosti
   má inkluzivní hranice a `validTo = null` znamená neomezený konec.
-- `Api/TaxCalculator` je veřejný kontrakt pro výpočet DPH z ceny bez DPH i z ceny včetně DPH.
-- `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `TaxCalculation` sdružuje základ, daň a celkovou částku. Tyto výsledky se záměrně nepřevádějí na `Money`, protože by to vyžadovalo zaokrouhlení.
-- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `calculateFromNet()` a `calculateFromGross()`.
+- `Api/TaxCalculator` je veřejný kontrakt pro přesný i zaokrouhlený výpočet DPH z ceny bez DPH i z ceny včetně DPH.
+- `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
+- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
 
@@ -60,8 +60,8 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
   cenu oběma směry. Výsledky jsou přesné zlomky minor units, používají pouze
   integerovou aritmetiku a při přetečení vyvolají `OverflowException`.
   Žádné zaokrouhlování ani převod na `Money` se v tomto kroku neprovádí.
-- F6-04 stanoví peněžní zaokrouhlování a převod přesného výsledku na `Money`;
-  F6-05 doplňuje samostatné hraniční testy sazeb a dat.
+- F6-04 je rozpracováno: `TaxAmount::toMoneyRounded()` používá komerční zaokrouhlení od nuly; zaokrouhluje se pouze DPH a vstupní netto/brutto zůstává zachováno podle směru výpočtu. `RoundedTaxCalculation` vynucuje `net + tax = gross`. Testy pokrývají přesné poloviny, záporné hodnoty a přesnosti měn 0–4.
+- F6-05 doplňuje samostatné hraniční testy sazeb a dat.
 
 ## Ověření F6-02
 
@@ -83,3 +83,12 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - GitHub Actions run `46587066543` pro commit
   `9ef0bd20ac56cb552d931cb2456b8f4f6426c9af` prošel; uživatel potvrdil
   lokální `check.bat`: `All active checks passed`.
+
+
+## Implementace F6-04 – rozpracováno
+
+- Závazné pravidlo je zaznamenáno v `docs/ZAMER.md`, kapitola 38.
+- `TaxAmount::toMoneyRounded()` převádí přesný zlomek na `Money` komerčním zaokrouhlením od nuly; přesná polovina se zaokrouhlí od nuly i pro záporné hodnoty. Výpočet používá pouze integerovou aritmetiku.
+- `TaxCalculatorService` a `TaxFacade` poskytují `calculateRoundedFromNet()` a `calculateRoundedFromGross()`. V prvním směru se zachovává netto, ve druhém brutto; zaokrouhluje se pouze daň.
+- `RoundedTaxCalculation` ověřuje shodu měn a invariant `net + tax = gross`.
+- `tests/Modules/Tax/TaxRounding.phpt` pokrývá přesné poloviny, obě znaménka, měnové přesnosti 0–4 a zachování zadaného základu nebo celkové částky. CI a lokální kontrola ještě čekají.
