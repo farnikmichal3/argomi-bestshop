@@ -33,7 +33,11 @@ final readonly class ProductCustomerOptionService implements ProductCustomerOpti
             throw new InvalidArgumentException('Produkt nebyl nalezen.');
         }
 
-        $normalized = $this->normalizeOptions($options);
+        $defaultTaxClassId = $this->repository->findProductTaxClassId($productId);
+        if ($defaultTaxClassId === null || $defaultTaxClassId < 1) {
+            throw new InvalidArgumentException('Produkt nemá platnou daňovou třídu.');
+        }
+        $normalized = $this->normalizeOptions($options, $defaultTaxClassId);
 
         $this->transaction->run(function () use ($productId, $normalized): void {
             if (!$this->repository->productExists($productId)) {
@@ -127,9 +131,10 @@ final readonly class ProductCustomerOptionService implements ProductCustomerOpti
                         $optionId,
                         $value['code'],
                         $value['sortOrder'],
+                        $value['taxClassId'],
                     );
                     if ($value['id'] !== null) {
-                        $this->repository->updateValue($optionId, $valueId, $value['code'], $value['sortOrder']);
+                        $this->repository->updateValue($optionId, $valueId, $value['code'], $value['sortOrder'], $value['taxClassId']);
                     }
                     foreach ($value['translations'] as $locale => $label) {
                         $this->repository->saveValueTranslation($valueId, $locale, $label);
@@ -148,10 +153,10 @@ final readonly class ProductCustomerOptionService implements ProductCustomerOpti
      *     isRequired:bool,
      *     sortOrder:int,
      *     translations:array<string,string>,
-     *     values:list<array{id:int|null,code:string,sortOrder:int,translations:array<string,string>}>
+     *     values:list<array{id:int|null,code:string,sortOrder:int,taxClassId:int,translations:array<string,string>}>
      * }>
      */
-    private function normalizeOptions(array $options): array
+    private function normalizeOptions(array $options, int $defaultTaxClassId): array
     {
         if (!array_is_list($options) || count($options) > self::MAX_OPTIONS) {
             throw new InvalidArgumentException('Seznam zákaznických voleb není platný.');
@@ -232,10 +237,16 @@ final readonly class ProductCustomerOptionService implements ProductCustomerOpti
                     throw new InvalidArgumentException('Pořadí hodnoty zákaznické volby nesmí být záporné.');
                 }
 
+                $taxClassId = $value['taxClassId'] ?? $defaultTaxClassId;
+                if (!is_int($taxClassId) || $taxClassId < 1) {
+                    throw new InvalidArgumentException('Daňová třída hodnoty zákaznické volby není platná.');
+                }
+
                 $values[] = [
                     'id' => $valueId,
                     'code' => $valueCode,
                     'sortOrder' => $value['sortOrder'],
+                    'taxClassId' => $taxClassId,
                     'translations' => $this->normalizeTranslations($value['translations'], 'label'),
                 ];
             }
