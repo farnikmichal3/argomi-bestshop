@@ -52,6 +52,14 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 ## Rozsah F6
 
 - F6-01 připravil veřejnou fasádu a modulovou DI hranici.
-- F6-02 přidává typovaný read kontrakt a vyhledání platné sazby podle země a
-  data. Neprovádí výpočet DPH ani peněžní zaokrouhlování.
-- Výpočet DPH, zaokrouhlování a hraniční testy patří do F6-03 až F6-05.
+- F6-02 je dokončeno: typovaný read kontrakt a vyhledání platné sazby podle
+  země a kalendářního dne. Využívá existující tabulky bez nové migrace.
+- F6-03 implementuje výpočet DPH z částky s DPH i bez DPH; F6-04 řeší
+  peněžní zaokrouhlování a F6-05 doplňuje samostatné hraniční testy sazeb.
+
+## Ověření F6-02
+
+- GitHub Actions run: [46508262831](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/46508262831), commit `529a2568c8be68b2b99ae88f27596af5e8272d99` – úspěšný.
+- Lokální ověření uživatelem: `check.bat` – `All active checks passed.`
+- Nette Database `Selection::fetchAll()` může vrátit řádky v poli klíčovaném primárním klíčem. Query service proto nepředpokládá index `0`, ale vezme první hodnotu pomocí `array_values()`; primární klíč čte z `ActiveRow` přes `getPrimary()`.
+- Integrační test ověřuje existující sazby, intervaly platnosti a nenalezenou sazbu; unit test ověřuje veřejné DTO.
