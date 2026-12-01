@@ -1,10 +1,11 @@
 --TEST--
-Pricing module DI extension and public facade are discovered by application Bootstrap
+Pricing module DI extension registers its facade and variant price reader
 --FILE--
 <?php
 
 use App\Core\Module\ModuleRegistry;
 use App\Modules\Pricing\Api\PricingFacade;
+use App\Modules\Pricing\Api\VariantPriceReader;
 use App\Modules\Pricing\Infrastructure\DI\PricingExtension;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Container;
@@ -21,10 +22,11 @@ Assert::true(class_exists(PricingExtension::class));
 Assert::true(is_subclass_of(PricingExtension::class, CompilerExtension::class));
 Assert::false((new ReflectionClass(PricingExtension::class))->isAbstract());
 
-// Skutečná kompilace ověří konvenci PricingExtension a její registraci v Bootstrap.
+// Skutečná kompilace ověří registraci fasády i implementace read kontraktu.
 $context = IntegrationTestBootstrap::boot($rootDir);
 Assert::true($context->container instanceof Container);
 Assert::type(PricingFacade::class, $context->container->getByType(PricingFacade::class));
+Assert::type(VariantPriceReader::class, $context->container->getByType(VariantPriceReader::class));
 
 echo "OK\n";
 ?>
