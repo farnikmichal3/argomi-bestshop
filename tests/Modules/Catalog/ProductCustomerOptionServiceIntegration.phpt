@@ -37,10 +37,9 @@ $reader = new ProductCustomerOptionQueryService($repository);
 $token = bin2hex(random_bytes(5));
 try {
     $database->transaction(function () use ($database, $service, $reader, $repository, $transaction, $localeProvider, $token): void {
-        $taxClasses = $database->table('tax_class')->order('id ASC')->fetchAll();
-        Assert::true(count($taxClasses) >= 1);
-        $taxClass = $taxClasses[0];
-        $alternateTaxClass = $taxClasses[1] ?? $taxClass;
+        $taxClass = $database->table('tax_class')->order('id ASC')->fetch();
+        Assert::notNull($taxClass);
+        $alternateTaxClass = $database->table('tax_class')->order('id ASC')->limit(1, 1)->fetch() ?? $taxClass;
         $product = $database->table('product')->insert([
             'code' => 'test-customer-options-' . $token,
             'status' => 'draft',
