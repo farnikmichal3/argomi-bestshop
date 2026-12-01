@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.40 · 1. 12. 2026  
+**Revize:** 4.41 · 1. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -538,7 +538,8 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
-| 1. 12. 2026 | v4.40: zahájen F6-06. Modul Pricing má veřejnou `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy fasády a skutečné registrace přes Bootstrap a vlastní README. Zatím bez cenových operací a bez databázové migrace; čeká se na CI a lokální ověření. |
+| 1. 12. 2026 | v4.41: CI run `46598615578` pro Pricing facade, DI registraci a testy úspěšný; lokální `check.bat` čeká na potvrzení uživatelem. |
+| 1. 12. 2026 | v4.40: zahájen F6-06. Modul Pricing má veřejnou `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy fasády a skutečné registrace přes Bootstrap a vlastní README. Zatím bez cenových operací a bez databázové migrace; CI run `46598615578` úspěšný, lokální `check.bat` čeká. |
 
 | 1. 12. 2026 | v4.39: dokončeno závěrečné srovnání dokumentační historie F6; revize seřazeny chronologicky a všechny výsledky CI/lokálních kontrol dohledatelné. |
 | 1. 12. 2026 | v4.38: dokumentační audit F6. F6-03 až F6-05 mají opravené stavy a ověřovací údaje; F6-05 uzavřeno po CI runu `46596358183` a uživatelem potvrzeném lokálním `check.bat`. Tax je dokončen v rozsahu F6-01 až F6-05; pokračuje Pricing. |
