@@ -17,6 +17,12 @@ final readonly class DatabaseProductCustomerOptionRepository implements ProductC
         return $this->database->table('product')->where('id', $productId)->fetch() !== null;
     }
 
+    public function findProductTaxClassId(int $productId): ?int
+    {
+        $row = $this->database->table('product')->where('id', $productId)->fetch();
+        return $row === null ? null : self::toInt($row->tax_class_id, 'product.tax_class_id');
+    }
+
     public function findForProduct(int $productId): array
     {
         $optionRows = $this->database->table('product_option')
@@ -67,6 +73,7 @@ final readonly class DatabaseProductCustomerOptionRepository implements ProductC
                 'id' => $valueId,
                 'code' => self::toString($row->code, 'product_option_value.code'),
                 'sortOrder' => self::toInt($row->sort_order, 'product_option_value.sort_order'),
+                'taxClassId' => self::toInt($row->tax_class_id, 'product_option_value.tax_class_id'),
                 'translations' => $valueTranslations[$valueId] ?? [],
             ];
         }
@@ -127,21 +134,22 @@ final readonly class DatabaseProductCustomerOptionRepository implements ProductC
         $this->database->table('product_option')->where('id', $optionId)->where('product_id', $productId)->delete();
     }
 
-    public function createValue(int $optionId, string $code, int $sortOrder): int
+    public function createValue(int $optionId, string $code, int $sortOrder, int $taxClassId): int
     {
         return self::insertedId($this->database->table('product_option_value')->insert([
             'product_option_id' => $optionId,
             'code' => $code,
             'sort_order' => $sortOrder,
+            'tax_class_id' => $taxClassId,
         ]));
     }
 
-    public function updateValue(int $optionId, int $valueId, string $code, int $sortOrder): void
+    public function updateValue(int $optionId, int $valueId, string $code, int $sortOrder, int $taxClassId): void
     {
         $this->database->table('product_option_value')
             ->where('id', $valueId)
             ->where('product_option_id', $optionId)
-            ->update(['code' => $code, 'sort_order' => $sortOrder]);
+            ->update(['code' => $code, 'sort_order' => $sortOrder, 'tax_class_id' => $taxClassId]);
     }
 
     public function deleteValue(int $optionId, int $valueId): void
