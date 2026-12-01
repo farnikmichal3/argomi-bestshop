@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.42 · 1. 12. 2026  
+**Revize:** 4.43 · 1. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -524,7 +524,8 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 1. 12. 2026 je skuteč
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
 | Inventory | Implementované čtení dostupnosti produktu/variant; správa skladových operací a UI zůstávají další prací. |
 | Tax | Veřejný `TaxFacade`, úzký `TaxClassOptionReader`, typovaný `TaxRateReader`, sazby podle země a data platnosti a přesný i zaokrouhlený výpočet DPH přes `TaxCalculator`. F6-01 až F6-05 jsou dokončeny a ověřeny CI i lokálním `check.bat`. |
-| Pricing | Veřejná fasáda `PricingFacade` a automaticky registrovaná `PricingExtension`; F6-06 dokončeno a ověřeno CI i lokálně, cenové workflow se doplňuje v dalších krocích F6. |\n| Cart, Checkout, Customer, Mailing, Orders, Payments, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
+| Pricing | Veřejná fasáda `PricingFacade` a automaticky registrovaná `PricingExtension`; F6-06 dokončeno a ověřeno CI i lokálně, cenové workflow se doplňuje v dalších krocích F6. |
+| Cart, Checkout, Customer, Mailing, Orders, Payments, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
 
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
 
@@ -538,7 +539,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
-| 1. 12. 2026 | v4.42: F6-06 uzavřeno po úspěšné CI `46598615578` a uživatelem potvrzeném lokálním `check.bat`; F6-07 zahájeno. Opraven chybný escapovaný řádek tabulky stavu modulů. |
+| 1. 12. 2026 | v4.43: dokončena oprava řádku tabulky stavu modulů – skutečné zalomení řádku místo doslovného `\\n`. F6-06 uzavřeno po CI `46598615578` a lokálním `check.bat`; F6-07 zahájeno. |
 | 1. 12. 2026 | v4.41: CI run `46598615578` pro Pricing facade, DI registraci a testy úspěšný; čekalo se na lokální ověření, které bylo následně potvrzeno ve v4.42. |
 | 1. 12. 2026 | v4.40: zahájen F6-06. Modul Pricing má veřejnou `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy fasády a skutečné registrace přes Bootstrap a vlastní README. Zatím bez cenových operací a bez databázové migrace; CI run `46598615578` úspěšný, lokální `check.bat` čeká. |
 
