@@ -276,7 +276,9 @@ try {
         throw new RuntimeException('rollback customer option fixture');
     });
 } catch (RuntimeException $exception) {
-    Assert::same('rollback customer option fixture', $exception->getMessage());
+    if ($exception->getMessage() !== 'rollback customer option fixture') {
+        throw new RuntimeException($exception->getMessage() . "\n" . $exception->getTraceAsString(), previous: $exception);
+    }
 }
 
 echo "OK\n";
