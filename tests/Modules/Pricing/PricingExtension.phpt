@@ -1,9 +1,10 @@
 --TEST--
-Pricing module DI extension registers its facade and variant price reader
+Pricing module DI extension registers its facade and price reader contracts
 --FILE--
 <?php
 
 use App\Core\Module\ModuleRegistry;
+use App\Modules\Pricing\Api\CustomerOptionPriceReader;
 use App\Modules\Pricing\Api\PricingFacade;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use App\Modules\Pricing\Infrastructure\DI\PricingExtension;
@@ -22,13 +23,13 @@ Assert::true(class_exists(PricingExtension::class));
 Assert::true(is_subclass_of(PricingExtension::class, CompilerExtension::class));
 Assert::false((new ReflectionClass(PricingExtension::class))->isAbstract());
 
-// Skutečná kompilace ověří registraci fasády i implementace read kontraktu.
 $context = IntegrationTestBootstrap::boot($rootDir);
 Assert::true($context->container instanceof Container);
 Assert::type(PricingFacade::class, $context->container->getByType(PricingFacade::class));
 Assert::type(VariantPriceReader::class, $context->container->getByType(VariantPriceReader::class));
+Assert::type(CustomerOptionPriceReader::class, $context->container->getByType(CustomerOptionPriceReader::class));
 
-echo "OK\n";
+echo "OK\\n";
 ?>
 --EXPECT--
 OK
