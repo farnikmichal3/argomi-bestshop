@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.177 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.178 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 218, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 334, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 219, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 333, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -78,8 +78,13 @@ Celkem **562 očíslovaných kroků**: hotovo 218, rozděláno 2, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.178 (1. 12. 2026)
+- F6-07 je HOTOVO. Uživatel potvrdil lokální `check.bat` (`All active checks passed.`); CI run `46604543327` pro commit `056bb84cda484306cb28bdaeb3a1d394e02a778b` prošel včetně Deptracu. Opraveno pravidlo `PricingInternal`, které nyní dovoluje závislost na vlastním `PricingApi`, obdobně jako u modulu Tax. Implementace ceny varianty jako `Money`, přesná validace měny, testy DTO/fasády a MySQL persistence jsou ověřeny; bez DB migrace.
+- Zahájen F6-08 „Příplatky za volby zákazníka“. Navazuje na existující `option_value_price` a katalog zákaznických voleb; nejprve bude ověřen datový model a doménové hranice Pricing/Catalog, poté navržen přesný výpočet v `Money` bez `float`.
+- Celkem **562 očíslovaných kroků**: 219 hotovo, 2 rozpracováno (F6-08 a F11-01), 1 k úpravě, 333 plán, 7 zrušeno.
+
 ### v3.177 (1. 12. 2026)
-- F6-07: doplněn `VariantPriceReader`, DTO `VariantPrice`, `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Částka z `variant_price.amount_minor` se převádí výhradně na `Money` s explicitní `Currency`; zachovává se `tax_included`. Chybějící cena vrací `null`, kurzový přepočet se neprovádí. Přidány DTO, facade a MySQL integrační testy. Bez databázové migrace; CI a lokální `check.bat` čekají.
+- F6-07: doplněn `VariantPriceReader`, DTO `VariantPrice`, `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Částka z `variant_price.amount_minor` se převádí výhradně na `Money` s explicitní `Currency`; zachovává se `tax_included`. Chybějící cena vrací `null`, kurzový přepočet se neprovádí. Přidány DTO, facade a MySQL integrační testy. Bez databázové migrace; v tomto bodě CI a lokální `check.bat` čekaly.
 
 ### v3.176 (1. 12. 2026)
 - F6-06 dokončeno: uživatel potvrdil lokální `check.bat` jako úspěšný. Spolu s CI runem `46598615578` je ověřena veřejná fasáda Pricing, DI registrace a testy; F6-06 se uzavírá.
