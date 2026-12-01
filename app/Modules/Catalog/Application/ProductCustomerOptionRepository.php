@@ -8,6 +8,8 @@ interface ProductCustomerOptionRepository
 {
     public function productExists(int $productId): bool;
 
+    public function findProductTaxClassId(int $productId): ?int;
+
     /**
      * @return list<array{
      *     id:int,
@@ -16,7 +18,7 @@ interface ProductCustomerOptionRepository
      *     isRequired:bool,
      *     sortOrder:int,
      *     translations:array<string,string>,
-     *     values:list<array{id:int,code:string,sortOrder:int,translations:array<string,string>}>
+     *     values:list<array{id:int,code:string,sortOrder:int,taxClassId:int,translations:array<string,string>}>
      * }>
      */
     public function findForProduct(int $productId): array;
@@ -31,9 +33,9 @@ interface ProductCustomerOptionRepository
 
     public function deleteOption(int $productId, int $optionId): void;
 
-    public function createValue(int $optionId, string $code, int $sortOrder): int;
+    public function createValue(int $optionId, string $code, int $sortOrder, int $taxClassId): int;
 
-    public function updateValue(int $optionId, int $valueId, string $code, int $sortOrder): void;
+    public function updateValue(int $optionId, int $valueId, string $code, int $sortOrder, int $taxClassId): void;
 
     public function deleteValue(int $optionId, int $valueId): void;
 
