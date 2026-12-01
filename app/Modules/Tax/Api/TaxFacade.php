@@ -6,6 +6,8 @@ namespace App\Modules\Tax\Api;
 
 use App\Modules\Tax\Api\Dto\TaxClassOption;
 use App\Modules\Tax\Api\Dto\TaxRate;
+use App\Modules\Tax\Api\Dto\TaxCalculation;
+use App\Shared\Domain\Money\Money;
 use DateTimeImmutable;
 
 /**
@@ -37,5 +39,17 @@ final readonly class TaxFacade
         DateTimeImmutable $date,
     ): ?TaxRate {
         return $this->taxRateReader->findEffectiveRate($taxClassId, $countryCode, $date);
+    }
+
+    /** Vypočítá přesnou DPH z částky bez DPH; nezaokrouhluje. */
+    public function calculateFromNet(Money $net, TaxRate $rate): TaxCalculation
+    {
+        return $this->taxCalculator->calculateFromNet($net, $rate);
+    }
+
+    /** Vypočítá přesný základ a DPH z částky včetně DPH; nezaokrouhluje. */
+    public function calculateFromGross(Money $gross, TaxRate $rate): TaxCalculation
+    {
+        return $this->taxCalculator->calculateFromGross($gross, $rate);
     }
 }
