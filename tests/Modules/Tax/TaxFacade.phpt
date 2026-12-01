@@ -63,6 +63,16 @@ $calculator = new class implements TaxCalculator {
     {
         throw new LogicException('Not used.');
     }
+
+    public function calculateRoundedFromNet(Money $net, TaxRate $rate): \\App\\Modules\\Tax\\Api\\Dto\\RoundedTaxCalculation
+    {
+        throw new LogicException('Not used.');
+    }
+
+    public function calculateRoundedFromGross(Money $gross, TaxRate $rate): \\App\\Modules\\Tax\\Api\\Dto\\RoundedTaxCalculation
+    {
+        throw new LogicException('Not used.');
+    }
 };
 
 $facade = new TaxFacade($classReader, $rateReader, $calculator);
