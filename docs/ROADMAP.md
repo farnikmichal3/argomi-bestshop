@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.176 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.177 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,9 @@ Celkem **562 očíslovaných kroků**: hotovo 218, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.177 (1. 12. 2026)
+- F6-07: doplněn `VariantPriceReader`, DTO `VariantPrice`, `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Částka z `variant_price.amount_minor` se převádí výhradně na `Money` s explicitní `Currency`; zachovává se `tax_included`. Chybějící cena vrací `null`, kurzový přepočet se neprovádí. Přidány DTO, facade a MySQL integrační testy. Bez databázové migrace; CI a lokální `check.bat` čekají.
 
 ### v3.176 (1. 12. 2026)
 - F6-06 dokončeno: uživatel potvrdil lokální `check.bat` jako úspěšný. Spolu s CI runem `46598615578` je ověřena veřejná fasáda Pricing, DI registrace a testy; F6-06 se uzavírá.
@@ -1053,7 +1056,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 5 z 29 kroků; 1 kr
 - `[HOTOVO]` **F6-04** Zaokrouhlování podle schváleného pravidla a převod přesného výsledku na `Money`; testy poloviny, záporných částek, měnových přesností a zachování součtu. Lokální `check.bat`: `All active checks passed`.
 - `[HOTOVO]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti; CI i lokální `check.bat` úspěšné.
 - `[HOTOVO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`. Přidány `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy veřejné hranice a automatické DI registrace přes Bootstrap a `app/Modules/Pricing/README.md`; bez změny schématu. CI run `46598615578` i lokální `check.bat` uživatelem potvrzeny jako úspěšné.
-- `[ROZDĚLÁNO]` **F6-07** Cena varianty v měně jako `Money`
+- `[ROZDĚLÁNO]` **F6-07** Cena varianty v měně jako `Money`. Implementováno typované čtení přes `VariantPriceReader` a `PricingFacade`, mapování `amount_minor` na `Money` bez floatu, zachování `tax_included`; testy pokrývají DTO a MySQL persistence. CI a lokální ověření čekají.
 - `[PLÁN]` **F6-08** Příplatky za volby zákazníka
 - `[PLÁN]` **F6-09** Jednotková cena konfigurace (základ plus příplatky)
 - `[PLÁN]` **F6-10** Chování při chybějící ceně v měně (chyba, ne přepočet)
