@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Tax\Api\Dto;
 
 use App\Shared\Domain\Money\Currency;
+use App\Shared\Domain\Money\Money;
 use InvalidArgumentException;
+use OverflowException;
 
 /**
  * Přesná peněžní hodnota vyjádřená zlomkem minor units.
  *
  * Částka je numerator / denominator nejmenších jednotek měny.
- * Záměrně se nepřevádí na Money, protože to by vyžadovalo zaokrouhlení.
  */
 final readonly class TaxAmount
 {
@@ -30,6 +31,33 @@ final readonly class TaxAmount
         $divisor = self::greatestCommonDivisor($numerator, $denominator);
         $this->numerator = intdiv($numerator, $divisor);
         $this->denominator = intdiv($denominator, $divisor);
+    }
+
+    /**
+     * Převede přesný zlomek na Money komerčním zaokrouhlením od nuly.
+     *
+     * Zaokrouhluje se na celé minor units, tedy na nejmenší peněžní jednotku
+     * určenou přesností měny. Float ani desetinná aritmetika se nepoužije.
+     */
+    public function toMoneyRounded(): Money
+    {
+        $whole = intdiv($this->numerator, $this->denominator);
+        $remainder = $this->numerator % $this->denominator;
+        $absoluteRemainder = $remainder < 0 ? -$remainder : $remainder;
+        $halfThreshold = intdiv($this->denominator, 2) + ($this->denominator % 2);
+
+        if ($absoluteRemainder >= $halfThreshold) {
+            if (
+                ($this->numerator > 0 && $whole === PHP_INT_MAX)
+                || ($this->numerator < 0 && $whole === PHP_INT_MIN)
+            ) {
+                throw new OverflowException('Zaokrouhlení daňové částky překročilo rozsah integeru.');
+            }
+
+            $whole += $this->numerator < 0 ? -1 : 1;
+        }
+
+        return new Money($whole, $this->currency);
     }
 
     private static function greatestCommonDivisor(int $numerator, int $denominator): int
