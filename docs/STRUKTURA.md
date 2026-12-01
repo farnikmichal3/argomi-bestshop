@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.39 · 1. 12. 2026  
+**Revize:** 4.40 · 1. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -108,6 +108,10 @@ app/
 │   ├── Orders/
 │   ├── Payments/
 │   ├── Pricing/
+│   │   ├── Api/
+│   │   │   └── PricingFacade.php
+│   │   └── Infrastructure/
+│   │       └── DI/PricingExtension.php
 │   ├── Settings/
 │   ├── Shipping/
 │   ├── Tax/
@@ -520,7 +524,7 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 1. 12. 2026 je skuteč
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
 | Inventory | Implementované čtení dostupnosti produktu/variant; správa skladových operací a UI zůstávají další prací. |
 | Tax | Veřejný `TaxFacade`, úzký `TaxClassOptionReader`, typovaný `TaxRateReader`, sazby podle země a data platnosti a přesný i zaokrouhlený výpočet DPH přes `TaxCalculator`. F6-01 až F6-05 jsou dokončeny a ověřeny CI i lokálním `check.bat`. |
-| Cart, Checkout, Customer, Mailing, Orders, Payments, Pricing, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
+| Pricing | Veřejná fasáda `PricingFacade` a automaticky registrovaná `PricingExtension`; cenové workflow a persistence se doplňují v dalších krocích F6. |\n| Cart, Checkout, Customer, Mailing, Orders, Payments, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
 
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
 
@@ -533,6 +537,8 @@ Administrační locale je nezávislé na zákaznickém Frontu a ukládá se do a
 Editor produktu používá samostatné dynamické jazykové záložky pro obsah produktu. Stejný vzor se používá u kategorií, atributů, enum hodnot, zákaznických voleb/hodnot a ALT textů obrázků v editoru produktu i přiřazení z Media. Změna záložky nikdy nemění jazyk administračního UI. Hodnoty zůstávají ve formuláři; HugeRTE se inicializuje až při otevření příslušného panelu, před odesláním se obsah synchronizuje do textarea a validační chyba otevře jazykovou záložku s chybným polem. Admin locale řídí systémové popisky, zatímco obsahové překlady a obchodní fallback locale zůstávají nezávislé.
 
 ## 11. Historie
+
+| 1. 12. 2026 | v4.40: zahájen F6-06. Modul Pricing má veřejnou `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy fasády a skutečné registrace přes Bootstrap a vlastní README. Zatím bez cenových operací a bez databázové migrace; čeká se na CI a lokální ověření. |
 
 | 1. 12. 2026 | v4.39: dokončeno závěrečné srovnání dokumentační historie F6; revize seřazeny chronologicky a všechny výsledky CI/lokálních kontrol dohledatelné. |
 | 1. 12. 2026 | v4.38: dokumentační audit F6. F6-03 až F6-05 mají opravené stavy a ověřovací údaje; F6-05 uzavřeno po CI runu `46596358183` a uživatelem potvrzeném lokálním `check.bat`. Tax je dokončen v rozsahu F6-01 až F6-05; pokračuje Pricing. |
