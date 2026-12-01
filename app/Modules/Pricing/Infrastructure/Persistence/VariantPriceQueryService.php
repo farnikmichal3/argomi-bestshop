@@ -27,6 +27,20 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
             throw new InvalidArgumentException('ID varianty musí být kladné.');
         }
 
+        // Currency VO ověřuje formát, ale autoritativní přesnost určuje katalog měn.
+        $currencyRow = $this->database->table('currency')
+            ->where('code', $currency->code)
+            ->fetch();
+
+        if ($currencyRow === null) {
+            throw new InvalidArgumentException('Měna není registrována v obchodním katalogu.');
+        }
+
+        $minorUnits = $this->readNonNegativeInteger($currencyRow->minor_units, 'currency.minor_units');
+        if ($minorUnits !== $currency->minorUnits) {
+            throw new InvalidArgumentException('Přesnost předané měny neodpovídá obchodnímu katalogu.');
+        }
+
         $row = $this->database->table('variant_price')
             ->where('product_variant_id', $productVariantId)
             ->where('currency', $currency->code)
@@ -43,7 +57,7 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
         return new VariantPrice(
             $productVariantId,
             new Money(
-                $this->readMinorAmount($row->amount_minor),
+                $this->readNonNegativeInteger($row->amount_minor, 'variant_price.amount_minor'),
                 $currency,
             ),
             $this->readBoolean($row->tax_included),
@@ -54,7 +68,7 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
      * BIGINT se čte pouze jako PHP int nebo přesný celočíselný řetězec.
      * Float odmítáme, protože by mohl ztratit přesnost peněžní částky.
      */
-    private function readMinorAmount(mixed $value): int
+    private function readNonNegativeInteger(mixed $value, string $field): int
     {
         if (is_int($value) && $value >= 0) {
             return $value;
@@ -77,7 +91,8 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
         }
 
         throw new UnexpectedValueException(sprintf(
-            'Cena varianty obsahuje neplatnou částku v minor units (typ: %s).',
+            'Databázové pole %s neobsahuje nezápornou přesnou celočíselnou hodnotu (typ: %s).',
+            $field,
             get_debug_type($value),
         ));
     }
