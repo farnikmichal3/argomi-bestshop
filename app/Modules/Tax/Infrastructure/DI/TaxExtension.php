@@ -20,6 +20,11 @@ final class TaxExtension extends CompilerExtension
 {
     public function loadConfiguration(): void
     {
-        // TaxCalculator je veřejný kontrakt; konkrétní přesnou implementaci\n        // proto explicitně připojíme v composition rootu modulu.\n        $this->getContainerBuilder()\n            ->addDefinition($this->prefix('calculator'))\n            ->setType(TaxCalculator::class)\n            ->setFactory(TaxCalculatorService::class);
+        // TaxCalculator je veřejný kontrakt; konkrétní přesnou implementaci
+        // proto explicitně připojíme v composition rootu modulu.
+        $this->getContainerBuilder()
+            ->addDefinition($this->prefix('calculator'))
+            ->setType(TaxCalculator::class)
+            ->setFactory(TaxCalculatorService::class);
     }
 }
