@@ -37,8 +37,10 @@ $reader = new ProductCustomerOptionQueryService($repository);
 $token = bin2hex(random_bytes(5));
 try {
     $database->transaction(function () use ($database, $service, $reader, $repository, $transaction, $localeProvider, $token): void {
-        $taxClass = $database->table('tax_class')->order('id ASC')->fetch();
-        Assert::notNull($taxClass);
+        $taxClasses = $database->table('tax_class')->order('id ASC')->fetchAll();
+        Assert::true(count($taxClasses) >= 1);
+        $taxClass = $taxClasses[0];
+        $alternateTaxClass = $taxClasses[1] ?? $taxClass;
         $product = $database->table('product')->insert([
             'code' => 'test-customer-options-' . $token,
             'status' => 'draft',
@@ -90,6 +92,8 @@ try {
         Assert::count(2, $choice->values);
         Assert::same('Přední strana', $choice->values[0]->translations['cs']);
         Assert::same('Front', $choice->values[0]->translations['en']);
+        Assert::same((int) $taxClass->id, $choice->values[0]->taxClassId);
+        Assert::same((int) $taxClass->id, $choice->values[1]->taxClassId);
         Assert::same('dedication', $text->code);
         Assert::same('text', $text->type);
         Assert::count(0, $text->values);
@@ -114,6 +118,7 @@ try {
                         'id' => $choice->values[1]->id,
                         'code' => 'back',
                         'sortOrder' => 1,
+                        'taxClassId' => (int) $alternateTaxClass->id,
                         'translations' => ['cs' => 'Zadní strana', 'en' => 'Back'],
                     ],
                     [
@@ -144,6 +149,8 @@ try {
         Assert::same('Umístění potisku', $updatedById[$choice->id]->translations['cs']);
         Assert::count(3, $updatedById[$choice->id]->values);
         Assert::same($choice->values[0]->id, $updatedById[$choice->id]->values[0]->id);
+        Assert::same((int) $alternateTaxClass->id, $updatedById[$choice->id]->values[1]->taxClassId);
+        Assert::same((int) $taxClass->id, $updatedById[$choice->id]->values[0]->taxClassId);
         Assert::same(true, $updatedById[$text->id]->isRequired);
 
         // Neplatné typy, duplicitní kódy a chybějící aktivní překlady jsou odmítnuty.
