@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 1.4 · 1. 12. 2026
+**Revize:** 1.5 · 1. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -11,8 +11,8 @@ mimo veřejné kontrakty Pricing.
 
 - `Api/PricingFacade` je stabilní vstupní hranice modulu pro ostatní části
   aplikace. Konkrétní operace se doplňují postupně podle kroků F6.
-- V F6-06 je fasáda záměrně bez obchodních metod. První cenový kontrakt a
-  práce s cenou varianty v hodnotovém objektu `Money` patří do F6-07.
+- F6-06 založilo veřejnou fasádu bez obchodních metod; F6-07 doplnilo první
+  cenový read kontrakt a typované mapování variantní ceny na `Money`.
 - Ostatní moduly nesmějí záviset na interních třídách `Pricing`.
 
 ## Vlastnictví a hranice
@@ -35,7 +35,8 @@ mimo veřejné kontrakty Pricing.
   `<Module>Extension`.
 - Fasáda a budoucí služby se registrují automatickým vyhledáváním tříd se
   suffixy `Facade` a `Service`.
-- F6-06 nepřidává databázovou migraci ani vlastní persistence implementaci.
+- F6-06 nepřidalo databázovou migraci; F6-07 využívá existující tabulku
+  `variant_price` bez změny schématu. Persistence používá Nette Explorer.
 
 ## Datový model a navazující práce
 
@@ -49,15 +50,19 @@ F6. Historické migrace se kvůli zahájení modulu nemění.
 - **F6-06 – HOTOVO:** veřejná fasáda, DI extension a testy skutečné registrace
   modulu přes Bootstrap. CI run `46598615578` i lokální `check.bat` jsou potvrzeny
   jako úspěšné.
-- **F6-07 – ROZDĚLÁNO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
+- **F6-07 – HOTOVO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
   `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Cena se mapuje
-  z `amount_minor` na `Money` s předanou `Currency`; zachovává se `tax_included`.
-  Chybějící cena vrací `null`, automatický kurzový přepočet neexistuje. Integrační
-  test ověřuje přesné uložení i načtení, daňový příznak a chybějící cenu. CI a
-  lokální `check.bat` čekají.
+  z `amount_minor` na `Money` s předanou `Currency`; kontroluje se shoda přesnosti
+  měny s katalogem a zachovává se `tax_included`. Chybějící cena vrací `null`,
+  kurzový přepočet se neprovádí. CI run `46604543327` i lokální `check.bat`
+  (`All active checks passed.`) jsou úspěšné.
+- **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. Následuje audit
+  `option_value_price`, existujících Catalog kontraktů a přesného peněžního
+  výpočtu; žádná nová implementace ani změna schématu zatím není potvrzena.
 
 ## Historie revizí
 
+- **1.5 · 1. 12. 2026:** F6-07 uzavřeno po CI runu `46604543327` a lokálním `check.bat`; zahájen F6-08.
 - **1.4 · 1. 12. 2026:** doplněn veřejný read kontrakt a přesné mapování ceny varianty na `Money`.
 - **1.3 · 1. 12. 2026:** odstraněna duplicitní položka F6-07 ve stavu etapy.
 - **1.2 · 1. 12. 2026:** F6-06 uzavřeno po CI i lokálním ověření; zahájeno F6-07.
