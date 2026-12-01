@@ -59,13 +59,11 @@ try {
                     [
                         'code' => 'front',
                         'sortOrder' => 0,
-                        'taxClassId' => (int) $taxClass->id,
                         'translations' => ['cs' => 'Přední strana', 'en' => 'Front'],
                     ],
                     [
                         'code' => 'back',
                         'sortOrder' => 1,
-                        'taxClassId' => (int) $taxClass->id,
                         'translations' => ['cs' => 'Zadní strana', 'en' => 'Back'],
                     ],
                 ],
@@ -125,7 +123,6 @@ try {
                     [
                         'code' => 'sleeve',
                         'sortOrder' => 2,
-                        'taxClassId' => (int) $taxClass->id,
                         'translations' => ['cs' => 'Rukáv', 'en' => 'Sleeve'],
                     ],
                 ],
@@ -153,6 +150,7 @@ try {
         Assert::same($choice->values[0]->id, $updatedById[$choice->id]->values[0]->id);
         Assert::same((int) $alternateTaxClass->id, $updatedById[$choice->id]->values[1]->taxClassId);
         Assert::same((int) $taxClass->id, $updatedById[$choice->id]->values[0]->taxClassId);
+        Assert::same((int) $taxClass->id, $updatedById[$choice->id]->values[2]->taxClassId);
         Assert::same(true, $updatedById[$text->id]->isRequired);
 
         // Neplatné typy, duplicitní kódy a chybějící aktivní překlady jsou odmítnuty.
