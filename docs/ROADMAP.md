@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.165 · 30. 11. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.166 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -50,7 +50,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 213, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 339, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **562 očíslovaných kroků**: hotovo 214, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 339, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -60,7 +60,7 @@ Celkem **562 očíslovaných kroků**: hotovo 213, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 29 | 1 | 1 | 0 | 0 | 0 | 27 | 0 |
+| F6 | Tax, Pricing, Inventory | 29 | 2 | 0 | 0 | 0 | 0 | 27 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -76,6 +76,12 @@ Celkem **562 očíslovaných kroků**: hotovo 213, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.166 (1. 12. 2026)
+- F6-02 – daňové sazby podle země a data platnosti – je **HOTOVO**. Zachovány existující tabulky `tax_class` a `tax_rate` bez nové migrace. Veřejný `TaxRate` snapshot, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()` jsou pokryty jednotkovým a MySQL integračním testem. Opraveno načítání výsledků `fetchAll()`: Nette může vracet pole klíčované primárním klíčem, proto se neindexuje natvrdo přes `[0]`; mapování primárního klíče probíhá přes `ActiveRow`.
+- GitHub Actions run `46508262831` pro commit `529a2568c8be68b2b99ae88f27596af5e8272d99` prošel. Uživatel potvrdil lokální `check.bat`: **All active checks passed**. F6-02 je uzavřen.
+- F6-03 je další krok: `TaxCalculator` pro výpočet DPH z ceny s DPH i bez DPH. Zaokrouhlování a úplné hraniční testy zůstávají v navazujících F6-04 a F6-05.
+- Celkem **562 očíslovaných kroků**: 214 hotovo, 1 rozděláno (F11-01), 1 k úpravě, 339 plán, 7 zrušeno.
 
 ### v3.165 (30. 11. 2026)
 - F6-01 uzavřen jako **HOTOVO** po potvrzení uživatelem `All active checks passed.`; CI run `46417105315` pro commit `48f9610` zůstal úspěšný.
@@ -995,11 +1001,10 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 ### F6: Tax, Pricing, Inventory
 
-_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 1 z 29 kroků; F6-02 je rozpracován.
+_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 2 z 29 kroků.
 
 - `[HOTOVO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Zachován úzký veřejný kontrakt `TaxClassOptionReader` z F5-16; doplněna stabilní fasáda a DI composition root `TaxExtension`. Testy ověřují delegaci i skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; uživatel následně potvrdil `All active checks passed.` Bez změny databázového schématu.
-- `[ROZPRACOVÁNO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Přidány unit a MySQL integrační testy; CI a lokální ověření F6-02 čekají.
-
+- `[HOTOVO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Ověřeno unit a MySQL integračním testem. GitHub Actions run `46508262831` pro commit `529a2568c8be68b2b99ae88f27596af5e8272d99` prošel; uživatel potvrdil lokální `All active checks passed.` Bez nové migrace.
 - `[PLÁN]` **F6-03** `TaxCalculator`: DPH z ceny s DPH i bez DPH
 - `[PLÁN]` **F6-04** Zaokrouhlování podle rozhodnutí z F0 a testy
 - `[PLÁN]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti
@@ -1027,7 +1032,6 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 1 z 29 kroků; F6-0
 - `[PLÁN]` **F6-27** Pricing: nejnižší cena za posledních 30 dní při zobrazení slevy (právní pravidlo, konzultace)
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
-
 ### F7: Cart
 _Košík jako doménový objekt, ceny přes Pricing a Tax._ Hotovo 0 z 16 kroků.
 
