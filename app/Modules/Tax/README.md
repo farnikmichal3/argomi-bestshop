@@ -56,7 +56,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - F6-01 připravil veřejnou fasádu a modulovou DI hranici.
 - F6-02 je dokončeno: typovaný read kontrakt a vyhledání platné sazby podle
   země a kalendářního dne. Využívá existující tabulky bez nové migrace.
-- F6-03 je rozpracováno: `TaxCalculatorService` počítá základ, DPH a celkovou
+- F6-03 je dokončeno: `TaxCalculatorService` počítá základ, DPH a celkovou
   cenu oběma směry. Výsledky jsou přesné zlomky minor units, používají pouze
   integerovou aritmetiku a při přetečení vyvolají `OverflowException`.
   Žádné zaokrouhlování ani převod na `Money` se v tomto kroku neprovádí.
@@ -70,7 +70,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - Nette Database `Selection::fetchAll()` může vrátit řádky v poli klíčovaném primárním klíčem. Query service proto nepředpokládá index `0`, ale vezme první hodnotu pomocí `array_values()`; primární klíč čte z `ActiveRow` přes `getPrimary()`.
 - Integrační test ověřuje existující sazby, intervaly platnosti a nenalezenou sazbu; unit test ověřuje veřejné DTO.
 
-## Implementace F6-03 – průběžný stav
+## Implementace F6-03 – dokončeno
 
 - Veřejné API: `TaxCalculator`, `TaxAmount`, `TaxCalculation` a metody
   `TaxFacade::calculateFromNet()` / `calculateFromGross()`.
@@ -79,4 +79,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
   zachovává v každé výsledné částce.
 - Test `tests/Modules/Tax/TaxCalculator.phpt` ověřuje obě cesty, zlomkové
   minor units, nulovou sazbu a zápornou částku (např. vratku). DI test ověřuje
-  autowiring veřejného kontraktu. CI a lokální ověření zatím čekají.
+  autowiring veřejného kontraktu.
+- GitHub Actions run `46587066543` pro commit
+  `9ef0bd20ac56cb552d931cb2456b8f4f6426c9af` prošel; uživatel potvrdil
+  lokální `check.bat`: `All active checks passed`.
