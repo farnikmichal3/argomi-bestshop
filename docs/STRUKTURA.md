@@ -534,7 +534,8 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
-| 1. 12. 2026 | v4.35: zahájen F6-03. Doplněn veřejný kontrakt `TaxCalculator`, přesné zlomkové částky `TaxAmount`/`TaxCalculation` a výpočet DPH oběma směry bez zaokrouhlování. CI a lokální ověření čekají. |\n| 1. 12. 2026 | v4.34: F6-02 ověřeno a uzavřeno. TaxFacade nyní veřejně zpřístupňuje typované čtení sazby podle daňové třídy, země a kalendářního dne; zdokumentována práce s klíčovanými výsledky Nette Selection a potvrzené CI i lokální kontroly. |
+| 1. 12. 2026 | v4.35: zahájen F6-03. Doplněn veřejný kontrakt `TaxCalculator`, přesné zlomkové částky `TaxAmount`/`TaxCalculation` a výpočet DPH oběma směry bez zaokrouhlování. CI a lokální ověření čekají. |
+| 1. 12. 2026 | v4.34: F6-02 ověřeno a uzavřeno. TaxFacade nyní veřejně zpřístupňuje typované čtení sazby podle daňové třídy, země a kalendářního dne; zdokumentována práce s klíčovanými výsledky Nette Selection a potvrzené CI i lokální kontroly. |
 
 | 30. 11. 2026 | v4.32: dokončen F5-41; zdokumentovány jazykové záložky všech lokalizovaných administračních formulářů a nezávislost admin locale, content locale a obchodního default locale. |
 
