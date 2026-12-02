@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.195 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.196 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.196 (2. 12. 2026)
+- Doplněny také STRUKTURA a ZAMER: rozlišují již fyzicky implementované Market tabulky a šest obchodních FK od dosud neimplementovaného Market API, Tax profilů a daňového snapshotu.
+- DATABASE sjednocena napříč návrhovými kapitolami: `sales_market` a `sales_market_currency` již existují; šest obchodních tabulek má přechodné `sales_market_id` a složené FK; legacy backfill je dokončen. Cílové unikátní klíče a NOT NULL zůstávají navazujícím krokem po aplikačním Market contextu.
 
 ### v3.195 (2. 12. 2026)
 - Dokončena dokumentační kontrola po F6-30d-02: ERD nyní zakresluje Market a všech šest složených vazeb na povolenou měnu. DATABASE a schema.md sjednoceny na 29 strukturálních migrací, 62 tabulek a 93 FK; budoucí F3-35 by po přidání čtyř auditních FK zvýšil počet na 97.
