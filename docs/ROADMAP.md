@@ -80,7 +80,7 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 
 ### v3.191 (2. 12. 2026)
 - F6-30d-01: vytvořena dopředná migrace `2026-12-02-080000-sales-market-foundation.sql` se základními tabulkami `sales_market` a `sales_market_currency`. Seed CZ (aktivní, CZK default + EUR) a DE (neaktivní, EUR default). DE zůstává bez default_locale, protože jazyk de zatím není zaveden; CHECK nedovolí aktivaci trhu bez locale.
-- Přidán integrační test `SalesMarketSchemaIntegration.phpt` a aktualizován allowlist přirozených/složených FK v `SchemaConventionsIntegration.phpt`. Očekávané schéma po migraci: 62 tabulek / 87 FK. Migrace i testy zatím čekají na CI a lokální aplikaci; nebyly spuštěny lokální testy.
+- Přidán integrační test `SalesMarketSchemaIntegration.phpt` a aktualizován allowlist přirozených/složených FK v `SchemaConventionsIntegration.phpt`. Očekávané schéma po migraci: 62 tabulek / 87 FK. CI i lokální aplikace migrace a testů zatím čekají; nebyly spuštěny lokální testy.
 - Dokumentace DATABASE, schema, ADR-0002, STRUKTURA, ZAMER a Pricing README aktualizována. Backfill cen, košíků a objednávek zůstává otevřený ve F6-30d; žádné historické částky ani objednávkové snapshoty se v první migraci nemění.
 
 ### v3.190 (2. 12. 2026)
