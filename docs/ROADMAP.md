@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.184 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.185 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.185 (2. 12. 2026)
+- F6-30b: doplněn pracovní návrh append-only verzování daňových profilů, časové účinnosti bez zpětné editace starých verzí, samostatných registrací a N:M vazby s účelem použití. OSS scénář výslovně umožňuje zemi vydání registrace odlišnou od cílového trhu. Výběr profilu a registrace zůstává explicitní v TaxContext.
+- Potvrzeno, že tax_rate se v F6-30b nemění; vazba na profil/verzi a daňový režim se rozhodne až ve F6-30e. Registrační identifikátory vyžadují normalizaci, omezený přístup a bezpečné logování.
+- F6-30b zůstává rozpracováno do schválení modelu a kontroly přesných FK/indexů; žádné migrace nevznikly.
 
 ### v3.184 (2. 12. 2026)
 - F6-30b: uživatel potvrdil pravidlo **jeden prodejní trh = jedna země** pro první verzi. Datový model nebude mít globální UNIQUE na country_code, aby budoucí více profilů v jedné zemi nevyžadovalo změnu identity trhu.
@@ -1111,7 +1116,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
 - `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
-- `[ROZDĚLÁNO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: ERD, kardinality, FK, unikátní klíče, verze a účinnost. Potvrzeno jeden trh = jedna země (bez globální UNIQUE země); jedna výchozí měna z povolených. Audit cen zahrnuje variant_price, variant_price_history, option_value_price i shipping_method_price (vlastník Shipping). Doplnit přesné vazby tax_profile/version/registration a integritní kontroly; zatím bez migrací.
+- `[ROZDĚLÁNO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: potvrzen jeden trh = jedna země bez globální UNIQUE země; jedna výchozí měna z povolených; audit cen zahrnuje variant_price, variant_price_history, option_value_price i shipping_method_price. Doplnit finální kardinality/FK/indexy a schválit návrh profilů s append-only verzemi (účinnost od data další verze), samostatných registrací a N:M vazby s usage_code. Registrace může být vydána jinou zemí než cílovým trhem (OSS); TaxContext musí explicitně vybrat profil/registraci. tax_rate zatím beze změny. Bez migrací.
 - `[PLÁN]` **F6-30c** Databázový návrh ceníků podle trhu a měny: upravit cenovou identitu variant, historii cen a příplatky zákaznických voleb; zmapovat všechny další cenové entity. Žádné automatické kurzové přepočty ani sdílení ceny mezi trhy jen podle kódu měny.
 - `[PLÁN]` **F6-30d** Migrační plán a dopředné migrace: převod globální `currency.is_default` na výchozí měnu trhu, přiřazení existujících cen k výchozímu trhu, zachování historických částek a bezpečné nahrazení dosavadních unikátních klíčů. Historické migrace se neupravují.
 - `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.
