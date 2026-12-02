@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 2.6 · 2. 12. 2026
+**Revize:** 2.7 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -62,7 +62,13 @@ F6. Historické migrace se kvůli zahájení modulu nemění.
 
 Pricing zůstává vlastníkem peněžních částek, variantních cen a příplatků/slev zákaznických voleb. Varianta bude mít samostatnou cenu pro každou povolenou kombinaci prodejního trhu a měny; měna sama není cenovým klíčem. Automatický kurzový přepočet ani sdílení cen mezi trhy se nepředpokládá. Současný unikát `(product_variant_id, currency)` v `variant_price` proto musí být dopřednou migrací rozšířen o trh. Měna je nezávislá na prodejním trhu: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích. Pricing nepřiřazuje daňový režim podle měny a nerozhoduje, zda příplatek představuje samostatné zdanitelné plnění. Daňovou klasifikaci a výpočet poskytuje Tax na základě explicitního daňového kontextu. Cenový výpočet nesmí být uzavřen před dokončením F6-30 a vyjasněním pravidel složených/vedlejších plnění.
 
+## Tržní identita cen (F6-30d-02)
+
+Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Přechodné nullable sloupce a původní unikátní klíče zůstávají zachovány, dokud Pricing a navazující moduly nezačnou při každém zápisu předávat Market context. Všechny existující cenové řádky a historické body se mapují na CZ; do DE se ceny nekopírují.
+
 ## Historie revizí
+
+- **2.7 · 2. 12. 2026:** doplněna přechodná tržní identita cen a pravidla bezpečného legacy backfillu F6-30d-02.
 
 - **1.7 · 2. 12. 2026:** potvrzeny samostatné ceníky pro kombinaci prodejního trhu a měny; zaznamenán dopad na současný unikátní klíč `variant_price`.
 
