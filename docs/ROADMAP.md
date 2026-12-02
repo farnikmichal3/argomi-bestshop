@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.186 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.187 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,12 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.187 (2. 12. 2026)
+- F6-30b: dopracovány přesné cílové klíče a integritní invarianty. Pro povolené měny trhu je určen složený PK a složené FK; generated STORED sloupec s UNIQUE indexem vynutí nejvýše jednu výchozí měnu, aktivaci s právě jednou výchozí měnou ověřuje transakční služba. Profilové verze mají přesné unikátní klíče, publikační transakci a zákaz zpětné editace; registrační ověření je append-only historie.
+- Doplněna ochrana publikovaných verzí a jejich vazeb databázovými triggery, RESTRICT pravidla pro historické FK a indexové požadavky složených FK. Ověřeno proti MySQL 8.4: STORED generated columns lze indexovat a UNIQUE index připouští více NULL hodnot.
+- Znovu ověřeno počáteční SQL schéma: cenové entity zahrnují variant_price, variant_price_history, option_value_price a shipping_method_price; tržní FK musí mít vlastní levý indexový prefix ve všech podřízených tabulkách.
+- Aktualizovány ADR-0002, ZAMER, DATABASE, schema a Pricing README. Stále jde pouze o návrh; aktuální schéma zůstává 60 tabulek / 84 FK, žádná migrace ani aplikační změna nevznikla. Ochrana identifikátorů registrací a TaxContext zůstávají pro F6-30e, legacy mapování pro F6-30d a snapshot pro F6-30f.
 
 ### v3.186 (2. 12. 2026)
 - F6-30b: uživatel potvrdil dlouhodobé a úplné uchování daňové historie. Zpřesněny kardinality a návrhové klíče trhu/měn, daňových profilů/verzí a registrací. Doplněna samostatná append-only historie ověřování registrací; publikované verze i jejich registrační vazby jsou neměnné. Objednávkový snapshot musí uchovat kopii rozhodných vstupů, registrací/ověření, sazeb a daňového rozpadu, nikoliv pouze odkaz na profilovou verzi.
