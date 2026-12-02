@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 1.6 · 2. 12. 2026
+**Revize:** 1.7 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -60,9 +60,11 @@ F6. Historické migrace se kvůli zahájení modulu nemění.
 
 ## Prodejní trhy a daňové hranice (F6-30)
 
-Pricing zůstává vlastníkem peněžních částek, variantních cen a příplatků/slev zákaznických voleb. Měna je nezávislá na prodejním trhu: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích. Pricing nepřiřazuje daňový režim podle měny a nerozhoduje, zda příplatek představuje samostatné zdanitelné plnění. Daňovou klasifikaci a výpočet poskytuje Tax na základě explicitního daňového kontextu. Cenový výpočet nesmí být uzavřen před dokončením F6-30 a vyjasněním pravidel složených/vedlejších plnění.
+Pricing zůstává vlastníkem peněžních částek, variantních cen a příplatků/slev zákaznických voleb. Varianta bude mít samostatnou cenu pro každou povolenou kombinaci prodejního trhu a měny; měna sama není cenovým klíčem. Automatický kurzový přepočet ani sdílení cen mezi trhy se nepředpokládá. Současný unikát `(product_variant_id, currency)` v `variant_price` proto musí být dopřednou migrací rozšířen o trh. Měna je nezávislá na prodejním trhu: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích. Pricing nepřiřazuje daňový režim podle měny a nerozhoduje, zda příplatek představuje samostatné zdanitelné plnění. Daňovou klasifikaci a výpočet poskytuje Tax na základě explicitního daňového kontextu. Cenový výpočet nesmí být uzavřen před dokončením F6-30 a vyjasněním pravidel složených/vedlejších plnění.
 
 ## Historie revizí
+
+- **1.7 · 2. 12. 2026:** potvrzeny samostatné ceníky pro kombinaci prodejního trhu a měny; zaznamenán dopad na současný unikátní klíč `variant_price`.
 
 - **1.6 · 2. 12. 2026:** upřesněn stav implementovaných částí F6-08a–F6-08c a hranice Pricing/Tax v návaznosti na schválený univerzální model prodejních trhů.
 

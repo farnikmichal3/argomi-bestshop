@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.179 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.180 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -80,7 +80,7 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 
 ### v3.179 (2. 12. 2026)
 - F6-07 je **HOTOVO**; opraven zastaralý stav v detailním seznamu. F6-08 zůstává rozpracováno. Byla schválena univerzální architektura prodejních trhů: země trhu a daňový profil jsou oddělené od měny; jeden trh může používat více měn a stejná měna může být použita na více trzích. Daňový kontext transakce musí navíc zohlednit skutečné místo plnění, typ transakce, zákaznický status a právně rozhodné datum.
-- Přidán F6-30 **Univerzální model prodejních trhů a daňové konfigurace – doménový návrh a ADR**. Návrh musí určit hranice SalesMarket, Currency, TaxProfile a TaxContext, odpovědnost administrátora za konfiguraci, technické validační brány, audit změn a neměnný daňový snapshot. F6-30 je rozpracováno; implementace databáze a administračního průvodce se naplánuje až po schválení doménového návrhu.
+- Přidán F6-30 **Univerzální model prodejních trhů a daňové konfigurace – doménový návrh a ADR**. Návrh musí určit hranice SalesMarket, Currency, TaxProfile a TaxContext, odpovědnost administrátora za konfiguraci, technické validační brány, audit změn a neměnný daňový snapshot. Ceny musí být vedeny podle kombinace trhu a měny; stejná měna na různých trzích nesmí vynucovat stejnou cenu. Nahradit globální výchozí měnu měnou trhu a upravit unikátnost variant_price. F6-30 je rozpracováno; implementace databáze a administračního průvodce se naplánuje až po schválení doménového návrhu.
 - F6-08a–F6-08c (daňová klasifikace hodnot zákaznických voleb, tax_included, Pricing API/persistence a administrační editace) jsou již implementovány a uživatelem lokálně ověřeny; rodičovský F6-08 zůstává otevřen, protože dosud není uzavřena právně správná klasifikace složených a vedlejších plnění ani návaznost na univerzální daňový kontext. Žádný dosavadní sloupec se nesmí interpretovat jako automatický pokyn k samostatnému zdanění.
 - F6-08 a navazující cenový výpočet nesmějí být uzavřeny před dokončením F6-30 a vyjasněním daňového zacházení se složenými/vedlejšími plněními. Historické migrace zůstávají neměnné; případné opravy schématu budou pouze dopřednými migracemi.
 - Celkem **563 očíslovaných kroků**: 219 hotovo, 3 rozpracováno (F6-08, F6-30 a F11-01), 1 k úpravě, 333 plán, 7 zrušeno.

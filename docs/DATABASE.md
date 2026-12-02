@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.14 · 2. 12. 2026  
+**Revize:** 2.15 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -413,6 +413,7 @@ Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schém
 Následující body jsou schváleným návrhovým směrem, nikoliv popisem aktuálního databázového schématu. V současné databázi zatím nejsou tabulky `sales_market` ani `tax_profile`; žádná nová migrace se tímto dokumentačním rozhodnutím nevytváří.
 
 - Země/prodejní trh a měna musí být oddělené. Vazba trhu na povolené měny bude mnoho-na-mnoho: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích.
+- Ceník variant bude identifikován kombinací `product_variant_id`, prodejního trhu a měny. Současný unikát `uq_variant_price(product_variant_id, currency)` neumožňuje odlišné ceny stejné varianty ve stejné měně na různých trzích a musí být v dopředné migraci nahrazen. Globální `currency.is_default` bude nahrazeno výchozí měnou v rámci konkrétního trhu. Přesná migrační strategie musí zachovat dosavadní ceny a výchozí měnu při přechodu.
 - Daňová konfigurace se váže k trhu prostřednictvím verzovatelného daňového profilu, nikoliv přímo ke kódu měny. Český trh tak může přijímat EUR a nadále používat český výchozí daňový profil.
 - Samostatný daňový kontext transakce musí zaznamenat skutečné místo plnění, typ transakce, relevantní status zákazníka/registrace a právně rozhodné datum. Tyto údaje nelze spolehlivě odvodit pouze z měny ani z výchozí země trhu.
 - Konfigurační formulář/průvodce bude ukládat daňové třídy, sazby, jejich účinnost a další povinné údaje v podobě vhodné pro ověření a audit. Neúplný nebo nekonzistentní profil nebude možné aktivovat.
@@ -422,5 +423,7 @@ Následující body jsou schváleným návrhovým směrem, nikoliv popisem aktu�
 Současný inventář zůstává beze změny: **60 tabulek a 84 fyzických FK** po 25 strukturálních migracích. Nové počty se uvedou až po skutečných dopředných migracích.
 
 ## Historie revizí
+
+- **2.15 · 2. 12. 2026:** doplněn požadavek samostatných ceníků pro kombinaci prodejního trhu a měny a migrace globální výchozí měny na nastavení trhu.
 
 - **2.14 · 2. 12. 2026:** doplněn schválený návrhový směr pro prodejní trhy, více měn na trhu, daňové profily a transakční daňový kontext; výslovně odlišeno od aktuálně migrovaného schématu.

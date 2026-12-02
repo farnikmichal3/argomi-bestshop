@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.54 · 2. 12. 2026
+**Revize:** 1.55 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -705,6 +705,7 @@ ArgoMi používá univerzální konfigurační model. Země prodejního trhu, m�
 
 - **Prodejní trh (`SalesMarket`)** určuje zemi/trh, pro který obchodník provozuje nabídku a výchozí obchodní konfiguraci. Trh není automaticky konečným určením místa zdanění každé transakce.
 - **Měna (`Currency`)** je samostatná vlastnost ceny/platby. Jeden prodejní trh může povolit více měn a stejná měna může být povolena na více trzích. Například český trh může přijímat CZK i EUR; přijetí EUR samo o sobě nemění český trh ani jeho výchozí daňový profil. Německý trh může rovněž používat EUR, ale s vlastní daňovou konfigurací.
+- **Ceník** je vždy určen kombinací prodejního trhu a měny. Český trh tak může mít vlastní ceny v CZK i EUR, zatímco německý trh má vlastní ceny v EUR. Stejná měna neznamená sdílenou cenu napříč trhy. Ceny se zadávají samostatně; automatický kurzový přepočet se nepoužívá. Výchozí měna je vlastností trhu, nikoliv globální instalace.
 - **Daňový profil (`TaxProfile`)** obsahuje spravovatelnou konfiguraci daňových tříd, sazeb, období platnosti, režimů a povinných údajů pro daný trh. Pravidla nejsou natvrdo programována jako stovky samostatných podmínek pro jednotlivé země; správce je zadává prostřednictvím konfiguračního průvodce.
 - **Daňový kontext (`TaxContext`)** vyhodnocuje konkrétní transakci. Musí nést nebo bezpečně získat skutečné místo plnění, povahu transakce, zákaznický status, relevantní daňové registrace/režimy a právně rozhodné datum. Výchozí země trhu není náhradou za vyhodnocení přeshraničního místa plnění; datum objednávky ani systémové dnešní datum se nesmí bez pravidla považovat za rozhodné datum DPH.
 - **Konfigurace a odpovědnost:** správce obchodu zadává a potvrzuje údaje odpovídající jeho skutečným daňovým povinnostem. Aplikace kontroluje povinná pole, datovou konzistenci, intervaly sazeb, návaznosti a úplnost; změny auditně zaznamenává a neúplný/neplatný profil nepovolí aktivovat. Potvrzení správce je auditním záznamem, nikoli vyloučením odpovědnosti za chybu softwaru nebo zárukou právní správnosti konfigurace.
@@ -717,3 +718,4 @@ Tento model je závazným architektonickým směrem pro F6. Jeho doménový náv
 ## Historie revizí
 
 - **1.54 · 2. 12. 2026:** schválen univerzální model prodejních trhů, nezávislých měn, daňových profilů a kontextu transakce; doplněna odpovědnost správce, technické validační brány, audit a požadavek neměnného daňového snapshotu.
+- **1.55 · 2. 12. 2026:** potvrzeny samostatné ceníky pro každou kombinaci prodejního trhu a povolené měny; měna trhu má vlastní výchozí nastavení a ceny se automaticky nepřepočítávají kurzem.

@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.4 · 2. 12. 2026  
+**Revize:** 2.5 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -400,3 +400,10 @@ Návrh musí oddělit:
 Příklad: český trh může povolit CZK i EUR; použití EUR nemění trh ani jeho výchozí daňový profil. Přeshraniční transakce se však musí vyhodnotit podle skutečného místa plnění a dalších právně relevantních okolností, nikoliv pouze podle země trhu.
 
 Konkrétní tabulky, klíče, FK a objednávkové snapshoty budou zakresleny až po dokončení F6-30 a následných implementačních kroků. Historické SQL migrace se neupravují.
+
+
+## 6. Dopad schváleného modelu trh × měna na ceny (F6-30)
+
+Aktuální tabulka `variant_price` má unikátní klíč `(product_variant_id, currency)`. Tento klíč je pro více trhů nedostatečný: stejná varianta a měna nemohou mít rozdílnou cenu na českém a německém trhu. Cílový klíč musí zahrnout identifikátor prodejního trhu, tedy logicky `(sales_market_id, product_variant_id, currency)` (konkrétní fyzický návrh může použít normalizovanou vazbu trhu a měny).
+
+Globální `currency.is_default` dnes umožňuje pouze jednu výchozí měnu instalace. Cílový model určí jednu výchozí měnu pro každý aktivní trh. Oba rozdíly jsou plánované, nikoliv již migrované. Stávající data musí být při dopředné migraci přiřazena ke konkrétnímu výchozímu trhu a nesmí se ztratit ani tiše přepočítat.
