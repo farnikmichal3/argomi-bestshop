@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.64 · 2. 12. 2026
+**Revize:** 1.65 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -787,3 +787,17 @@ Košík a objednávka nesou trh i měnu a databázový složený FK ověřuje, �
 ## Migrační pravidlo F6-30d – legacy data a měna EUR
 
 Demo objednávky v aktuálních seed migracích mají všechny adresy v České republice, včetně objednávky vedené v EUR. To je důležitý příklad, že měna EUR neurčuje německou daňovou jurisdikci. Přiřazení existujících cen, košíků a objednávek k trhu musí vycházet z explicitního schváleného mapování; produkční/nejasné záznamy se nesmějí odhadovat. Před migrací je nutné potvrdit, zda se jako první vytvoří český trh a Německo se přidá později.
+
+
+## Schválené počáteční trhy a legacy mapování F6-30d
+
+Uživatel schválil založení obou trhů při první market migraci:
+
+- CZ: výchozí CZK, povolené také EUR.
+- DE: výchozí EUR.
+
+Všechny dosavadní katalogové ceny a jejich historické body (varianty, zákaznické volby i doprava), a to v CZK i EUR, budou patřit českému trhu. Německé ceny se nevytvářejí kopírováním ani kurzem. Globální ISO katalog již obsahuje CZK a EUR.
+
+Čtyři známé demo objednávky `2026-000001` až `2026-000004` se explicitně přiřadí CZ. První dvě mají v JSON snapshotu adres pouze jméno bez země, takže jejich přiřazení vychází z pevné identity demo fixture a českých demo adres, ne z měny. Další objednávky vyžadují vlastní explicitní mapování; žádná země se neodhaduje z měny. Legacy košíky vznikly před zavedením trhů v jediné české storefront konfiguraci, proto se přiřadí CZ. Migrace musí před NOT NULL ověřit úplnost mapování a při nejasnosti skončit chybou.
+
+DE bude založen, ale jeho obchodní aktivace počká na daňový profil, registraci, ceníky a provozní konfiguraci.
