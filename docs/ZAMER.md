@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.62 · 2. 12. 2026
+**Revize:** 1.63 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -775,3 +775,10 @@ Daňový profil má UNIQUE `(sales_market_id, code)`; jeho verze UNIQUE `(tax_pr
 MySQL 8.4 dovoluje indexovat STORED generated columns a UNIQUE index dovoluje více NULL hodnot. Generated sloupec slouží pouze k unikátnosti a není cílem FK. Kontroly časových intervalů, aktivace trhu a publikace verze vyžadují transakční zamčení rodičovského záznamu. Citlivé identifikátory registrací budou šifrovány a jejich vyhledávací/unikátní otisk se rozhodne ve F6-30e.
 
 Fyzické schéma se zatím nemění. Migrace, migrační mapování historických dat a objednávkové snapshoty mají samostatné kroky F6-30d až F6-30f.
+
+
+## Rozhodnutí F6-30c – cenová identita trhu × měna
+
+Každá obchodní cena bude určena konkrétní obchodní entitou, prodejním trhem a měnou. To platí pro ceny variant, historii cen, příplatky zákaznických voleb i ceny dopravy. Historické body cen vždy uchovají trh, měnu, částku a okamžik účinnosti. Stejná měna na dvou trzích neznamená stejný ceník ani kurzový přepočet.
+
+Košík a objednávka nesou trh i měnu a databázový složený FK ověřuje, že daná měna je na trhu povolená. Změna trhu/měny košíku vyžaduje nové přecenění; po umístění objednávky je tato identita neměnná. Podrobný cílový návrh a migrační hranice jsou v ADR-0002, kroky F6-30c/d.
