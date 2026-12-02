@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 1.9 · 2. 12. 2026
+**Revize:** 2.0 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -85,3 +85,10 @@ Cílová cena varianty, její historie a příplatek/sleva zákaznické volby bu
 ### Vlastnictví v modelu více trhů
 
 `Pricing` vlastní ceníky a peněžní částky podle kombinace prodejního trhu a měny. Dostává identifikátor trhu a typovanou měnu přes své veřejné kontrakty; interní persistence nesmí přímo záviset na interním kódu modulu `Market`. Ověření, zda je měna na trhu povolena, zajišťuje orchestrace přes veřejné API `Market` a databázová integrita cenových záznamů. Kurzový přepočet se neprovádí.
+
+
+## Cenové klíče v modelu více trhů (F6-30b)
+
+Ceny variant, historie cen a příplatky zákaznických voleb budou rozlišeny kombinací prodejního trhu a měny. Audit navíc potvrdil samostatnou tabulku shipping_method_price, která zůstává ve vlastnictví modulu Shipping, ale musí také respektovat trh × měnu. Pricing proto nesmí předpokládat, že všechny obchodní ceny fyzicky vlastní jeho modul.
+
+Aktuální schéma neobsahuje samostatnou tabulku cen platebních metod ani kupónů/promocí. Poplatky a slevy se dnes ukládají do objednávkových úprav. Případné budoucí cenové entity musí být do tržního kontextu zahrnuty ve svém návrhovém kroku. Kurzový přepočet ani sdílení ceny mezi trhy se stejnou měnou se neprovádí.
