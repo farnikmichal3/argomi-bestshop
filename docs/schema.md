@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.15 · 2. 12. 2026  
+**Revize:** 2.16 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,7 +8,7 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **62 tabulek** a **93 cizích klíčů** po započtení všech 28 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **62 tabulek** a **93 cizích klíčů** po započtení všech 29 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
@@ -395,12 +395,12 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 
 ## Plánovaná změna mimo aktuální diagram
 
-Aktuální diagram zobrazuje skutečný stav po 28 strukturálních migracích: 62 tabulek a 87 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 88 fyzických FK; počet tabulek zůstane 60.
+Aktuální diagram zobrazuje skutečný stav po 29 strukturálních migracích: 62 tabulek a 93 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 97 fyzických FK; počet tabulek zůstane 62.
 
 
-## 5. Budoucí model prodejních trhů a daní (F6-30)
+## 5. Další model prodejních trhů a daní (F6-30)
 
-Tato část je architektonickou poznámkou, nikoliv součástí aktuálního diagramu. Aktuální schéma obsahuje 62 tabulek a 87 fyzických FK; `sales_market` a `sales_market_currency` již existují, daňové profily a registrace zatím implementovány nejsou.
+Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek již patří do aktuálního diagramu. Aktuální schéma obsahuje 62 tabulek a 93 fyzických FK. Daňové profily, registrace a objednávkové daňové snapshoty zůstávají návrhové.
 
 Návrh musí oddělit:
 - prodejní trh a jeho zemi,
@@ -417,27 +417,27 @@ Konkrétní tabulky, klíče, FK a objednávkové snapshoty budou zakresleny až
 
 Aktuální tabulka `variant_price` má unikátní klíč `(product_variant_id, currency)`. Tento klíč je pro více trhů nedostatečný: stejná varianta a měna nemohou mít rozdílnou cenu na českém a německém trhu. Cílový klíč musí zahrnout identifikátor prodejního trhu, tedy logicky `(sales_market_id, product_variant_id, currency)` (konkrétní fyzický návrh může použít normalizovanou vazbu trhu a měny).
 
-Globální `currency.is_default` dnes umožňuje pouze jednu výchozí měnu instalace. Cílový model určí jednu výchozí měnu pro každý aktivní trh. Oba rozdíly jsou plánované, nikoliv již migrované. Stávající data musí být při dopředné migraci přiřazena ke konkrétnímu výchozímu trhu a nesmí se ztratit ani tiše přepočítat.
+Globální `currency.is_default` nadále určuje výchozí měnu instalace, zatímco `sales_market_currency` již určuje výchozí měnu každého trhu samostatně. Tržní sloupec je doplněn a legacy data jsou přiřazena CZ; starý unikátní klíč zatím zůstává kvůli kompatibilitě zápisů. Následující aplikační krok zavede Market context a poté nahradí unikátní klíče kombinacemi trhu a měny. Historické částky se nepřepočítávají.
 
 
-## 7. Cílové entity F6-30 – nejsou dosud fyzicky vytvořeny
+## 7. Zbývající entity F6-30 – částečně implementováno
 
-Cílový návrh počítá s entitou prodejního trhu, vazbou trhu na povolené měny s jedním výchozím záznamem, verzovaným daňovým profilem a neměnným daňovým kontextem transakce. Ceny variant, historie cen a ceny zákaznických voleb musí být klíčovány trhem i měnou. Košík a objednávka budou nést identitu trhu; objednávka také neměnný daňový snapshot a rozpad daně. Přesné názvy, sloupce, FK a indexy se uzavřou v F6-30b–f. Žádná z těchto entit není součástí aktuálního fyzického schématu pouze na základě tohoto návrhu.
+Fyzicky existují `sales_market` a `sales_market_currency`. Tržní identita je doplněna do cen variant, historie cen, příplatků voleb, cen dopravy, košíků a objednávek; složené FK kontrolují povolenou kombinaci trhu a měny. Daňové profily, jejich verze, registrace, neměnný TaxContext a objednávkový daňový snapshot zatím fyzicky vytvořeny nejsou. Jejich přesné sloupce, FK a indexy se uzavřou v F6-30e/f.
 
 
-## 8. Pracovní relační model F6-30b (cílový, neimplementovaný)
+## 8. Relační model F6-30b (Market implementován, Tax návrhový)
 
 - `sales_market` 1:N `sales_market_currency`; vazba na existující globální `currency`.
 - `sales_market` 1:N `tax_profile`; `tax_profile` 1:N `tax_profile_version`; verze N:M `tax_registration` přes `tax_profile_version_registration`.
 - Cenové entity variant a zákaznických voleb jsou identifikovány trhem i měnou.
 - `cart` a `shop_order` odkazují na trh; objednávka uchovává neměnnou verzi profilu a daňový kontext.
 
-Toto je pracovní konceptuální model. Není součástí fyzického schématu. F6-30b musí doplnit přesné sloupce, FK, indexy, unikátní a check constraints a otestovat jejich vymahatelnost v MySQL 8.4.
+Vazby `sales_market` a `sales_market_currency` jsou fyzicky implementované. Tax entity zůstávají pracovním konceptuálním modelem; jejich přesné sloupce, FK, indexy, unikátní a CHECK constraints se doplní až ve F6-30e a otestují v MySQL 8.4.
 
 
 ## 9. F6-30b – rozšířený návrhový ERD a audit cen
 
-První verze používá pravidlo **jeden prodejní trh = jedna země**. sales_market.country_code bude povinné, ale bez globálního UNIQUE omezení. Trh může povolit více měn přes sales_market_currency; právě jedna z nich bude výchozí. Stejná měna může být povolena na více trzích.
+První verze používá pravidlo **jeden prodejní trh = jedna země**. `sales_market.country_code` je povinné bez globálního UNIQUE omezení. Trh může povolit více měn přes `sales_market_currency`; právě jedna z nich může být výchozí. Stejná měna může být povolena na více trzích.
 
 ```mermaid
 erDiagram
@@ -449,9 +449,9 @@ erDiagram
     TAX_REGISTRATION ||--o{ TAX_PROFILE_VERSION_REGISTRATION : assigned
 ```
 
-Cenový audit potvrdil čtyři tabulky: variant_price, variant_price_history, option_value_price (Pricing) a shipping_method_price (Shipping). Každá bude potřebovat identitu trhu vedle měny. Současná unikátnost variantní ceny, historie a příplatku volby neumožňuje odlišné ceníky na dvou trzích se stejnou měnou. Cena dopravy nesmí být z tohoto přechodu vynechána.
+Cenový audit potvrdil čtyři tabulky: `variant_price`, `variant_price_history`, `option_value_price` (Pricing) a `shipping_method_price` (Shipping). Všechny již nesou nullable `sales_market_id` a složený FK na povolenou měnu trhu. Jejich původní unikátní klíče zůstávají dočasně zachovány, takže odlišné ceny na dvou trzích se stejnou měnou budou možné až po aplikačním Market contextu a navazující migraci.
 
-cart a shop_order budou nést trh. tax_rate a jeho vazba na verzi profilu zůstávají předmětem F6-30e; objednávkový rozpad daně F6-30f. Daňové entity v tomto oddílu jsou návrhové; základní tržní entity jsou již součástí fyzického schématu.
+`cart` a `shop_order` již nesou nullable tržní identitu a stejný složený FK. tax_rate a jeho vazba na verzi profilu zůstávají předmětem F6-30e; objednávkový rozpad daně F6-30f. Daňové entity v tomto oddílu jsou návrhové; základní tržní entity jsou již součástí fyzického schématu.
 
 
 ## 10. F6-30b – verzování daňových profilů a registrace (návrh)
@@ -483,7 +483,7 @@ Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profil
 - Historické vazby používají ON DELETE RESTRICT; žádná daňová historie se nemaže kaskádou.
 - Objednávkový snapshot uchovává profilovou verzi, TaxContext, použité registrační a ověřovací údaje, sazby a rozpad základu/DPH/brutto.
 
-Jde o návrh daňových tabulek; dvě základní tržní tabulky již existují. Podrobnosti FK a unikátních klíčů jsou v ADR-0002. tax_rate se rozhodne ve F6-30e. Žádná migrace nevznikla.
+Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složených FK na povolené měny již existují. Podrobnosti FK a unikátních klíčů jsou v ADR-0002. tax_rate se rozhodne ve F6-30e.
 
 
 ## 12. F6-30b – přesné cílové vazby (návrh, nikoli fyzické schéma)
@@ -493,7 +493,7 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky již existují.
 - `tax_profile_version` N:M `tax_registration` přes `tax_profile_version_registration`; unikátní kombinace je `(tax_profile_version_id, tax_registration_id, usage_code)`.
 - `tax_registration` 1:N `tax_registration_verification`; ověřovací události jsou append-only a časově rozlišují `effective_at` a `recorded_at`.
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
-- Ceny, košík a objednávka budou odkazovat složeným FK na povolenou kombinaci trhu a měny. Podřízené tabulky musí mít index začínající dvojicí FK sloupců.
+- Ceny, košík a objednávka již odkazují složeným FK na povolenou kombinaci trhu a měny a mají index začínající dvojicí FK sloupců. Přechodné nullable sloupce budou převedeny na NOT NULL po zavedení Market contextu ve všech zápisových cestách.
 
 Daňové tabulky popsané v této části zůstávají návrhové. Základní tržní tabulky `sales_market` a `sales_market_currency` již existují; aktuální fyzické schéma obsahuje **62 tabulek / 93 FK**.
 
@@ -509,14 +509,14 @@ Ceny variant, historie cen, příplatky zákaznických voleb a ceny dopravy budo
 
 Každá tabulka použije složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)` a vlastní index začínající dvojicí FK sloupců. `cart` a `shop_order` budou mít stejnou tržní/měnovou vazbu. Existující částky, ID a historické časové body se při migraci zachovají; přiřazení trhu je samostatně řešené ve F6-30d.
 
-Jde o návrh rozšíření cenových tabulek; jejich tržní sloupce a složené FK zatím nejsou migrovány.
+Tržní sloupce, indexy a složené FK jsou implementovány F6-30d-02. Cílové unikátní klíče podle trhu a měny a NOT NULL zůstávají navazujícím krokem po změně aplikačních zápisů.
 
 
-## 14. F6-30d – legacy mapování (před migrací)
+## 14. F6-30d – legacy mapování a bezpečnostní pravidla
 
-Demo objednávky mají adresy v ČR, včetně EUR objednávky. Měna se tedy nepoužije k odhadu trhu. Každý existující cenový/košíkový/objednávkový řádek musí dostat trh z explicitně schváleného mapování; nejednoznačné řádky blokují migraci. Historické částky a časové body se nemění. První trh a jeho povolené měny musí být potvrzeny před SQL migrací.
+Demo objednávky mají adresy v ČR, včetně EUR objednávky. Měna se nepoužívá k odhadu trhu. V F6-30d-02b byly všechny dosavadní ceny, cenová historie, příplatky, ceny dopravy a legacy košíky přiřazeny k CZ. Čtyři známé demo objednávky byly mapovány výhradně podle čísel `2026-000001` až `2026-000004` a `is_demo = 1`. Jakákoliv další nezmapovaná objednávka migraci zastaví. Historické částky a časové body zůstávají beze změny.
 
 
 ## 15. F6-30d – schválený backfill trhů
 
-Počáteční vazby: CZ = CZK (default) + EUR; DE = EUR (default). ISO katalog již obsahuje CZK/EUR. Dosavadní cenové řádky včetně EUR a jejich historie se přiřadí CZ. Čtyři známé demo objednávky se explicitně přiřadí CZ; první dvě mají neúplný adresní JSON bez země, proto se mapují identitou demo fixture, nikoliv odhadem z měny. Legacy košíky se přiřadí CZ podle dosavadní jediné storefront konfigurace. Jakákoli další objednávka musí být explicitně zmapována. Backfill musí před NOT NULL odmítnout neúplné mapování. Německý trh se založí bez automatického kopírování cen a bez automatické aktivace prodeje.
+Počáteční vazby: CZ = CZK (default) + EUR; DE = EUR (default). ISO katalog již obsahuje CZK/EUR. Migrace F6-30d-02a přidala nullable tržní identitu do šesti obchodních tabulek a složené FK. Migrace F6-30d-02b provedla backfill legacy cen, historie, příplatků, dopravy a košíků na CZ a explicitně zmapovala čtyři známé demo objednávky. Kontrolní procedura odmítne neznámou objednávku bez explicitního trhu a ověřuje, že do DE nebyly zkopírovány žádné ceny. Sloupce zůstávají nullable do zavedení Market contextu v aplikaci; teprve poté se vynutí NOT NULL a tržní unikátní klíče. Německý trh zůstává neaktivní a bez cen.
