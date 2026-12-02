@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.9 · 2. 12. 2026  
+**Revize:** 2.10 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -485,3 +485,17 @@ Jde pouze o návrh; tabulky nejsou součástí aktuálního fyzického schématu
 - Ceny, košík a objednávka budou odkazovat složeným FK na povolenou kombinaci trhu a měny. Podřízené tabulky musí mít index začínající dvojicí FK sloupců.
 
 Tento návrh nepřidává žádnou tabulku do aktuálního fyzického ERD. Aktuální schéma zůstává **60 tabulek / 84 FK**; migrace zatím nevznikly.
+
+
+## 13. F6-30c – cílové cenové klíče (návrh)
+
+Ceny variant, historie cen, příplatky zákaznických voleb a ceny dopravy budou rozlišeny trhem i měnou. Cílové unikátní klíče:
+
+- `variant_price`: `(product_variant_id, sales_market_id, currency)`.
+- `variant_price_history`: `(product_variant_id, sales_market_id, currency, effective_at)`.
+- `option_value_price`: `(product_option_value_id, sales_market_id, currency)`.
+- `shipping_method_price`: `(shipping_method_id, sales_market_id, currency)`.
+
+Každá tabulka použije složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)` a vlastní index začínající dvojicí FK sloupců. `cart` a `shop_order` budou mít stejnou tržní/měnovou vazbu. Existující částky, ID a historické časové body se při migraci zachovají; přiřazení trhu je samostatně řešené ve F6-30d.
+
+Jde o návrh, nikoli fyzické schéma; počet tabulek a FK se nemění.
