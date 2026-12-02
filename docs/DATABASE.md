@@ -1,22 +1,22 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.26 · 2. 12. 2026  
+**Revize:** 2.27 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **77 SQL migračních souborů**:
+V aktuálním repozitáři je **79 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 28 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 29 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 2 | Základní číselníky a referenční data |
-| `dummy-data` | 47 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 48 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (28)
+### Structures (29)
 
 ```text
 migrations/structures/
@@ -48,6 +48,7 @@ migrations/structures/
 2026-12-01-110000-customer-option-tax-and-price-inclusion.sql
 2026-12-01-120000-require-explicit-customer-option-tax-class.sql
 2026-12-02-080000-sales-market-foundation.sql
+2026-12-02-090000-add-sales-market-to-commerce-data.sql
 ```
 
 ### Basic data (2)
@@ -58,7 +59,7 @@ migrations/basic-data/
 2026-11-22-111000-admin-identity-roles.sql
 ```
 
-### Dummy data (47)
+### Dummy data (48)
 
 ```text
 migrations/dummy-data/
@@ -109,6 +110,7 @@ migrations/dummy-data/
 2026-11-30-080000-seed-catalog-customer-option-locale-tabs.sql
 2026-11-30-090000-seed-catalog-image-alt-locale-tabs.sql
 2026-12-01-120000-seed-catalog-customer-option-tax-classes.sql
+2026-12-02-090000-backfill-sales-market-commerce-data.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
@@ -498,7 +500,7 @@ Následující body popisují cílové schéma, nikoliv aktuálně aplikované S
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
 
-**Aktuální fyzické schéma obsahuje 62 tabulek / 87 FK.** Základní tržní tabulky existují; daňové profily a jejich verze zůstávají návrhem. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
+**Aktuální fyzické schéma obsahuje 62 tabulek / 93 FK.** Základní tržní tabulky existují; daňové profily a jejich verze zůstávají návrhem. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
 
 
 ## F6-30c – cenové klíče podle trhu × měna (cílový návrh)
