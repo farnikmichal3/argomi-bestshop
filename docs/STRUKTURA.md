@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.52 · 2. 12. 2026  
+**Revize:** 4.53 · 2. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -85,6 +85,8 @@ app/
 │   │   └── README.md
 │   ├── Inventory/
 │   ├── Mailing/
+│   ├── Market/
+│   │   └── README.md
 │   ├── Media/
 │   │   ├── Api/
 │   │   │   ├── Dto/
@@ -708,3 +710,8 @@ Jde o cílové vlastnictví, nikoliv o existující implementaci. SQL migrace se
 - `TaxContext`: explicitně volí profil a registraci podle skutečného scénáře a rozhodného data.
 
 Země vydání registrace nemusí být zemí cílového trhu (OSS). Stávající `tax_rate` zůstává zatím beze změny; napojení na profil a režim je otevřeno pro F6-30e. Všechny entity jsou návrhové, bez fyzické migrace.
+
+
+## 8. Market – aktuální implementační stav
+
+Modul Market má nyní založené databázové jádro v migraci `2026-12-02-080000-sales-market-foundation.sql`: tabulky `sales_market` a `sales_market_currency`, počáteční trhy CZ a DE a povolené měny. Aplikační API, fasáda, služby a administrace zatím nejsou implementovány; následují v dalších krocích F6-30d/g. DE je záměrně neaktivní a bez výchozího jazyka, dokud nebude dostupná německá lokalizace a daňová/obchodní konfigurace.
