@@ -751,7 +751,7 @@ Daňový profil je logická konfigurace cílového trhu; jeho publikované verze
 
 Daňová registrace je samostatná identita se schématem, zemí vydání, identifikačním číslem, intervalem platnosti a stavem ověření. Země vydání registrace se může lišit od země cílového trhu (například OSS registrace vydaná Německem pro konfiguraci francouzského trhu). Vazba verze profilu na registrace je N:M a eviduje účel použití. Samotné přiřazení registrace neznamená automatické oprávnění použít ji pro každý daňový scénář.
 
-Stávající tax_rate se zatím nemění. Jeho napojení na verzi profilu a režimy se uzavře ve F6-30e. Registrační identifikátory musí být normalizovány podle země a schématu, chráněny před neoprávněným přístupem a nesmějí se zapisovat do běžných logů. Jde o pracovní návrh čekající na schválení, bez migrací.
+Stávající tax_rate se zatím nemění. Jeho napojení na verzi profilu a režimy se uzavře ve F6-30e. Registrační identifikátory musí být normalizovány podle země a schématu, chráněny před neoprávněným přístupem a nesmějí se zapisovat do běžných logů. Základní principy verzování a uchování historie jsou potvrzené; detailní vazba tax_rate a daňové scénáře zůstávají otevřené pro F6-30e. Jde o návrh bez migrací.
 ## Rozhodnutí F6-30b – úplné uchování daňové historie
 
 Historie daňových pravidel, registrací, ověřování i výsledků objednávek musí být zachována dlouhodobě a nesmí se zpětně přepisovat.
