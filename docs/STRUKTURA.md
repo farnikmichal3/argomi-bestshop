@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.50 · 2. 12. 2026  
+**Revize:** 4.51 · 2. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -686,3 +686,14 @@ Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné k
 ### F6-30b – pracovní datové vlastnictví
 
 `Market` vlastní `sales_market` a `sales_market_currency`. `Tax` vlastní `tax_profile`, `tax_profile_version`, `tax_registration` a jejich vazby. `Pricing` vlastní cenové tabulky s identitou trhu × měna. `Cart` a `Orders` vlastní své reference na trh a objednávkový daňový snapshot. Všechna tato jména jsou návrhová; přesné fyzické názvy a struktura budou potvrzeny před migrací.
+
+
+### F6-30b – zpřesněné vlastnictví dat
+
+- Market: sales_market a sales_market_currency; první verze jeden trh = jedna země, bez globální unikátnosti země. Povolené a výchozí měny jsou vlastností trhu.
+- Tax: tax_profile, tax_profile_version, tax_registration, tax_profile_version_registration; publikované verze jsou neměnné.
+- Pricing: variant_price, variant_price_history, option_value_price – ceny a historie podle trhu × měna.
+- Shipping: shipping_method_price – také musí být klíčována trhem × měnou; vlastnictví zůstává v Shipping.
+- Cart a Orders: uchovávají identitu trhu; objednávka také neměnný daňový snapshot.
+
+Jde o cílové vlastnictví, nikoliv o existující implementaci. SQL migrace se odloží do uzavření F6-30b a migračního plánu F6-30d.
