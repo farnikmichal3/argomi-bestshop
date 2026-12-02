@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.194 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.195 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.195 (2. 12. 2026)
+- Dokončena dokumentační kontrola po F6-30d-02: ERD nyní zakresluje Market a všech šest složených vazeb na povolenou měnu. DATABASE a schema.md sjednoceny na 29 strukturálních migrací, 62 tabulek a 93 FK; budoucí F3-35 by po přidání čtyř auditních FK zvýšil počet na 97.
+- Opraveny zastaralé formulace, které ještě popisovaly tržní sloupce a složené FK jako budoucí. Cílové tržní unikátní klíče a NOT NULL zůstávají správně označeny jako navazující krok po aplikačním Market contextu.
 
 ### v3.194 (2. 12. 2026)
 - F6-30d-02a/b: doplněn `sales_market_id` do čtyř cenových tabulek, `cart` a `shop_order`; všech šest tabulek kontroluje povolenou kombinaci přes složený FK na `sales_market_currency`. Sloupce zůstávají dočasně nullable kvůli kompatibilitě dosavadních aplikačních zápisů a starších demo seedů.
