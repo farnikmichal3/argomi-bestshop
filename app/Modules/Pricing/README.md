@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 2.4 · 2. 12. 2026
+**Revize:** 2.5 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -126,3 +126,8 @@ Všechny tři tabulky dostanou složený FK `(sales_market_id, currency)` na pov
 ## Legacy data a F6-30d
 
 Demo data obsahují objednávky v CZK i EUR, ale všechny čtyři demo objednávky mají českou adresu. EUR proto není identifikátor německého trhu. Při migraci budou ceny a objednávky přiřazeny trhu jen podle explicitně schváleného mapování; historické částky a cenové body zůstanou beze změny.
+
+
+## Počáteční trhy F6-30d
+
+CZ povoluje CZK (default) a EUR; DE povoluje EUR (default). Všechny dosavadní ceny i cenová historie v CZK a EUR patří českému trhu. DE nebude automaticky přebírat ceník. První čtyři demo objednávky jsou explicitně mapovány na CZ; neúplné adresní snapshoty prvních dvou se nebudou interpretovat podle měny. Německý trh čeká s aktivací na vlastní daňovou a obchodní konfiguraci.
