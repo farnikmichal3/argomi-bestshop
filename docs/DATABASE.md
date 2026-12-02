@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.28 · 2. 12. 2026  
+**Revize:** 2.29 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -415,9 +415,9 @@ Před aplikací migrace se musí ověřit, že žádná existující nenulová h
 Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **62 tabulek a 93 fyzických FK**. Po dokončení F3-35 se počet tabulek nezmění a počet FK vzroste na 97. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
 
 
-## Plánovaný doménový model prodejních trhů a daňové konfigurace (F6-30)
+## Doménový model prodejních trhů a daňové konfigurace (F6-30)
 
-Následující body jsou schváleným návrhovým směrem, nikoliv popisem aktuálního databázového schématu. V současné databázi zatím nejsou tabulky `sales_market` ani `tax_profile`; žádná nová migrace se tímto dokumentačním rozhodnutím nevytváří.
+Následující body popisují schválený doménový směr a rozlišují hotovou databázovou část od budoucích daňových entit. Tabulky `sales_market` a `sales_market_currency` již fyzicky existují; tržní identita je doplněna také do cen, košíků a objednávek. Tabulky `tax_profile`, `tax_profile_version`, `tax_registration` a jejich vazby zůstávají návrhové.
 
 - Země/prodejní trh a měna musí být oddělené. Vazba trhu na povolené měny bude mnoho-na-mnoho: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích.
 - Ceník variant bude identifikován kombinací `product_variant_id`, prodejního trhu a měny. Současný unikát `uq_variant_price(product_variant_id, currency)` neumožňuje odlišné ceny stejné varianty ve stejné měně na různých trzích a musí být v dopředné migraci nahrazen. Globální `currency.is_default` bude nahrazeno výchozí měnou v rámci konkrétního trhu. Přesná migrační strategie musí zachovat dosavadní ceny a výchozí měnu při přechodu.
@@ -443,15 +443,15 @@ Následující body jsou cílové požadavky, nikoliv aktuálně migrované tabu
 - Globální katalog `currency` a katalog ISO 4217 se znovu použijí. Vazební entita trhu a měny určí povolené měny a právě jednu výchozí měnu každého aktivního trhu.
 - `SalesMarket` vlastní zemi a obchodní identitu; `TaxProfile` a jeho verze nejsou odvozovány z měny.
 - Cenové záznamy variant, historie cen a zákaznické příplatky/slevy musí být jednoznačné pro trh i měnu. Stávající klíče bez trhu jsou nedostatečné a budou nahrazeny pouze dopřednou migrací.
-- Košík a objednávka musí uchovávat trh. Objednávka navíc zachytí neměnný daňový kontext a rozpad základu, daně a brutto po daňových složkách.
+- Košík a objednávka již uchovávají trh a složený FK na povolenou měnu. Objednávka navíc v budoucnu zachytí neměnný daňový kontext a rozpad základu, daně a brutto po daňových složkách.
 - Migrační návrh musí zachovat existující ceny a historické objednávky beze změny. Žádné historické SQL migrace se neupravují.
 
 
-## 13. Pracovní relační návrh F6-30b
+## 13. Relační návrh F6-30b – implementační stav
 
-Pracovní entity (dosud nemigrované): `sales_market`, `sales_market_currency`, `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration`. Vlastníci: Market pro trh a jeho povolené/výchozí měny; Tax pro profily, verze a registrace. Existující `currency` a `iso4217_currency` zůstávají globálním katalogem. Vazba trhu a měny je M:N; unikátní kombinace `(sales_market_id, currency_code)` a nejvýše jeden výchozí záznam na trh. Alespoň jedna výchozí měna aktivního trhu se ověří v transakční aplikační službě před aktivací.
+` sales_market` a `sales_market_currency` jsou fyzicky implementované tabulky Market. `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration` zůstávají návrhové entity Tax. Existující `currency` a `iso4217_currency` zůstávají globálním katalogem. Vazba trhu a měny je M:N; unikátní kombinace `(sales_market_id, currency_code)` a nejvýše jeden výchozí záznam na trh jsou fyzicky vynuceny. Alespoň jednu výchozí měnu aktivního trhu ověří transakční aplikační služba před aktivací.
 
-Cenové tabulky `variant_price` a `option_value_price` dostanou kontext trhu a unikátní klíč zahrnující trh i měnu. `cart` a `shop_order` dostanou identifikaci trhu. Objednávkové daňové snapshoty a rozpad daně budou řešeny samostatně v F6-30f. Přesné sloupce a migrace nejsou schváleny ani implementovány; historická data se nesmí přepočítat a historické migrace se nesmí upravovat.
+Cenové tabulky `variant_price`, `variant_price_history`, `option_value_price` a `shipping_method_price` již nesou nullable `sales_market_id` a složený FK na povolenou měnu trhu. Stejnou tržní identitu mají `cart` a `shop_order`. Legacy řádky byly přiřazeny k CZ. Původní unikátní klíče zůstávají zachovány do zavedení Market contextu ve všech aplikačních zápisech; následná migrace je rozšíří o trh a vynutí NOT NULL. Objednávkové daňové snapshoty a rozpad daně budou řešeny samostatně v F6-30f. Historická data se nesmí přepočítat a historické migrace se nesmí upravovat.
 
 
 ## 10. F6-30b – audit tržního a cenového modelu (návrh)
@@ -516,20 +516,20 @@ Existující sloupec `currency` se ponechá. Složený FK odkazuje na `sales_mar
 
 `cart` a `shop_order` dostanou `sales_market_id` a stejný složený FK trhu a měny. Změna trhu/měny košíku vyžaduje úplné nové přecenění; umístěná objednávka má trh a měnu neměnné. Neexistující samostatný ceník platebních metod ani kupónů se nepředjímá.
 
-Toto je cílový návrh pro F6-30c/d. První fyzická migrace trhu již vytvořila `sales_market` a `sales_market_currency`; ceny, košík a objednávka zatím tržní sloupec nemají.
+Toto je cílový návrh unikátních klíčů pro F6-30c/d. Migrace F6-30d-02 již doplnila tržní sloupce, indexy a složené FK do všech šesti obchodních tabulek a přiřadila legacy data k CZ. NOT NULL a tržní unikátní klíče zůstávají navazujícím krokem po aplikačním Market contextu.
 
 
-## F6-30d – zjištění z demo seedů před migrací
+## F6-30d – zjištění a provedení legacy backfillu
 
-Kontrola seedů zjistila, že první dvě demo objednávky mají v JSON adresním snapshotu pouze jméno bez `country_code`; další dvě mají `country_code = 'CZ'`. Všechny čtyři jsou pevně identifikované demo objednávky a přiřadí se CZ podle identity demo fixture. EUR objednávka zůstává na českém trhu. Ceny variant, historie, zákaznických voleb i dopravy existují v CZK i EUR a všechny budou přiřazeny CZ. Další historické objednávky musí mít explicitní mapu; měna se nikdy nepoužije jako odhad trhu.
+Kontrola seedů zjistila, že první dvě demo objednávky mají v JSON adresním snapshotu pouze jméno bez `country_code`; další dvě mají `country_code = 'CZ'`. Všechny čtyři pevně identifikované demo objednávky byly přiřazeny k CZ podle identity demo fixture. EUR objednávka zůstává na českém trhu. Ceny variant, historie, zákaznických voleb i dopravy v CZK i EUR byly přiřazeny CZ. Jakákoliv další objednávka bez explicitního trhu zastaví migrační proceduru; měna se nikdy nepoužije jako odhad trhu.
 
-Pořadí F6-30d: trhy CZ/DE a jejich povolené měny jsou založeny; doplnit nullable `sales_market_id` do cen, košíku a objednávky; provést schválený backfill; ověřit nulové a nejednoznačné řádky; převést na NOT NULL; nahradit původní UNIQUE klíče a měnové FK složenými klíči. Historické částky, měny, ID a časové body zůstávají beze změny.
+F6-30d-01 vytvořil trhy CZ/DE a jejich povolené měny. F6-30d-02a doplnil nullable `sales_market_id` a složené FK do cen, košíku a objednávky; F6-30d-02b provedl explicitní backfill. Zbývá zavést Market context do aplikačních zápisů, poté ověřit úplnost a dopřednou migrací vynutit NOT NULL a tržní unikátní klíče. Historické částky, měny, ID a časové body zůstávají beze změny.
 
 
 ## F6-30d – schválené počáteční trhy a backfill
 
-Počáteční trhy: CZ s výchozí CZK a povolenou EUR; DE s výchozí EUR. ISO katalog již obsahuje obě měny. Všechny dosavadní variantové ceny, cenová historie, příplatky zákaznických voleb a ceny dopravy (včetně EUR) budou přiřazeny CZ. DE nedostane kopie těchto cen.
+Počáteční trhy: CZ s výchozí CZK a povolenou EUR; DE s výchozí EUR. ISO katalog již obsahuje obě měny. Všechny dosavadní variantové ceny, cenová historie, příplatky zákaznických voleb a ceny dopravy (včetně EUR) byly přiřazeny CZ. DE nedostal kopie těchto cen.
 
-Čtyři známé demo objednávky `2026-000001` až `2026-000004` budou explicitně mapovány na CZ. První dvě mají neúplný JSON adresní snapshot bez země; identifikace demo fixture je proto spolehlivější než čtení snapshotu. Další objednávky vyžadují explicitní mapu a blokují migraci, pokud zůstanou bez trhu. Legacy košíky se přiřadí CZ, protože vznikly v dosavadní jediné české storefront konfiguraci. Měna se nikdy nepoužije k odhadu trhu.
+Čtyři známé demo objednávky `2026-000001` až `2026-000004` byly explicitně mapovány na CZ podle identity demo fixture a `is_demo = 1`. První dvě mají neúplný JSON adresní snapshot bez země. Další nezmapovaná objednávka způsobí selhání migrace. Legacy košíky byly přiřazeny CZ, protože vznikly v dosavadní jediné české storefront konfiguraci. Měna se nikdy nepoužívá k odhadu trhu.
 
-Migrace: založit trhy a měnové vazby; přidat nullable tržní FK; provést explicitní backfill; ověřit nulové/neočekávané řádky; převést na NOT NULL; přidat složené indexy/FK; nahradit původní unikátní klíče a měnové FK. Všechna ID, částky, měny a časové body zůstávají beze změny. DE se založí, ale nebude automaticky aktivován k prodeji.
+Migrace F6-30d-01/02 již založily trhy, doplnily nullable tržní FK a provedly explicitní backfill. Všechna ID, částky, měny a časové body zůstaly beze změny. DE je založen, ale není automaticky aktivován k prodeji. NOT NULL a tržní unikátní klíče budou vynuceny až po zavedení Market contextu ve všech aplikačních zápisech.
