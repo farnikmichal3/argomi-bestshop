@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.47 · 2. 12. 2026  
+**Revize:** 4.48 · 2. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -665,3 +665,14 @@ Dokud není návrh schválen a implementován, nepřidávají se do stromu proje
 ## Cenové hranice pro více trhů (návrh F6-30)
 
 `Pricing` bude nadále vlastnit ceny, ale každá cena varianty bude kontextualizována prodejním trhem a měnou. `Currency` zůstává globálním katalogem; trh vlastní seznam povolených měn a jednu výchozí měnu. Shodný kód měny mezi trhy nesdílí automaticky cenu. Přesné veřejné kontrakty a umístění případné orchestrace určí ADR po dokončení F6-30; v této chvíli se žádné nové třídy nepovažují za implementované.
+
+
+## F6-30 – plánované hranice modulů
+
+- `SalesMarket` bude vlastnit konfiguraci trhu a povolených měn; globální katalog `Currency` zůstane samostatný.
+- `Tax` bude vlastnit verzované daňové profily, klasifikaci a výpočet v explicitním `TaxContext`.
+- `Pricing` bude vlastnit ceny podle kombinace trhu a měny, včetně variant, historie a zákaznických příplatků/slev.
+- `Cart` a `Orders` ponesou trh; `Orders` uchová neměnný daňový snapshot.
+- `Admin` bude poskytovat průvodce konfigurací, ale nebude obsahovat vlastní daňovou logiku.
+
+Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné kontrakty se uzavřou v F6-30a/g podle Deptrac a existující struktury. Nejsou tím deklarovány implementované třídy.

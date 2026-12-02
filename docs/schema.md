@@ -407,3 +407,8 @@ Konkrétní tabulky, klíče, FK a objednávkové snapshoty budou zakresleny až
 Aktuální tabulka `variant_price` má unikátní klíč `(product_variant_id, currency)`. Tento klíč je pro více trhů nedostatečný: stejná varianta a měna nemohou mít rozdílnou cenu na českém a německém trhu. Cílový klíč musí zahrnout identifikátor prodejního trhu, tedy logicky `(sales_market_id, product_variant_id, currency)` (konkrétní fyzický návrh může použít normalizovanou vazbu trhu a měny).
 
 Globální `currency.is_default` dnes umožňuje pouze jednu výchozí měnu instalace. Cílový model určí jednu výchozí měnu pro každý aktivní trh. Oba rozdíly jsou plánované, nikoliv již migrované. Stávající data musí být při dopředné migraci přiřazena ke konkrétnímu výchozímu trhu a nesmí se ztratit ani tiše přepočítat.
+
+
+## 7. Cílové entity F6-30 – nejsou dosud fyzicky vytvořeny
+
+Cílový návrh počítá s entitou prodejního trhu, vazbou trhu na povolené měny s jedním výchozím záznamem, verzovaným daňovým profilem a neměnným daňovým kontextem transakce. Ceny variant, historie cen a ceny zákaznických voleb musí být klíčovány trhem i měnou. Košík a objednávka budou nést identitu trhu; objednávka také neměnný daňový snapshot a rozpad daně. Přesné názvy, sloupce, FK a indexy se uzavřou v F6-30b–f. Žádná z těchto entit není součástí aktuálního fyzického schématu pouze na základě tohoto návrhu.

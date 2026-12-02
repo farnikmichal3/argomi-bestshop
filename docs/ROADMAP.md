@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.180 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.181 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.181 (2. 12. 2026)
+- F6-30 bylo rozděleno na osm ověřitelných kroků F6-30a až F6-30h. F6-30a zahájeno jako aktuální práce; další kroky pokrývají DB model, cenové klíče, bezpečnou migraci, daňový kontext, objednávkové snapshoty, API a administrační průvodce. Potvrzeny samostatné ceníky pro každou kombinaci trhu a měny; CZK/EUR na českém trhu a EUR na německém trhu mohou mít rozdílné ceny. Historické migrace zůstávají neměnné.
+- F6-08 zůstává otevřeno do dokončení daňové klasifikace složených a vedlejších plnění a návaznosti na nový TaxContext.
+- Celkem **570 očíslovaných kroků**: 219 hotovo, 3 rozpracováno (F6-08, F6-30a a F11-01), 1 k úpravě, 340 plán, 7 zrušeno.
 
 ### v3.179 (2. 12. 2026)
 - F6-07 je **HOTOVO**; opraven zastaralý stav v detailním seznamu. F6-08 zůstává rozpracováno. Byla schválena univerzální architektura prodejních trhů: země trhu a daňový profil jsou oddělené od měny; jeden trh může používat více měn a stejná měna může být použita na více trzích. Daňový kontext transakce musí navíc zohlednit skutečné místo plnění, typ transakce, zákaznický status a právně rozhodné datum.
@@ -1091,7 +1096,14 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[PLÁN]` **F6-27** Pricing: nejnižší cena za posledních 30 dní při zobrazení slevy (právní pravidlo, konzultace)
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
-- `[ROZDĚLÁNO]` **F6-30** Univerzální model prodejních trhů a daňové konfigurace – doménový návrh a ADR. Navrhnout a zdokumentovat oddělení `SalesMarket` (země/prodejní trh), `Currency` (měna platby/zobrazení), `TaxProfile` (konfigurovatelná daňová pravidla trhu) a `TaxContext` (konkrétní okolnosti transakce včetně místa plnění, typu transakce, zákaznického statusu a právně rozhodného data). Návrh musí podporovat více měn na jednom trhu i jednu měnu na více trzích; český trh může přijímat EUR bez změny českého výchozího daňového profilu. Zahrnout průvodce konfigurací, povinná pole, validaci, audit změn, blokaci neúplného nastavení a snapshot objednávky. Nesmí se předpokládat, že každá zákaznická volba je samostatné zdanitelné plnění. Zatím jde o návrhový krok; databázové tabulky ani administrační obrazovky tím nejsou označeny za implementované.
+- `[ROZDĚLÁNO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
+- `[PLÁN]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: vazby, FK, unikátní klíče, verze a účinnost. Jeden aktivní trh má právě jednu výchozí měnu ze svých povolených měn; měna může patřit více trhům.
+- `[PLÁN]` **F6-30c** Databázový návrh ceníků podle trhu a měny: upravit cenovou identitu variant, historii cen a příplatky zákaznických voleb; zmapovat všechny další cenové entity. Žádné automatické kurzové přepočty ani sdílení ceny mezi trhy jen podle kódu měny.
+- `[PLÁN]` **F6-30d** Migrační plán a dopředné migrace: převod globální `currency.is_default` na výchozí měnu trhu, přiřazení existujících cen k výchozímu trhu, zachování historických částek a bezpečné nahrazení dosavadních unikátních klíčů. Historické migrace se neupravují.
+- `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.
+- `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
+- `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
+- `[PLÁN]` **F6-30h** Administrační průvodce konfigurací trhu, měn a daňového profilu; audit změn, potvrzení správce, blokace neúplné konfigurace, překlady, integrační testy, dokumentace a odborné daňové ověření scénářů ČR/DE/EU.
 ### F7: Cart
 _Košík jako doménový objekt, ceny přes Pricing a Tax._ Hotovo 0 z 16 kroků.
 

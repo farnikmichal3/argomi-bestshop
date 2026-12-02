@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.55 · 2. 12. 2026
+**Revize:** 1.56 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -719,3 +719,8 @@ Tento model je závazným architektonickým směrem pro F6. Jeho doménový náv
 
 - **1.54 · 2. 12. 2026:** schválen univerzální model prodejních trhů, nezávislých měn, daňových profilů a kontextu transakce; doplněna odpovědnost správce, technické validační brány, audit a požadavek neměnného daňového snapshotu.
 - **1.55 · 2. 12. 2026:** potvrzeny samostatné ceníky pro každou kombinaci prodejního trhu a povolené měny; měna trhu má vlastní výchozí nastavení a ceny se automaticky nepřepočítávají kurzem.
+
+
+## 10.1 Realizační členění modelu trhů a daní (F6-30)
+
+F6-30 je rozděleno na F6-30a až F6-30h: doménový model; databázové vazby a integrita; ceníky podle trhu a měny; bezpečný migrační plán; daňový profil a neměnný `TaxContext`; objednávkové daňové snapshoty; modulová API a validace; administrační průvodce, audit, testy a odborné daňové ověření. Do dokončení příslušných kroků jde o plán, nikoliv o hotovou implementaci.

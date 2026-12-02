@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.15 · 2. 12. 2026  
+**Revize:** 2.16 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -427,3 +427,14 @@ Současný inventář zůstává beze změny: **60 tabulek a 84 fyzických FK** 
 - **2.15 · 2. 12. 2026:** doplněn požadavek samostatných ceníků pro kombinaci prodejního trhu a měny a migrace globální výchozí měny na nastavení trhu.
 
 - **2.14 · 2. 12. 2026:** doplněn schválený návrhový směr pro prodejní trhy, více měn na trhu, daňové profily a transakční daňový kontext; výslovně odlišeno od aktuálně migrovaného schématu.
+
+
+## 12. Cílové schéma prodejních trhů a cen (F6-30)
+
+Následující body jsou cílové požadavky, nikoliv aktuálně migrované tabulky:
+
+- Globální katalog `currency` a katalog ISO 4217 se znovu použijí. Vazební entita trhu a měny určí povolené měny a právě jednu výchozí měnu každého aktivního trhu.
+- `SalesMarket` vlastní zemi a obchodní identitu; `TaxProfile` a jeho verze nejsou odvozovány z měny.
+- Cenové záznamy variant, historie cen a zákaznické příplatky/slevy musí být jednoznačné pro trh i měnu. Stávající klíče bez trhu jsou nedostatečné a budou nahrazeny pouze dopřednou migrací.
+- Košík a objednávka musí uchovávat trh. Objednávka navíc zachytí neměnný daňový kontext a rozpad základu, daně a brutto po daňových složkách.
+- Migrační návrh musí zachovat existující ceny a historické objednávky beze změny. Žádné historické SQL migrace se neupravují.

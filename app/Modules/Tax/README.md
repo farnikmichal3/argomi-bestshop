@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.2 · 2. 12. 2026
+**Revize:** 1.3 · 2. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -116,3 +116,8 @@ Daňová třída zákaznické volby není automatickým pokynem k samostatnému 
 
 - **1.1 · 1. 12. 2026:** doplněn konkrétní úspěšný CI run pro F6-04.
 - **1.0 · 1. 12. 2026:** zavedeno verzování README a sjednocen popis dokončení F6-01 až F6-05 včetně dohledatelných výsledků CI a lokálního ověření.
+
+
+## Plán F6-30 – více trhů a daňový kontext
+
+Modul Tax zůstane jediným vlastníkem daňových profilů, jejich verzí, daňové klasifikace a výpočtu. Daňový výsledek se nebude odvozovat pouze z měny ani z data objednávky. Výpočet bude přijímat explicitní neměnný kontext transakce s ověřenými údaji potřebnými pro místo plnění, typ transakce, zákaznický status, registraci/režim a rozhodné datum. Nepodporovaný nebo nejednoznačný případ se odmítne, nikoliv odhadne. Konkrétní datový model a API se doplní v F6-30a/e/g; zatím nejde o implementovanou funkcionalitu.

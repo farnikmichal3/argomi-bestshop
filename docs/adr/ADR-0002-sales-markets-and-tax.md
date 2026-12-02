@@ -1,6 +1,6 @@
 # ADR-0002: Prodejní trhy, měny a daňová konfigurace
 
-- **Stav:** přijato – architektonické principy; detailní doménový a databázový návrh se zpracovává v F6-30
+- **Stav:** přijato – architektonické principy; detailní návrh se realizuje v krocích F6-30a až F6-30h
 - **Datum:** 2. 12. 2026
 - **Rozsah:** SalesMarket, Currency, Tax, Pricing, Admin, Checkout a Orders
 
@@ -37,16 +37,24 @@ Audit aktuálních migrací potvrdil:
 - Existující migrační ochrany již brání změnám a mazání položek, úprav a zákaznických voleb po uzavření objednávky. Tuto ochranu je třeba rozšířit na budoucí daňové snapshoty, nikoliv obejít.
 - Současný inventář zůstává 60 tabulek a 84 fyzických FK. Tento ADR nevytváří ani nepředstírá žádnou novou tabulku.
 
-## Otevřené body pro F6-30
+## Rozhodnutí pro první implementační návrh (F6-30a)
 
-Před návrhem migrací a veřejných API je nutné určit:
+- `SalesMarket` reprezentuje obchodní trh s vlastní zemí a obchodní konfigurací. První verze bude modelovat jeden trh pro jednu zemi; datový model nesmí blokovat budoucí více profilů/registrací v jedné zemi.
+- `Currency` zůstává globálním katalogem ISO 4217. Povolené měny a právě jedna výchozí měna se definují pro každý trh zvlášť. Stejná měna může být povolena na více trzích.
+- Ceník je vždy určen kombinací trhu a měny. Základní ceny variant, cenová historie a příplatky zákaznických voleb nesmějí být sdíleny napříč trhy pouze proto, že používají stejný kód měny. Automatický kurzový přepočet se neprovádí.
+- `TaxProfile` je nezávislý na měně a je přiřazen trhu. Model musí připustit více daňových registrací/režimů a verzování; konkrétní kardinality a povinná pole se uzavřou v F6-30a/b po kontrole skutečných obchodních scénářů.
+- `TaxContext` je neměnný vstup výpočtu pro konkrétní transakci. Obsahuje nebo odkazuje na ověřené údaje potřebné pro určení místa plnění, typu transakce, zákaznického statusu, režimu/registrace a právně rozhodného data. Datum objednávky se nesmí automaticky vydávat za rozhodné daňové datum.
+- Cenová složka a daňové plnění jsou odlišné koncepty. Daňové posouzení rozhoduje, zda volba/příplatek patří k hlavnímu plnění, vedlejšímu plnění nebo samostatnému plnění. Nejednoznačný či nepodporovaný případ se nesmí automaticky dopočítat.
+- Košík a objednávka musí zachytit trh. Uzavřená objednávka uchovává neměnný daňový snapshot včetně použité verze profilu, TaxContext, sazeb a rozdělení základ/daň/brutto; existující účetní ochrany zůstávají zachovány.
 
-1. zda je v první verzi jeden SalesMarket vždy jedna země, a jak modelovat více obchodních profilů v jedné zemi;
-2. jak reprezentovat více daňových registrací, režimů a verzí profilu;
-3. jak oddělit povolené měny trhu od jeho výchozí měny, jak migrovat globální currency.is_default a jak změnit variant_price na ceny podle kombinace trhu a měny;
-4. jaké vstupy a ověřovací stavy vyžaduje TaxContext pro B2C/B2B, zboží/služby, přeshraniční dodání, OSS a reverse charge;
-5. jak modelovat složená/vedlejší plnění a rozpad daně na objednávce včetně slev, dopravy a dalších úprav;
-6. které údaje a dokladové výstupy vyžadují cílové trhy a které scénáře musí systém dočasně odmítnout.
+## Otevřené body pro další kroky F6-30b–F6-30h
+
+1. přesná normalizace trhu, povolených měn, výchozí měny, profilů, registrací a verzí;
+2. úplný seznam cenových tabulek a migrace všech cenových klíčů na trh × měna;
+3. přesné vstupy, ověřovací stavy a podporované daňové scénáře B2C/B2B, zboží/služby, přeshraniční dodání, OSS a reverse charge;
+4. struktura daňových složek pro položky, slevy, dopravu a další úpravy objednávky;
+5. migrační strategie existujících košíků, cen, měn a objednávek bez přepočtu historických částek;
+6. povinné údaje a právní dokladové výstupy cílových trhů; konkrétní scénáře ČR/DE/EU musí před produkčním nasazením ověřit daňový poradce.
 
 ## Důsledky
 
