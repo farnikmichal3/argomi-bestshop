@@ -38,7 +38,7 @@ F6-30d-02 přidává `sales_market_id` do čtyř cenových tabulek, `cart` a `sh
 
 - F6-30a: doménové vlastnictví a hranice modulů – hotovo.
 - F6-30d-01: databázový základ trhů a povolených měn – CI i lokální kontroly potvrzeny.
-- F6-30d-02a/b: doplnění tržní identity šesti obchodních tabulek a explicitní backfill legacy dat na CZ – migrace a integrační kontroly připraveny; čekají na CI a lokální aplikaci.
+- F6-30d-02a/b: doplnění tržní identity šesti obchodních tabulek a explicitní backfill legacy dat na CZ – migrace a integrační kontroly prošly CI; lokální aplikace a `check.bat` čekají na potvrzení.
 - F6-30d: backfill legacy cen, košíků a objednávek – rozpracováno.
 - Veřejné API, fasáda, aplikační služby, persistence a administrace se doplní v dalších krocích F6-30g/h.
 
