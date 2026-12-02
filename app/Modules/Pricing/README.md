@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 2.2 · 2. 12. 2026
+**Revize:** 2.3 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -108,3 +108,16 @@ Každý cenový záznam bude obsahovat `sales_market_id` a měnu. Jeho složený
 - `option_value_price`: `(product_option_value_id, sales_market_id, currency_code)`.
 
 Stejný tržní FK a měnový kontext bude mít `shipping_method_price`, přestože tabulku vlastní Shipping. Každá tabulka dostane samostatný index začínající `(sales_market_id, currency_code)`; unikátní index začínající ID produktu/varianty tuto FK indexaci nenahrazuje. Historické cenové body se nepřepisují ani neslučují. Jde o cílový návrh pro F6-30c/d, nikoliv o hotovou implementaci.
+
+
+## F6-30c – cílové klíče cen podle trhu a měny
+
+Cílové unikátní klíče budou:
+
+- `variant_price`: `(product_variant_id, sales_market_id, currency)`.
+- `variant_price_history`: `(product_variant_id, sales_market_id, currency, effective_at)`.
+- `option_value_price`: `(product_option_value_id, sales_market_id, currency)`.
+
+Všechny tři tabulky dostanou složený FK `(sales_market_id, currency)` na povolenou měnu trhu a vlastní index začínající touto dvojicí. `variant_price_history` zachová každý historický bod včetně trhu, měny, částky a okamžiku účinnosti a bude append-only. `option_value_price.delta_minor` zůstává signed; `tax_included` se určuje pro konkrétní hodnotu volby, trh a měnu.
+
+`shipping_method_price` má stejný tržní/měnový klíč, ale zůstává ve vlastnictví Shipping. Ceník ani historie se nesdílí mezi dvěma trhy jen kvůli shodnému kódu měny.
