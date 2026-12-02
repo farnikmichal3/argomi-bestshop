@@ -306,3 +306,53 @@ Snapshot musí zůstat vysvětlitelný i při změně nebo deaktivaci profilu, r
 - F6-30f stanoví fyzické tabulky snapshotů a jejich účetní neměnnost.
 
 Žádná z těchto entit zatím není fyzicky vytvořena. Historické migrace zůstávají nedotčené a před dokončením F6-30d nevznikne migrační SQL.
+
+
+## F6-30b – technické uzavření relačních invariantů (návrh)
+
+Tato část zpřesňuje cílové klíče a integritní pravidla. Stále jde o návrh; fyzické tabulky vzniknou až v dopředných migracích po uzavření F6-30d až F6-30f.
+
+### Trh a povolené měny
+
+- `sales_market`: `id BIGINT UNSIGNED` PK, stabilní `code` s UNIQUE, `name`, povinné `country_code CHAR(2)`, `default_locale` FK na `language(code)`, `is_active TINYINT(1)`, auditní časy. Na `country_code` není globální UNIQUE.
+- `sales_market_currency`: složený PK `(sales_market_id, currency_code)`; `currency_code CHAR(3)` musí mít stejný typ, charset a collation jako `currency.code`. FK na trh i globální měnu mají `ON DELETE RESTRICT`.
+- `is_default` je NOT NULL a CHECK omezený na 0/1. Uložený generated sloupec `default_market_id` vrací `sales_market_id` při `is_default = 1`, jinak NULL. UNIQUE index nad tímto sloupcem vynutí nejvýše jednu výchozí měnu na trh; více NULL hodnot je povoleno. Generated sloupec není cílem FK.
+- Právě jednu výchozí měnu aktivního trhu nelze tímto unikátním klíčem vynutit: aktivace a změna měny proběhne v transakci, která zamkne řádek trhu, ověří alespoň jeden povolený záznam a právě jeden výchozí záznam a až poté aktivuje trh. Odebrání poslední povolené měny nebo výchozí měny aktivního trhu je zakázáno.
+
+### Daňový profil a publikovaná verze
+
+- `tax_profile`: PK `id`, FK `sales_market_id` na `sales_market(id)` s RESTRICT, stabilní `code`, `name`; UNIQUE `(sales_market_id, code)`.
+- `tax_profile_version`: PK `id`, FK `tax_profile_id` s RESTRICT, `version_no`, `status` (draft/published), `is_enabled`, `effective_from DATE NULL`, `published_at DATETIME(6) NULL`, `published_by_admin_user_id BIGINT UNSIGNED NULL`, `created_at`. UNIQUE `(tax_profile_id, version_no)` a UNIQUE `(tax_profile_id, effective_from)`. Více draftů s NULL účinností je dovoleno; publikace vyžaduje účinnost a auditní údaje. CHECK omezení ověřují povolené hodnoty stavových příznaků a konzistenci draft/published sloupců.
+- FK `published_by_admin_user_id` odkazuje na `admin_user(id)` s RESTRICT. Administrátorský účet se pro zachování auditní identity deaktivuje/anonymizuje, nikoli fyzicky smaže.
+- Publikace zamkne rodičovský `tax_profile` řádek (`SELECT ... FOR UPDATE`), přidělí další `version_no`, ověří, že `effective_from` je pozdější než poslední publikovaná verze stejného profilu, a publikuje verzi v jedné transakci. UNIQUE klíče chrání souběžné zápisy. Časový konec předchozí verze se odvodí jako den před `effective_from` nové verze; žádný starý řádek se kvůli tomu neaktualizuje.
+- Zpětná oprava již publikované konfigurace nepřepisuje minulost. Vznikne nová verze s novým pořadovým číslem a budoucím/aktuálně přípustným datem účinnosti. Oprava již vystaveného dokladu je samostatný opravný proces a nový doklad/snapshot, nikoli přepočet historické objednávky.
+
+### Registrace a historie ověření
+
+- `tax_registration` je samostatná identita registrace s `scheme_code`, `issuing_country_code`, normalizovaným identifikátorem, deklarovanou platností a auditními údaji. Země vydání nemusí být zemí trhu. Registrace se nemaže, pokud je použita verzí profilu nebo snapshotem.
+- Identifikátor registrace nebude ukládán v otevřeném textu ani zapisován do běžných logů. Přesná šifrovací forma, klíčování, bezpečný vyhledávací otisk a unikátnost identifikátoru se uzavřou ve F6-30e; nelze zavést prostý UNIQUE nad citlivým textem bez návrhu ochrany a rotace klíčů.
+- `tax_registration_verification`: append-only události s FK `tax_registration_id` RESTRICT, stavem ověření, `effective_at DATETIME(6)`, `recorded_at DATETIME(6)`, zdrojem a referencí ověření; index pro časovou posloupnost `(tax_registration_id, effective_at, recorded_at, id)`. Stav není přepisovaným sloupcem registrace. Rozhodná událost je explicitně vybrána v TaxContext a zkopírována do objednávkového snapshotu.
+- `tax_profile_version_registration`: složený PK/UNIQUE `(tax_profile_version_id, tax_registration_id, usage_code)`; oba FK mají RESTRICT. `usage_code` je stabilní kód z uzavřeného seznamu ve F6-30e, nikoli libovolný text.
+- Jedna verze profilu může používat více registrací a jedna registrace může být připojena k více verzím. Opakování stejné registrace pro stejný účel ve stejné verzi je zakázáno.
+
+### Neměnnost a referenční integrita
+
+- Publikovaná `tax_profile_version` se nesmí UPDATE ani DELETE. Draft lze upravovat; publikace je jednosměrný přechod.
+- Vazební řádky `tax_profile_version_registration` i budoucí konfigurační podřízené řádky se po publikaci rodičovské verze nesmí INSERT/UPDATE/DELETE.
+- Ochranu vynutí databázové BEFORE triggery se `SIGNAL SQLSTATE '45000'` pro pokus o změnu publikované verze, jejích vazeb nebo append-only ověřovací události; aplikační služby navíc vynucují stejné invarianty a poskytují srozumitelné chyby. Triggery nebudou nahrazovat transakční kontrolu účinnosti.
+- Daňová historie, registrace, ověřovací události a objednávkové snapshoty nepoužívají kaskádové mazání. FK jsou RESTRICT; žádné periodické čištění nesmí tyto záznamy odstraňovat.
+- Všechny složené FK na `sales_market_currency` používají přesné pořadí a typy sloupců `(sales_market_id, currency_code)`. Každá podřízená tabulka dostane vlastní index s těmito sloupci jako levým prefixem; unikátní klíč začínající například `product_variant_id` tento požadavek sám nesplňuje.
+- MySQL neřeší odloženou kontrolu FK ani obecné překryvy časových intervalů mezi řádky. Publikace verzí a aktivace trhu proto musí zamykat rodičovský řádek a kontrolovat celý invariant v transakci.
+
+### Přesah do cen a objednávek
+
+- `variant_price`, `variant_price_history`, `option_value_price` a `shipping_method_price` budou odkazovat složeným FK na povolenou kombinaci trhu a měny. Jejich unikátní klíče budou zahrnovat příslušnou obchodní entitu, `sales_market_id` a měnu.
+- `cart` a `shop_order` budou nést `sales_market_id` a měnu; složený FK zajistí, že měna je na daném trhu povolená.
+- Objednávkový snapshot ve F6-30f uchová FK na použité historické záznamy i kopie rozhodných hodnot, aby zůstal vysvětlitelný po změně konfigurace. Samotné FK nestačí.
+- `tax_rate` zůstává beze změny do F6-30e. Přesné daňové scénáře a výběr sazby nesmí být odvozeny pouze z trhu nebo měny.
+
+### Ověřené limity MySQL 8.4 a zbývající hranice
+
+MySQL 8.4 podporuje indexování STORED generated columns; UNIQUE index dovoluje více NULL hodnot. To umožňuje vynutit nejvýše jednu výchozí měnu na trh. Generated sloupec nebude použit jako FK. FK vyžadují odpovídající index na podřízené tabulce a přesnou shodu typů/kolací; odkazy na neunikátní klíče nejsou pro nový návrh přípustné. Překryvy intervalů a invariant právě jedné výchozí měny zůstávají transakčními kontrolami.
+
+Otevřené pro navazující kroky: ochrana a unikátnost identifikátorů registrací (F6-30e), detailní TaxContext a tax_rate (F6-30e), migrační mapování legacy záznamů (F6-30d) a fyzické objednávkové snapshoty (F6-30f). Žádná z těchto návrhových tabulek zatím neexistuje.
