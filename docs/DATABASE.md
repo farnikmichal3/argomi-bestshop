@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.23 · 2. 12. 2026  
+**Revize:** 2.24 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -517,3 +517,12 @@ Toto je návrhový stav pro F6-30c/d. Aktuální fyzické schéma stále obsahuj
 Všechny čtyři demo objednávky mají adresy s `country_code = 'CZ'`; jedna je denominována v EUR, ale její adresa je v Praze. Demo ceny produktů, variant, zákaznických voleb i dopravy existují v CZK i EUR. EUR proto nesmí být použito jako odhad německého trhu. Pro demo objednávky lze jako podklad použít uloženou zemi adresy; pro nejednoznačné/produkční záznamy je nutné explicitní mapování. Migrace se musí zastavit, pokud zůstane jakýkoliv řádek bez schváleného trhu.
 
 Pořadí F6-30d: vytvořit trhy a povolené měny; doplnit nullable `sales_market_id`; naplnit jej z explicitní mapovací tabulky/konfigurace; ověřit nulové a nejednoznačné řádky; převést na NOT NULL; nahradit původní UNIQUE klíče a měnové FK složenými klíči; přidat indexy a až poté odstranit redundantní staré FK. Historické částky, měny, ID a časové body zůstávají beze změny. Výběr počátečního trhu čeká na výslovné potvrzení autora.
+
+
+## F6-30d – schválené počáteční trhy a backfill
+
+Počáteční trhy: CZ s výchozí CZK a povolenou EUR; DE s výchozí EUR. ISO katalog již obsahuje obě měny. Všechny dosavadní variantové ceny, cenová historie, příplatky zákaznických voleb a ceny dopravy (včetně EUR) budou přiřazeny CZ. DE nedostane kopie těchto cen.
+
+Čtyři známé demo objednávky `2026-000001` až `2026-000004` budou explicitně mapovány na CZ. První dvě mají neúplný JSON adresní snapshot bez země; identifikace demo fixture je proto spolehlivější než čtení snapshotu. Další objednávky vyžadují explicitní mapu a blokují migraci, pokud zůstanou bez trhu. Legacy košíky se přiřadí CZ, protože vznikly v dosavadní jediné české storefront konfiguraci. Měna se nikdy nepoužije k odhadu trhu.
+
+Migrace: založit trhy a měnové vazby; přidat nullable tržní FK; provést explicitní backfill; ověřit nulové/neočekávané řádky; převést na NOT NULL; přidat složené indexy/FK; nahradit původní unikátní klíče a měnové FK. Všechna ID, částky, měny a časové body zůstávají beze změny. DE se založí, ale nebude automaticky aktivován k prodeji.
