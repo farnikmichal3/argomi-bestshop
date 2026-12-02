@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.60 · 2. 12. 2026
+**Revize:** 1.61 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -752,3 +752,15 @@ Daňový profil je logická konfigurace cílového trhu; jeho publikované verze
 Daňová registrace je samostatná identita se schématem, zemí vydání, identifikačním číslem, intervalem platnosti a stavem ověření. Země vydání registrace se může lišit od země cílového trhu (například OSS registrace vydaná Německem pro konfiguraci francouzského trhu). Vazba verze profilu na registrace je N:M a eviduje účel použití. Samotné přiřazení registrace neznamená automatické oprávnění použít ji pro každý daňový scénář.
 
 Stávající tax_rate se zatím nemění. Jeho napojení na verzi profilu a režimy se uzavře ve F6-30e. Registrační identifikátory musí být normalizovány podle země a schématu, chráněny před neoprávněným přístupem a nesmějí se zapisovat do běžných logů. Jde o pracovní návrh čekající na schválení, bez migrací.
+## Rozhodnutí F6-30b – úplné uchování daňové historie
+
+Historie daňových pravidel, registrací, ověřování i výsledků objednávek musí být zachována dlouhodobě a nesmí se zpětně přepisovat.
+
+- Každá publikovaná daňová konfigurace je neměnná verze. Změna nebo deaktivace vznikne novou verzí.
+- Časová účinnost se určuje pomocí effective_from; konec předchozí verze je odvozen od začátku následující verze stejného profilu.
+- Identita registrace je oddělena od historie jejího ověřování. Každé ověření vytvoří novou append-only událost.
+- Registrační vazby publikované verze jsou neměnné. Historické záznamy a odkazy se nemažou kaskádou.
+- Objednávka uchová odkaz na profilovou verzi i kopii rozhodného TaxContext, registračních a ověřovacích údajů, sazeb a daňového rozpadu.
+- Odkazy na historické záznamy používají ON DELETE RESTRICT. Oprava identity nebo změna pravidel vytváří nový záznam/verzi.
+
+Přesný relační návrh je popsán v ADR-0002 a F6-30b; implementace databáze následuje až po dokončení návrhu migrace a souvisejících kroků F6-30d až F6-30f.
