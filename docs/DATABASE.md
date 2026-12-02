@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.18 · 2. 12. 2026  
+**Revize:** 2.19 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -456,3 +456,12 @@ Cílové entity jsou sales_market, sales_market_currency, tax_profile, tax_profi
 Audit cenových tabulek doplnil do rozsahu také shipping_method_price (vlastník Shipping), vedle variant_price, variant_price_history a option_value_price (vlastník Pricing). Všechny tyto cenové záznamy musí být jednoznačné pro trh × měnu; historie zachová původní trh. Současné schéma nemá samostatnou tabulku cen platebních metod ani kupónů/promocí; poplatky a slevy se promítají do shop_order_adjustment.
 
 tax_rate zůstává otevřeným bodem F6-30e: dnešní klíč země × daňová třída nemusí sám o sobě vystihnout profil, registraci a zvláštní režim. Stejně tak se nesmí odhadovat země existujících dat podle měny. Žádná historická migrace se neupravuje a žádná nová migrace zatím nevzniká.
+
+
+## 11. F6-30b – registrace a verzování daňových profilů (návrh)
+
+Pracovní návrh používá `tax_profile` jako logickou konfiguraci trhu a `tax_profile_version` jako append-only publikovanou revizi. Verze má `version_no`, stav a `effective_from`; konec účinnosti se neukládá, ale odvozuje se od začátku následující publikované verze stejného profilu. Tím se nemění historické verze při plánování dalšího období. Draft není použitelný pro výpočet. Různé profily stejného trhu mohou mít souběžnou účinnost, ale TaxContext musí vybrat konkrétní profil explicitně.
+
+`tax_registration` odděluje schéma registrace, zemi vydání, identifikátor, vlastní interval platnosti a stav ověření. Země vydání nemusí být zemí trhu; například profil cílového francouzského trhu může odkazovat na OSS registraci vydanou Německem. Vazební `tax_profile_version_registration` dovolí N:M vztah a eviduje účel použití registrace. TaxContext musí konkrétní registraci vybrat jednoznačně a ověřit její platnost a požadovaný stav. Samotná vazba není právním potvrzením použitelnosti registrace.
+
+Stávající `tax_rate` zůstává beze změny. Jeho vazba na režim, registraci a verzi profilu se rozhodne ve F6-30e; země × daňová třída sama o sobě nestačí. Registrační čísla vyžadují normalizaci podle schématu a země, ochranu přístupu a zákaz zápisu do běžných logů. Všechny entity jsou zatím pouze návrhem; žádné nové tabulky ani migrace nevznikly.
