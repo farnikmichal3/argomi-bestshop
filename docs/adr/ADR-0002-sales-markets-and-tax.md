@@ -183,7 +183,7 @@ shipping_method_price nebyla v dřívějším stručném výčtu výslovně uved
 4. Aktivní trh má právě jednu výchozí měnu, která je současně povolenou měnou.
 5. Měna nikdy neurčuje daňovou jurisdikci ani profil.
 6. Profil/verze a registrace se nesmí mazat nebo přepisovat, pokud na ně odkazuje historický výpočet či objednávkový snapshot.
-7. F6-30b zůstává rozpracováno do kontroly všech kardinalit, FK/indexů a schválení přesného modelu. SQL migrace se zatím nevytvářejí.
+7. F6-30b zůstává rozpracováno do dokončení přesných FK/indexů, kontrol MySQL 8.4 a migračního plánu. Principy verzování a uchování historie jsou potvrzené; SQL migrace se zatím nevytvářejí.
 
 
 ### F6-30b – registrace a verzování daňových profilů (pracovní návrh)
