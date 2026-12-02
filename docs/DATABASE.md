@@ -449,7 +449,7 @@ Následující body jsou cílové požadavky, nikoliv aktuálně migrované tabu
 
 ## 13. Relační návrh F6-30b – implementační stav
 
-` sales_market` a `sales_market_currency` jsou fyzicky implementované tabulky Market. `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration` zůstávají návrhové entity Tax. Existující `currency` a `iso4217_currency` zůstávají globálním katalogem. Vazba trhu a měny je M:N; unikátní kombinace `(sales_market_id, currency_code)` a nejvýše jeden výchozí záznam na trh jsou fyzicky vynuceny. Alespoň jednu výchozí měnu aktivního trhu ověří transakční aplikační služba před aktivací.
+`sales_market` a `sales_market_currency` jsou fyzicky implementované tabulky Market. `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration` zůstávají návrhové entity Tax. Existující `currency` a `iso4217_currency` zůstávají globálním katalogem. Vazba trhu a měny je M:N; unikátní kombinace `(sales_market_id, currency_code)` a nejvýše jeden výchozí záznam na trh jsou fyzicky vynuceny. Alespoň jednu výchozí měnu aktivního trhu ověří transakční aplikační služba před aktivací.
 
 Cenové tabulky `variant_price`, `variant_price_history`, `option_value_price` a `shipping_method_price` již nesou nullable `sales_market_id` a složený FK na povolenou měnu trhu. Stejnou tržní identitu mají `cart` a `shop_order`. Legacy řádky byly přiřazeny k CZ. Původní unikátní klíče zůstávají zachovány do zavedení Market contextu ve všech aplikačních zápisech; následná migrace je rozšíří o trh a vynutí NOT NULL. Objednávkové daňové snapshoty a rozpad daně budou řešeny samostatně v F6-30f. Historická data se nesmí přepočítat a historické migrace se nesmí upravovat.
 
@@ -458,7 +458,7 @@ Cenové tabulky `variant_price`, `variant_price_history`, `option_value_price` a
 
 F6-30b potvrzuje pravidlo jeden trh = jedna země pro první verzi; country_code ale není globálně unikátní. Jeden trh může mít více povolených měn a právě jednu výchozí měnu z nich. Výchozí měna je vlastností vazby trhu a měny, nikoliv globálního katalogu currency.
 
-Cílové entity jsou sales_market, sales_market_currency, tax_profile, tax_profile_version, tax_registration a tax_profile_version_registration. Jde pouze o návrh. Aktivní trh musí mít právě jednu výchozí měnu; unikátní generated key může zajistit nejvýše jednu, alespoň jednu ověří transakční aplikační služba. Verze profilu budou po publikaci neměnné a překryvy účinnosti se budou kontrolovat transakčně.
+`sales_market` a `sales_market_currency` jsou fyzicky implementované. Návrhovými entitami zůstávají `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration`. Aktivní trh musí mít právě jednu výchozí měnu; databázový generated UNIQUE key již zajišťuje nejvýše jednu, alespoň jednu ověří transakční aplikační služba při aktivaci. Verze daňového profilu budou po publikaci neměnné a překryvy účinnosti se budou kontrolovat transakčně.
 
 Audit cenových tabulek doplnil do rozsahu také shipping_method_price (vlastník Shipping), vedle variant_price, variant_price_history a option_value_price (vlastník Pricing). Všechny tyto cenové záznamy musí být jednoznačné pro trh × měnu; historie zachová původní trh. Současné schéma nemá samostatnou tabulku cen platebních metod ani kupónů/promocí; poplatky a slevy se promítají do shop_order_adjustment.
 
@@ -491,11 +491,11 @@ Jde o návrhové entity. Aktuální inventář fyzických tabulek ani FK se nem�
 
 Následující body popisují cílové schéma, nikoliv aktuálně aplikované SQL:
 
-- `sales_market_currency` bude mít složený PK `(sales_market_id, currency_code)`, FK na `sales_market` a `currency` s RESTRICT a CHECK pro `is_default`. STORED generated `default_market_id` + UNIQUE vynutí nejvýše jednu výchozí měnu na trh; právě jednu pro aktivní trh ověří transakční služba.
+- `sales_market_currency` má složený PK `(sales_market_id, currency_code)`, FK na `sales_market` a `currency` s RESTRICT a CHECK pro `is_default`. STORED generated `default_market_id` + UNIQUE vynucuje nejvýše jednu výchozí měnu na trh; právě jednu pro aktivní trh ověří transakční služba.
 - `tax_profile` bude mít UNIQUE `(sales_market_id, code)`; `tax_profile_version` UNIQUE `(tax_profile_id, version_no)` a `(tax_profile_id, effective_from)`. Draft může mít NULL účinnost; publikace vyžaduje datum, auditní čas a autora.
 - Publikované verze a jejich registrační/konfigurační vazby budou neměnné. Databázové triggery odmítnou UPDATE/DELETE publikované verze a změny podřízených vazeb po publikaci. Ověřovací události registrací budou append-only.
 - `tax_registration_verification` bude mít FK na registraci s RESTRICT a časový index `(tax_registration_id, effective_at, recorded_at, id)`. Registrace nebude mít přepisovaný aktuální ověřovací stav.
-- Cenové tabulky, košík a objednávka budou používat složený FK `(sales_market_id, currency_code)` na povolenou měnu trhu. Podřízené tabulky budou mít odpovídající levý indexový prefix.
+- Cenové tabulky, košík a objednávka již používají složený FK `(sales_market_id, currency)` na povolenou měnu trhu. Všech šest tabulek má odpovídající levý indexový prefix; nullable stav je přechodný do zavedení Market contextu.
 - Historické vazby a snapshoty nepoužijí ON DELETE CASCADE. Administrátorské identity použité jako auditní autor budou deaktivovány/anonymizovány, nikoliv fyzicky smazány.
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
@@ -514,7 +514,7 @@ MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluj
 
 Existující sloupec `currency` se ponechá. Složený FK odkazuje na `sales_market_currency(sales_market_id, currency_code)`; podřízená tabulka dostane vlastní index s levým prefixem `(sales_market_id, currency)`. Staré samostatné FK na `currency` se odstraní až po ověření nového složeného FK. Původní ID a částky se zachovají; záporné `option_value_price.delta_minor` zůstává povolené.
 
-`cart` a `shop_order` dostanou `sales_market_id` a stejný složený FK trhu a měny. Změna trhu/měny košíku vyžaduje úplné nové přecenění; umístěná objednávka má trh a měnu neměnné. Neexistující samostatný ceník platebních metod ani kupónů se nepředjímá.
+`cart` a `shop_order` již mají nullable `sales_market_id` a stejný složený FK trhu a měny. Změna trhu/měny košíku vyžaduje úplné nové přecenění; umístěná objednávka má trh a měnu neměnné. Neexistující samostatný ceník platebních metod ani kupónů se nepředjímá.
 
 Toto je cílový návrh unikátních klíčů pro F6-30c/d. Migrace F6-30d-02 již doplnila tržní sloupce, indexy a složené FK do všech šesti obchodních tabulek a přiřadila legacy data k CZ. NOT NULL a tržní unikátní klíče zůstávají navazujícím krokem po aplikačním Market contextu.
 
