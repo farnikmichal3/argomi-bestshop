@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.11 · 2. 12. 2026  
+**Revize:** 2.12 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -504,3 +504,8 @@ Jde o návrh, nikoli fyzické schéma; počet tabulek a FK se nemění.
 ## 14. F6-30d – legacy mapování (před migrací)
 
 Demo objednávky mají adresy v ČR, včetně EUR objednávky. Měna se tedy nepoužije k odhadu trhu. Každý existující cenový/košíkový/objednávkový řádek musí dostat trh z explicitně schváleného mapování; nejednoznačné řádky blokují migraci. Historické částky a časové body se nemění. První trh a jeho povolené měny musí být potvrzeny před SQL migrací.
+
+
+## 15. F6-30d – schválený backfill trhů
+
+Počáteční vazby: CZ = CZK (default) + EUR; DE = EUR (default). ISO katalog již obsahuje CZK/EUR. Dosavadní cenové řádky včetně EUR a jejich historie se přiřadí CZ. Čtyři známé demo objednávky se explicitně přiřadí CZ; první dvě mají neúplný adresní JSON bez země, proto se mapují identitou demo fixture, nikoliv odhadem z měny. Legacy košíky se přiřadí CZ podle dosavadní jediné storefront konfigurace. Jakákoli další objednávka musí být explicitně zmapována. Backfill musí před NOT NULL odmítnout neúplné mapování. Německý trh se založí bez automatického kopírování cen a bez automatické aktivace prodeje.
