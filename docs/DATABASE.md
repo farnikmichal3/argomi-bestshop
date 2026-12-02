@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.19 · 2. 12. 2026  
+**Revize:** 2.20 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -465,3 +465,16 @@ Pracovní návrh používá `tax_profile` jako logickou konfiguraci trhu a `tax_
 `tax_registration` odděluje schéma registrace, zemi vydání, identifikátor, vlastní interval platnosti a stav ověření. Země vydání nemusí být zemí trhu; například profil cílového francouzského trhu může odkazovat na OSS registraci vydanou Německem. Vazební `tax_profile_version_registration` dovolí N:M vztah a eviduje účel použití registrace. TaxContext musí konkrétní registraci vybrat jednoznačně a ověřit její platnost a požadovaný stav. Samotná vazba není právním potvrzením použitelnosti registrace.
 
 Stávající `tax_rate` zůstává beze změny. Jeho vazba na režim, registraci a verzi profilu se rozhodne ve F6-30e; země × daňová třída sama o sobě nestačí. Registrační čísla vyžadují normalizaci podle schématu a země, ochranu přístupu a zákaz zápisu do běžných logů. Všechny entity jsou zatím pouze návrhem; žádné nové tabulky ani migrace nevznikly.
+## F6-30b – kardinality a uchování daňové historie (návrh, bez migrace)
+
+Uživatel potvrdil dlouhodobé uchování kompletní historie. Cílové kardinality: Market 1:N MarketCurrency; Market 1:N TaxProfile; TaxProfile 1:N TaxProfileVersion; TaxProfileVersion N:M TaxRegistration přes TaxProfileVersionRegistration; TaxRegistration 1:N TaxRegistrationVerification.
+
+- sales_market_currency má složený PK/UNIQUE (sales_market_id, currency_code); ceny, košíky a objednávky odkazují na povolenou kombinaci složeným FK.
+- Nejvýše jedna výchozí měna na trh vynutí UNIQUE generated key; právě jednu pro aktivní trh ověří transakční aplikační služba.
+- Profil má UNIQUE (sales_market_id, code); verze UNIQUE (tax_profile_id, version_no) a (tax_profile_id, effective_from).
+- Publikovaná verze a její registrační vazby jsou neměnné; další změna se zapisuje novou verzí. Konec starší účinnosti se odvodí od začátku následující publikované verze.
+- Ověřovací stav registrace je append-only historie v samostatné entitě, nikoliv přepisovaný sloupec.
+- Historické vazby a snapshoty používají ON DELETE RESTRICT; žádné kaskádové mazání daňové historie.
+- Objednávkový snapshot uchová kopii rozhodných vstupů, registrace a ověřovací události, sazby a rozpad základu/DPH/brutto. Samotný FK na profilovou verzi nestačí.
+
+Jde o návrhové entity. Aktuální inventář fyzických tabulek ani FK se nemění. tax_rate zůstává otevřeno pro F6-30e. Žádná migrace nevznikla. Podrobnosti jsou v ADR-0002.
