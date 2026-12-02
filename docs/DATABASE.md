@@ -8,15 +8,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **74 SQL migračních souborů**:
+V aktuálním repozitáři je **77 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 26 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 28 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 2 | Základní číselníky a referenční data |
-| `dummy-data` | 46 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 47 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (26)
+### Structures (28)
 
 ```text
 migrations/structures/
@@ -45,6 +45,9 @@ migrations/structures/
 2026-11-29-090000-product-image-alt-translations.sql
 2026-11-29-091000-preserve-empty-product-image-alt.sql
 2026-11-29-150000-product-templates.sql
+2026-12-01-110000-customer-option-tax-and-price-inclusion.sql
+2026-12-01-120000-require-explicit-customer-option-tax-class.sql
+2026-12-02-080000-sales-market-foundation.sql
 ```
 
 ### Basic data (2)
@@ -55,7 +58,7 @@ migrations/basic-data/
 2026-11-22-111000-admin-identity-roles.sql
 ```
 
-### Dummy data (44)
+### Dummy data (47)
 
 ```text
 migrations/dummy-data/
@@ -105,6 +108,7 @@ migrations/dummy-data/
 2026-11-29-180000-seed-catalog-category-language-tabs.sql
 2026-11-30-080000-seed-catalog-customer-option-locale-tabs.sql
 2026-11-30-090000-seed-catalog-image-alt-locale-tabs.sql
+2026-12-01-120000-seed-catalog-customer-option-tax-classes.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
@@ -115,7 +119,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 26 aktuálních strukturálních migracích obsahuje schéma **62 tabulek** a **87 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků a produktových šablon.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 28 aktuálních strukturálních migracích obsahuje schéma **62 tabulek** a **87 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků a produktových šablon.
 
 | Oblast | Tabulky |
 |---|---|
@@ -420,7 +424,7 @@ Následující body jsou schváleným návrhovým směrem, nikoliv popisem aktu�
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
 - Přesný návrh tabulek, unikátních klíčů, FK, auditních sloupců a snapshotu bude součástí F6-30 a následných implementačních kroků. Historická migrace `2026-11-04-200000-init.sql` se nesmí upravovat.
 
-Po dopředné migraci F6-30d-01 obsahuje aktuální inventář **62 tabulek a 87 fyzických FK** po 26 strukturálních migracích. Nové počty se uvedou až po skutečných dopředných migracích.
+Po dopředné migraci F6-30d-01 obsahuje aktuální inventář **62 tabulek a 87 fyzických FK** po 28 strukturálních migracích. Nové počty se uvedou až po skutečných dopředných migracích.
 
 ## Historie revizí
 
