@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.21 · 2. 12. 2026  
+**Revize:** 2.22 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -494,3 +494,19 @@ Následující body popisují cílové schéma, nikoliv aktuálně aplikované S
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
 
 **Aktuální fyzické schéma zůstává 60 tabulek / 84 FK.** Žádná z návrhových tabulek zatím neexistuje a žádná migrace nebyla vytvořena. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
+
+
+## F6-30c – cenové klíče podle trhu × měna (cílový návrh)
+
+| Tabulka | Cílový unikátní klíč | Tržní vazba |
+|---|---|---|
+| `variant_price` | `(product_variant_id, sales_market_id, currency)` | FK `(sales_market_id, currency)` |
+| `variant_price_history` | `(product_variant_id, sales_market_id, currency, effective_at)` | FK `(sales_market_id, currency)`; historie append-only |
+| `option_value_price` | `(product_option_value_id, sales_market_id, currency)` | FK `(sales_market_id, currency)` |
+| `shipping_method_price` | `(shipping_method_id, sales_market_id, currency)` | FK `(sales_market_id, currency)`; vlastník Shipping |
+
+Existující sloupec `currency` se ponechá. Složený FK odkazuje na `sales_market_currency(sales_market_id, currency_code)`; podřízená tabulka dostane vlastní index s levým prefixem `(sales_market_id, currency)`. Staré samostatné FK na `currency` se odstraní až po ověření nového složeného FK. Původní ID a částky se zachovají; záporné `option_value_price.delta_minor` zůstává povolené.
+
+`cart` a `shop_order` dostanou `sales_market_id` a stejný složený FK trhu a měny. Změna trhu/měny košíku vyžaduje úplné nové přecenění; umístěná objednávka má trh a měnu neměnné. Neexistující samostatný ceník platebních metod ani kupónů se nepředjímá.
+
+Toto je návrhový stav pro F6-30c/d. Aktuální fyzické schéma stále obsahuje 60 tabulek / 84 FK; žádná migrace nevznikla.
