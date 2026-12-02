@@ -8,15 +8,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **73 SQL migračních souborů**:
+V aktuálním repozitáři je **74 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 25 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 26 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 2 | Základní číselníky a referenční data |
 | `dummy-data` | 46 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (25)
+### Structures (26)
 
 ```text
 migrations/structures/
@@ -135,7 +135,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Košík | `cart`, `cart_item`, `cart_item_option` |
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history` |
 
-Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 25 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 26 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
 
 ### Produktové šablony
 
@@ -279,7 +279,7 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 ## 9. Známé mezery a navazující práce
 
 - ověřit všechny FK, CHECK a mazací strategie,
-- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 60 tabulek a 84 fyzických FK podle aktuálních strukturálních migrací,
+- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 62 tabulek a 87 fyzických FK podle aktuálních strukturálních migrací,
 - doplnit testy součtů objednávek a snapshotů,
 - dokončit pravidla archivace produktů/variant,
 - doplnit úplné demo snapshoty a další vlny produktů,
@@ -361,7 +361,7 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 
 ## 13. Historie
 
-| 30. 11. 2026 | v2.12: inventář synchronizován se skutečným stromem repozitáře: 73 SQL souborů (25 structures, 2 basic-data, 46 dummy-data), schéma zůstává na 60 tabulkách a 84 fyzických FK. Doplněny seedy jazykových záložek zákaznických voleb a ALT textů obrázků; schéma se nemění. |
+| 30. 11. 2026 | v2.12: inventář synchronizován se skutečným stromem repozitáře: 74 SQL souborů (26 structures, 2 basic-data, 46 dummy-data), schéma zůstává na 60 tabulkách a 84 fyzických FK. Doplněny seedy jazykových záložek zákaznických voleb a ALT textů obrázků; schéma se nemění. |
 
 
 
@@ -405,7 +405,7 @@ Plánovaný F3-35 doplní u všech čtyř sloupců FK na `admin_user(id)` s akc�
 
 Před aplikací migrace se musí ověřit, že žádná existující nenulová hodnota `updated_by` neodkazuje na neexistujícího administrátora. Případná nekonzistence se musí vyřešit explicitně, nikoliv skrytě odstranit při migraci. Integrační test ověří odmítnutí neexistujícího ID a nastavení `updated_by = NULL` po smazání administrátora při zachování překladu.
 
-Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **60 tabulek a 84 fyzických FK**. Po dokončení F3-35 bude mít 60 tabulek a 88 fyzických FK. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
+Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **62 tabulek a 87 fyzických FK**. Po dokončení F3-35 se počet tabulek nezmění a počet FK vzroste na 91. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
 
 
 ## Plánovaný doménový model prodejních trhů a daňové konfigurace (F6-30)
@@ -420,7 +420,7 @@ Následující body jsou schváleným návrhovým směrem, nikoliv popisem aktu�
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
 - Přesný návrh tabulek, unikátních klíčů, FK, auditních sloupců a snapshotu bude součástí F6-30 a následných implementačních kroků. Historická migrace `2026-11-04-200000-init.sql` se nesmí upravovat.
 
-Současný inventář zůstává beze změny: **60 tabulek a 84 fyzických FK** po 25 strukturálních migracích. Nové počty se uvedou až po skutečných dopředných migracích.
+Po dopředné migraci F6-30d-01 obsahuje aktuální inventář **62 tabulek a 87 fyzických FK** po 26 strukturálních migracích. Nové počty se uvedou až po skutečných dopředných migracích.
 
 ## Historie revizí
 
@@ -493,7 +493,7 @@ Následující body popisují cílové schéma, nikoliv aktuálně aplikované S
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
 
-**Aktuální fyzické schéma zůstává 60 tabulek / 84 FK.** Žádná z návrhových tabulek zatím neexistuje a žádná migrace nebyla vytvořena. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
+**Aktuální fyzické schéma obsahuje 62 tabulek / 87 FK.** Základní tržní tabulky existují; daňové profily a jejich verze zůstávají návrhem. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
 
 
 ## F6-30c – cenové klíče podle trhu × měna (cílový návrh)
