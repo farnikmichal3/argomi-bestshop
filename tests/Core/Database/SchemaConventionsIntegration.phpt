@@ -59,6 +59,7 @@ foreach ($primaryKeyRows as $row) {
 $naturalPrimaryKeyExceptions = [
     'iso4217_currency' => ['code'],
     'product_image_alt_translation' => ['product_image_id', 'locale'],
+    'sales_market_currency' => ['sales_market_id', 'currency_code'],
 ];
 
 Assert::true($tables !== [], 'Testovací databáze musí obsahovat tabulky.');
@@ -181,10 +182,10 @@ foreach ($foreignKeys as $foreignKey) {
         // Kódy měny a jazyka jsou samostatné přirozené klíče. Ostatní
         // povolené alternativní vazby musí přesně kopírovat složený cílový klíč.
         $isCurrencyCodeReference = $targetTable === 'currency'
-            && $sourceColumns === ['currency']
+            && in_array($sourceColumns, [['currency'], ['currency_code']], true)
             && $targetColumns === ['code'];
         $isLanguageCodeReference = $targetTable === 'language'
-            && $sourceColumns === ['locale']
+            && in_array($sourceColumns, [['locale'], ['default_locale']], true)
             && $targetColumns === ['code'];
         $isMatchingCompositeReference = count($targetColumns) > 1
             && $sourceColumns === $targetColumns;
