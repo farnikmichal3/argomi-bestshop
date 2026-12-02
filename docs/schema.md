@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.16 · 2. 12. 2026  
+**Revize:** 2.17 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -191,6 +191,11 @@ flowchart LR
     iso4217_catalog_release["iso4217_catalog_release"]
     iso4217_currency["iso4217_currency"]
   end
+  subgraph Market["Market"]
+    direction TB
+    sales_market["sales_market"]
+    sales_market_currency["sales_market_currency"]
+  end
   subgraph Tax["Tax"]
     direction TB
     tax_class["tax_class"]
@@ -275,6 +280,9 @@ flowchart LR
   shipping_method_translation -->|locale → code| language
   payment_method_translation -->|locale → code| language
   customer -->|locale → code| language
+  sales_market -->|default_locale → code| language
+  sales_market_currency -->|sales_market_id → id| sales_market
+  sales_market_currency -->|currency_code → code| currency
   tax_rate -->|tax_class_id → id| tax_class
   product -->|tax_class_id → id| tax_class
   product_template -->|product_id → id| product
@@ -312,10 +320,13 @@ flowchart LR
   product_image -->|product_variant_id, product_id → id, product_id| product_variant
   variant_price -->|product_variant_id → id| product_variant
   variant_price -->|currency → code| currency
+  variant_price -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
   variant_price_history -->|product_variant_id → id| product_variant
   variant_price_history -->|currency → code| currency
+  variant_price_history -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
   option_value_price -->|product_option_value_id → id| product_option_value
   option_value_price -->|currency → code| currency
+  option_value_price -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
   stock_item -->|product_variant_id → id| product_variant
   stock_movement -->|product_variant_id → id| product_variant
   customer_address -->|customer_id → id| customer
@@ -323,9 +334,11 @@ flowchart LR
   shipping_method_translation -->|shipping_method_id → id| shipping_method
   shipping_method_price -->|shipping_method_id → id| shipping_method
   shipping_method_price -->|currency → code| currency
+  shipping_method_price -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
   payment_method_translation -->|payment_method_id → id| payment_method
   cart -->|customer_id → id| customer
   cart -->|currency → code| currency
+  cart -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
   cart -->|locale → code| language
   cart_item -->|cart_id → id| cart
   cart_item -->|product_variant_id, product_id → id, product_id| product_variant
@@ -334,6 +347,7 @@ flowchart LR
   cart_item_option -->|product_option_value_id, product_option_id → id, product_option_id| product_option_value
   shop_order -->|customer_id → id| customer
   shop_order -->|currency → code| currency
+  shop_order -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
   shop_order -->|locale → code| language
   shop_order_item -->|shop_order_id → id| shop_order
   shop_order_item_option -->|shop_order_item_id → id| shop_order_item
