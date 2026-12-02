@@ -739,7 +739,7 @@ Sloupce `sales_market_id` zůstávají přechodně nullable a původní cenové 
 
 ## 10.3 Pracovní relační model (F6-30b)
 
-Pracovní návrh počítá s entitami `sales_market`, `sales_market_currency`, `tax_profile`, `tax_profile_version`, `tax_registration` a vazbou verze profilu na registrace. Trh a měny vlastní modul Market; daňové profily, jejich verze a registrace vlastní Tax. Ceny variant a zákaznických voleb budou vždy rozlišeny trhem i měnou. Košík a objednávka budou nést trh; objednávka navíc neměnný daňový kontext a rozpad. Jde o návrh F6-30b, nikoliv o hotové schéma.
+`sales_market` a `sales_market_currency` již tvoří fyzické databázové jádro modulu Market. Daňové entity `tax_profile`, `tax_profile_version`, `tax_registration` a vazba verze profilu na registrace zůstávají návrhem F6-30b/e. Ceny variant, historie, zákaznických voleb a dopravy, stejně jako košík a objednávka, již nesou přechodnou tržní identitu a složený FK na povolenou měnu; cílové tržní unikátní klíče a NOT NULL budou zavedeny po dokončení Market contextu v aplikačních zápisech. Objednávka navíc v budoucnu ponese neměnný daňový kontext a rozpad.
 
 
 ### 10.4 Zpřesnění relačního návrhu F6-30b
