@@ -167,6 +167,14 @@ $nonCzechLegacyPrices = (int) $pdo->query(
 )->fetchColumn();
 Assert::same(0, $nonCzechLegacyPrices, 'Legacy prices must be assigned to CZ and must not be copied to DE.');
 
+$nonCzechLegacyCarts = (int) $pdo->query(
+    "SELECT COUNT(*)
+     FROM cart AS carts
+     INNER JOIN sales_market AS market ON market.id = carts.sales_market_id
+     WHERE market.code <> 'CZ'",
+)->fetchColumn();
+Assert::same(0, $nonCzechLegacyCarts, 'Every legacy cart must remain on the original CZ storefront.');
+
 $orderMarkets = $pdo->query(
     "SELECT market.code, COUNT(*) AS order_count
      FROM shop_order AS orders
