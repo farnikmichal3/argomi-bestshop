@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.27 · 2. 12. 2026  
+**Revize:** 2.28 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -121,7 +121,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 28 aktuálních strukturálních migracích obsahuje schéma **62 tabulek** a **87 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků a produktových šablon.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 29 aktuálních strukturálních migracích obsahuje schéma **62 tabulek** a **93 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků, produktových šablon a šesti složených vazeb obchodních záznamů na povolené měny trhu.
 
 | Oblast | Tabulky |
 |---|---|
@@ -286,7 +286,7 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 ## 9. Známé mezery a navazující práce
 
 - ověřit všechny FK, CHECK a mazací strategie,
-- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 62 tabulek a 87 fyzických FK podle aktuálních strukturálních migrací,
+- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 62 tabulek a 93 fyzických FK podle aktuálních strukturálních migrací,
 - doplnit testy součtů objednávek a snapshotů,
 - dokončit pravidla archivace produktů/variant,
 - doplnit úplné demo snapshoty a další vlny produktů,
@@ -412,7 +412,7 @@ Plánovaný F3-35 doplní u všech čtyř sloupců FK na `admin_user(id)` s akc�
 
 Před aplikací migrace se musí ověřit, že žádná existující nenulová hodnota `updated_by` neodkazuje na neexistujícího administrátora. Případná nekonzistence se musí vyřešit explicitně, nikoliv skrytě odstranit při migraci. Integrační test ověří odmítnutí neexistujícího ID a nastavení `updated_by = NULL` po smazání administrátora při zachování překladu.
 
-Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **62 tabulek a 87 fyzických FK**. Po dokončení F3-35 se počet tabulek nezmění a počet FK vzroste na 91. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
+Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **62 tabulek a 93 fyzických FK**. Po dokončení F3-35 se počet tabulek nezmění a počet FK vzroste na 97. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
 
 
 ## Plánovaný doménový model prodejních trhů a daňové konfigurace (F6-30)
@@ -427,7 +427,7 @@ Následující body jsou schváleným návrhovým směrem, nikoliv popisem aktu�
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
 - Přesný návrh tabulek, unikátních klíčů, FK, auditních sloupců a snapshotu bude součástí F6-30 a následných implementačních kroků. Historická migrace `2026-11-04-200000-init.sql` se nesmí upravovat.
 
-Po dopředné migraci F6-30d-01 obsahuje aktuální inventář **62 tabulek a 87 fyzických FK** po 28 strukturálních migracích. Nové počty se uvedou až po skutečných dopředných migracích.
+Po dopředných migracích F6-30d-01 a F6-30d-02 obsahuje aktuální inventář **62 tabulek a 93 fyzických FK** po 29 strukturálních migracích. Tržní identita je doplněna do cen, košíků a objednávek; sloupce zůstávají přechodně nullable do zavedení Market contextu v aplikačních zápisech.
 
 ## Historie revizí
 
