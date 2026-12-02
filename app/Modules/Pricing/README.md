@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 2.0 · 2. 12. 2026
+**Revize:** 2.1 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -92,3 +92,8 @@ Cílová cena varianty, její historie a příplatek/sleva zákaznické volby bu
 Ceny variant, historie cen a příplatky zákaznických voleb budou rozlišeny kombinací prodejního trhu a měny. Audit navíc potvrdil samostatnou tabulku shipping_method_price, která zůstává ve vlastnictví modulu Shipping, ale musí také respektovat trh × měnu. Pricing proto nesmí předpokládat, že všechny obchodní ceny fyzicky vlastní jeho modul.
 
 Aktuální schéma neobsahuje samostatnou tabulku cen platebních metod ani kupónů/promocí. Poplatky a slevy se dnes ukládají do objednávkových úprav. Případné budoucí cenové entity musí být do tržního kontextu zahrnuty ve svém návrhovém kroku. Kurzový přepočet ani sdílení ceny mezi trhy se stejnou měnou se neprovádí.
+## Historické daňové kontexty a cenové záznamy
+
+Pricing vlastní peněžní cenové složky a historii cen; daňové profily, registrace, ověřování a výpočet vlastní Tax. Cenové záznamy budou vždy určeny trhem a měnou, zatímco daňová jurisdikce se nikdy neodvozuje z měny.
+
+Při sestavení objednávky Pricing předá cenové složky do daňového vyhodnocení; nesmí sám rozhodovat, zda je zákaznická volba samostatným nebo vedlejším plněním. Objednávkový daňový snapshot musí zachovat konkrétní daňový výsledek a použité vstupy. Historické ceny ani daňové výsledky se při změně trhu, profilu nebo registrace nepřepočítávají.
