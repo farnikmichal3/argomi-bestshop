@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.8 · 2. 12. 2026  
+**Revize:** 2.9 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -473,3 +473,15 @@ Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profil
 - Objednávkový snapshot uchovává profilovou verzi, TaxContext, použité registrační a ověřovací údaje, sazby a rozpad základu/DPH/brutto.
 
 Jde pouze o návrh; tabulky nejsou součástí aktuálního fyzického schématu. Podrobnosti FK a unikátních klíčů jsou v ADR-0002. tax_rate se rozhodne ve F6-30e. Žádná migrace nevznikla.
+
+
+## 12. F6-30b – přesné cílové vazby (návrh, nikoli fyzické schéma)
+
+- `sales_market` 1:N `sales_market_currency`; `currency` 1:N `sales_market_currency`. Vazební tabulka má složený PK `(sales_market_id, currency_code)`; generated STORED sloupec s UNIQUE indexem vynutí nejvýše jednu výchozí měnu na trh.
+- `sales_market` 1:N `tax_profile` s UNIQUE `(sales_market_id, code)`; `tax_profile` 1:N `tax_profile_version` s UNIQUE `(tax_profile_id, version_no)` a `(tax_profile_id, effective_from)`.
+- `tax_profile_version` N:M `tax_registration` přes `tax_profile_version_registration`; unikátní kombinace je `(tax_profile_version_id, tax_registration_id, usage_code)`.
+- `tax_registration` 1:N `tax_registration_verification`; ověřovací události jsou append-only a časově rozlišují `effective_at` a `recorded_at`.
+- Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
+- Ceny, košík a objednávka budou odkazovat složeným FK na povolenou kombinaci trhu a měny. Podřízené tabulky musí mít index začínající dvojicí FK sloupců.
+
+Tento návrh nepřidává žádnou tabulku do aktuálního fyzického ERD. Aktuální schéma zůstává **60 tabulek / 84 FK**; migrace zatím nevznikly.
