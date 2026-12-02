@@ -112,6 +112,16 @@ BEGIN
 
     IF EXISTS (
         SELECT 1
+        FROM cart AS legacy_cart
+        INNER JOIN sales_market AS market ON market.id = legacy_cart.sales_market_id
+        WHERE market.code <> 'CZ'
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Legacy carts must remain on the original CZ storefront.';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
         FROM variant_price AS price
         INNER JOIN sales_market AS market ON market.id = price.sales_market_id
         WHERE market.code <> 'CZ'
