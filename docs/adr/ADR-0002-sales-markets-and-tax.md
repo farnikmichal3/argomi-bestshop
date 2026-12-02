@@ -193,11 +193,11 @@ Tato část je návrhová; žádná z níže uvedených tabulek zatím fyzicky n
 #### Daňový profil a jeho verze
 
 - `tax_profile` zůstává logickou konfigurací navázanou na jeden `sales_market`. Má stabilní `code` unikátní v rámci trhu, název a auditní metadata.
-- `tax_profile_version` je neměnná publikovaná revize profilu. Návrhová pole: `id`, `tax_profile_id`, `version_no`, `status` (draft/published), `effective_from DATE NULL`, `published_at`, `published_by` a auditní metadata. `effective_from` je povinné před publikací.
+- `tax_profile_version` je neměnná publikovaná revize profilu. Návrhová pole: `id`, `tax_profile_id`, `version_no`, `status` (draft/published), `is_enabled`, `effective_from DATE NULL`, `published_at`, `published_by` a auditní metadata. `effective_from` je povinné před publikací.
 - Záměrně nenavrhujeme `effective_to` jako zapisované pole. Publikovaná verze platí od `effective_from` do dne předcházejícího začátku následující publikované verze stejného profilu. Tím se vyhneme zpětnému přepisování staré verze při naplánování nové. Unikát `(tax_profile_id, version_no)` a unikát `(tax_profile_id, effective_from)` brání duplicitám; aplikační služba při publikaci transakčně zamkne profil a ověří pořadí verzí.
 - Draft nemá daňovou účinnost a nesmí být použit pro výpočet. Publikovaná verze se již neupravuje; oprava je nová verze s novým číslem a datem účinnosti.
 - Dva různé profily stejného trhu mohou mít souběžnou účinnost, protože reprezentují odlišné obchodní scénáře. Konkrétní profil musí být zvolen explicitně v `TaxContext`; systém nesmí náhodně vybrat první odpovídající profil.
-- Deaktivaci profilu řeší nová publikovaná verze s explicitním stavem zakazujícím nové výpočty, nikoliv mazání historie. Přesný stavový automat se uzavře ve F6-30e.
+- Deaktivaci profilu řeší nová publikovaná verze s `is_enabled = 0`, která zakáže nové výpočty, nikoliv mazání historie. Přesný stavový automat se uzavře ve F6-30e.
 
 #### Daňové registrace
 
@@ -209,7 +209,7 @@ Pracovní struktura `tax_registration`:
 | `scheme_code` | Kód typu registrace/režimu, nikoliv natvrdo omezený SQL ENUM; podporované hodnoty spravuje Tax |
 | `issuing_country_code` | Země, která registraci vydala nebo vede; nemusí být totožná se zemí cílového trhu |
 | `registration_number` | Normalizovaný identifikátor registrace; formát a normalizaci validuje Tax podle schématu |
-| `valid_from`, `valid_to` | Interval platnosti samotné registrace, nezávislý na účinnosti profilu |
+| `valid_from`, `valid_to` | Vlastní inkluzivní interval platnosti registrace, nezávislý na účinnosti profilu |
 | `verification_status` | Stav ověření (např. pending, verified, rejected, suspended, not_required) |
 | `verified_at`, `last_checked_at` | Čas posledního úspěšného a posledního provedeného ověření |
 | `verification_source`, `verification_reference` | Nepovinná auditní stopa zdroje ověření; bez ukládání přístupových tajemství |
