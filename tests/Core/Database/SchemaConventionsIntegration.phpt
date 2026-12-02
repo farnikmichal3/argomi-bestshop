@@ -147,6 +147,12 @@ $expectedExceptions = [
     'product_image_alt_translation|locale|language|code',
     'sales_market|default_locale|language|code',
     'sales_market_currency|currency_code|currency|code',
+    'variant_price|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
+    'variant_price_history|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
+    'option_value_price|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
+    'shipping_method_price|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
+    'cart|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
+    'shop_order|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
 ];
 
 $actualExceptions = [];
@@ -191,9 +197,12 @@ foreach ($foreignKeys as $foreignKey) {
             && $targetColumns === ['code'];
         $isMatchingCompositeReference = count($targetColumns) > 1
             && $sourceColumns === $targetColumns;
+        $isMarketCurrencyReference = $targetTable === 'sales_market_currency'
+            && $sourceColumns === ['sales_market_id', 'currency']
+            && $targetColumns === ['sales_market_id', 'currency_code'];
 
         Assert::true(
-            $isCurrencyCodeReference || $isLanguageCodeReference || $isMatchingCompositeReference,
+            $isCurrencyCodeReference || $isLanguageCodeReference || $isMatchingCompositeReference || $isMarketCurrencyReference,
             sprintf('FK %s → %s neodpovídá žádné schválené přirozené/alternativní klíčové konvenci.', $sourceTable, $targetTable),
         );
         $actualExceptions[] = $signature;
