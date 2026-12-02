@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.20 · 2. 12. 2026  
+**Revize:** 2.21 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -478,3 +478,19 @@ Uživatel potvrdil dlouhodobé uchování kompletní historie. Cílové kardinal
 - Objednávkový snapshot uchová kopii rozhodných vstupů, registrace a ověřovací události, sazby a rozpad základu/DPH/brutto. Samotný FK na profilovou verzi nestačí.
 
 Jde o návrhové entity. Aktuální inventář fyzických tabulek ani FK se nemění. tax_rate zůstává otevřeno pro F6-30e. Žádná migrace nevznikla. Podrobnosti jsou v ADR-0002.
+
+
+## F6-30b – přesné cílové integritní invarianty (návrh)
+
+Následující body popisují cílové schéma, nikoliv aktuálně aplikované SQL:
+
+- `sales_market_currency` bude mít složený PK `(sales_market_id, currency_code)`, FK na `sales_market` a `currency` s RESTRICT a CHECK pro `is_default`. STORED generated `default_market_id` + UNIQUE vynutí nejvýše jednu výchozí měnu na trh; právě jednu pro aktivní trh ověří transakční služba.
+- `tax_profile` bude mít UNIQUE `(sales_market_id, code)`; `tax_profile_version` UNIQUE `(tax_profile_id, version_no)` a `(tax_profile_id, effective_from)`. Draft může mít NULL účinnost; publikace vyžaduje datum, auditní čas a autora.
+- Publikované verze a jejich registrační/konfigurační vazby budou neměnné. Databázové triggery odmítnou UPDATE/DELETE publikované verze a změny podřízených vazeb po publikaci. Ověřovací události registrací budou append-only.
+- `tax_registration_verification` bude mít FK na registraci s RESTRICT a časový index `(tax_registration_id, effective_at, recorded_at, id)`. Registrace nebude mít přepisovaný aktuální ověřovací stav.
+- Cenové tabulky, košík a objednávka budou používat složený FK `(sales_market_id, currency_code)` na povolenou měnu trhu. Podřízené tabulky budou mít odpovídající levý indexový prefix.
+- Historické vazby a snapshoty nepoužijí ON DELETE CASCADE. Administrátorské identity použité jako auditní autor budou deaktivovány/anonymizovány, nikoliv fyzicky smazány.
+
+MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
+
+**Aktuální fyzické schéma zůstává 60 tabulek / 84 FK.** Žádná z návrhových tabulek zatím neexistuje a žádná migrace nebyla vytvořena. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
