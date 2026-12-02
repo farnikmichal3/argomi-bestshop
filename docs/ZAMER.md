@@ -747,7 +747,7 @@ Profil může mít více neměnných verzí a verze může odkazovat na více re
 
 ### 10.5 Verzování daňových profilů a registrace – návrh F6-30b
 
-Daňový profil je logická konfigurace cílového trhu; jeho publikované verze jsou neměnné a účinné od konkrétního data. Konec účinnosti verze se odvodí od začátku další publikované verze téhož profilu, nikoliv zpětnou editací staré verze. Různé profily stejného trhu mohou být souběžně účinné pro různé scénáře, ale TaxContext musí vždy určit konkrétní profil explicitně.
+Daňový profil je logická konfigurace cílového trhu; jeho publikované verze jsou neměnné, nesou příznak `is_enabled` a jsou účinné od konkrétního data. Konec účinnosti verze se odvodí od začátku další publikované verze téhož profilu, nikoliv zpětnou editací staré verze. Různé profily stejného trhu mohou být souběžně účinné pro různé scénáře, ale TaxContext musí vždy určit konkrétní profil explicitně.
 
 Daňová registrace je samostatná identita se schématem, zemí vydání, identifikačním číslem, intervalem platnosti a stavem ověření. Země vydání registrace se může lišit od země cílového trhu (například OSS registrace vydaná Německem pro konfiguraci francouzského trhu). Vazba verze profilu na registrace je N:M a eviduje účel použití. Samotné přiřazení registrace neznamená automatické oprávnění použít ji pro každý daňový scénář.
 
