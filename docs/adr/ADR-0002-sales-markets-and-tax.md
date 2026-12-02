@@ -111,3 +111,76 @@ Tato část je návrhová a nepředstavuje již existující tabulky. Před vytv
 3. Rozhodnout, zda se `currency.is_default` odstraní, nebo dočasně ponechá pouze jako migrační/kompatibilní údaj; po přechodu nesmí být autoritativní.
 4. Definovat přesné FK, unikátní klíče, generated columns, indexy a ochranu proti smazání trhu použitého v cenách, košících či objednávkách.
 5. Navrhnout kompatibilní přechod pro historické objednávky: nesmí se měnit jejich měna, částky ani daňový výsledek; přiřazení legacy trhu musí být explicitní a auditovatelné.
+
+
+## F6-30b – výsledek auditu a zpřesněný relační návrh (pracovní, bez migrace)
+
+### Potvrzené pravidlo trhu
+
+- V první verzi platí **jeden prodejní trh = jedna země**. sales_market.country_code bude povinné CHAR(2).
+- Na country_code nebude globální unikátní omezení. Budoucí více obchodních profilů v jedné zemi tak nebude vyžadovat změnu identity trhu.
+- Trh není měna ani daňová registrace. Jeden český trh může povolit CZK i EUR; oba ceníky zůstávají české. Německý trh může používat EUR s odlišným daňovým profilem.
+
+### Konceptuální ERD
+
+```mermaid
+erDiagram
+    SALES_MARKET ||--o{ SALES_MARKET_CURRENCY : allows
+    CURRENCY ||--o{ SALES_MARKET_CURRENCY : available_on
+    SALES_MARKET ||--o{ TAX_PROFILE : configures
+    TAX_PROFILE ||--|{ TAX_PROFILE_VERSION : versions
+    TAX_PROFILE_VERSION ||--o{ TAX_PROFILE_VERSION_REGISTRATION : uses
+    TAX_REGISTRATION ||--o{ TAX_PROFILE_VERSION_REGISTRATION : assigned
+    SALES_MARKET ||--o{ VARIANT_PRICE : scopes
+    SALES_MARKET ||--o{ OPTION_VALUE_PRICE : scopes
+    SALES_MARKET ||--o{ VARIANT_PRICE_HISTORY : scopes
+    SALES_MARKET ||--o{ SHIPPING_METHOD_PRICE : scopes
+    SALES_MARKET ||--o{ CART : owns
+    SALES_MARKET ||--o{ SHOP_ORDER : records
+```
+
+Diagram zachycuje cílové vazby, nikoliv existující fyzické tabulky. Cenové entity a objednávkové reference budou detailně uzavřeny v F6-30c až F6-30f.
+
+### Navržené tabulky a integrita
+
+| Tabulka | Návrhová odpovědnost a klíče | Pravidla |
+|---|---|---|
+| sales_market | Market; stabilní id, unikátní code, název, country_code, výchozí jazyk, aktivní stav a auditní časy | country_code povinné; bez unikátnosti napříč trhy. Výchozí jazyk FK na language(code). |
+| sales_market_currency | Market; vazba trhu a existující currency(code); kandidátní PK/UNIQUE (sales_market_id, currency_code) | is_default na vazebním řádku. Generated nullable klíč může vynutit nejvýše jednu výchozí měnu na trh. Aktivní trh musí mít právě jednu; alespoň jednu vynutí transakční služba při aktivaci a změně. |
+| tax_profile | Tax; FK na trh, stabilní kód profilu a název; unikát (sales_market_id, code) | Jeden trh může mít více profilů pro odlišné obchodní/daňové scénáře. Profil se nevybírá podle měny. |
+| tax_profile_version | Tax; FK na profil, pořadové číslo verze, stav a interval účinnosti | Unikát (tax_profile_id, version_no). Publikovaná verze je neměnná; překryvy účinnosti kontroluje transakční aplikační služba. Přesná granularita data a stavy se uzavřou ve F6-30e. |
+| tax_registration | Tax; samostatná identita registrace, jurisdikce, druh/identifikátor a ověřovací stav | Nesmí se odvozovat z měny. Přesná unikátnost identifikátoru, vlastník právního subjektu a životní cyklus vyžadují dopracování ve F6-30e. |
+| tax_profile_version_registration | Tax; vazba verze profilu na registraci; unikát dvojice FK | N:M; jedna verze může potřebovat více registrací a jedna registrace může být použita ve více verzích, pokud to validační pravidla dovolí. |
+
+Pro všechny vazby na trh, měnu, profil, verzi a registraci se před migrací stanoví explicitní ON DELETE RESTRICT tam, kde by odstranění zničilo obchodní nebo auditní historii. Mazání a archivace trhu použitého cenou, košíkem nebo objednávkou nebude kaskádové. Přesné FK názvy, indexy, datové typy a CHECK omezení zůstávají předmětem finálního SQL auditu.
+
+### Audit existujících cenových tabulek
+
+Kontrola autoritativního počátečního SQL schématu a aktuálního diagramu potvrdila následující cenové entity:
+
+| Tabulka | Vlastník | Dnešní klíč / význam | Dopad více trhů |
+|---|---|---|---|
+| variant_price | Pricing | (product_variant_id, currency); aktuální cena varianty | Doplnit trh; unikát musí zahrnout variantu, trh a měnu. |
+| variant_price_history | Pricing | (product_variant_id, currency, effective_at); historický cenový bod | Každý historický bod musí zachovat trh a měnu; nesmí se zpětně sloučit historie dvou trhů. |
+| option_value_price | Pricing | (product_option_value_id, currency); signed cenový rozdíl volby | Doplnit trh; unikát musí zahrnout hodnotu volby, trh a měnu. Záporné rozdíly zůstávají povolené. |
+| shipping_method_price | Shipping | (shipping_method_id, currency); cena dopravy a hranice dopravy zdarma | Doplnit trh také zde; zachovat vlastnictví modulu Shipping. |
+
+shipping_method_price nebyla v dřívějším stručném výčtu výslovně uvedena. Je to důležitá oprava rozsahu: cena dopravy je také obchodní cena a nesmí se sdílet mezi trhy jen podle měny. V současném počátečním schématu není samostatná tabulka cen platební metody ani obecná tabulka kupónů/promocí; poplatek či sleva se dnes zachycuje jako shop_order_adjustment v objednávkovém snapshotu. Pokud budoucí cenová/promo entita vznikne, musí být do tržního klíče zahrnuta v rámci svého kroku.
+
+### Další tabulky ovlivněné identitou trhu
+
+- currency: globální katalog měn zůstává zachován; globální is_default již po přechodu nesmí určovat výchozí měnu obchodu. Odstranění/kompatibilní ponechání se rozhodne v F6-30d.
+- cart: musí nést sales_market_id; kombinace trhu a měny musí být ověřena proti sales_market_currency.
+- shop_order: musí nést trh jako historickou identitu objednávky. Úplný snapshot daňového profilu, kontextu a komponent je předmětem F6-30f.
+- tax_rate: dnešní klíč (tax_class_id, country_code, valid_from) je globální podle země a třídy. Zatím není rozhodnuto, zda bude sazba navázána přímo na verzi profilu nebo zůstane sdíleným sazebním údajem s explicitním výběrem přes TaxContext. Toto rozhodnutí patří do F6-30e; nelze předstírat, že samotná země a třída pokrývají všechny režimy.
+- shop_order_item a shop_order_adjustment: stávající jediná sazba na řádek není plnohodnotný daňový rozpad; rozšíření patří do F6-30f.
+
+### Migrační a provozní invarianty
+
+1. Žádná historická migrace se neupravuje.
+2. Země legacy dat se nikdy neodhadne z měny. Přiřazení existujících cen, košíků a objednávek k prvnímu trhu musí být explicitní, ověřitelné a auditovatelné.
+3. Historické částky, měny, cenové body a uzavřené objednávky se nepřepočítávají ani nepřepisují.
+4. Aktivní trh má právě jednu výchozí měnu, která je současně povolenou měnou.
+5. Měna nikdy neurčuje daňovou jurisdikci ani profil.
+6. Profil/verze a registrace se nesmí mazat nebo přepisovat, pokud na ně odkazuje historický výpočet či objednávkový snapshot.
+7. F6-30b zůstává rozpracováno do kontroly všech kardinalit, FK/indexů a schválení přesného modelu. SQL migrace se zatím nevytvářejí.
