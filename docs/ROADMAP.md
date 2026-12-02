@@ -86,13 +86,13 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 ### v3.185 (2. 12. 2026)
 - F6-30b: doplněn pracovní návrh append-only verzování daňových profilů, časové účinnosti bez zpětné editace starých verzí, samostatných registrací a N:M vazby s účelem použití. OSS scénář výslovně umožňuje zemi vydání registrace odlišnou od cílového trhu. Výběr profilu a registrace zůstává explicitní v TaxContext.
 - Potvrzeno, že tax_rate se v F6-30b nemění; vazba na profil/verzi a daňový režim se rozhodne až ve F6-30e. Registrační identifikátory vyžadují normalizaci, omezený přístup a bezpečné logování.
-- F6-30b zůstává rozpracováno do schválení modelu a kontroly přesných FK/indexů; žádné migrace nevznikly.
+- F6-30b zůstává rozpracováno do dokončení kontroly přesných FK/indexů, MySQL integritních omezení a migračního plánu; žádné migrace nevznikly.
 
 ### v3.184 (2. 12. 2026)
 - F6-30b: uživatel potvrdil pravidlo **jeden prodejní trh = jedna země** pro první verzi. Datový model nebude mít globální UNIQUE na country_code, aby budoucí více profilů v jedné zemi nevyžadovalo změnu identity trhu.
 - Proveden audit cenových tabulek: vedle variant_price, variant_price_history a option_value_price byla výslovně doplněna také shipping_method_price (vlastník Shipping). Všechny obchodní ceny budou rozlišeny trhem × měnou. Aktuální schéma nemá samostatnou tabulku cen platebních metod ani kupónů/promocí.
 - Zpřesněn konceptuální ERD a pravidla pro sales_market_currency, tax_profile, tax_profile_version, tax_registration a jejich vazební tabulku. tax_rate / TaxContext zůstává otevřeno pro F6-30e. Historické migrace beze změny; žádná nová migrace nevznikla.
-- F6-30b zůstává rozpracováno do finální kontroly kardinalit, FK/indexů, účinnosti a migračních hranic.
+- F6-30b pokračuje kontrolou kardinalit, FK/indexů, účinnosti a migračních hranic; princip uchování historie je potvrzen.
 - Celkem **570 očíslovaných kroků**: 220 hotovo, 3 rozpracováno (F6-08, F6-30b a F11-01), 1 k úpravě, 339 plán, 7 zrušeno.
 
 ### v3.183 (2. 12. 2026)
