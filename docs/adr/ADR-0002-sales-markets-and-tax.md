@@ -393,3 +393,10 @@ Tato část uzavírá identitu cenových záznamů. Nejde o implementované sch�
 ### Migrační hranice
 
 F6-30d nejprve vytvoří trhy a povolené měny, poté přidá nullable tržní sloupce, přiřadí existující řádky pouze podle explicitně schváleného mapování, ověří úplnost a teprve následně převede sloupce na NOT NULL, nahradí unikátní klíče a doplní složené FK. Historické cenové částky, měny, časové body a ID záznamů se nemění. Pokud pro existující řádek není jednoznačně určeno cílové tržiště, migrace musí skončit chybou; země se nesmí odhadovat z měny.
+
+
+### F6-30d – audit existujících demo dat pro výchozí trh
+
+Kontrola aktuálních demo seedů zjistila, že všechny čtyři vložené demo objednávky mají v billing/shipping adresách `country_code = 'CZ'`. Jedna z těchto objednávek je v EUR; její adresa přesto uvádí Prahu a Českou republiku. Demo ceny variant, historie, zákaznických voleb i dopravy jsou seedovány v CZK i EUR. To potvrzuje schválené pravidlo, že EUR samo o sobě neznamená německý trh. Pro migraci demo objednávek je podkladem země uložená v historické adrese, nikoli měna. U produkčních nebo nejednoznačných dat se nesmí země ani trh odhadovat; musí být dodáno explicitní mapování a nevyřešené řádky migraci zastaví.
+
+Před vytvořením migračního SQL musí autor potvrdit, zda první migrace založí český trh jako jediný počáteční trh a přiřadí k němu stávající demo ceny/objednávky, zatímco německý trh se založí později přes administraci. Toto rozhodnutí nelze odvodit z kódu měny.
