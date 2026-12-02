@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.22 · 2. 12. 2026  
+**Revize:** 2.23 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -510,3 +510,10 @@ Existující sloupec `currency` se ponechá. Složený FK odkazuje na `sales_mar
 `cart` a `shop_order` dostanou `sales_market_id` a stejný složený FK trhu a měny. Změna trhu/měny košíku vyžaduje úplné nové přecenění; umístěná objednávka má trh a měnu neměnné. Neexistující samostatný ceník platebních metod ani kupónů se nepředjímá.
 
 Toto je návrhový stav pro F6-30c/d. Aktuální fyzické schéma stále obsahuje 60 tabulek / 84 FK; žádná migrace nevznikla.
+
+
+## F6-30d – zjištění z demo seedů před migrací
+
+Všechny čtyři demo objednávky mají adresy s `country_code = 'CZ'`; jedna je denominována v EUR, ale její adresa je v Praze. Demo ceny produktů, variant, zákaznických voleb i dopravy existují v CZK i EUR. EUR proto nesmí být použito jako odhad německého trhu. Pro demo objednávky lze jako podklad použít uloženou zemi adresy; pro nejednoznačné/produkční záznamy je nutné explicitní mapování. Migrace se musí zastavit, pokud zůstane jakýkoliv řádek bez schváleného trhu.
+
+Pořadí F6-30d: vytvořit trhy a povolené měny; doplnit nullable `sales_market_id`; naplnit jej z explicitní mapovací tabulky/konfigurace; ověřit nulové a nejednoznačné řádky; převést na NOT NULL; nahradit původní UNIQUE klíče a měnové FK složenými klíči; přidat indexy a až poté odstranit redundantní staré FK. Historické částky, měny, ID a časové body zůstávají beze změny. Výběr počátečního trhu čeká na výslovné potvrzení autora.
