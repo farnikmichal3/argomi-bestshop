@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.6 · 2. 12. 2026  
+**Revize:** 2.7 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -441,3 +441,23 @@ erDiagram
 Cenový audit potvrdil čtyři tabulky: variant_price, variant_price_history, option_value_price (Pricing) a shipping_method_price (Shipping). Každá bude potřebovat identitu trhu vedle měny. Současná unikátnost variantní ceny, historie a příplatku volby neumožňuje odlišné ceníky na dvou trzích se stejnou měnou. Cena dopravy nesmí být z tohoto přechodu vynechána.
 
 cart a shop_order budou nést trh. tax_rate a jeho vazba na verzi profilu zůstávají předmětem F6-30e; objednávkový rozpad daně F6-30f. Všechny entity v tomto oddílu jsou návrhové a nejsou součástí aktuálních 60 tabulek / 84 FK.
+
+
+## 10. F6-30b – verzování daňových profilů a registrace (návrh)
+
+```mermaid
+erDiagram
+    SALES_MARKET ||--o{ TAX_PROFILE : configures
+    TAX_PROFILE ||--o{ TAX_PROFILE_VERSION : versions
+    TAX_PROFILE_VERSION ||--o{ TAX_PROFILE_VERSION_REGISTRATION : references
+    TAX_REGISTRATION ||--o{ TAX_PROFILE_VERSION_REGISTRATION : assigned
+```
+
+- `tax_profile`: logický profil trhu, unikát `(sales_market_id, code)`.
+- `tax_profile_version`: append-only verze profilu, unikát `(tax_profile_id, version_no)`; publikovaná verze vyžaduje `effective_from`. Účinnost končí dnem předcházejícím následující publikované verzi stejného profilu; `effective_to` se záměrně neukládá.
+- `tax_registration`: schéma registrace, země vydání, normalizované registrační číslo, vlastní interval platnosti a ověřovací stav. Země vydání může být jiná než země trhu.
+- `tax_profile_version_registration`: vazba N:M s `usage_code`; výběr konkrétní registrace provádí TaxContext, nikoliv měna nebo náhodné pořadí.
+
+Více profilů jednoho trhu může být účinných současně pro různé scénáře. TaxContext proto musí profil vybírat explicitně. Draft verze se nesmí použít pro výpočet; publikované verze se neupravují. Registrace se nesmí mazat, pokud je použita v historickém snapshotu.
+
+Stávající `tax_rate` zůstává bez změny. Jeho napojení na profil/verzi a režim se rozhodne ve F6-30e. Všechny uvedené entity jsou návrhové a nejsou součástí aktuálních 60 tabulek / 84 FK.
