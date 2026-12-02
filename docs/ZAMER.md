@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.65 · 2. 12. 2026
+**Revize:** 1.66 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -730,6 +730,12 @@ F6-30 je rozděleno na F6-30a až F6-30h: doménový model; databázové vazby a
 
 Prodejní trhy budou samostatným modulem `Market`. Ten vlastní trh, jeho aktivaci a vazby na povolené měny včetně právě jedné výchozí měny. Obecný hodnotový objekt `Currency` a globální katalog ISO 4217 zůstávají ve `Shared`. Daňové profily a daňový kontext vlastní `Tax`; ceny podle trhu a měny vlastní `Pricing`. `Cart` a `Orders` ukládají identitu trhu, `Orders` navíc neměnný daňový snapshot. Admin pouze orchestruje veřejná API. Přímé mezimodulové čtení tabulek je zakázáno.
 
+
+### 10.2.1 Implementační stav Market a tržní identity (F6-30d)
+
+Fyzicky jsou založeny tabulky `sales_market` a `sales_market_currency` s počáteční konfigurací CZ (aktivní, CZK default + EUR povoleno) a DE (neaktivní, EUR default). Tržní identita je doplněna také do `variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart` a `shop_order`; všech šest tabulek používá složený FK na povolenou kombinaci trhu a měny. Legacy ceny, cenová historie, příplatky, doprava a košíky jsou přiřazeny k CZ. Čtyři známé demo objednávky jsou mapovány přesně podle čísel objednávek a demo identity; další nezmapovaná objednávka zastaví migraci. Historické částky a snapshoty zůstávají nedotčené.
+
+Sloupce `sales_market_id` zůstávají přechodně nullable a původní cenové unikátní klíče se zatím nemění, protože aplikační zápisy ještě nepředávají Market context. Po jeho implementaci bude následovat NOT NULL a tržní unikátní klíče. CI migrací a integračních testů F6-30d-02 je úspěšné; lokální aplikace a `check.bat` čekají na potvrzení. Daňové profily, registrace, TaxContext a objednávkový daňový snapshot zůstávají návrhové.
 
 ## 10.3 Pracovní relační model (F6-30b)
 
