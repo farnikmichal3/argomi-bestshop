@@ -400,3 +400,27 @@ F6-30d nejprve vytvoří trhy a povolené měny, poté přidá nullable tržní 
 Kontrola aktuálních demo seedů zjistila, že všechny čtyři vložené demo objednávky mají v billing/shipping adresách `country_code = 'CZ'`. Jedna z těchto objednávek je v EUR; její adresa přesto uvádí Prahu a Českou republiku. Demo ceny variant, historie, zákaznických voleb i dopravy jsou seedovány v CZK i EUR. To potvrzuje schválené pravidlo, že EUR samo o sobě neznamená německý trh. Pro migraci demo objednávek je podkladem země uložená v historické adrese, nikoli měna. U produkčních nebo nejednoznačných dat se nesmí země ani trh odhadovat; musí být dodáno explicitní mapování a nevyřešené řádky migraci zastaví.
 
 Před vytvořením migračního SQL musí autor potvrdit, zda první migrace založí český trh jako jediný počáteční trh a přiřadí k němu stávající demo ceny/objednávky, zatímco německý trh se založí později přes administraci. Toto rozhodnutí nelze odvodit z kódu měny.
+
+
+### F6-30d – schválené počáteční trhy a legacy mapování
+
+Uživatel výslovně schválil založení obou trhů už v první market migraci:
+
+- `CZ` / Česká republika: `CZK` výchozí měna, `EUR` další povolená měna.
+- `DE` / Německo: `EUR` výchozí a zatím jediná povolená měna.
+- Globální ISO katalog `currency` již obsahuje CZK i EUR; obě měny se znovu nezakládají.
+- Všechny dosavadní katalogové ceny v `variant_price`, `variant_price_history`, `option_value_price` a `shipping_method_price`, včetně EUR částek, se při migraci přiřadí trhu CZ. Jde o dvě měnové nabídky českého trhu, nikoliv o ceny německého trhu. Pro DE se žádné ceny automaticky nekopírují.
+- Současné čtyři pevně identifikované demo objednávky `2026-000001` až `2026-000004` se přiřadí trhu CZ. Dvě starší objednávky mají v JSON adresách pouze jméno bez `country_code`; proto se jejich trh nesmí odvozovat z neúplného snapshotu. Jejich mapování vychází z pevné identity demo fixture a současných českých demo adres, nikoli z měny objednávky. Další dvě objednávky obsahují `country_code = 'CZ'`.
+- Legacy košíky vznikly před zavedením výběru trhu v jediné existující české storefront konfiguraci; přiřadí se CZ bez ohledu na CZK/EUR. Pokud před spuštěním migrace existuje další než očekávaný legacy dataset, musí být explicitně zmapován; migrace se nesmí pokusit odhadnout trh podle měny.
+- Migrace ověří přítomnost přesně očekávaných čtyř demo objednávek s `is_demo = 1`. Jakákoli další objednávka musí mít samostatný explicitní záznam v migrační mapě nebo migrace skončí chybou. Objednávkový snapshot, částky a původní měna zůstávají beze změny.
+
+### Pořadí F6-30d migrací
+
+1. Založit `sales_market` a `sales_market_currency`, vložit CZ a DE a povolené měny; ověřit CZK/EUR v ISO katalogu.
+2. Přidat nullable `sales_market_id` do čtyř cenových tabulek, `cart` a `shop_order`.
+3. Přiřadit všechny existující cenové řádky k CZ; přiřadit legacy košíky k CZ; čtyři známé demo objednávky explicitně k CZ a případné další objednávky jen z mapovací tabulky.
+4. Před NOT NULL zkontrolovat nulové, neznámé a nejednoznačné mapování; při jediném problému vydat `SIGNAL SQLSTATE '45000'`.
+5. Přidat složené indexy a FK na `sales_market_currency`; teprve poté odstranit původní samostatné FK na `currency` a nahradit staré UNIQUE klíče tržními klíči z F6-30c.
+6. Zachovat všechna primární ID, částky, měny, časy historie cen a objednávkové snapshoty. Historické migrace a již aplikovaná data se nepřepisují.
+
+Přidání DE do tabulek trhů neznamená automatickou aktivaci německého prodeje. Aktivace trhu bude možná až po konfiguraci daňového profilu, registrace, cen a potřebných provozních údajů.
