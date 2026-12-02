@@ -37,7 +37,7 @@ Audit aktuálních migrací potvrdil:
 - shop_order_item ukládá jediný tax_rate_bp, bez úplného snapshotu daňové třídy, jurisdikce, daňového profilu a rozhodného data.
 - shop_order_item_option ukládá cenový rozdíl, ale ne samostatný daňový rozpad. shop_order_adjustment má také jen jednu sazbu.
 - Existující migrační ochrany již brání změnám a mazání položek, úprav a zákaznických voleb po uzavření objednávky. Tuto ochranu je třeba rozšířit na budoucí daňové snapshoty, nikoliv obejít.
-- Po migraci F6-30d-01 obsahuje fyzické schéma 62 tabulek a 93 FK; ADR rozlišuje již implementované tržní tabulky od navazujících návrhových daňových entit.
+- Po migraci F6-30d-02 obsahuje fyzické schéma 62 tabulek a 93 FK; ADR rozlišuje již implementované tržní tabulky od navazujících návrhových daňových entit.
 
 ## Rozhodnutí pro první implementační návrh (F6-30a)
 
