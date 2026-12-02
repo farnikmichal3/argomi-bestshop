@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.7 · 2. 12. 2026  
+**Revize:** 2.8 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -461,3 +461,15 @@ erDiagram
 Více profilů jednoho trhu může být účinných současně pro různé scénáře. TaxContext proto musí profil vybírat explicitně. Draft verze se nesmí použít pro výpočet; publikované verze se neupravují. Registrace se nesmí mazat, pokud je použita v historickém snapshotu.
 
 Stávající `tax_rate` zůstává bez změny. Jeho napojení na profil/verzi a režim se rozhodne ve F6-30e. Všechny uvedené entity jsou návrhové a nejsou součástí aktuálních 60 tabulek / 84 FK.
+## 11. F6-30b – historie a integritní pravidla (cílový návrh)
+
+Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profile; tax_profile 1:N tax_profile_version; tax_profile_version N:M tax_registration přes tax_profile_version_registration; tax_registration 1:N tax_registration_verification.
+
+- sales_market_currency má složený klíč (sales_market_id, currency_code); generated UNIQUE klíč vynutí nejvýše jednu výchozí měnu na trh, transakční služba zajistí právě jednu při aktivaci.
+- tax_profile má unikát (sales_market_id, code); tax_profile_version má unikát (tax_profile_id, version_no) a (tax_profile_id, effective_from).
+- Publikované verze a jejich registrační vazby jsou append-only. Konec účinnosti verze se odvodí od začátku další publikované verze stejného profilu.
+- tax_registration_verification uchovává historii všech ověřovacích událostí; stav registrace se nepřepisuje tak, aby zanikl dřívější stav.
+- Historické vazby používají ON DELETE RESTRICT; žádná daňová historie se nemaže kaskádou.
+- Objednávkový snapshot uchovává profilovou verzi, TaxContext, použité registrační a ověřovací údaje, sazby a rozpad základu/DPH/brutto.
+
+Jde pouze o návrh; tabulky nejsou součástí aktuálního fyzického schématu. Podrobnosti FK a unikátních klíčů jsou v ADR-0002. tax_rate se rozhodne ve F6-30e. Žádná migrace nevznikla.
