@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.61 · 2. 12. 2026
+**Revize:** 1.62 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -764,3 +764,14 @@ Historie daňových pravidel, registrací, ověřování i výsledků objednáve
 - Odkazy na historické záznamy používají ON DELETE RESTRICT. Oprava identity nebo změna pravidel vytváří nový záznam/verzi.
 
 Přesný relační návrh je popsán v ADR-0002 a F6-30b; implementace databáze následuje až po dokončení návrhu migrace a souvisejících kroků F6-30d až F6-30f.
+
+
+## Technické upřesnění F6-30b – databázové invarianty
+
+Cílový model používá složený PK `(sales_market_id, currency_code)` pro povolené měny trhu a stejnou dvojici jako FK z cen, košíků a objednávek. V každé podřízené tabulce bude index začínající touto dvojicí. Generated STORED sloupec a UNIQUE index vynutí nejvýše jednu výchozí měnu; právě jednu při aktivaci ověří transakční služba.
+
+Daňový profil má UNIQUE `(sales_market_id, code)`; jeho verze UNIQUE `(tax_profile_id, version_no)` a `(tax_profile_id, effective_from)`. Publikovaná verze a její konfigurační vazby jsou neměnné a chráněné databázovými triggery; nové změny vznikají novou verzí. Registrace je samostatná identita, její ověřovací stavy jsou append-only události s vlastní časovou osou. Historické FK nepoužívají kaskádové mazání.
+
+MySQL 8.4 dovoluje indexovat STORED generated columns a UNIQUE index dovoluje více NULL hodnot. Generated sloupec slouží pouze k unikátnosti a není cílem FK. Kontroly časových intervalů, aktivace trhu a publikace verze vyžadují transakční zamčení rodičovského záznamu. Citlivé identifikátory registrací budou šifrovány a jejich vyhledávací/unikátní otisk se rozhodne ve F6-30e.
+
+Fyzické schéma se zatím nemění. Migrace, migrační mapování historických dat a objednávkové snapshoty mají samostatné kroky F6-30d až F6-30f.
