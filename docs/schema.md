@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.5 · 2. 12. 2026  
+**Revize:** 2.6 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -422,3 +422,22 @@ Cílový návrh počítá s entitou prodejního trhu, vazbou trhu na povolené m
 - `cart` a `shop_order` odkazují na trh; objednávka uchovává neměnnou verzi profilu a daňový kontext.
 
 Toto je pracovní konceptuální model. Není součástí fyzického schématu. F6-30b musí doplnit přesné sloupce, FK, indexy, unikátní a check constraints a otestovat jejich vymahatelnost v MySQL 8.4.
+
+
+## 9. F6-30b – rozšířený návrhový ERD a audit cen
+
+První verze používá pravidlo **jeden prodejní trh = jedna země**. sales_market.country_code bude povinné, ale bez globálního UNIQUE omezení. Trh může povolit více měn přes sales_market_currency; právě jedna z nich bude výchozí. Stejná měna může být povolena na více trzích.
+
+```mermaid
+erDiagram
+    SALES_MARKET ||--o{ SALES_MARKET_CURRENCY : allows
+    CURRENCY ||--o{ SALES_MARKET_CURRENCY : available_on
+    SALES_MARKET ||--o{ TAX_PROFILE : configures
+    TAX_PROFILE ||--|{ TAX_PROFILE_VERSION : versions
+    TAX_PROFILE_VERSION ||--o{ TAX_PROFILE_VERSION_REGISTRATION : uses
+    TAX_REGISTRATION ||--o{ TAX_PROFILE_VERSION_REGISTRATION : assigned
+```
+
+Cenový audit potvrdil čtyři tabulky: variant_price, variant_price_history, option_value_price (Pricing) a shipping_method_price (Shipping). Každá bude potřebovat identitu trhu vedle měny. Současná unikátnost variantní ceny, historie a příplatku volby neumožňuje odlišné ceníky na dvou trzích se stejnou měnou. Cena dopravy nesmí být z tohoto přechodu vynechána.
+
+cart a shop_order budou nést trh. tax_rate a jeho vazba na verzi profilu zůstávají předmětem F6-30e; objednávkový rozpad daně F6-30f. Všechny entity v tomto oddílu jsou návrhové a nejsou součástí aktuálních 60 tabulek / 84 FK.
