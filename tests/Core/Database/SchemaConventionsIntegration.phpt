@@ -145,6 +145,8 @@ $expectedExceptions = [
     'currency|code,minor_units|iso4217_currency|code,minor_units',
     'product_variant_attribute_value|product_id,attribute_id|product_variant_axis|product_id,attribute_id',
     'product_image_alt_translation|locale|language|code',
+    'sales_market|default_locale|language|code',
+    'sales_market_currency|currency_code|currency|code',
 ];
 
 $actualExceptions = [];
