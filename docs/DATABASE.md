@@ -460,7 +460,7 @@ tax_rate zůstává otevřeným bodem F6-30e: dnešní klíč země × daňová 
 
 ## 11. F6-30b – registrace a verzování daňových profilů (návrh)
 
-Pracovní návrh používá `tax_profile` jako logickou konfiguraci trhu a `tax_profile_version` jako append-only publikovanou revizi. Verze má `version_no`, stav a `effective_from`; konec účinnosti se neukládá, ale odvozuje se od začátku následující publikované verze stejného profilu. Tím se nemění historické verze při plánování dalšího období. Draft není použitelný pro výpočet. Různé profily stejného trhu mohou mít souběžnou účinnost, ale TaxContext musí vybrat konkrétní profil explicitně.
+Pracovní návrh používá `tax_profile` jako logickou konfiguraci trhu a `tax_profile_version` jako append-only publikovanou revizi. Verze má `version_no`, stav, `is_enabled` a `effective_from`; konec účinnosti se neukládá, ale odvozuje se od začátku následující publikované verze stejného profilu. Tím se nemění historické verze při plánování dalšího období. Draft není použitelný pro výpočet. Různé profily stejného trhu mohou mít souběžnou účinnost, ale TaxContext musí vybrat konkrétní profil explicitně.
 
 `tax_registration` odděluje schéma registrace, zemi vydání, identifikátor, vlastní interval platnosti a stav ověření. Země vydání nemusí být zemí trhu; například profil cílového francouzského trhu může odkazovat na OSS registraci vydanou Německem. Vazební `tax_profile_version_registration` dovolí N:M vztah a eviduje účel použití registrace. TaxContext musí konkrétní registraci vybrat jednoznačně a ověřit její platnost a požadovaný stav. Samotná vazba není právním potvrzením použitelnosti registrace.
 
