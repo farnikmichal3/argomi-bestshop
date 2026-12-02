@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.25 · 2. 12. 2026  
+**Revize:** 2.26 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -129,7 +129,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií), `product_template` (označení konceptu jako opakovaně použitelné šablony) |
 | Média | `media_asset`, `media_asset_derivative` |
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
-| Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
+| Trhy | `sales_market`, `sales_market_currency` |\n| Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
 | Sdílená infrastruktura | `outbox_message` (Transactional Outbox) |
 | Ceny | `variant_price`, `variant_price_history`, `option_value_price` |
 | Sklad | `stock_item`, `stock_movement` |
