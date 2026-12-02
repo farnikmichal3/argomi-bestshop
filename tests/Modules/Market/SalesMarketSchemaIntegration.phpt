@@ -18,23 +18,40 @@ $integration = IntegrationTestBootstrap::boot($rootDir);
 $database = $integration->database;
 $pdo = $database->getConnection()->getPdo();
 
-$markets = $pdo->query(
+$marketRows = $pdo->query(
     'SELECT code, country_code, default_locale, is_active
      FROM sales_market
      ORDER BY code',
 )->fetchAll(PDO::FETCH_ASSOC);
+$markets = array_map(
+    static fn (array $row): array => [
+        'code' => $row['code'],
+        'country_code' => $row['country_code'],
+        'default_locale' => $row['default_locale'],
+        'is_active' => (int) $row['is_active'],
+    ],
+    $marketRows,
+);
 
 Assert::same([
     ['code' => 'CZ', 'country_code' => 'CZ', 'default_locale' => 'cs', 'is_active' => 1],
     ['code' => 'DE', 'country_code' => 'DE', 'default_locale' => null, 'is_active' => 0],
 ], $markets);
 
-$currencies = $pdo->query(
+$currencyRows = $pdo->query(
     'SELECT market.code AS market_code, market_currency.currency_code, market_currency.is_default
      FROM sales_market_currency AS market_currency
      INNER JOIN sales_market AS market ON market.id = market_currency.sales_market_id
      ORDER BY market.code, market_currency.currency_code',
 )->fetchAll(PDO::FETCH_ASSOC);
+$currencies = array_map(
+    static fn (array $row): array => [
+        'market_code' => $row['market_code'],
+        'currency_code' => $row['currency_code'],
+        'is_default' => (int) $row['is_default'],
+    ],
+    $currencyRows,
+);
 
 Assert::same([
     ['market_code' => 'CZ', 'currency_code' => 'CZK', 'is_default' => 1],
