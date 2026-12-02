@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.12 · 2. 12. 2026  
+**Revize:** 2.13 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,11 +8,11 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **60 tabulek** a **84 cizích klíčů** po započtení všech 25 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **62 tabulek** a **87 cizích klíčů** po započtení všech 26 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
-| Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
+| Market | 2 | Prodejní trhy a povolené měny. |\n| Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
 | Tax | 2 | Daňové třídy a sazby. |
 | Inventory | 2 | Skladové položky a pohyby. |
@@ -47,7 +47,7 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `shop_order` | Objednávka uchovává účetní souhrny v minor units. `adjustments_net_minor` je čistý součet úprav; `grand_total_minor` musí odpovídat součtu mezisoučtu, čistých úprav a daně. `placed_at IS NOT NULL` uzavírá finanční snapshot. `is_demo = 1` označuje demonstrační objednávku; její klasifikace je po založení neměnná a databáze nedovolí zařadit ji do provozního Outboxu. |
 | `shop_order_item` / `shop_order_item_option` | Historický nákupní snapshot. Hrubá částka řádku musí být součtem čisté částky a daně; po uzavření objednávky jsou položky i jejich volby neměnné. Snapshot nesmí být závislý na aktuálním názvu, ceně ani konfiguraci katalogu. |
 | `shop_order_adjustment` | Historická úprava objednávky (např. doprava nebo sleva); hrubá částka je součtem čisté částky a daně. Souhrn čistých úprav je uložen v `shop_order.adjustments_net_minor`. Po uzavření objednávky nelze úpravy měnit. |
-| `currency` / `iso4217_currency` | Obchodní měna je navázána na verzovaný katalog ISO 4217; složený FK vynucuje současnou shodu kódu a počtu minor units. |
+| `sales_market` / `sales_market_currency` | Prodejní trh a jeho povolené měny. `default_market_id` je STORED generated sloupec s UNIQUE indexem; vynucuje nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu při aktivaci ověřuje transakční služba. DE je založen, ale neaktivní a bez `default_locale`, dokud není připravena německá lokalizace. |\n| `currency` / `iso4217_currency` | Obchodní měna je navázána na verzovaný katalog ISO 4217; složený FK vynucuje současnou shodu kódu a počtu minor units. |
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
 | `media_asset` / `media_asset_derivative` | Mediální položka a její odvozené obrazové soubory. Originály zůstávají v úložišti mimo `www/`; veřejný endpoint poskytuje pouze deriváty explicitně publikovaných položek. |
 | `product_image_alt_translation` | Lokalizovaný ALT text katalogové vazby obrázku; složený primární klíč `(product_image_id, locale)`, kaskáda při odstranění vazby obrázku a ochrana jazyka přes `language(code)`. |
@@ -440,7 +440,7 @@ erDiagram
 
 Cenový audit potvrdil čtyři tabulky: variant_price, variant_price_history, option_value_price (Pricing) a shipping_method_price (Shipping). Každá bude potřebovat identitu trhu vedle měny. Současná unikátnost variantní ceny, historie a příplatku volby neumožňuje odlišné ceníky na dvou trzích se stejnou měnou. Cena dopravy nesmí být z tohoto přechodu vynechána.
 
-cart a shop_order budou nést trh. tax_rate a jeho vazba na verzi profilu zůstávají předmětem F6-30e; objednávkový rozpad daně F6-30f. Všechny entity v tomto oddílu jsou návrhové a nejsou součástí aktuálních 60 tabulek / 84 FK.
+cart a shop_order budou nést trh. tax_rate a jeho vazba na verzi profilu zůstávají předmětem F6-30e; objednávkový rozpad daně F6-30f. Daňové entity v tomto oddílu jsou návrhové; základní tržní entity jsou již součástí fyzického schématu.
 
 
 ## 10. F6-30b – verzování daňových profilů a registrace (návrh)
@@ -460,7 +460,7 @@ erDiagram
 
 Více profilů jednoho trhu může být účinných současně pro různé scénáře. TaxContext proto musí profil vybírat explicitně. Draft verze se nesmí použít pro výpočet; publikované verze se neupravují. Registrace se nesmí mazat, pokud je použita v historickém snapshotu.
 
-Stávající `tax_rate` zůstává bez změny. Jeho napojení na profil/verzi a režim se rozhodne ve F6-30e. Všechny uvedené entity jsou návrhové a nejsou součástí aktuálních 60 tabulek / 84 FK.
+Stávající `tax_rate` zůstává bez změny. Jeho napojení na profil/verzi a režim se rozhodne ve F6-30e. Daňové profily a registrace zůstávají návrhové; `sales_market` a `sales_market_currency` jsou již fyzicky vytvořeny migrací F6-30d-01.
 ## 11. F6-30b – historie a integritní pravidla (cílový návrh)
 
 Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profile; tax_profile 1:N tax_profile_version; tax_profile_version N:M tax_registration přes tax_profile_version_registration; tax_registration 1:N tax_registration_verification.
@@ -472,7 +472,7 @@ Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profil
 - Historické vazby používají ON DELETE RESTRICT; žádná daňová historie se nemaže kaskádou.
 - Objednávkový snapshot uchovává profilovou verzi, TaxContext, použité registrační a ověřovací údaje, sazby a rozpad základu/DPH/brutto.
 
-Jde pouze o návrh; tabulky nejsou součástí aktuálního fyzického schématu. Podrobnosti FK a unikátních klíčů jsou v ADR-0002. tax_rate se rozhodne ve F6-30e. Žádná migrace nevznikla.
+Jde o návrh daňových tabulek; dvě základní tržní tabulky již existují. Podrobnosti FK a unikátních klíčů jsou v ADR-0002. tax_rate se rozhodne ve F6-30e. Žádná migrace nevznikla.
 
 
 ## 12. F6-30b – přesné cílové vazby (návrh, nikoli fyzické schéma)
@@ -484,7 +484,7 @@ Jde pouze o návrh; tabulky nejsou součástí aktuálního fyzického schématu
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
 - Ceny, košík a objednávka budou odkazovat složeným FK na povolenou kombinaci trhu a měny. Podřízené tabulky musí mít index začínající dvojicí FK sloupců.
 
-Tento návrh nepřidává žádnou tabulku do aktuálního fyzického ERD. Aktuální schéma zůstává **60 tabulek / 84 FK**; migrace zatím nevznikly.
+Daňové tabulky popsané v této části zůstávají návrhové. Základní tržní tabulky `sales_market` a `sales_market_currency` již existují; aktuální fyzické schéma obsahuje **62 tabulek / 87 FK**.
 
 
 ## 13. F6-30c – cílové cenové klíče (návrh)
