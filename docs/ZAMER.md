@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.59 · 2. 12. 2026
+**Revize:** 1.60 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -743,3 +743,12 @@ Pro první verzi platí jeden prodejní trh = jedna země; země však nebude gl
 Audit cenového schématu zahrnuje nejen ceny variant, historii a příplatky zákaznických voleb, ale také shipping_method_price ve vlastnictví Shipping. Všechny ceny musí být oddělené podle trhu a měny. V aktuálním schématu není samostatná tabulka cen platebních metod ani kupónů/promocí; poplatky a slevy se zachycují jako objednávkové úpravy.
 
 Profil může mít více neměnných verzí a verze může odkazovat na více registrací. Přesný výběr sazeb z tax_rate podle profilu, registrace a kontextu se uzavře ve F6-30e. Historická data se nikdy nepřiřazují k trhu odhadem podle měny a historické migrace se neupravují.
+
+
+### 10.5 Verzování daňových profilů a registrace – návrh F6-30b
+
+Daňový profil je logická konfigurace cílového trhu; jeho publikované verze jsou neměnné a účinné od konkrétního data. Konec účinnosti verze se odvodí od začátku další publikované verze téhož profilu, nikoliv zpětnou editací staré verze. Různé profily stejného trhu mohou být souběžně účinné pro různé scénáře, ale TaxContext musí vždy určit konkrétní profil explicitně.
+
+Daňová registrace je samostatná identita se schématem, zemí vydání, identifikačním číslem, intervalem platnosti a stavem ověření. Země vydání registrace se může lišit od země cílového trhu (například OSS registrace vydaná Německem pro konfiguraci francouzského trhu). Vazba verze profilu na registrace je N:M a eviduje účel použití. Samotné přiřazení registrace neznamená automatické oprávnění použít ji pro každý daňový scénář.
+
+Stávající tax_rate se zatím nemění. Jeho napojení na verzi profilu a režimy se uzavře ve F6-30e. Registrační identifikátory musí být normalizovány podle země a schématu, chráněny před neoprávněným přístupem a nesmějí se zapisovat do běžných logů. Jde o pracovní návrh čekající na schválení, bez migrací.
