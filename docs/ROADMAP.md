@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.187 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.188 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.188 (2. 12. 2026)
+- F6-30b **HOTOVO**: uzavřen relační návrh trhů, povolených měn, daňových profilů/verzí, registrací a append-only ověřovací historie včetně FK, unikátních klíčů, indexů a pravidel neměnnosti. Otevřené detaily ochrany identifikátorů patří do F6-30e, legacy mapování do F6-30d a snapshot do F6-30f.
+- F6-30c zahájeno: definovány tržní/měnové klíče pro variant_price, variant_price_history, option_value_price a shipping_method_price; doplněna cílová integrita cart a shop_order. Ponechává se existující sloupec currency, ceny se nesdílí mezi trhy a neprovádí se kurzový přepočet.
+- Aktualizovány ADR-0002, ZAMER, DATABASE, schema a Pricing README. Stále bez SQL migrací a aplikačních změn; aktuální fyzické schéma zůstává 60 tabulek / 84 FK. CI ani lokální testy nebyly spuštěny, protože změny jsou dokumentační.
 
 ### v3.187 (2. 12. 2026)
 - F6-30b: dopracovány přesné cílové klíče a integritní invarianty. Pro povolené měny trhu je určen složený PK a složené FK; generated STORED sloupec s UNIQUE indexem vynutí nejvýše jednu výchozí měnu, aktivaci s právě jednou výchozí měnou ověřuje transakční služba. Profilové verze mají přesné unikátní klíče, publikační transakci a zákaz zpětné editace; registrační ověření je append-only historie.
@@ -1127,8 +1132,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
 - `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
-- `[ROZDĚLÁNO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: potvrzen jeden trh = jedna země bez globální UNIQUE země. Dopracovány složené PK/FK na povolené měny, indexové prefixy, generated UNIQUE klíč pro nejvýše jednu výchozí měnu, transakční aktivace s právě jednou výchozí měnou, unikátní klíče profilových verzí, transakční publikace a append-only historie ověření registrací. Publikované verze a jejich vazby chrání databázové triggery; historické FK používají RESTRICT. Zbývá uzavřít ochranu/unikátnost citlivých registračních identifikátorů a detaily TaxContext ve F6-30e a explicitní migrační mapování ve F6-30d. tax_rate zatím beze změny. Bez migrací.
-- `[PLÁN]` **F6-30c** Databázový návrh ceníků podle trhu a měny: upravit cenovou identitu variant, historii cen a příplatky zákaznických voleb; zmapovat všechny další cenové entity. Žádné automatické kurzové přepočty ani sdílení ceny mezi trhy jen podle kódu měny.
+- `[HOTOVO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: uzavřeny kardinality, složené FK/PK, unikátní klíče, indexové prefixy, generated UNIQUE klíč výchozí měny, transakční aktivace/publikace a append-only historie registrací. Citlivé identifikátory a TaxContext navazují ve F6-30e; explicitní legacy mapování ve F6-30d. Bez migrací.
+- `[ROZDĚLÁNO]` **F6-30c** Databázový návrh ceníků podle trhu a měny: cílové klíče definovány pro variant_price, variant_price_history, option_value_price a shipping_method_price; doplnit finální kontrolu klíčů a vazeb cart/shop_order a připravit přesné pořadí dopředné migrace. Žádné automatické kurzové přepočty ani sdílení ceny mezi trhy jen podle kódu měny.
 - `[PLÁN]` **F6-30d** Migrační plán a dopředné migrace: převod globální `currency.is_default` na výchozí měnu trhu, přiřazení existujících cen k výchozímu trhu, zachování historických částek a bezpečné nahrazení dosavadních unikátních klíčů. Historické migrace se neupravují.
 - `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
