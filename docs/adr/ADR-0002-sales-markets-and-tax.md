@@ -252,4 +252,57 @@ Nezavádíme nyní samostatnou tabulku pokrytí zemí registrací. Její potřeb
 
 Současná tabulka `tax_rate` zůstává v tomto kroku beze změny. Její klíč `(tax_class_id, country_code, valid_from)` popisuje sazbu podle třídy a země, ale sám nerozlišuje režim, registraci ani verzi profilu. F6-30e rozhodne, zda bude sazba sdíleným sazebním údajem s explicitní vazbou/rozsahem, nebo zda bude navázána na verzi profilu. Do té doby se nesmí předpokládat, že stávající `findEffectiveRate()` pokrývá všechny budoucí tržní a přeshraniční scénáře.
 
-F6-30b zůstává rozpracováno. Tento návrh čeká na schválení; žádná migrace se nevytváří.
+F6-30b zůstává rozpracováno do uzavření přesných FK/indexů a migračního plánu. Princip neměnné historie a verzování byl uživatelem potvrzen; žádná migrace se nevytváří.
+### F6-30b – schválené principy historie a zpřesněný relační návrh
+
+Uživatel potvrdil, že historie daňové konfigurace musí být zachována dlouhodobě a úplně. Tento požadavek je závazný pro databázový model, aplikační služby i objednávkové snapshoty. Entity jsou stále návrhem bez fyzických migrací; princip uchování historie a neměnnosti publikovaných verzí je schválený.
+
+#### Kardinality
+
+| Vztah | Kardinalita | Pravidlo |
+|---|---:|---|
+| sales_market → sales_market_currency | 1:N | Každá vazba patří právě jednomu trhu a jedné globální měně. |
+| currency → sales_market_currency | 1:N | Stejná měna může být povolena na více trzích. |
+| sales_market → tax_profile | 1:N | Profil patří právě jednomu trhu; země trhu není globálně unikátní. |
+| tax_profile → tax_profile_version | 1:N | Profil může mít drafty i více publikovaných verzí. |
+| tax_profile_version ↔ tax_registration | N:M | Přes tax_profile_version_registration. |
+| tax_registration → tax_registration_verification | 1:N | Každé ověření je samostatná neměnná událost. |
+| tax_profile_version → objednávkový daňový snapshot | 1:N | Snapshot odkazuje na verzi a uchovává kopii rozhodných vstupů i výsledku. |
+
+#### Klíče, FK a indexy – návrh pro MySQL 8.4
+
+- sales_market: PK id; UNIQUE code; povinné country_code CHAR(2) bez globálního UNIQUE; FK výchozího jazyka na language(code) s ON DELETE RESTRICT.
+- sales_market_currency: složený PK/UNIQUE (sales_market_id, currency_code); FK na sales_market(id) a currency(code), oba ON DELETE RESTRICT. is_default je 0/1. Generated column vrátí sales_market_id pouze pro výchozí řádek a UNIQUE index vynutí nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu aktivního trhu ověří transakční aplikační služba. Ceny, košík i objednávka budou ověřovat povolenou kombinaci přes složený FK (sales_market_id, currency_code).
+- tax_profile: PK id; FK sales_market_id s ON DELETE RESTRICT; UNIQUE (sales_market_id, code).
+- tax_profile_version: PK id; FK tax_profile_id s ON DELETE RESTRICT; UNIQUE (tax_profile_id, version_no) a UNIQUE (tax_profile_id, effective_from) (drafty mohou mít NULL); index (tax_profile_id, status, effective_from). Publikovaná verze musí mít effective_from, published_at a auditního aktéra.
+- tax_profile_version_registration: složený PK/UNIQUE (tax_profile_version_id, tax_registration_id, usage_code); FK na verzi a registraci, oba ON DELETE RESTRICT. Stejnou registraci lze ve verzi přiřadit více účelům, ale stejná trojice nesmí být duplicitní.
+- tax_registration: PK id; UNIQUE (scheme_code, issuing_country_code, normalized_registration_number); CHECK valid_to IS NULL OR valid_to >= valid_from. Země vydání není odvozena od trhu. Oprava chybně zadané identity znamená nový záznam, nikoli přepsání historicky použitého čísla.
+- tax_registration_verification: PK id; FK tax_registration_id s ON DELETE RESTRICT; append-only událost se stavem, okamžikem účinnosti, okamžikem záznamu, zdrojem a omezenou referencí na důkaz/ověření; index (tax_registration_id, effective_at, recorded_at).
+- FK na auditní účty budou používat ON DELETE RESTRICT, aby smazání administrátora nezničilo původce publikace či ověření.
+
+#### Časová účinnost a neměnnost
+
+1. Draft verze není nikdy použitelná pro výpočet. Před publikací musí projít validací úplnosti a vazeb.
+2. Publikovaná verze je append-only a neměnná včetně navázaných řádků tax_profile_version_registration. Nelze ji aktualizovat ani smazat; deaktivace profilu vznikne novou publikovanou verzí s is_enabled = 0.
+3. effective_from je povinné při publikaci. Konec účinnosti verze je den před začátkem následující publikované verze téhož profilu; effective_to se neukládá. TaxContext explicitně vybere profil a jeho nejvyšší effective_from nepřevyšující rozhodné datum.
+4. Publikace a přidání další verze probíhá transakčně se zámkem řádku tax_profile. Datum účinnosti nové verze nesmí zpětně přepsat již publikovanou časovou osu.
+5. Historické publikované verze, registrace, ověřovací události a jejich vazby se nemažou kaskádou.
+
+#### Registrace a historické ověření
+
+tax_registration představuje identitu a její deklarovanou dobu platnosti. Aktuální ověřovací stav se nebude ukládat jako přepisovaný autoritativní sloupec. Každá změna ověření vytvoří nový řádek tax_registration_verification. TaxContext vybere konkrétní registraci i konkrétní ověřovací událost a ověří jejich platnost a požadovaný stav. Samotná vazba registrace na profil není důkazem právní použitelnosti.
+
+#### Objednávková historie
+
+Objednávkový snapshot ve F6-30f bude obsahovat identitu trhu, měnu, profil a konkrétní publikovanou verzi; TaxContext včetně místa plnění, typu transakce, zákaznického statusu a rozhodného daňového data; použité registrace a rozhodný stav ověření; daňové třídy/kategorie, režimy a sazby; každou daňovou složku a částky základu, daně a brutto v měně objednávky včetně pravidel zaokrouhlení.
+
+Snapshot musí zůstat vysvětlitelný i při změně nebo deaktivaci profilu, registrace či ověřovacího stavu. Odkazy budou chráněny ON DELETE RESTRICT a kopie rozhodných hodnot zajistí nezávislost historického dokladu na aktuální konfiguraci. Přesná normalizace snapshotových tabulek je předmětem F6-30f.
+
+#### Co zůstává otevřeno
+
+- Vazba tax_rate na profil/verzi, jurisdikci, registraci a režim se rozhodne ve F6-30e; stávající tabulka se nyní nemění.
+- Seznam podporovaných usage_code a validační pravidla registrací se uzavřou ve F6-30e.
+- Přesné mechanismy databázové ochrany neměnnosti (triggery vs. jiná ověřitelná ochrana) se ověří proti konvencím projektu a MySQL 8.4 před migrací.
+- F6-30f stanoví fyzické tabulky snapshotů a jejich účetní neměnnost.
+
+Žádná z těchto entit zatím není fyzicky vytvořena. Historické migrace zůstávají nedotčené a před dokončením F6-30d nevznikne migrační SQL.
