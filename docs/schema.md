@@ -514,14 +514,14 @@ Daňové tabulky popsané v této části zůstávají návrhové. Základní tr
 
 ## 13. F6-30c – cílové cenové klíče (návrh)
 
-Ceny variant, historie cen, příplatky zákaznických voleb a ceny dopravy budou rozlišeny trhem i měnou. Cílové unikátní klíče:
+Cenové tabulky variant, historie cen, příplatků zákaznických voleb a dopravy již nesou tržní identitu. Cílové unikátní klíče po dokončení Market contextu v aplikačních zápisech budou:
 
 - `variant_price`: `(product_variant_id, sales_market_id, currency)`.
 - `variant_price_history`: `(product_variant_id, sales_market_id, currency, effective_at)`.
 - `option_value_price`: `(product_option_value_id, sales_market_id, currency)`.
 - `shipping_method_price`: `(shipping_method_id, sales_market_id, currency)`.
 
-Každá tabulka použije složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)` a vlastní index začínající dvojicí FK sloupců. `cart` a `shop_order` budou mít stejnou tržní/měnovou vazbu. Existující částky, ID a historické časové body se při migraci zachovají; přiřazení trhu je samostatně řešené ve F6-30d.
+Všechny čtyři cenové tabulky již mají složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)` a vlastní index začínající dvojicí FK sloupců. `cart` a `shop_order` mají stejnou tržní/měnovou vazbu. Existující částky, ID a historické časové body zůstaly zachovány; přiřazení trhu provedl F6-30d-02b.
 
 Tržní sloupce, indexy a složené FK jsou implementovány F6-30d-02. Cílové unikátní klíče podle trhu a měny a NOT NULL zůstávají navazujícím krokem po změně aplikačních zápisů.
 
