@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.14 · 2. 12. 2026  
+**Revize:** 2.15 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,7 +8,7 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **62 tabulek** a **87 cizích klíčů** po započtení všech 28 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **62 tabulek** a **93 cizích klíčů** po započtení všech 28 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
@@ -41,14 +41,15 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `product_variant` | Konkrétní prodejná varianta produktu. Kombinaci atributů identifikuje stabilní SHA-256 hash kanonického zápisu. Varianta se nemaže, ale deaktivuje přes `is_active = 0`; databáze odmítá přímé `DELETE`, aktivní variantu archivovaného produktu i opětovnou aktivaci varianty archivovaného produktu. Výchozí varianta je označena `is_default`; generovaný `default_flag` a unikátní index `(product_id, default_flag)` dovolují nejvýše jednu výchozí variantu produktu. Přepnutí probíhá v jedné transakci: nejprve se dosavadní výchozí varianta uvolní a poté se nastaví nová. |
 | `product_variant_attribute_value` | Přiřazuje variantě právě jednu hodnotu atributu. CHECK omezení vyžaduje právě jednu z enum, číselné nebo textové hodnoty; vazba na osu i použitou enum hodnotu je chráněna přes `ON DELETE RESTRICT`. |
 | `product_attribute_value` | Hodnota atributu na úrovni produktu, nikoli konkrétní varianty. |
-| `variant_price` / `variant_price_history` | Aktuální cena varianty a její historické body. Historie se nemaže spolu s variantou automaticky. |
+| `variant_price` / `variant_price_history` | Aktuální cena varianty a její historické body. Obě tabulky nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Historie se nemaže spolu s variantou automaticky. |
 | `stock_item` / `stock_movement` | Aktuální stav zásoby varianty a neměnný skladový deník. Demo seed vytváří pro každou variantu s kladným počátečním stavem právě jeden příjem `demo_opening_balance`, jehož množství odpovídá `stock_item.quantity_on_hand`. Pohyby navázané přes `reference_type = 'shop_order'` jsou databázově zakázány pro demo objednávky. |
 | `catalog_message_translation` / `cart_message_translation` / `checkout_message_translation` / `admin_message_translation` | Systémové texty vlastní příslušné domény. Každá tabulka uchovává stabilní `message_key` a jazykové znění; klíč je unikátní v rámci locale a tabulky. Společná tabulka `language` zůstává vlastnictvím infrastruktury Translation. |
+| `cart` | Košík uchovává `sales_market_id`; složený FK kontroluje, že jeho měna je povolena na daném trhu. Tržní sloupec zůstává do dokončení aplikačních zápisů dočasně nullable, ale všechny existující košíky jsou explicitně namapovány. |
 | `cart_item` | Položka košíku odkazuje na variantu a ukládá identitu produktu pro kontrolu složené vazby. |
-| `shop_order` | Objednávka uchovává účetní souhrny v minor units. `adjustments_net_minor` je čistý součet úprav; `grand_total_minor` musí odpovídat součtu mezisoučtu, čistých úprav a daně. `placed_at IS NOT NULL` uzavírá finanční snapshot. `is_demo = 1` označuje demonstrační objednávku; její klasifikace je po založení neměnná a databáze nedovolí zařadit ji do provozního Outboxu. |
+| `shop_order` | Objednávka uchovává identitu trhu v `sales_market_id` a účetní souhrny v minor units. `adjustments_net_minor` je čistý součet úprav; `grand_total_minor` musí odpovídat součtu mezisoučtu, čistých úprav a daně. `placed_at IS NOT NULL` uzavírá finanční snapshot. `is_demo = 1` označuje demonstrační objednávku; její klasifikace je po založení neměnná a databáze nedovolí zařadit ji do provozního Outboxu. |
 | `shop_order_item` / `shop_order_item_option` | Historický nákupní snapshot. Hrubá částka řádku musí být součtem čisté částky a daně; po uzavření objednávky jsou položky i jejich volby neměnné. Snapshot nesmí být závislý na aktuálním názvu, ceně ani konfiguraci katalogu. |
 | `shop_order_adjustment` | Historická úprava objednávky (např. doprava nebo sleva); hrubá částka je součtem čisté částky a daně. Souhrn čistých úprav je uložen v `shop_order.adjustments_net_minor`. Po uzavření objednávky nelze úpravy měnit. |
-| `sales_market` / `sales_market_currency` | Prodejní trh a jeho povolené měny. `default_market_id` je STORED generated sloupec s UNIQUE indexem; vynucuje nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu při aktivaci ověřuje transakční služba. DE je založen, ale neaktivní a bez `default_locale`, dokud není připravena německá lokalizace. |
+| `sales_market` / `sales_market_currency` | Prodejní trh a jeho povolené měny. Šest obchodních tabulek (`variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart`, `shop_order`) používá složený FK `(sales_market_id, currency)` na tuto vazební tabulku. `default_market_id` je STORED generated sloupec s UNIQUE indexem; vynucuje nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu při aktivaci ověřuje transakční služba. DE je založen, ale neaktivní a bez `default_locale`, dokud není připravena německá lokalizace. |
 | `currency` / `iso4217_currency` | Obchodní měna je navázána na verzovaný katalog ISO 4217; složený FK vynucuje současnou shodu kódu a počtu minor units. |
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
 | `media_asset` / `media_asset_derivative` | Mediální položka a její odvozené obrazové soubory. Originály zůstávají v úložišti mimo `www/`; veřejný endpoint poskytuje pouze deriváty explicitně publikovaných položek. |
@@ -56,6 +57,14 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `product_template` | Označení konceptu produktu jako opakovaně použitelné šablony. `product_id` je unikátní FK na `product(id)`; šablona musí zůstat ve stavu `draft`. |
 | `product_image_derivative` | Odvozená varianta původní katalogové vazby obrázku; historická migrace zachovává stávající obrazové vazby. |
 | `outbox_message` | Technická integrační zpráva s vlastním životním cyklem. Volitelný `shop_order_id` odkazuje na objednávku; události `order.*` jej musí uvádět a JSON `payload.orderId` musí přesně odpovídat FK; databáze odmítá vazbu na demo objednávku. Stejná ochrana platí pro skladové pohyby s `reference_type = 'shop_order'`. Payload nesmí obsahovat tajné údaje. |
+
+### Tržní identita obchodních záznamů (F6-30d-02)
+
+Migrace `2026-12-02-090000-add-sales-market-to-commerce-data.sql` doplnila `sales_market_id` do čtyř cenových tabulek, košíků a objednávek. Každá z těchto šesti tabulek má složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)`; neplatná kombinace trhu a měny proto není povolena.
+
+Sloupce jsou zatím záměrně nullable kvůli kompatibilitě dosavadních aplikačních zápisů a starších demo seedů. Navazující dummy-data migrace `2026-12-02-090000-backfill-sales-market-commerce-data.sql` přiřadí existující ceny, historii, příplatky, dopravu a legacy košíky trhu CZ. Čtyři známé demo objednávky se mapují výhradně podle čísel objednávek a demo identity. Jakákoliv další nezmapovaná objednávka zastaví migraci. Historické částky, měny, ID, časy a objednávkové snapshoty se nemění.
+
+Původní unikátní klíče zůstávají během přechodné fáze zachovány. Až aplikační vrstva začne trh předávat při každém zápisu, další krok převede sloupce na NOT NULL a nahradí unikátní klíče kombinacemi trhu × měny. DE zůstává bez cen.
 
 ## 3. Kanonizace kombinace varianty
 
@@ -486,7 +495,7 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky již existují.
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
 - Ceny, košík a objednávka budou odkazovat složeným FK na povolenou kombinaci trhu a měny. Podřízené tabulky musí mít index začínající dvojicí FK sloupců.
 
-Daňové tabulky popsané v této části zůstávají návrhové. Základní tržní tabulky `sales_market` a `sales_market_currency` již existují; aktuální fyzické schéma obsahuje **62 tabulek / 87 FK**.
+Daňové tabulky popsané v této části zůstávají návrhové. Základní tržní tabulky `sales_market` a `sales_market_currency` již existují; aktuální fyzické schéma obsahuje **62 tabulek / 93 FK**.
 
 
 ## 13. F6-30c – cílové cenové klíče (návrh)
