@@ -37,7 +37,7 @@ Audit aktuálních migrací potvrdil:
 - shop_order_item ukládá jediný tax_rate_bp, bez úplného snapshotu daňové třídy, jurisdikce, daňového profilu a rozhodného data.
 - shop_order_item_option ukládá cenový rozdíl, ale ne samostatný daňový rozpad. shop_order_adjustment má také jen jednu sazbu.
 - Existující migrační ochrany již brání změnám a mazání položek, úprav a zákaznických voleb po uzavření objednávky. Tuto ochranu je třeba rozšířit na budoucí daňové snapshoty, nikoliv obejít.
-- Po migraci F6-30d-01 obsahuje fyzické schéma 62 tabulek a 87 FK; ADR rozlišuje již implementované tržní tabulky od navazujících návrhových daňových entit.
+- Po migraci F6-30d-01 obsahuje fyzické schéma 62 tabulek a 93 FK; ADR rozlišuje již implementované tržní tabulky od navazujících návrhových daňových entit.
 
 ## Rozhodnutí pro první implementační návrh (F6-30a)
 
@@ -429,3 +429,13 @@ Přidání DE do tabulek trhů neznamená automatickou aktivaci německého prod
 Migrace `2026-12-02-080000-sales-market-foundation.sql` vytváří `sales_market` a `sales_market_currency` a seeduje CZ (aktivní, CZK default, EUR povoleno) a DE (neaktivní, EUR default). CZ používá dostupný jazyk `cs`; DE má `default_locale = NULL`, protože jazyk `de` zatím není v katalogu aktivních jazyků. Databázový CHECK nedovolí aktivovat trh bez výchozího locale. Německý trh proto existuje jako připravená identita, nikoliv jako aktivní prodejní kanál.
 
 Migrace obsahuje kontrolní proceduru, která ověří přesný počet počátečních trhů a měnových vazeb. Generated STORED sloupec s UNIQUE indexem vynucuje nejvýše jednu výchozí měnu na trh. Integrace ověřuje také FK a zákaz smazání trhu, který má měnové vazby. Backfill cen, košíků a objednávek je následující část F6-30d; tato migrace jejich tabulky zatím nemění.
+
+
+## F6-30d-02 – tržní identita cen, košíků a objednávek
+
+Dopředná strukturální migrace `2026-12-02-090000-add-sales-market-to-commerce-data.sql` přidává nullable `sales_market_id` do `variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart` a `shop_order`. Každá z těchto tabulek má složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)`. Původní unikátní klíče a samostatné FK měny zůstávají zachovány po dobu přechodu aplikačních zápisů.
+
+Navazující seedovací migrace `2026-12-02-090000-backfill-sales-market-commerce-data.sql` mapuje všechny dosavadní cenové záznamy, cenovou historii, ceny zákaznických voleb, dopravu a legacy košíky na CZ. Čtyři demo objednávky se mapují výhradně podle schválených čísel `2026-000001` až `2026-000004` a `is_demo = 1`. Jakákoli další objednávka bez explicitního trhu způsobí `SIGNAL SQLSTATE '45000'`; trh se neodhaduje z měny ani adresního snapshotu.
+
+Nullable stav je přechodný, nikoli cílový invariant. Starší seedovací soubory i dosavadní aplikační zápisy zatím neodesílají `sales_market_id`, proto by okamžité `NOT NULL` rozbilo instalaci nebo existující editaci katalogu. Po implementaci Market contextu ve veřejných API a všech zápisových cestách bude následovat dopředná migrace, která ověří úplnost, vynutí `NOT NULL` a nahradí legacy unikátní klíče tržními klíči F6-30c. Do DE se žádné ceny nekopírují. Historické částky, měny, identifikátory, časové body a účetní snapshoty objednávek zůstávají beze změny.
+
