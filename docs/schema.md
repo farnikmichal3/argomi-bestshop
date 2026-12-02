@@ -12,7 +12,8 @@ Schéma obsahuje **62 tabulek** a **87 cizích klíčů** po započtení všech 
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
-| Market | 2 | Prodejní trhy a povolené měny. |\n| Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
+| Market | 2 | Prodejní trhy a povolené měny. |
+| Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
 | Tax | 2 | Daňové třídy a sazby. |
 | Inventory | 2 | Skladové položky a pohyby. |
@@ -384,12 +385,12 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 
 ## Plánovaná změna mimo aktuální diagram
 
-Aktuální diagram zobrazuje skutečný stav po 25 strukturálních migracích: 60 tabulek a 84 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 88 fyzických FK; počet tabulek zůstane 60.
+Aktuální diagram zobrazuje skutečný stav po 26 strukturálních migracích: 62 tabulek a 87 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 88 fyzických FK; počet tabulek zůstane 60.
 
 
 ## 5. Budoucí model prodejních trhů a daní (F6-30)
 
-Tato část je architektonickou poznámkou, nikoliv součástí aktuálního diagramu. Aktuální schéma nadále obsahuje 60 tabulek a 84 fyzických FK; žádné tabulky pro prodejní trhy ani daňové profily zatím nejsou implementovány.
+Tato část je architektonickou poznámkou, nikoliv součástí aktuálního diagramu. Aktuální schéma obsahuje 62 tabulek a 87 fyzických FK; `sales_market` a `sales_market_currency` již existují, daňové profily a registrace zatím implementovány nejsou.
 
 Návrh musí oddělit:
 - prodejní trh a jeho zemi,
@@ -498,7 +499,7 @@ Ceny variant, historie cen, příplatky zákaznických voleb a ceny dopravy budo
 
 Každá tabulka použije složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)` a vlastní index začínající dvojicí FK sloupců. `cart` a `shop_order` budou mít stejnou tržní/měnovou vazbu. Existující částky, ID a historické časové body se při migraci zachovají; přiřazení trhu je samostatně řešené ve F6-30d.
 
-Jde o návrh, nikoli fyzické schéma; počet tabulek a FK se nemění.
+Jde o návrh rozšíření cenových tabulek; jejich tržní sloupce a složené FK zatím nejsou migrovány.
 
 
 ## 14. F6-30d – legacy mapování (před migrací)
