@@ -454,7 +454,7 @@ erDiagram
 ```
 
 - `tax_profile`: logický profil trhu, unikát `(sales_market_id, code)`.
-- `tax_profile_version`: append-only verze profilu, unikát `(tax_profile_id, version_no)`; publikovaná verze vyžaduje `effective_from`. Účinnost končí dnem předcházejícím následující publikované verzi stejného profilu; `effective_to` se záměrně neukládá.
+- `tax_profile_version`: append-only verze profilu, unikát `(tax_profile_id, version_no)`; publikovaná verze vyžaduje `effective_from` a nese `is_enabled`; vypnutí se provede novou publikovanou verzí s `is_enabled = 0`. Účinnost končí dnem předcházejícím následující publikované verzi stejného profilu; `effective_to` se záměrně neukládá.
 - `tax_registration`: schéma registrace, země vydání, normalizované registrační číslo, vlastní interval platnosti a ověřovací stav. Země vydání může být jiná než země trhu.
 - `tax_profile_version_registration`: vazba N:M s `usage_code`; výběr konkrétní registrace provádí TaxContext, nikoliv měna nebo náhodné pořadí.
 
