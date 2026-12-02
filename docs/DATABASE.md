@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.24 · 2. 12. 2026  
+**Revize:** 2.25 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -115,13 +115,13 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 25 aktuálních strukturálních migracích obsahuje schéma **60 tabulek** a **84 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků a produktových šablon.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 26 aktuálních strukturálních migracích obsahuje schéma **62 tabulek** a **87 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků a produktových šablon.
 
 | Oblast | Tabulky |
 |---|---|
 | Jazyk a jednotky | `language`, `unit`, `unit_translation` |
 | Systémové překlady | `catalog_message_translation`, `cart_message_translation`, `checkout_message_translation`, `admin_message_translation` (každá doména vlastní svou tabulku) |
-| Daně | `tax_class`, `tax_rate` |
+| Trhy | `sales_market`, `sales_market_currency` |\n| Daně | `tax_class`, `tax_rate` |
 | Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií), `product_template` (označení konceptu jako opakovaně použitelné šablony) |
 | Média | `media_asset`, `media_asset_derivative` |
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
@@ -509,14 +509,14 @@ Existující sloupec `currency` se ponechá. Složený FK odkazuje na `sales_mar
 
 `cart` a `shop_order` dostanou `sales_market_id` a stejný složený FK trhu a měny. Změna trhu/měny košíku vyžaduje úplné nové přecenění; umístěná objednávka má trh a měnu neměnné. Neexistující samostatný ceník platebních metod ani kupónů se nepředjímá.
 
-Toto je návrhový stav pro F6-30c/d. Aktuální fyzické schéma stále obsahuje 60 tabulek / 84 FK; žádná migrace nevznikla.
+Toto je cílový návrh pro F6-30c/d. První fyzická migrace trhu již vytvořila `sales_market` a `sales_market_currency`; ceny, košík a objednávka zatím tržní sloupec nemají.
 
 
 ## F6-30d – zjištění z demo seedů před migrací
 
-Všechny čtyři demo objednávky mají adresy s `country_code = 'CZ'`; jedna je denominována v EUR, ale její adresa je v Praze. Demo ceny produktů, variant, zákaznických voleb i dopravy existují v CZK i EUR. EUR proto nesmí být použito jako odhad německého trhu. Pro demo objednávky lze jako podklad použít uloženou zemi adresy; pro nejednoznačné/produkční záznamy je nutné explicitní mapování. Migrace se musí zastavit, pokud zůstane jakýkoliv řádek bez schváleného trhu.
+Kontrola seedů zjistila, že první dvě demo objednávky mají v JSON adresním snapshotu pouze jméno bez `country_code`; další dvě mají `country_code = 'CZ'`. Všechny čtyři jsou pevně identifikované demo objednávky a přiřadí se CZ podle identity demo fixture. EUR objednávka zůstává na českém trhu. Ceny variant, historie, zákaznických voleb i dopravy existují v CZK i EUR a všechny budou přiřazeny CZ. Další historické objednávky musí mít explicitní mapu; měna se nikdy nepoužije jako odhad trhu.
 
-Pořadí F6-30d: vytvořit trhy a povolené měny; doplnit nullable `sales_market_id`; naplnit jej z explicitní mapovací tabulky/konfigurace; ověřit nulové a nejednoznačné řádky; převést na NOT NULL; nahradit původní UNIQUE klíče a měnové FK složenými klíči; přidat indexy a až poté odstranit redundantní staré FK. Historické částky, měny, ID a časové body zůstávají beze změny. Výběr počátečního trhu čeká na výslovné potvrzení autora.
+Pořadí F6-30d: trhy CZ/DE a jejich povolené měny jsou založeny; doplnit nullable `sales_market_id` do cen, košíku a objednávky; provést schválený backfill; ověřit nulové a nejednoznačné řádky; převést na NOT NULL; nahradit původní UNIQUE klíče a měnové FK složenými klíči. Historické částky, měny, ID a časové body zůstávají beze změny.
 
 
 ## F6-30d – schválené počáteční trhy a backfill
