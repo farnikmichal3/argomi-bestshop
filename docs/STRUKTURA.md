@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.51 · 2. 12. 2026  
+**Revize:** 4.52 · 2. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -697,3 +697,14 @@ Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné k
 - Cart a Orders: uchovávají identitu trhu; objednávka také neměnný daňový snapshot.
 
 Jde o cílové vlastnictví, nikoliv o existující implementaci. SQL migrace se odloží do uzavření F6-30b a migračního plánu F6-30d.
+
+
+### F6-30b – Tax: verze a registrace
+
+- `tax_profile`: logický profil konkrétního trhu.
+- `tax_profile_version`: publikované neměnné revize; účinnost od data, konec je odvozen od následující publikované verze.
+- `tax_registration`: samostatná registrace s vlastní zemí vydání, schématem, identifikátorem, platností a stavem ověření.
+- `tax_profile_version_registration`: N:M vazba s účelem použití.
+- `TaxContext`: explicitně volí profil a registraci podle skutečného scénáře a rozhodného data.
+
+Země vydání registrace nemusí být zemí cílového trhu (OSS). Stávající `tax_rate` zůstává zatím beze změny; napojení na profil a režim je otevřeno pro F6-30e. Všechny entity jsou návrhové, bez fyzické migrace.
