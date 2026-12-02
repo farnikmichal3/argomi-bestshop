@@ -412,3 +412,13 @@ Globální `currency.is_default` dnes umožňuje pouze jednu výchozí měnu ins
 ## 7. Cílové entity F6-30 – nejsou dosud fyzicky vytvořeny
 
 Cílový návrh počítá s entitou prodejního trhu, vazbou trhu na povolené měny s jedním výchozím záznamem, verzovaným daňovým profilem a neměnným daňovým kontextem transakce. Ceny variant, historie cen a ceny zákaznických voleb musí být klíčovány trhem i měnou. Košík a objednávka budou nést identitu trhu; objednávka také neměnný daňový snapshot a rozpad daně. Přesné názvy, sloupce, FK a indexy se uzavřou v F6-30b–f. Žádná z těchto entit není součástí aktuálního fyzického schématu pouze na základě tohoto návrhu.
+
+
+## 8. Pracovní relační model F6-30b (cílový, neimplementovaný)
+
+- `sales_market` 1:N `sales_market_currency`; vazba na existující globální `currency`.
+- `sales_market` 1:N `tax_profile`; `tax_profile` 1:N `tax_profile_version`; verze N:M `tax_registration` přes `tax_profile_version_registration`.
+- Cenové entity variant a zákaznických voleb jsou identifikovány trhem i měnou.
+- `cart` a `shop_order` odkazují na trh; objednávka uchovává neměnnou verzi profilu a daňový kontext.
+
+Toto je pracovní konceptuální model. Není součástí fyzického schématu. F6-30b musí doplnit přesné sloupce, FK, indexy, unikátní a check constraints a otestovat jejich vymahatelnost v MySQL 8.4.

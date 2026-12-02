@@ -67,3 +67,47 @@ Audit aktuálních migrací potvrdil:
 - Stávající currency, tax_class, tax_rate, variant_price a option_value_price se nejprve znovu použijí a jejich rozšíření se navrhne bez duplicitních katalogů. Cenové záznamy variant musí být nově jednoznačné pro kombinaci varianty, trhu a měny.
 - Historické migrace se nikdy neupravují. Všechny strukturální změny se provedou novými dopřednými migracemi.
 - Přesné názvy tabulek a tříd se stanoví až po vyřešení otevřených bodů; tento ADR nepředepisuje neověřenou implementační strukturu.
+
+
+## F6-30b – pracovní návrh relačního modelu
+
+Tato část je návrhová a nepředstavuje již existující tabulky. Před vytvořením migrací musí projít kontrolou kardinality, FK, unikátních klíčů, indexů a bezpečného přechodu existujících dat.
+
+### Vlastnictví a navržené entity
+
+| Entita / tabulka (pracovní název) | Vlastník | Účel |
+|---|---|---|
+| `sales_market` | Market | Obchodní trh: stabilní kód, název, země, aktivní stav a výchozí jazyk |
+| `sales_market_currency` | Market | Povolená měna trhu a příznak výchozí měny; FK na existující globální `currency` |
+| `tax_profile` | Tax | Logická daňová konfigurace přiřazená trhu |
+| `tax_profile_version` | Tax | Neměnná verzovaná konfigurace s účinností a auditními údaji |
+| `tax_registration` | Tax | Evidence daňových registrací, jejich jurisdikce, typu a ověřovacího stavu |
+| `tax_profile_version_registration` | Tax | Vazba verze profilu na jednu či více registrací |
+| `tax_rate` | Tax | Zachovat existující sazební tabulku; její rozšíření navrhnout až podle rozhodnutí, zda sazba zůstává obecnou sazbou jurisdikce nebo je specifická pro profil |
+
+### Kardinality a integrita
+
+- Jeden trh má jednu zemi v první verzi. Databáze nesmí vynucovat unikátnost `country_code` napříč trhy, aby budoucí více profilů v jedné zemi nebylo nutné obcházet.
+- Jeden trh může povolit více měn; jedna měna může být povolena na více trzích. Primární/unikátní klíč vazby je kombinace `(sales_market_id, currency_code)`.
+- Výchozí měna je vlastností vazebního záznamu, takže nemůže odkazovat na nepovolenou měnu. Unikátní generovaný klíč může v MySQL vynutit nejvýše jednu výchozí měnu na trh; požadavek alespoň jedné výchozí měny se vynutí transakční aplikační validací před aktivací trhu.
+- Každý aktivní trh musí mít právě jednu výchozí měnu. Změna výchozí měny musí být atomická a nesmí odstranit poslední povolenou měnu.
+- Trh může mít více logických daňových profilů pro různé obchodní situace; profil má neměnné verze. Výběr profilu/verze musí být explicitní součástí daňového kontextu, nikoliv odvozen z měny.
+- Jedna verze profilu může odkazovat na více registrací. Ověřovací stav registrace a účinnost verze musí být součástí validačního rozhodnutí.
+- Historické verze profilů a registrací se nesmí přepisovat tak, aby se změnil již použitý výpočet nebo snapshot objednávky.
+
+### Dopad na existující tabulky
+
+- `variant_price`: doplnit identifikaci trhu; cenový klíč bude zahrnovat variantu, trh a měnu.
+- `option_value_price`: doplnit identifikaci trhu; cenový klíč bude zahrnovat hodnotu zákaznické volby, trh a měnu.
+- Historie cen: F6-30c musí nejprve ověřit skutečné tabulky a klíče v aktuálních migracích; každý záznam historie musí zachovat trh a měnu původní ceny.
+- `cart`: doplnit trh; při přechodu košíku na jiný trh musí proběhnout nové ověření měny a cen.
+- `shop_order`: doplnit trh a snapshot použité verze daňového profilu a kontextu.
+- `shop_order_item`, `shop_order_item_option` a `shop_order_adjustment`: stávající jediná sazba na položku/úpravu není dostatečná pro všechny daňové rozklady. F6-30f navrhne samostatné daňové komponenty a neměnné částky bez změny historických dokladů.
+
+### Otevřené technické kontroly před migrací
+
+1. Prověřit všechny cenové tabulky a jejich skutečné migrační pořadí; nevytvářet odvozené názvy ani předpokládané tabulky.
+2. Určit, jak bude při první migraci vytvořen výchozí trh a jaké existující ceny/košíky se k němu přiřadí. Země nesmí být odhadnuta z měny.
+3. Rozhodnout, zda se `currency.is_default` odstraní, nebo dočasně ponechá pouze jako migrační/kompatibilní údaj; po přechodu nesmí být autoritativní.
+4. Definovat přesné FK, unikátní klíče, generated columns, indexy a ochranu proti smazání trhu použitého v cenách, košících či objednávkách.
+5. Navrhnout kompatibilní přechod pro historické objednávky: nesmí se měnit jejich měna, částky ani daňový výsledek; přiřazení legacy trhu musí být explicitní a auditovatelné.

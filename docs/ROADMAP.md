@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.182 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.183 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.183 (2. 12. 2026)
+- F6-30a **HOTOVO**: uzavřeno vlastnictví domén. Nový modul `Market` vlastní prodejní trhy a povolené/výchozí měny; `Shared` zachovává globální ISO katalog a `Currency`; `Tax` vlastní daňové profily a kontext; `Pricing` vlastní ceny trhu × měna; `Cart`/`Orders` uchovávají trh a `Orders` daňový snapshot. `UI/Admin` pouze orchestruje veřejná API. F6-30b zahájeno: cílové relační schéma a integritní pravidla.
+- Celkem **570 očíslovaných kroků**: 220 hotovo, 3 rozpracováno (F6-08, F6-30b a F11-01), 1 k úpravě, 339 plán, 7 zrušeno.
 
 ### v3.182 (2. 12. 2026)
 - F6-30a: po auditu `deptrac.yaml` a veřejných fasád modulů navržen samostatný modul `Market`. Ten vlastní prodejní trhy a vazby na povolené/výchozí měny; globální ISO katalog a hodnotový objekt `Currency` zůstávají ve `Shared`. `Tax` vlastní daňové profily a kontext, `Pricing` ceny podle trhu a měny. Moduly komunikují pouze přes veřejná API; UI/Admin zůstává kompoziční vrstvou bez vlastní daňové logiky. F6-30a zůstává rozpracováno do uzavření datových hranic a kontraktů.
@@ -1099,8 +1103,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[PLÁN]` **F6-27** Pricing: nejnižší cena za posledních 30 dní při zobrazení slevy (právní pravidlo, konzultace)
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
-- `[ROZDĚLÁNO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
-- `[PLÁN]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: vazby, FK, unikátní klíče, verze a účinnost. Jeden aktivní trh má právě jednu výchozí měnu ze svých povolených měn; měna může patřit více trhům.
+- `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
+- `[ROZDĚLÁNO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: vazby, FK, unikátní klíče, verze a účinnost. Jeden aktivní trh má právě jednu výchozí měnu ze svých povolených měn; měna může patřit více trhům.
 - `[PLÁN]` **F6-30c** Databázový návrh ceníků podle trhu a měny: upravit cenovou identitu variant, historii cen a příplatky zákaznických voleb; zmapovat všechny další cenové entity. Žádné automatické kurzové přepočty ani sdílení ceny mezi trhy jen podle kódu měny.
 - `[PLÁN]` **F6-30d** Migrační plán a dopředné migrace: převod globální `currency.is_default` na výchozí měnu trhu, přiřazení existujících cen k výchozímu trhu, zachování historických částek a bezpečné nahrazení dosavadních unikátních klíčů. Historické migrace se neupravují.
 - `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.

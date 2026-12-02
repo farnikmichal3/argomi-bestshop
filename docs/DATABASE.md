@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.16 · 2. 12. 2026  
+**Revize:** 2.17 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -438,3 +438,10 @@ Následující body jsou cílové požadavky, nikoliv aktuálně migrované tabu
 - Cenové záznamy variant, historie cen a zákaznické příplatky/slevy musí být jednoznačné pro trh i měnu. Stávající klíče bez trhu jsou nedostatečné a budou nahrazeny pouze dopřednou migrací.
 - Košík a objednávka musí uchovávat trh. Objednávka navíc zachytí neměnný daňový kontext a rozpad základu, daně a brutto po daňových složkách.
 - Migrační návrh musí zachovat existující ceny a historické objednávky beze změny. Žádné historické SQL migrace se neupravují.
+
+
+## 13. Pracovní relační návrh F6-30b
+
+Pracovní entity (dosud nemigrované): `sales_market`, `sales_market_currency`, `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration`. Vlastníci: Market pro trh a jeho povolené/výchozí měny; Tax pro profily, verze a registrace. Existující `currency` a `iso4217_currency` zůstávají globálním katalogem. Vazba trhu a měny je M:N; unikátní kombinace `(sales_market_id, currency_code)` a nejvýše jeden výchozí záznam na trh. Alespoň jedna výchozí měna aktivního trhu se ověří v transakční aplikační službě před aktivací.
+
+Cenové tabulky `variant_price` a `option_value_price` dostanou kontext trhu a unikátní klíč zahrnující trh i měnu. `cart` a `shop_order` dostanou identifikaci trhu. Objednávkové daňové snapshoty a rozpad daně budou řešeny samostatně v F6-30f. Přesné sloupce a migrace nejsou schváleny ani implementovány; historická data se nesmí přepočítat a historické migrace se nesmí upravovat.
