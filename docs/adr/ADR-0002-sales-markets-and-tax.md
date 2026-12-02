@@ -314,7 +314,7 @@ Tato část zpřesňuje cílové klíče a integritní pravidla. Stále jde o n�
 
 ### Trh a povolené měny
 
-- `sales_market`: `id BIGINT UNSIGNED` PK, stabilní `code` s UNIQUE, `name`, povinné `country_code CHAR(2)`, `default_locale` FK na `language(code)`, `is_active TINYINT(1)`, auditní časy. Na `country_code` není globální UNIQUE.
+- `sales_market`: `id BIGINT UNSIGNED` PK, stabilní `code` s UNIQUE, `name`, povinné `country_code CHAR(2)`, `default_locale VARCHAR(10) NULL` FK na `language(code)`, `is_active TINYINT(1)`; aktivní trh musí mít výchozí locale, neaktivní rozpracovaný trh může mít NULL, auditní časy. Na `country_code` není globální UNIQUE.
 - `sales_market_currency`: složený PK `(sales_market_id, currency_code)`; `currency_code CHAR(3)` musí mít stejný typ, charset a collation jako `currency.code`. FK na trh i globální měnu mají `ON DELETE RESTRICT`.
 - `is_default` je NOT NULL a CHECK omezený na 0/1. Uložený generated sloupec `default_market_id` vrací `sales_market_id` při `is_default = 1`, jinak NULL. UNIQUE index nad tímto sloupcem vynutí nejvýše jednu výchozí měnu na trh; více NULL hodnot je povoleno. Generated sloupec není cílem FK.
 - Právě jednu výchozí měnu aktivního trhu nelze tímto unikátním klíčem vynutit: aktivace a změna měny proběhne v transakci, která zamkne řádek trhu, ověří alespoň jeden povolený záznam a právě jeden výchozí záznam a až poté aktivuje trh. Odebrání poslední povolené měny nebo výchozí měny aktivního trhu je zakázáno.
@@ -397,9 +397,7 @@ F6-30d nejprve vytvoří trhy a povolené měny, poté přidá nullable tržní 
 
 ### F6-30d – audit existujících demo dat pro výchozí trh
 
-Kontrola aktuálních demo seedů zjistila, že všechny čtyři vložené demo objednávky mají v billing/shipping adresách `country_code = 'CZ'`. Jedna z těchto objednávek je v EUR; její adresa přesto uvádí Prahu a Českou republiku. Demo ceny variant, historie, zákaznických voleb i dopravy jsou seedovány v CZK i EUR. To potvrzuje schválené pravidlo, že EUR samo o sobě neznamená německý trh. Pro migraci demo objednávek je podkladem země uložená v historické adrese, nikoli měna. U produkčních nebo nejednoznačných dat se nesmí země ani trh odhadovat; musí být dodáno explicitní mapování a nevyřešené řádky migraci zastaví.
-
-Před vytvořením migračního SQL musí autor potvrdit, zda první migrace založí český trh jako jediný počáteční trh a přiřadí k němu stávající demo ceny/objednávky, zatímco německý trh se založí později přes administraci. Toto rozhodnutí nelze odvodit z kódu měny.
+Kontrola seedů zjistila, že první dvě demo objednávky mají v JSON adresním snapshotu pouze jméno bez `country_code`; další dvě obsahují `country_code = 'CZ'`. Všechny čtyři pevně identifikované demo objednávky se mapují na CZ podle identity fixture, nikoli podle měny nebo neúplného snapshotu. Dosavadní ceny a jejich historie v CZK i EUR patří českému trhu. Další objednávky vyžadují explicitní mapování.
 
 
 ### F6-30d – schválené počáteční trhy a legacy mapování
@@ -424,3 +422,10 @@ Uživatel výslovně schválil založení obou trhů už v první market migraci
 6. Zachovat všechna primární ID, částky, měny, časy historie cen a objednávkové snapshoty. Historické migrace a již aplikovaná data se nepřepisují.
 
 Přidání DE do tabulek trhů neznamená automatickou aktivaci německého prodeje. Aktivace trhu bude možná až po konfiguraci daňového profilu, registrace, cen a potřebných provozních údajů.
+
+
+## F6-30d-01 – první fyzická migrace trhů
+
+Migrace `2026-12-02-080000-sales-market-foundation.sql` vytváří `sales_market` a `sales_market_currency` a seeduje CZ (aktivní, CZK default, EUR povoleno) a DE (neaktivní, EUR default). CZ používá dostupný jazyk `cs`; DE má `default_locale = NULL`, protože jazyk `de` zatím není v katalogu aktivních jazyků. Databázový CHECK nedovolí aktivovat trh bez výchozího locale. Německý trh proto existuje jako připravená identita, nikoliv jako aktivní prodejní kanál.
+
+Migrace obsahuje kontrolní proceduru, která ověří přesný počet počátečních trhů a měnových vazeb. Generated STORED sloupec s UNIQUE indexem vynucuje nejvýše jednu výchozí měnu na trh. Integrace ověřuje také FK a zákaz smazání trhu, který má měnové vazby. Backfill cen, košíků a objednávek je následující část F6-30d; tato migrace jejich tabulky zatím nemění.
