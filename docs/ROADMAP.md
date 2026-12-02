@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.189 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.190 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.190 (2. 12. 2026)
+- F6-30d: uživatel schválil založení obou trhů v první market migraci: CZ s výchozí CZK a povolenou EUR; DE s výchozí EUR. ISO katalog již obsahuje CZK i EUR.
+- Všechny existující katalogové ceny včetně EUR a jejich cenová historie (varianty, zákaznické volby, doprava) budou přiřazeny CZ; německé ceny se nekopírují ani nepřepočítávají. Čtyři pevně identifikované demo objednávky se mapují na CZ; první dvě mají neúplný JSON adresní snapshot bez country_code, proto se mapují identitou demo fixture. Další objednávky musí mít explicitní mapu. Legacy košíky se mapují na dosavadní jediný český storefront.
+- DE bude založen, ale neaktivován pro prodej, dokud nebude připraven daňový profil, registrace, ceník a provozní konfigurace. Aktualizovány ADR-0002, ZAMER, DATABASE, schema a Pricing README. Stále bez SQL migrací a aplikačních změn.
 
 ### v3.189 (2. 12. 2026)
 - F6-30c **HOTOVO**: uzavřeny cenové klíče trhu × měna pro variant_price, variant_price_history, option_value_price a shipping_method_price; definovány složené FK, indexy, append-only historie cen a návaznost cart/shop_order. Zachovává se existující sloupec currency a bez kurzových přepočtů.
@@ -1139,7 +1144,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
 - `[HOTOVO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: uzavřeny kardinality, složené FK/PK, unikátní klíče, indexové prefixy, generated UNIQUE klíč výchozí měny, transakční aktivace/publikace a append-only historie registrací. Citlivé identifikátory a TaxContext navazují ve F6-30e; explicitní legacy mapování ve F6-30d. Bez migrací.
 - `[HOTOVO]` **F6-30c** Databázový návrh ceníků podle trhu a měny: uzavřeny cílové unikátní klíče pro variant_price, variant_price_history, option_value_price a shipping_method_price, složené FK na povolenou měnu trhu, potřebné indexy a vazby cart/shop_order. Historie cen zůstává append-only; žádné kurzové přepočty ani sdílení cen mezi trhy.
-- `[ROZDĚLÁNO]` **F6-30d** Migrační plán a dopředné migrace: audit seedů potvrdil čtyři demo objednávky s českou adresou včetně jedné EUR objednávky. Před SQL je nutné potvrdit první trh a explicitní mapování legacy cen/košíků/objednávek; žádné odvozování země z měny. Historické částky a migrace se nemění.
+- `[ROZDĚLÁNO]` **F6-30d** Migrační plán a dopředné migrace: uživatel schválil CZ (CZK default + EUR) a DE (EUR default) už v první migraci. Dosavadní ceny včetně EUR patří CZ; DE nedostane kopie. Čtyři demo objednávky se explicitně mapují CZ; první dvě mají neúplný adresní snapshot bez země, proto se mapují identitou fixture. Další objednávky vyžadují explicitní mapu. Legacy košíky se mapují CZ podle dosavadní jediné storefront konfigurace. Migrace musí validovat úplnost před NOT NULL. DE nebude automaticky aktivován.
 - `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
