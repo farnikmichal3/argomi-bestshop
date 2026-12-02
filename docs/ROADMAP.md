@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.185 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.186 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.186 (2. 12. 2026)
+- F6-30b: uživatel potvrdil dlouhodobé a úplné uchování daňové historie. Zpřesněny kardinality a návrhové klíče trhu/měn, daňových profilů/verzí a registrací. Doplněna samostatná append-only historie ověřování registrací; publikované verze i jejich registrační vazby jsou neměnné. Objednávkový snapshot musí uchovat kopii rozhodných vstupů, registrací/ověření, sazeb a daňového rozpadu, nikoliv pouze odkaz na profilovou verzi.
+- Doplněna pravidla FK ON DELETE RESTRICT, složené klíče trhu × měna, právě jedné výchozí měny aktivního trhu a transakčního publikování verzí. tax_rate zůstává otevřeno pro F6-30e; snapshotové tabulky pro F6-30f.
+- Aktualizovány ADR-0002, DATABASE, schema, ZAMER a Pricing README. Návrhové tabulky stále nejsou implementovány; žádné SQL migrace ani aplikační změny nevznikly. CI a lokální testy nebyly spuštěny, protože jde o dokumentační návrh.
 
 ### v3.185 (2. 12. 2026)
 - F6-30b: doplněn pracovní návrh append-only verzování daňových profilů, časové účinnosti bez zpětné editace starých verzí, samostatných registrací a N:M vazby s účelem použití. OSS scénář výslovně umožňuje zemi vydání registrace odlišnou od cílového trhu. Výběr profilu a registrace zůstává explicitní v TaxContext.
