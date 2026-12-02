@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 2.3 · 2. 12. 2026
+**Revize:** 2.4 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -121,3 +121,8 @@ Cílové unikátní klíče budou:
 Všechny tři tabulky dostanou složený FK `(sales_market_id, currency)` na povolenou měnu trhu a vlastní index začínající touto dvojicí. `variant_price_history` zachová každý historický bod včetně trhu, měny, částky a okamžiku účinnosti a bude append-only. `option_value_price.delta_minor` zůstává signed; `tax_included` se určuje pro konkrétní hodnotu volby, trh a měnu.
 
 `shipping_method_price` má stejný tržní/měnový klíč, ale zůstává ve vlastnictví Shipping. Ceník ani historie se nesdílí mezi dvěma trhy jen kvůli shodnému kódu měny.
+
+
+## Legacy data a F6-30d
+
+Demo data obsahují objednávky v CZK i EUR, ale všechny čtyři demo objednávky mají českou adresu. EUR proto není identifikátor německého trhu. Při migraci budou ceny a objednávky přiřazeny trhu jen podle explicitně schváleného mapování; historické částky a cenové body zůstanou beze změny.
