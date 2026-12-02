@@ -123,6 +123,88 @@ try {
     }
 }
 
+// Obchodní záznamy nesou identitu trhu. Sloupce zůstávají nullable pouze
+// po dobu přechodu aplikačních zápisů; všechny dosavadní záznamy už jsou mapované.
+$marketTables = [
+    'variant_price',
+    'variant_price_history',
+    'option_value_price',
+    'shipping_method_price',
+    'cart',
+    'shop_order',
+];
+
+foreach ($marketTables as $table) {
+    $column = $pdo->query(
+        "SELECT IS_NULLABLE
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE()
+           AND TABLE_NAME = " . $pdo->quote($table) . "
+           AND COLUMN_NAME = 'sales_market_id'",
+    )->fetchColumn();
+
+    Assert::same('YES', $column, sprintf('%s keeps a nullable market column until application writes are migrated.', $table));
+
+    $unmapped = (int) $pdo->query(
+        "SELECT COUNT(*) FROM `{$table}` WHERE sales_market_id IS NULL",
+    )->fetchColumn();
+    Assert::same(0, $unmapped, sprintf('All existing rows in %s must have an explicit market.', $table));
+}
+
+$nonCzechLegacyPrices = (int) $pdo->query(
+    "SELECT COUNT(*)
+     FROM (
+         SELECT sales_market_id FROM variant_price
+         UNION ALL
+         SELECT sales_market_id FROM variant_price_history
+         UNION ALL
+         SELECT sales_market_id FROM option_value_price
+         UNION ALL
+         SELECT sales_market_id FROM shipping_method_price
+     ) AS prices
+     INNER JOIN sales_market AS market ON market.id = prices.sales_market_id
+     WHERE market.code <> 'CZ'",
+)->fetchColumn();
+Assert::same(0, $nonCzechLegacyPrices, 'Legacy prices must be assigned to CZ and must not be copied to DE.');
+
+$orderMarkets = $pdo->query(
+    "SELECT market.code, COUNT(*) AS order_count
+     FROM shop_order AS orders
+     INNER JOIN sales_market AS market ON market.id = orders.sales_market_id
+     GROUP BY market.code
+     ORDER BY market.code",
+)->fetchAll(PDO::FETCH_KEY_PAIR);
+Assert::same(['CZ' => 4], array_map('intval', $orderMarkets), 'The four approved demo orders must map to CZ.');
+
+$invalidMarketCurrencyError = null;
+$pdo->beginTransaction();
+
+try {
+    $deMarketId = (int) $pdo->query(
+        "SELECT id FROM sales_market WHERE code = 'DE'",
+    )->fetchColumn();
+
+    try {
+        $pdo->exec(
+            "UPDATE variant_price
+             SET sales_market_id = {$deMarketId}
+             WHERE id = (SELECT id FROM (SELECT id FROM variant_price ORDER BY id LIMIT 1) AS candidate)",
+        );
+    } catch (PDOException $exception) {
+        $invalidMarketCurrencyError = $exception;
+    }
+
+    Assert::true(
+        $invalidMarketCurrencyError instanceof PDOException,
+        'A CZK price must not be assigned to DE, where CZK is not an allowed market currency.',
+    );
+    Assert::same('23000', (string) $invalidMarketCurrencyError->getCode());
+} finally {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+}
+
 echo "OK\n";
 ?>
 --EXPECT--
