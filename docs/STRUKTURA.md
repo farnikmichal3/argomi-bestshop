@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.54 · 2. 12. 2026  
+**Revize:** 4.55 · 2. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 2. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -680,14 +680,14 @@ Dokud není návrh schválen a implementován, nepřidávají se do stromu proje
 Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné kontrakty se uzavřou v F6-30a/g podle Deptrac a existující struktury. Nejsou tím deklarovány implementované třídy.
 
 
-### Modul `Market` (plán F6-30)
+### Modul `Market` (F6-30)
 
-`Market` bude samostatným doménovým modulem s veřejnou vrstvou `Api` a interní implementací. Bude vlastnit prodejní trhy, jejich aktivaci a vazby na povolené měny včetně výchozí měny. Obecný `Currency` a globální ISO 4217 katalog zůstávají ve `Shared`; `Tax` vlastní daňové profily a kontext; `Pricing` vlastní ceny trhu × měna. V `deptrac.yaml` přibudou vrstvy `MarketApi` a `MarketInternal`; UI a ostatní moduly budou používat pouze `MarketApi`. Konkrétní strom souborů a kontrakty budou doplněny po F6-30a/b. Modul zatím není implementován.
+`Market` je schválený samostatný doménový modul pro identitu prodejních trhů, aktivaci a povolené/výchozí měny. Obecný `Currency` a globální ISO 4217 katalog zůstávají ve `Shared`; `Tax` vlastní daňové profily a kontext; `Pricing` vlastní ceny trhu × měna. Fyzické databázové jádro Market již existuje (`sales_market`, `sales_market_currency`) a šest obchodních tabulek používá složené FK na povolenou kombinaci trhu a měny. Aplikační `MarketApi`, interní služby a vrstvy `MarketApi`/`MarketInternal` v `deptrac.yaml` zatím nejsou implementovány; adresář `app/Modules/Market` aktuálně obsahuje pouze README. UI a ostatní moduly budou používat výhradně veřejné API.
 
 
 ### F6-30b – pracovní datové vlastnictví
 
-`Market` vlastní `sales_market` a `sales_market_currency`. `Tax` vlastní `tax_profile`, `tax_profile_version`, `tax_registration` a jejich vazby. `Pricing` vlastní cenové tabulky s identitou trhu × měna. `Cart` a `Orders` vlastní své reference na trh a objednávkový daňový snapshot. Všechna tato jména jsou návrhová; přesné fyzické názvy a struktura budou potvrzeny před migrací.
+`Market` fyzicky vlastní `sales_market` a `sales_market_currency`. `Tax` bude vlastnit `tax_profile`, `tax_profile_version`, `tax_registration` a jejich vazby; tyto daňové tabulky jsou stále návrhové. `Pricing` vlastní cenové tabulky a jejich nově doplněnou tržní identitu. `Shipping` vlastní `shipping_method_price`, která má stejný tržní/měnový FK. `Cart` a `Orders` fyzicky nesou `sales_market_id`; neměnný objednávkový daňový snapshot zůstává budoucí prací.
 
 
 ### F6-30b – zpřesněné vlastnictví dat
@@ -698,7 +698,7 @@ Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné k
 - Shipping: shipping_method_price – také musí být klíčována trhem × měnou; vlastnictví zůstává v Shipping.
 - Cart a Orders: uchovávají identitu trhu; objednávka také neměnný daňový snapshot.
 
-Jde o cílové vlastnictví, nikoliv o existující implementaci. SQL migrace se odloží do uzavření F6-30b a migračního plánu F6-30d.
+Vlastnictví Market, Pricing, Shipping, Cart a Orders je již promítnuto do fyzického schématu. F6-30d-02 přidal tržní sloupce a složené FK, zatímco cílové tržní unikátní klíče a NOT NULL čekají na aplikační Market context. Tax entity a daňový snapshot zůstávají návrhové.
 
 
 ### F6-30b – Tax: verze a registrace
@@ -714,4 +714,4 @@ Země vydání registrace nemusí být zemí cílového trhu (OSS). Stávající
 
 ## 8. Market – aktuální implementační stav
 
-Modul Market má nyní založené databázové jádro v migraci `2026-12-02-080000-sales-market-foundation.sql`: tabulky `sales_market` a `sales_market_currency`, počáteční trhy CZ a DE a povolené měny. Aplikační API, fasáda, služby a administrace zatím nejsou implementovány; následují v dalších krocích F6-30d/g. DE je záměrně neaktivní a bez výchozího jazyka, dokud nebude dostupná německá lokalizace a daňová/obchodní konfigurace.
+Databázové jádro Market vzniklo migrací `2026-12-02-080000-sales-market-foundation.sql`: tabulky `sales_market` a `sales_market_currency`, počáteční trhy CZ a DE a jejich povolené měny. Migrace `2026-12-02-090000-add-sales-market-to-commerce-data.sql` doplnila `sales_market_id` do `variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart` a `shop_order` a přidala šest složených FK na `sales_market_currency`. Následující dummy-data migrace `2026-12-02-090000-backfill-sales-market-commerce-data.sql` přiřadila všechny dosavadní ceny, historii, příplatky, dopravu a legacy košíky k CZ; čtyři demo objednávky mapovala podle přesných čísel a `is_demo = 1`. Neznámá nezmapovaná objednávka migraci zastaví. Historické částky, měny, ID, časy a objednávkové snapshoty zůstaly beze změny. Sloupce jsou dočasně nullable a původní unikátní klíče zůstávají do zavedení Market contextu ve všech aplikačních zápisech. CI migrací a integračních testů prošlo; lokální aplikace a `check.bat` čekají na ověření. Aplikační API, fasáda, služby a administrace zatím nejsou implementovány. DE je záměrně neaktivní a bez výchozího jazyka, dokud nebude dostupná německá lokalizace a daňová/obchodní konfigurace.
