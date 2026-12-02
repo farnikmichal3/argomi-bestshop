@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.63 · 2. 12. 2026
+**Revize:** 1.64 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -782,3 +782,8 @@ Fyzické schéma se zatím nemění. Migrace, migrační mapování historickýc
 Každá obchodní cena bude určena konkrétní obchodní entitou, prodejním trhem a měnou. To platí pro ceny variant, historii cen, příplatky zákaznických voleb i ceny dopravy. Historické body cen vždy uchovají trh, měnu, částku a okamžik účinnosti. Stejná měna na dvou trzích neznamená stejný ceník ani kurzový přepočet.
 
 Košík a objednávka nesou trh i měnu a databázový složený FK ověřuje, že daná měna je na trhu povolená. Změna trhu/měny košíku vyžaduje nové přecenění; po umístění objednávky je tato identita neměnná. Podrobný cílový návrh a migrační hranice jsou v ADR-0002, kroky F6-30c/d.
+
+
+## Migrační pravidlo F6-30d – legacy data a měna EUR
+
+Demo objednávky v aktuálních seed migracích mají všechny adresy v České republice, včetně objednávky vedené v EUR. To je důležitý příklad, že měna EUR neurčuje německou daňovou jurisdikci. Přiřazení existujících cen, košíků a objednávek k trhu musí vycházet z explicitního schváleného mapování; produkční/nejasné záznamy se nesmějí odhadovat. Před migrací je nutné potvrdit, zda se jako první vytvoří český trh a Německo se přidá později.
