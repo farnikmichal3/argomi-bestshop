@@ -460,9 +460,9 @@ F6-30b potvrzuje pravidlo jeden trh = jedna země pro první verzi; country_code
 
 `sales_market` a `sales_market_currency` jsou fyzicky implementované. Návrhovými entitami zůstávají `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration`. Aktivní trh musí mít právě jednu výchozí měnu; databázový generated UNIQUE key již zajišťuje nejvýše jednu, alespoň jednu ověří transakční aplikační služba při aktivaci. Verze daňového profilu budou po publikaci neměnné a překryvy účinnosti se budou kontrolovat transakčně.
 
-Audit cenových tabulek doplnil do rozsahu také shipping_method_price (vlastník Shipping), vedle variant_price, variant_price_history a option_value_price (vlastník Pricing). Všechny tyto cenové záznamy musí být jednoznačné pro trh × měnu; historie zachová původní trh. Současné schéma nemá samostatnou tabulku cen platebních metod ani kupónů/promocí; poplatky a slevy se promítají do shop_order_adjustment.
+Audit cenových tabulek doplnil do rozsahu také shipping_method_price (vlastník Shipping), vedle variant_price, variant_price_history a option_value_price (vlastník Pricing). Cílové unikátní klíče všech těchto cenových záznamů budou jednoznačné pro trh × měnu; jejich složené FK a tržní sloupce již existují, zatímco tržní unikátní klíče budou vynuceny po zavedení Market contextu. Historie zachová původní trh. Současné schéma nemá samostatnou tabulku cen platebních metod ani kupónů/promocí; poplatky a slevy se promítají do shop_order_adjustment.
 
-tax_rate zůstává otevřeným bodem F6-30e: dnešní klíč země × daňová třída nemusí sám o sobě vystihnout profil, registraci a zvláštní režim. Stejně tak se nesmí odhadovat země existujících dat podle měny. Žádná historická migrace se neupravuje a žádná nová migrace zatím nevzniká.
+tax_rate zůstává otevřeným bodem F6-30e: dnešní klíč země × daňová třída nemusí sám o sobě vystihnout profil, registraci a zvláštní režim. Stejně tak se nesmí odhadovat země existujících dat podle měny. Tržní tabulky a legacy backfill jsou implementovány dopřednými migracemi F6-30d-01/02; daňové profilové migrace zatím nevznikly. Historické migrace se neupravují.
 
 
 ## 11. F6-30b – registrace a verzování daňových profilů (návrh)
