@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.192 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.193 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.193 (2. 12. 2026)
+- F6-30d-01: srovnány detailní seznamy migračních souborů v DATABASE (včetně dvou daňových migrací z 1. 12. a nové market migrace z 2. 12.) a skutečný strom Market v STRUKTURA. Ověřený inventář zůstává 77 SQL / 111 PHPT / 62 tabulek / 87 FK.
+- V ERD doplněna skutečná vlastnická skupina Market a fyzické tabulky jsou odděleny od dosud návrhových daňových profilů.
 
 ### v3.192 (2. 12. 2026)
 - F6-30d-01: aktualizován migrační inventář podle skutečného stromu: 77 SQL souborů (28 structures, 2 basic-data, 47 dummy-data), 111 PHPT testů, 62 tabulek a 87 FK. Do DATABASE doplněny všechny tři chybějící strukturální migrace a poslední seed; STRUKTURA doplněna o skutečný adresář Market.
