@@ -356,3 +356,40 @@ Tato část zpřesňuje cílové klíče a integritní pravidla. Stále jde o n�
 MySQL 8.4 podporuje indexování STORED generated columns; UNIQUE index dovoluje více NULL hodnot. To umožňuje vynutit nejvýše jednu výchozí měnu na trh. Generated sloupec nebude použit jako FK. FK vyžadují odpovídající index na podřízené tabulce a přesnou shodu typů/kolací; odkazy na neunikátní klíče nejsou pro nový návrh přípustné. Překryvy intervalů a invariant právě jedné výchozí měny zůstávají transakčními kontrolami.
 
 Otevřené pro navazující kroky: ochrana a unikátnost identifikátorů registrací (F6-30e), detailní TaxContext a tax_rate (F6-30e), migrační mapování legacy záznamů (F6-30d) a fyzické objednávkové snapshoty (F6-30f). Žádná z těchto návrhových tabulek zatím neexistuje.
+
+
+## F6-30c – cenové klíče podle trhu a měny (návrh)
+
+Tato část uzavírá identitu cenových záznamů. Nejde o implementované schéma; dopředné migrace a backfill patří do F6-30d.
+
+### Cenové tabulky a klíče
+
+| Tabulka | Nový sloupec | Cílový UNIQUE / PK | Povinná integrita |
+|---|---|---|---|
+| `variant_price` | `sales_market_id BIGINT UNSIGNED NOT NULL` | `(product_variant_id, sales_market_id, currency)` | FK `(sales_market_id, currency)` na `sales_market_currency` |
+| `variant_price_history` | `sales_market_id BIGINT UNSIGNED NOT NULL` | `(product_variant_id, sales_market_id, currency, effective_at)` | Stejný složený FK; historie zůstává append-only |
+| `option_value_price` | `sales_market_id BIGINT UNSIGNED NOT NULL` | `(product_option_value_id, sales_market_id, currency)` | Stejný složený FK |
+| `shipping_method_price` | `sales_market_id BIGINT UNSIGNED NOT NULL` | `(shipping_method_id, sales_market_id, currency)` | Stejný složený FK; vlastnictví zůstává Shipping |
+
+- Existující sloupec `currency` se v těchto tabulkách ponechá; není důvod jej přejmenovávat. FK může mapovat `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)`; typ, délka, charset a collation musí odpovídat.
+- Původní unikátní klíče bez trhu se nahradí výše uvedenými klíči. Primární ID řádků zůstanou zachována.
+- Každá cenová tabulka dostane samostatný index začínající `(sales_market_id, currency)`, protože unikátní klíč začínající ID varianty/hodnoty/dopravy tento levý prefix neposkytuje.
+- FK na globální `currency` je po zavedení složeného FK logicky redundantní; v migraci se nejprve vytvoří a ověří nový FK a teprve poté se odstraní starý samostatný FK.
+- `variant_price_history` zachová `effective_at`, `change_source`, `note`, původní částku i `tax_included`. Tržní identita se stane součástí každého historického bodu; žádné body se neslučují. UPDATE/DELETE historických bodů bude databázově odmítnut.
+- `option_value_price.delta_minor` zůstává signed, takže záporná sleva je platná. `tax_included` zůstává vlastností konkrétní kombinace volby × trh × měna. Daňová třída hodnoty zákaznické volby je nezávislá na trhu a měně.
+- `shipping_method_price` zachová `amount_minor`, `tax_included` a `free_from_minor`; žádná z těchto hodnot se nesdílí mezi trhy jen proto, že používají stejnou měnu.
+
+### Košík a objednávka
+
+- `cart` a `shop_order` dostanou `sales_market_id BIGINT UNSIGNED NOT NULL`; existující `currency` zůstane.
+- Obě tabulky dostanou FK `(sales_market_id, currency)` na `sales_market_currency` s RESTRICT a index začínající stejnou dvojicí.
+- Trh ani měna košíku se nesmí změnit pouhým přepsáním identifikátoru. Změna trhu/měny vyžaduje nové ověření povolené kombinace a úplné přecenění; žádný kurzový přepočet.
+- Po umístění objednávky jsou trh a měna neměnnou součástí obchodní identity objednávky. Jejich změna není běžná editace; případná oprava probíhá samostatným účetním procesem.
+
+### Cenové entity mimo Pricing
+
+`shipping_method_price` vlastní Shipping, ale používá stejnou tržní/měnovou identitu. Aktuální schéma neobsahuje samostatnou tabulku cen platebních metod ani katalog kupónů/promocí. `shop_order_adjustment` je již objednávkový snapshot částky, nikoliv zdrojový ceník. Pokud budoucí samostatná cenová entita vznikne, musí být od počátku scoped trhem a měnou.
+
+### Migrační hranice
+
+F6-30d nejprve vytvoří trhy a povolené měny, poté přidá nullable tržní sloupce, přiřadí existující řádky pouze podle explicitně schváleného mapování, ověří úplnost a teprve následně převede sloupce na NOT NULL, nahradí unikátní klíče a doplní složené FK. Historické cenové částky, měny, časové body a ID záznamů se nemění. Pokud pro existující řádek není jednoznačně určeno cílové tržiště, migrace musí skončit chybou; země se nesmí odhadovat z měny.
