@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.193 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.194 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,12 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.194 (2. 12. 2026)
+- F6-30d-02a/b: doplněn `sales_market_id` do čtyř cenových tabulek, `cart` a `shop_order`; všech šest tabulek kontroluje povolenou kombinaci přes složený FK na `sales_market_currency`. Sloupce zůstávají dočasně nullable kvůli kompatibilitě dosavadních aplikačních zápisů a starších demo seedů.
+- Nový backfill přiřazuje všechny dosavadní ceny, historii, příplatky, dopravu a legacy košíky k CZ. Čtyři známé demo objednávky se mapují výhradně podle čísel objednávek a `is_demo`; každá další nezmapovaná objednávka zastaví migraci. Historické částky, měny, ID, časy a objednávkové snapshoty se nemění. Do DE se žádné ceny nekopírují.
+- Přidány integrační kontroly tržního backfillu a všech šesti složených FK. Ověřený inventář repozitáře: 79 SQL migračních souborů (29 structures, 2 basic-data, 48 dummy-data), 111 PHPT, 62 tabulek a 93 FK. CI a lokální aplikace těchto nových migrací zatím čekají.
+- NOT NULL a tržní unikátní klíče zůstávají navazujícím krokem po zavedení Market contextu do všech aplikačních zápisů; nejde o hotový finální cenový model.
 
 ### v3.193 (2. 12. 2026)
 - F6-30d-01: srovnány detailní seznamy migračních souborů v DATABASE (včetně dvou daňových migrací z 1. 12. a nové market migrace z 2. 12.) a skutečný strom Market v STRUKTURA. Ověřený inventář zůstává 77 SQL / 111 PHPT / 62 tabulek / 87 FK.
@@ -1157,7 +1163,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
 - `[HOTOVO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: uzavřeny kardinality, složené FK/PK, unikátní klíče, indexové prefixy, generated UNIQUE klíč výchozí měny, transakční aktivace/publikace a append-only historie registrací. Citlivé identifikátory a TaxContext navazují ve F6-30e; explicitní legacy mapování ve F6-30d. Bez migrací.
 - `[HOTOVO]` **F6-30c** Databázový návrh ceníků podle trhu a měny: uzavřeny cílové unikátní klíče pro variant_price, variant_price_history, option_value_price a shipping_method_price, složené FK na povolenou měnu trhu, potřebné indexy a vazby cart/shop_order. Historie cen zůstává append-only; žádné kurzové přepočty ani sdílení cen mezi trhy.
-- `[ROZDĚLÁNO]` **F6-30d** Migrační plán a dopředné migrace: první migrace vytvořila trhy CZ (aktivní, CZK default + EUR) a DE (neaktivní, EUR default; bez default locale do zavedení němčiny). Otevřený backfill cen, košíků a objednávek: dosavadní ceny včetně EUR patří CZ; čtyři demo objednávky se mapují podle identity fixture; další objednávky vyžadují explicitní mapu; legacy košíky patří CZ. Před NOT NULL se ověří úplnost mapování.
+- `[ROZDĚLÁNO]` **F6-30d** Migrační plán a dopředné migrace: F6-30d-01 založil CZ/DE; F6-30d-02a/b doplnil tržní identitu do čtyř cenových tabulek, košíku a objednávky a přiřadil legacy data na CZ. Všech šest tabulek má složený FK na povolenou měnu trhu. Sloupce jsou dočasně nullable a původní unikátní klíče zůstávají kvůli kompatibilitě starých zápisů. Následuje zavedení Market contextu do aplikace, následné NOT NULL a nové tržní unikátní klíče. CI a lokální ověření F6-30d-02 zatím čekají.
 - `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
