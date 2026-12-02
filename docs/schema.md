@@ -8,7 +8,7 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **62 tabulek** a **87 cizích klíčů** po započtení všech 26 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **62 tabulek** a **87 cizích klíčů** po započtení všech 28 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
@@ -385,7 +385,7 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 
 ## Plánovaná změna mimo aktuální diagram
 
-Aktuální diagram zobrazuje skutečný stav po 26 strukturálních migracích: 62 tabulek a 87 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 88 fyzických FK; počet tabulek zůstane 60.
+Aktuální diagram zobrazuje skutečný stav po 28 strukturálních migracích: 62 tabulek a 87 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 88 fyzických FK; počet tabulek zůstane 60.
 
 
 ## 5. Budoucí model prodejních trhů a daní (F6-30)
