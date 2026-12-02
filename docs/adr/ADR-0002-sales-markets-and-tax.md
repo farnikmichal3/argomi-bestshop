@@ -184,3 +184,72 @@ shipping_method_price nebyla v dřívějším stručném výčtu výslovně uved
 5. Měna nikdy neurčuje daňovou jurisdikci ani profil.
 6. Profil/verze a registrace se nesmí mazat nebo přepisovat, pokud na ně odkazuje historický výpočet či objednávkový snapshot.
 7. F6-30b zůstává rozpracováno do kontroly všech kardinalit, FK/indexů a schválení přesného modelu. SQL migrace se zatím nevytvářejí.
+
+
+### F6-30b – registrace a verzování daňových profilů (pracovní návrh)
+
+Tato část je návrhová; žádná z níže uvedených tabulek zatím fyzicky neexistuje.
+
+#### Daňový profil a jeho verze
+
+- `tax_profile` zůstává logickou konfigurací navázanou na jeden `sales_market`. Má stabilní `code` unikátní v rámci trhu, název a auditní metadata.
+- `tax_profile_version` je neměnná publikovaná revize profilu. Návrhová pole: `id`, `tax_profile_id`, `version_no`, `status` (draft/published), `effective_from DATE NULL`, `published_at`, `published_by` a auditní metadata. `effective_from` je povinné před publikací.
+- Záměrně nenavrhujeme `effective_to` jako zapisované pole. Publikovaná verze platí od `effective_from` do dne předcházejícího začátku následující publikované verze stejného profilu. Tím se vyhneme zpětnému přepisování staré verze při naplánování nové. Unikát `(tax_profile_id, version_no)` a unikát `(tax_profile_id, effective_from)` brání duplicitám; aplikační služba při publikaci transakčně zamkne profil a ověří pořadí verzí.
+- Draft nemá daňovou účinnost a nesmí být použit pro výpočet. Publikovaná verze se již neupravuje; oprava je nová verze s novým číslem a datem účinnosti.
+- Dva různé profily stejného trhu mohou mít souběžnou účinnost, protože reprezentují odlišné obchodní scénáře. Konkrétní profil musí být zvolen explicitně v `TaxContext`; systém nesmí náhodně vybrat první odpovídající profil.
+- Deaktivaci profilu řeší nová publikovaná verze s explicitním stavem zakazujícím nové výpočty, nikoliv mazání historie. Přesný stavový automat se uzavře ve F6-30e.
+
+#### Daňové registrace
+
+Pracovní struktura `tax_registration`:
+
+| Pole | Význam / pravidlo |
+|---|---|
+| `id` | Stabilní interní identita registrace |
+| `scheme_code` | Kód typu registrace/režimu, nikoliv natvrdo omezený SQL ENUM; podporované hodnoty spravuje Tax |
+| `issuing_country_code` | Země, která registraci vydala nebo vede; nemusí být totožná se zemí cílového trhu |
+| `registration_number` | Normalizovaný identifikátor registrace; formát a normalizaci validuje Tax podle schématu |
+| `valid_from`, `valid_to` | Interval platnosti samotné registrace, nezávislý na účinnosti profilu |
+| `verification_status` | Stav ověření (např. pending, verified, rejected, suspended, not_required) |
+| `verified_at`, `last_checked_at` | Čas posledního úspěšného a posledního provedeného ověření |
+| `verification_source`, `verification_reference` | Nepovinná auditní stopa zdroje ověření; bez ukládání přístupových tajemství |
+
+Registrace je samostatná entita, protože stejná registrace může být použita více verzemi a více tržními profily. Její identifikátor, vydávající země a schéma jsou stabilní; změna registračního čísla nebo právní identity znamená novou registraci, nikoliv přepsání historického záznamu. Stav ověření se může měnit a musí být auditován. Vypršení platnosti se vyhodnocuje z intervalu, ne pouze z ručně přepnutého statusu.
+
+#### Vazba verze profilu na registrace
+
+`tax_profile_version_registration` bude vazební tabulka N:M:
+
+- `tax_profile_version_id` – FK na verzi profilu;
+- `tax_registration_id` – FK na registraci;
+- `usage_code` – účel použití registrace v dané verzi (např. seller_vat, oss_identification, intermediary, fiscal_representative); kódy validuje Tax;
+- unikát `(tax_profile_version_id, tax_registration_id, usage_code)`.
+
+Jedna verze může potřebovat více registrací, například vlastní domácí registraci a registraci pro zvláštní přeshraniční režim. Jedna registrace může být sdílena více verzemi. Samotná vazba ale nedokazuje, že registrace je právně použitelná pro každou transakci.
+
+#### OSS a přeshraniční scénář
+
+Příklad: profil cílového francouzského trhu může odkazovat na registraci OSS vydanou Německem. `issuing_country_code = DE` proto nesmí mít FK/validaci vyžadující shodu s `sales_market.country_code = FR`. Trh určuje cílovou obchodní konfiguraci; registrace zaznamenává skutečnou registraci prodávajícího. TaxContext následně vyhodnotí, zda daná registrace a režim odpovídají konkrétnímu typu zákazníka, plnění, místu plnění a rozhodnému datu.
+
+Nezavádíme nyní samostatnou tabulku pokrytí zemí registrací. Její potřeba závisí na přesných scénářích F6-30e; samotná registrace nikdy nebude automatickým důkazem oprávnění použít sazbu v libovolné zemi.
+
+#### Výběr verze a validace
+
+1. Vstupem výpočtu je explicitní `tax_profile_id` a právně rozhodné datum určené orchestrace plnění; datum objednávky se za něj automaticky nepovažuje.
+2. Tax vybere poslední publikovanou verzi téhož profilu s `effective_from <= taxable_date`. Není-li taková verze, výpočet se odmítne.
+3. TaxContext určí konkrétní registraci z vazeb dané verze podle scénáře. Není-li žádná jednoznačná, platná a požadovaným způsobem ověřená registrace, výpočet se odmítne nebo předá k ručnímu posouzení.
+4. Výběr registrace nesmí být odvozen z měny. Země vydání registrace se může lišit od země trhu.
+5. Objednávkový snapshot později uloží použitou verzi, registraci, stav ověření v okamžiku výpočtu a relevantní identifikátory; změna konfigurace nesmí změnit historii.
+
+#### Otevřené bezpečnostní a daňové body
+
+- Přesná množina `scheme_code` a `usage_code`, pravidla pro B2B/B2C, domácí DPH, OSS Union/Non-Union, IOSS a případné zastoupení se stanoví ve F6-30e na základě podporovaných scénářů a odborného ověření.
+- Normalizace a unikátnost registračního čísla se musí řídit typem registrace a vydávající zemí; globální unikát samotného čísla by byl chybný. Je nutné rozhodnout i o ochraně citlivých údajů, přístupu a logování.
+- Publikace verze a změny vazeb na registrace musí probíhat transakčně. FK na historicky použité profily/verze/registrace budou `ON DELETE RESTRICT`.
+- Daňová pravidla nebudou uložena jako nevalidovaný libovolný JSON. F6-30e určí explicitní normalizované entity a podporované kódy; nepodporovaný scénář se odmítne.
+
+#### Vztah k existujícímu tax_rate
+
+Současná tabulka `tax_rate` zůstává v tomto kroku beze změny. Její klíč `(tax_class_id, country_code, valid_from)` popisuje sazbu podle třídy a země, ale sám nerozlišuje režim, registraci ani verzi profilu. F6-30e rozhodne, zda bude sazba sdíleným sazebním údajem s explicitní vazbou/rozsahem, nebo zda bude navázána na verzi profilu. Do té doby se nesmí předpokládat, že stávající `findEffectiveRate()` pokrývá všechny budoucí tržní a přeshraniční scénáře.
+
+F6-30b zůstává rozpracováno. Tento návrh čeká na schválení; žádná migrace se nevytváří.
