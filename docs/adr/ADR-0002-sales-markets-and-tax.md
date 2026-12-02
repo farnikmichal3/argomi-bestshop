@@ -1,0 +1,54 @@
+# ADR-0002: Prodejní trhy, měny a daňová konfigurace
+
+- **Stav:** přijato – architektonické principy; detailní doménový a databázový návrh se zpracovává v F6-30
+- **Datum:** 2. 12. 2026
+- **Rozsah:** SalesMarket, Currency, Tax, Pricing, Admin, Checkout a Orders
+
+## Kontext
+
+Projekt potřebuje podporovat více prodejních trhů bez implementace samostatných natvrdo zakódovaných daňových podmínek pro každou zemi. Správce obchodu má prostřednictvím administrace zadat daňové údaje a sazby odpovídající jeho skutečným povinnostem. Aplikace musí ověřovat úplnost a konzistenci konfigurace a nesmí neznámou nebo nepodporovanou situaci tiše dopočítat.
+
+Měna není totožná se zemí trhu. Český trh může přijímat CZK i EUR a přesto používat český výchozí daňový profil. EUR může být současně používáno na německém trhu s jinou daňovou konfigurací.
+
+## Rozhodnutí
+
+1. **Oddělit prodejní trh a měnu.** Prodejní trh (SalesMarket) určuje obchodní zemi/trh a výchozí obchodní konfiguraci. Currency zůstává samostatným globálním katalogem ISO 4217. Jeden trh může povolit více měn a jedna měna může být povolena na více trzích.
+2. **Výchozí měna patří trhu.** Stávající globální currency.is_default není vhodným zdrojem výchozí měny pro více trhů. Budoucí vazba trhu a měny musí umožnit právě jednu výchozí měnu pro každý aktivní trh. Stávající globální příznak se odstraní nebo přestane být autoritativní až dopřednou migrací po návrhu přechodu.
+3. **Daňový profil (TaxProfile) se váže k trhu, nikoliv k měně.** Profil bude konfigurovatelný a verzovatelný. Jeho konkrétní pole, vztah k daňovým registracím, režimům a sazbám určí F6-30; nesmí se předčasně předpokládat, že jeden trh vždy odpovídá jediné registraci nebo jedinému režimu.
+4. **Konkrétní daň se určuje z explicitního daňového kontextu (TaxContext).** Kontext musí umožnit zachytit skutečné místo plnění, druh plnění/transakce, zákaznický status, relevantní daňovou registraci a režim, ověření DIČ, případné zvláštní režimy a právně rozhodné datum. Výchozí země trhu, měna ani datum objednávky samy o sobě nejsou dostatečným podkladem pro každé daňové rozhodnutí.
+5. **Konfigurace bude datová, ale bezpečně omezená.** Administrátor vyplní údaje prostřednictvím průvodce. Aplikace bude validovat povinné hodnoty, formáty, návaznosti, účinnost sazeb, překryvy a úplnost profilu. Nepodporovaný nebo nejednoznačný scénář musí být odmítnut nebo předán k ručnímu posouzení; nesmí být nahrazen odhadnutou sazbou. Nejde o příslib univerzálního libovolného no-code daňového enginu.
+6. **Cenová složka neurčuje sama daňovou povahu plnění.** Příplatek či sleva zákaznické volby může být součástí hlavního/vedlejšího plnění nebo samostatným plněním. product_option_value.tax_class_id je klasifikační údaj, nikoliv automatický pokyn k samostatnému zdanění. Pricing vlastní peněžní částky a výpočet cenových složek; Tax vlastní daňovou klasifikaci a výpočet.
+7. **Objednávka uchovává úplný neměnný daňový snapshot.** Snapshot musí být dostatečný pro reprodukci a vysvětlení výsledku i po změně konfigurace: identifikace a verze trhu/profilu, měna, relevantní kontext transakce, rozhodné datum, aplikované daňové kategorie/třídy a sazby, základ, daň a brutto v potřebném rozdělení. Jedna daňová sazba na celou položku nebude považována za dostačující pro scénáře s více daňovými zacházeními.
+8. **Audit a odpovědnost.** Změny konfigurace se zaznamenají včetně aktéra a času. Administrátor potvrdí, že údaje zadal a ověřil podle skutečné situace obchodu. Toto potvrzení je auditní stopa, nikoliv právní zproštění odpovědnosti za chybu aplikace ani záruka právní správnosti nastavení. Aplikace odpovídá za správné provedení zdokumentovaných a podporovaných pravidel.
+9. **Právní ověření je podmínkou produkčního použití.** Konkrétní scénáře ČR, Německa a přeshraničního prodeje v EU musí být před nasazením ověřeny kvalifikovaným daňovým poradcem. Architektura musí umožnit rozšíření, ale nesmí deklarovat právní soulad, který nebyl ověřen.
+
+## Zjištěný stav databáze
+
+Audit aktuálních migrací potvrdil:
+
+- currency je globální katalog s unikátním globálním is_default; katalog ISO 4217 je samostatně normalizován v iso4217_currency.
+- tax_rate dnes určuje sazbu přes tax_class_id, country_code a inkluzivní interval valid_from / valid_to.
+- shop_order ukládá měnu a prices_include_tax, ale zatím nemá identifikaci prodejního trhu ani úplný daňový kontext.
+- shop_order_item ukládá jediný tax_rate_bp, bez úplného snapshotu daňové třídy, jurisdikce, daňového profilu a rozhodného data.
+- shop_order_item_option ukládá cenový rozdíl, ale ne samostatný daňový rozpad. shop_order_adjustment má také jen jednu sazbu.
+- Existující migrační ochrany již brání změnám a mazání položek, úprav a zákaznických voleb po uzavření objednávky. Tuto ochranu je třeba rozšířit na budoucí daňové snapshoty, nikoliv obejít.
+- Současný inventář zůstává 60 tabulek a 84 fyzických FK. Tento ADR nevytváří ani nepředstírá žádnou novou tabulku.
+
+## Otevřené body pro F6-30
+
+Před návrhem migrací a veřejných API je nutné určit:
+
+1. zda je v první verzi jeden SalesMarket vždy jedna země, a jak modelovat více obchodních profilů v jedné zemi;
+2. jak reprezentovat více daňových registrací, režimů a verzí profilu;
+3. jak oddělit povolené měny trhu od jeho výchozí měny a zda se ceny mohou lišit podle kombinace trhu a měny;
+4. jaké vstupy a ověřovací stavy vyžaduje TaxContext pro B2C/B2B, zboží/služby, přeshraniční dodání, OSS a reverse charge;
+5. jak modelovat složená/vedlejší plnění a rozpad daně na objednávce včetně slev, dopravy a dalších úprav;
+6. které údaje a dokladové výstupy vyžadují cílové trhy a které scénáře musí systém dočasně odmítnout.
+
+## Důsledky
+
+- F6-30 musí dodat konkrétní doménový model, datový návrh, API hranice, validační pravidla, administrativní průvodce a návrh objednávkových snapshotů.
+- F6-08 a navazující cenový výpočet zůstávají otevřené, dokud není vyřešena daňová povaha zákaznických voleb a jejich vazba na TaxContext.
+- Stávající currency, tax_class, tax_rate, variant_price a option_value_price se nejprve znovu použijí a jejich rozšíření se navrhne bez duplicitních katalogů.
+- Historické migrace se nikdy neupravují. Všechny strukturální změny se provedou novými dopřednými migracemi.
+- Přesné názvy tabulek a tříd se stanoví až po vyřešení otevřených bodů; tento ADR nepředepisuje neověřenou implementační strukturu.

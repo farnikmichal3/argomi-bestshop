@@ -21,6 +21,7 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 | [Admin UI README](../app/UI/Admin/README.md) | Layout AdminLTE, navigace, DataGrid, produktový editor a Media UI |
 | [ROADMAP](ROADMAP.md) | Jediný aktuální seznam úkolů, stavů a milníků |
 | [ADR](adr/) | Záznamy důležitých architektonických rozhodnutí |
+| [ADR-0002: Prodejní trhy, měny a daňová konfigurace](adr/ADR-0002-sales-markets-and-tax.md) | Oddělení trhů, měn, daňových profilů, daňového kontextu a neměnných objednávkových snapshotů |
 
 ## Zásada pravdivého stavu
 
