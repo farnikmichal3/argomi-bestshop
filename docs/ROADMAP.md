@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.181 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.182 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,9 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.182 (2. 12. 2026)
+- F6-30a: po auditu `deptrac.yaml` a veřejných fasád modulů navržen samostatný modul `Market`. Ten vlastní prodejní trhy a vazby na povolené/výchozí měny; globální ISO katalog a hodnotový objekt `Currency` zůstávají ve `Shared`. `Tax` vlastní daňové profily a kontext, `Pricing` ceny podle trhu a měny. Moduly komunikují pouze přes veřejná API; UI/Admin zůstává kompoziční vrstvou bez vlastní daňové logiky. F6-30a zůstává rozpracováno do uzavření datových hranic a kontraktů.
 
 ### v3.181 (2. 12. 2026)
 - F6-30 bylo rozděleno na osm ověřitelných kroků F6-30a až F6-30h. F6-30a zahájeno jako aktuální práce; další kroky pokrývají DB model, cenové klíče, bezpečnou migraci, daňový kontext, objednávkové snapshoty, API a administrační průvodce. Potvrzeny samostatné ceníky pro každou kombinaci trhu a měny; CZK/EUR na českém trhu a EUR na německém trhu mohou mít rozdílné ceny. Historické migrace zůstávají neměnné.

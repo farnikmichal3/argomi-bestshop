@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 1.8 · 2. 12. 2026
+**Revize:** 1.9 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -80,3 +80,8 @@ Pricing zůstává vlastníkem peněžních částek, variantních cen a přípl
 ## Plán F6-30 – cenotvorba podle trhu a měny
 
 Cílová cena varianty, její historie a příplatek/sleva zákaznické volby budou rozlišeny kombinací prodejního trhu a měny. Stejný kód měny na dvou trzích nezakládá sdílení ceny; automatický kurzový přepočet se nepoužije. F6-30c/d nejprve zmapuje všechny cenové tabulky a připraví bezpečnou dopřednou migraci včetně existujících cen. Přesné změny API a persistence se provedou až po schválení datového návrhu. Tento zápis neoznačuje změny za implementované.
+
+
+### Vlastnictví v modelu více trhů
+
+`Pricing` vlastní ceníky a peněžní částky podle kombinace prodejního trhu a měny. Dostává identifikátor trhu a typovanou měnu přes své veřejné kontrakty; interní persistence nesmí přímo záviset na interním kódu modulu `Market`. Ověření, zda je měna na trhu povolena, zajišťuje orchestrace přes veřejné API `Market` a databázová integrita cenových záznamů. Kurzový přepočet se neprovádí.

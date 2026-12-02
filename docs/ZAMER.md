@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.56 · 2. 12. 2026
+**Revize:** 1.57 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -724,3 +724,8 @@ Tento model je závazným architektonickým směrem pro F6. Jeho doménový náv
 ## 10.1 Realizační členění modelu trhů a daní (F6-30)
 
 F6-30 je rozděleno na F6-30a až F6-30h: doménový model; databázové vazby a integrita; ceníky podle trhu a měny; bezpečný migrační plán; daňový profil a neměnný `TaxContext`; objednávkové daňové snapshoty; modulová API a validace; administrační průvodce, audit, testy a odborné daňové ověření. Do dokončení příslušných kroků jde o plán, nikoliv o hotovou implementaci.
+
+
+## 10.2 Vlastnictví modulu Market (F6-30a)
+
+Prodejní trhy budou samostatným modulem `Market`. Ten vlastní trh, jeho aktivaci a vazby na povolené měny včetně právě jedné výchozí měny. Obecný hodnotový objekt `Currency` a globální katalog ISO 4217 zůstávají ve `Shared`. Daňové profily a daňový kontext vlastní `Tax`; ceny podle trhu a měny vlastní `Pricing`. `Cart` a `Orders` ukládají identitu trhu, `Orders` navíc neměnný daňový snapshot. Admin pouze orchestruje veřejná API. Přímé mezimodulové čtení tabulek je zakázáno.

@@ -12,6 +12,8 @@ Měna není totožná se zemí trhu. Český trh může přijímat CZK i EUR a p
 
 ## Rozhodnutí
 
+0. **Vlastnictví modulů.** Prodejní trhy vlastní samostatný modul `Market`; `Shared` nadále vlastní obecný hodnotový objekt `Currency` a globální katalog ISO 4217. `Market` spravuje pouze obchodní dostupnost měn a výchozí měnu trhu. `Tax` vlastní daňové profily, jejich verze, registrace, klasifikaci a výpočet. `Pricing` vlastní cenové záznamy klíčované trhem a měnou. `Cart` a `Orders` uchovávají identifikaci trhu; `Orders` navíc neměnný daňový snapshot. `UI/Admin` skládá veřejná API a nesmí obsahovat daňovou logiku ani přistupovat přímo k interním persistence vrstvám modulů.
+
 1. **Oddělit prodejní trh a měnu.** Prodejní trh (SalesMarket) určuje obchodní zemi/trh a výchozí obchodní konfiguraci. Currency zůstává samostatným globálním katalogem ISO 4217. Jeden trh může povolit více měn a jedna měna může být povolena na více trzích.
 2. **Výchozí měna patří trhu.** Stávající globální currency.is_default není vhodným zdrojem výchozí měny pro více trhů. Budoucí vazba trhu a měny musí umožnit právě jednu výchozí měnu pro každý aktivní trh. Stávající globální příznak se odstraní nebo přestane být autoritativní až dopřednou migrací po návrhu přechodu.
 3. **Ceník je určen kombinací prodejního trhu a měny.** Každá povolená kombinace trhu a měny má vlastní ceny. Český trh tak může mít samostatný ceník v CZK i EUR a německý trh vlastní ceník v EUR. Kurzový přepočet ani sdílení ceny pouze na základě shodného kódu měny se nepředpokládají. Výchozí měna trhu je jedna z jeho povolených měn.
@@ -57,6 +59,8 @@ Audit aktuálních migrací potvrdil:
 6. povinné údaje a právní dokladové výstupy cílových trhů; konkrétní scénáře ČR/DE/EU musí před produkčním nasazením ověřit daňový poradce.
 
 ## Důsledky
+
+- Nový modul `Market` bude mít vlastní `MarketApi` a `MarketInternal` hranice v Deptrac. Ostatní moduly budou číst/ověřovat trhy přes veřejné API; žádný modul nesmí číst interní tabulky jiného modulu přímo.
 
 - F6-30 musí dodat konkrétní doménový model, datový návrh, API hranice, validační pravidla, administrativní průvodce a návrh objednávkových snapshotů.
 - F6-08 a navazující cenový výpočet zůstávají otevřené, dokud není vyřešena daňová povaha zákaznických voleb a jejich vazba na TaxContext.

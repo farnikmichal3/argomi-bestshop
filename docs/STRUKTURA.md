@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.48 · 2. 12. 2026  
+**Revize:** 4.49 · 2. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -676,3 +676,8 @@ Dokud není návrh schválen a implementován, nepřidávají se do stromu proje
 - `Admin` bude poskytovat průvodce konfigurací, ale nebude obsahovat vlastní daňovou logiku.
 
 Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné kontrakty se uzavřou v F6-30a/g podle Deptrac a existující struktury. Nejsou tím deklarovány implementované třídy.
+
+
+### Modul `Market` (plán F6-30)
+
+`Market` bude samostatným doménovým modulem s veřejnou vrstvou `Api` a interní implementací. Bude vlastnit prodejní trhy, jejich aktivaci a vazby na povolené měny včetně výchozí měny. Obecný `Currency` a globální ISO 4217 katalog zůstávají ve `Shared`; `Tax` vlastní daňové profily a kontext; `Pricing` vlastní ceny trhu × měna. V `deptrac.yaml` přibudou vrstvy `MarketApi` a `MarketInternal`; UI a ostatní moduly budou používat pouze `MarketApi`. Konkrétní strom souborů a kontrakty budou doplněny po F6-30a/b. Modul zatím není implementován.
