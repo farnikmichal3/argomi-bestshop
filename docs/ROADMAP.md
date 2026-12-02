@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.178 · 1. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.179 · 2. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **562 očíslovaných kroků**: hotovo 219, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 333, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, rozhodnout 0, blokováno 0, plán 333, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **562 očíslovaných kroků**: hotovo 219, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 29 | 6 | 1 | 0 | 0 | 0 | 22 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 7 | 2 | 0 | 0 | 0 | 21 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,13 @@ Celkem **562 očíslovaných kroků**: hotovo 219, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.179 (2. 12. 2026)
+- F6-07 je **HOTOVO**; opraven zastaralý stav v detailním seznamu. F6-08 zůstává rozpracováno. Byla schválena univerzální architektura prodejních trhů: země trhu a daňový profil jsou oddělené od měny; jeden trh může používat více měn a stejná měna může být použita na více trzích. Daňový kontext transakce musí navíc zohlednit skutečné místo plnění, typ transakce, zákaznický status a právně rozhodné datum.
+- Přidán F6-30 **Univerzální model prodejních trhů a daňové konfigurace – doménový návrh a ADR**. Návrh musí určit hranice SalesMarket, Currency, TaxProfile a TaxContext, odpovědnost administrátora za konfiguraci, technické validační brány, audit změn a neměnný daňový snapshot. F6-30 je rozpracováno; implementace databáze a administračního průvodce se naplánuje až po schválení doménového návrhu.
+- F6-08a–F6-08c (daňová klasifikace hodnot zákaznických voleb, tax_included, Pricing API/persistence a administrační editace) jsou již implementovány a uživatelem lokálně ověřeny; rodičovský F6-08 zůstává otevřen, protože dosud není uzavřena právně správná klasifikace složených a vedlejších plnění ani návaznost na univerzální daňový kontext. Žádný dosavadní sloupec se nesmí interpretovat jako automatický pokyn k samostatnému zdanění.
+- F6-08 a navazující cenový výpočet nesmějí být uzavřeny před dokončením F6-30 a vyjasněním daňového zacházení se složenými/vedlejšími plněními. Historické migrace zůstávají neměnné; případné opravy schématu budou pouze dopřednými migracemi.
+- Celkem **563 očíslovaných kroků**: 219 hotovo, 3 rozpracováno (F6-08, F6-30 a F11-01), 1 k úpravě, 333 plán, 7 zrušeno.
 
 ### v3.178 (1. 12. 2026)
 - F6-07 je HOTOVO. Uživatel potvrdil lokální `check.bat` (`All active checks passed.`); CI run `46604543327` pro commit `056bb84cda484306cb28bdaeb3a1d394e02a778b` prošel včetně Deptracu. Opraveno pravidlo `PricingInternal`, které nyní dovoluje závislost na vlastním `PricingApi`, obdobně jako u modulu Tax. Implementace ceny varianty jako `Money`, přesná validace měny, testy DTO/fasády a MySQL persistence jsou ověřeny; bez DB migrace.
@@ -1053,7 +1060,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 ### F6: Tax, Pricing, Inventory
 
-_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 5 z 29 kroků; 1 krok je rozpracován.
+_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kroky jsou rozpracovány.
 
 - `[HOTOVO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Zachován úzký veřejný kontrakt `TaxClassOptionReader` z F5-16; doplněna stabilní fasáda a DI composition root `TaxExtension`. Testy ověřují delegaci i skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; uživatel následně potvrdil `All active checks passed.` Bez změny databázového schématu.
 - `[HOTOVO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Ověřeno unit a MySQL integračním testem. GitHub Actions run `46508262831` pro commit `529a2568c8be68b2b99ae88f27596af5e8272d99` prošel; uživatel potvrdil lokální `All active checks passed.` Bez nové migrace.
@@ -1061,8 +1068,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 5 z 29 kroků; 1 kr
 - `[HOTOVO]` **F6-04** Zaokrouhlování podle schváleného pravidla a převod přesného výsledku na `Money`; testy poloviny, záporných částek, měnových přesností a zachování součtu. Lokální `check.bat`: `All active checks passed`.
 - `[HOTOVO]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti; CI i lokální `check.bat` úspěšné.
 - `[HOTOVO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`. Přidány `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy veřejné hranice a automatické DI registrace přes Bootstrap a `app/Modules/Pricing/README.md`; bez změny schématu. CI run `46598615578` i lokální `check.bat` uživatelem potvrzeny jako úspěšné.
-- `[ROZDĚLÁNO]` **F6-07** Cena varianty v měně jako `Money`. Implementováno typované čtení přes `VariantPriceReader` a `PricingFacade`, mapování `amount_minor` na `Money` bez floatu, zachování `tax_included`; testy pokrývají DTO a MySQL persistence. CI a lokální ověření čekají.
-- `[PLÁN]` **F6-08** Příplatky za volby zákazníka
+- `[HOTOVO]` **F6-07** Cena varianty v měně jako `Money`. Implementováno typované čtení přes `VariantPriceReader` a `PricingFacade`, mapování `amount_minor` na `Money` bez floatu, zachování `tax_included`; testy pokrývají DTO a MySQL persistence. CI run `46604543327` i lokální `check.bat` (`All active checks passed.`) jsou potvrzeny.
+- `[ROZDĚLÁNO]` **F6-08** Příplatky za volby zákazníka. Části F6-08a–F6-08c jsou implementovány: `product_option_value.tax_class_id`, `option_value_price.tax_included`, Pricing DTO/read API/persistence a administrační výběr daňové třídy. Další práce je blokována dokončením doménového návrhu F6-30 a vyjasněním, zda volba představuje samostatné, nebo vedlejší/složené plnění. Samotná daňová třída hodnoty zákaznické volby nesmí automaticky určovat samostatné zdanění.
 - `[PLÁN]` **F6-09** Jednotková cena konfigurace (základ plus příplatky)
 - `[PLÁN]` **F6-10** Chování při chybějící ceně v měně (chyba, ne přepočet)
 - `[PLÁN]` **F6-11** Cena dopravy po měnách a hranice dopravy zdarma
@@ -1084,6 +1091,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 5 z 29 kroků; 1 kr
 - `[PLÁN]` **F6-27** Pricing: nejnižší cena za posledních 30 dní při zobrazení slevy (právní pravidlo, konzultace)
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
+- `[ROZDĚLÁNO]` **F6-30** Univerzální model prodejních trhů a daňové konfigurace – doménový návrh a ADR. Navrhnout a zdokumentovat oddělení `SalesMarket` (země/prodejní trh), `Currency` (měna platby/zobrazení), `TaxProfile` (konfigurovatelná daňová pravidla trhu) a `TaxContext` (konkrétní okolnosti transakce včetně místa plnění, typu transakce, zákaznického statusu a právně rozhodného data). Návrh musí podporovat více měn na jednom trhu i jednu měnu na více trzích; český trh může přijímat EUR bez změny českého výchozího daňového profilu. Zahrnout průvodce konfigurací, povinná pole, validaci, audit změn, blokaci neúplného nastavení a snapshot objednávky. Nesmí se předpokládat, že každá zákaznická volba je samostatné zdanitelné plnění. Zatím jde o návrhový krok; databázové tabulky ani administrační obrazovky tím nejsou označeny za implementované.
 ### F7: Cart
 _Košík jako doménový objekt, ceny přes Pricing a Tax._ Hotovo 0 z 16 kroků.
 

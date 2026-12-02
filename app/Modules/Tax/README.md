@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.1 · 1. 12. 2026
+**Revize:** 1.2 · 2. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -102,7 +102,17 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - Změna se týká pouze integračního testu; databázové schéma ani historické migrace se nemění.
 - GitHub Actions run `46596358183` prošel; uživatel potvrdil lokální `check.bat`: `All active checks passed`.
 
+## Budoucí architektura – prodejní trhy a daňový kontext (F6-30)
+
+Tax bude vlastnit konfigurovatelné daňové profily, sazby a vyhodnocení explicitního `TaxContext`. Výchozí daňový profil se váže k prodejnímu trhu, nikoliv k měně. Jeden trh může povolit více měn; měna sama neurčuje zemi ani daňový režim. `TaxContext` musí nést skutečné místo plnění, typ transakce, relevantní status zákazníka/registrace a právně rozhodné datum. Tax nesmí tyto údaje odhadovat ze systémových hodin nebo měny.
+
+Konfigurace bude mít validační brány a audit změn; neúplný profil nebude možné aktivovat. Potvrzení administrátora je auditní stopa, nikoliv právní zproštění odpovědnosti za chybu aplikace. Konkrétní API, persistence a administrační workflow zatím nejsou implementovány; jejich návrh patří do F6-30.
+
+Daňová třída zákaznické volby není automatickým pokynem k samostatnému zdanění. Tax musí respektovat výsledek klasifikace samostatného versus vedlejšího/složeného plnění.
+
 ## Historie revizí
+
+- **1.2 · 2. 12. 2026:** doplněn schválený návrhový směr pro daňové profily trhů, nezávislost měn a explicitní daňový kontext; bez tvrzení o implementaci.
 
 - **1.1 · 1. 12. 2026:** doplněn konkrétní úspěšný CI run pro F6-04.
 - **1.0 · 1. 12. 2026:** zavedeno verzování README a sjednocen popis dokončení F6-01 až F6-05 včetně dohledatelných výsledků CI a lokálního ověření.

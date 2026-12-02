@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.13 · 30. 11. 2026  
+**Revize:** 2.14 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -406,3 +406,21 @@ Plánovaný F3-35 doplní u všech čtyř sloupců FK na `admin_user(id)` s akc�
 Před aplikací migrace se musí ověřit, že žádná existující nenulová hodnota `updated_by` neodkazuje na neexistujícího administrátora. Případná nekonzistence se musí vyřešit explicitně, nikoliv skrytě odstranit při migraci. Integrační test ověří odmítnutí neexistujícího ID a nastavení `updated_by = NULL` po smazání administrátora při zachování překladu.
 
 Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **60 tabulek a 84 fyzických FK**. Po dokončení F3-35 bude mít 60 tabulek a 88 fyzických FK. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
+
+
+## Plánovaný doménový model prodejních trhů a daňové konfigurace (F6-30)
+
+Následující body jsou schváleným návrhovým směrem, nikoliv popisem aktuálního databázového schématu. V současné databázi zatím nejsou tabulky `sales_market` ani `tax_profile`; žádná nová migrace se tímto dokumentačním rozhodnutím nevytváří.
+
+- Země/prodejní trh a měna musí být oddělené. Vazba trhu na povolené měny bude mnoho-na-mnoho: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích.
+- Daňová konfigurace se váže k trhu prostřednictvím verzovatelného daňového profilu, nikoliv přímo ke kódu měny. Český trh tak může přijímat EUR a nadále používat český výchozí daňový profil.
+- Samostatný daňový kontext transakce musí zaznamenat skutečné místo plnění, typ transakce, relevantní status zákazníka/registrace a právně rozhodné datum. Tyto údaje nelze spolehlivě odvodit pouze z měny ani z výchozí země trhu.
+- Konfigurační formulář/průvodce bude ukládat daňové třídy, sazby, jejich účinnost a další povinné údaje v podobě vhodné pro ověření a audit. Neúplný nebo nekonzistentní profil nebude možné aktivovat.
+- Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
+- Přesný návrh tabulek, unikátních klíčů, FK, auditních sloupců a snapshotu bude součástí F6-30 a následných implementačních kroků. Historická migrace `2026-11-04-200000-init.sql` se nesmí upravovat.
+
+Současný inventář zůstává beze změny: **60 tabulek a 84 fyzických FK** po 25 strukturálních migracích. Nové počty se uvedou až po skutečných dopředných migracích.
+
+## Historie revizí
+
+- **2.14 · 2. 12. 2026:** doplněn schválený návrhový směr pro prodejní trhy, více měn na trhu, daňové profily a transakční daňový kontext; výslovně odlišeno od aktuálně migrovaného schématu.

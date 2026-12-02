@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.45 · 1. 12. 2026  
+**Revize:** 4.46 · 2. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 1. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -646,3 +646,17 @@ které ověřují databázové adaptéry a skutečné chování nad MySQL.
 ## Lokalizované ALT texty katalogových obrázků (F5-32)
 
 Catalog rozšiřuje správu obrazových vazeb o lokalizovaná ALT metadata. Veřejná obrazová DTO nesou mapu `altTranslations`; `ProductImageWriter` a aplikační `ProductImageManagementService` předávají překlady do databázového adaptéru. Admin UI v editoru produktu i v Media přiřazení dynamicky vykresluje pole podle aktivních jazyků. JavaScript při změně vybraného obrázku načítá odpovídající ALT hodnoty pro jednotlivá locale. Persistence používá `product_image_alt_translation`; původní `product_image.alt_text` zůstává kompatibilní výchozí hodnotou. Lokalizovaný read model detailu produktu vybere ALT podle explicitního locale a při chybějícím překladu použije výchozí hodnotu. Změny jsou dopředné a původní migrační soubory zůstávají neměnné.
+
+
+## Plánovaná doménová hranice pro prodejní trhy a daně (F6-30)
+
+Toto je schválený budoucí směr, nikoliv tvrzení o již existujících třídách nebo adresářích. Konkrétní strom se doplní až po schválení ADR a implementačního rozdělení.
+
+- Konfigurace prodejních trhů bude vlastnit zemi/trh a vazby na povolené měny; nesmí vlastnit samotný katalog ISO měn.
+- `Currency` zůstane nezávislá na trhu a daňovém profilu.
+- Modul `Tax` bude vlastnit daňové profily, sazby, jejich platnost, validaci a vyhodnocení daňového kontextu přes veřejné API.
+- Modul `Pricing` bude nadále vlastnit cenové částky a výpočet cenových složek; nebude sám rozhodovat o právní povaze plnění.
+- Orchestrace objednávky/checkoutu předá do Tax explicitní kontext transakce včetně místa plnění a rozhodného data. Tax nesmí sám odvozovat dnešní datum ani zemi pouze z měny.
+- Administrační konfigurace bude oddělena od výpočtového API a bude auditovat změny. Přesné umístění a názvy nových modulů/tříd určí F6-30 ADR.
+
+Dokud není návrh schválen a implementován, nepřidávají se do stromu projektu fiktivní adresáře ani třídy.

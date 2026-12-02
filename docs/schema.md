@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.3 · 30. 11. 2026  
+**Revize:** 2.4 · 2. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -385,3 +385,18 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 ## Plánovaná změna mimo aktuální diagram
 
 Aktuální diagram zobrazuje skutečný stav po 25 strukturálních migracích: 60 tabulek a 84 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 88 fyzických FK; počet tabulek zůstane 60.
+
+
+## 5. Budoucí model prodejních trhů a daní (F6-30)
+
+Tato část je architektonickou poznámkou, nikoliv součástí aktuálního diagramu. Aktuální schéma nadále obsahuje 60 tabulek a 84 fyzických FK; žádné tabulky pro prodejní trhy ani daňové profily zatím nejsou implementovány.
+
+Návrh musí oddělit:
+- prodejní trh a jeho zemi,
+- povolené měny (vazba více-na-mnoho),
+- daňový profil trhu,
+- daňový kontext konkrétní transakce a jeho neměnný snapshot v objednávce.
+
+Příklad: český trh může povolit CZK i EUR; použití EUR nemění trh ani jeho výchozí daňový profil. Přeshraniční transakce se však musí vyhodnotit podle skutečného místa plnění a dalších právně relevantních okolností, nikoliv pouze podle země trhu.
+
+Konkrétní tabulky, klíče, FK a objednávkové snapshoty budou zakresleny až po dokončení F6-30 a následných implementačních kroků. Historické SQL migrace se neupravují.

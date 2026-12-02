@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.53 · 1. 12. 2026
+**Revize:** 1.54 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -697,3 +697,23 @@ Výpočet DPH nejprve zachovává přesný výsledek jako zlomek minor units. P�
 Každý obsahově změněný projektový dokument musí při úpravě dostat zvýšenou vlastní verzi nebo revizi, aktuální datum a stručný záznam v historii změn. Platí to pro roadmapu, architektonickou a databázovou dokumentaci i README modulů, pokud daný dokument používá nebo nově zavede verzování.
 
 Historie musí rozlišovat zahájení práce od dokončení. Za dokončený krok se označí pouze výsledek, který splňuje definici hotovo v roadmapě. CI run se uvádí jen u skutečně úspěšného běhu a lokální ověření jen po výslovném potvrzení uživatelem. Při zahájení navazující etapy se nejprve srovnají rozpory v dokumentech dotčených předchozí etapou; žádný dokument nesmí ponechat starý stav, který odporuje aktuální roadmapě nebo implementaci.
+
+
+## 40. Prodejní trhy, měny a daňová konfigurace
+
+ArgoMi používá univerzální konfigurační model. Země prodejního trhu, měna a daňová pravidla jsou tři samostatné doménové pojmy a nesmějí být svázány do jediné implicitní podmínky.
+
+- **Prodejní trh (`SalesMarket`)** určuje zemi/trh, pro který obchodník provozuje nabídku a výchozí obchodní konfiguraci. Trh není automaticky konečným určením místa zdanění každé transakce.
+- **Měna (`Currency`)** je samostatná vlastnost ceny/platby. Jeden prodejní trh může povolit více měn a stejná měna může být povolena na více trzích. Například český trh může přijímat CZK i EUR; přijetí EUR samo o sobě nemění český trh ani jeho výchozí daňový profil. Německý trh může rovněž používat EUR, ale s vlastní daňovou konfigurací.
+- **Daňový profil (`TaxProfile`)** obsahuje spravovatelnou konfiguraci daňových tříd, sazeb, období platnosti, režimů a povinných údajů pro daný trh. Pravidla nejsou natvrdo programována jako stovky samostatných podmínek pro jednotlivé země; správce je zadává prostřednictvím konfiguračního průvodce.
+- **Daňový kontext (`TaxContext`)** vyhodnocuje konkrétní transakci. Musí nést nebo bezpečně získat skutečné místo plnění, povahu transakce, zákaznický status, relevantní daňové registrace/režimy a právně rozhodné datum. Výchozí země trhu není náhradou za vyhodnocení přeshraničního místa plnění; datum objednávky ani systémové dnešní datum se nesmí bez pravidla považovat za rozhodné datum DPH.
+- **Konfigurace a odpovědnost:** správce obchodu zadává a potvrzuje údaje odpovídající jeho skutečným daňovým povinnostem. Aplikace kontroluje povinná pole, datovou konzistenci, intervaly sazeb, návaznosti a úplnost; změny auditně zaznamenává a neúplný/neplatný profil nepovolí aktivovat. Potvrzení správce je auditním záznamem, nikoli vyloučením odpovědnosti za chybu softwaru nebo zárukou právní správnosti konfigurace.
+- **Daňová klasifikace zákaznických voleb:** cenový příplatek nebo sleva není automaticky samostatným zdanitelným plněním. Konfigurace musí rozlišovat samostatné plnění od vedlejší/složené součásti hlavního plnění; skutečný daňový režim se určuje podle povahy transakce a ověřených pravidel příslušného trhu. `product_option_value.tax_class_id` je klasifikační údaj, nikoliv bez dalšího příkaz k samostatnému zdanění.
+- **Historie:** objednávka musí zachovat neměnný daňový snapshot použitých vstupů a výsledků – trh, měnu, místo plnění/daňový kontext, rozhodné datum, identifikaci a verzi daňového profilu, daňové třídy a sazby, základ, daň a brutto. Pozdější změna konfigurace nesmí změnit historický výsledek.
+- **Právní hranice:** univerzální datový model nenahrazuje právní posouzení. Před produkčním nasazením se musí konfigurace a scénáře ověřit pro skutečné trhy, zejména ČR, Německo a přeshraniční prodej v EU, s kvalifikovaným daňovým poradcem. Systém nesmí neověřenou situaci tiše dopočítat podle odhadnutého pravidla.
+
+Tento model je závazným architektonickým směrem pro F6. Jeho doménový návrh a ADR jsou vedeny v kroku F6-30; do jeho schválení se nesmí uzavřít cenový výpočet F6-08 ani navazující ocenění košíku. Stávající migrace zůstávají neměnné; nutné změny se provedou pouze dopřednými migracemi.
+
+## Historie revizí
+
+- **1.54 · 2. 12. 2026:** schválen univerzální model prodejních trhů, nezávislých měn, daňových profilů a kontextu transakce; doplněna odpovědnost správce, technické validační brány, audit a požadavek neměnného daňového snapshotu.

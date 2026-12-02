@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 1.5 · 1. 12. 2026
+**Revize:** 1.6 · 2. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -56,11 +56,15 @@ F6. Historické migrace se kvůli zahájení modulu nemění.
   měny s katalogem a zachovává se `tax_included`. Chybějící cena vrací `null`,
   kurzový přepočet se neprovádí. CI run `46604543327` i lokální `check.bat`
   (`All active checks passed.`) jsou úspěšné.
-- **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. Následuje audit
-  `option_value_price`, existujících Catalog kontraktů a přesného peněžního
-  výpočtu; žádná nová implementace ani změna schématu zatím není potvrzena.
+- **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08c již zavedly `product_option_value.tax_class_id`, `option_value_price.tax_included`, veřejné Pricing DTO/read API/persistence a administrační konfiguraci daňové třídy. Rodičovský krok zůstává otevřen do vyjasnění právního zacházení se samostatným a vedlejším/složeným plněním a do dokončení univerzálního modelu F6-30. Cenová složka nesmí sama určovat právní povahu plnění.
+
+## Prodejní trhy a daňové hranice (F6-30)
+
+Pricing zůstává vlastníkem peněžních částek, variantních cen a příplatků/slev zákaznických voleb. Měna je nezávislá na prodejním trhu: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích. Pricing nepřiřazuje daňový režim podle měny a nerozhoduje, zda příplatek představuje samostatné zdanitelné plnění. Daňovou klasifikaci a výpočet poskytuje Tax na základě explicitního daňového kontextu. Cenový výpočet nesmí být uzavřen před dokončením F6-30 a vyjasněním pravidel složených/vedlejších plnění.
 
 ## Historie revizí
+
+- **1.6 · 2. 12. 2026:** upřesněn stav implementovaných částí F6-08a–F6-08c a hranice Pricing/Tax v návaznosti na schválený univerzální model prodejních trhů.
 
 - **1.5 · 1. 12. 2026:** F6-07 uzavřeno po CI runu `46604543327` a lokálním `check.bat`; zahájen F6-08.
 - **1.4 · 1. 12. 2026:** doplněn veřejný read kontrakt a přesné mapování ceny varianty na `Money`.
