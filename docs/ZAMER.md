@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.58 · 2. 12. 2026
+**Revize:** 1.59 · 2. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -734,3 +734,12 @@ Prodejní trhy budou samostatným modulem `Market`. Ten vlastní trh, jeho aktiv
 ## 10.3 Pracovní relační model (F6-30b)
 
 Pracovní návrh počítá s entitami `sales_market`, `sales_market_currency`, `tax_profile`, `tax_profile_version`, `tax_registration` a vazbou verze profilu na registrace. Trh a měny vlastní modul Market; daňové profily, jejich verze a registrace vlastní Tax. Ceny variant a zákaznických voleb budou vždy rozlišeny trhem i měnou. Košík a objednávka budou nést trh; objednávka navíc neměnný daňový kontext a rozpad. Jde o návrh F6-30b, nikoliv o hotové schéma.
+
+
+### 10.4 Zpřesnění relačního návrhu F6-30b
+
+Pro první verzi platí jeden prodejní trh = jedna země; země však nebude globálně unikátní napříč trhy. Trh může povolit více měn a má právě jednu výchozí měnu z povolených. Měna nikdy neurčuje daňový profil ani jurisdikci.
+
+Audit cenového schématu zahrnuje nejen ceny variant, historii a příplatky zákaznických voleb, ale také shipping_method_price ve vlastnictví Shipping. Všechny ceny musí být oddělené podle trhu a měny. V aktuálním schématu není samostatná tabulka cen platebních metod ani kupónů/promocí; poplatky a slevy se zachycují jako objednávkové úpravy.
+
+Profil může mít více neměnných verzí a verze může odkazovat na více registrací. Přesný výběr sazeb z tax_rate podle profilu, registrace a kontextu se uzavře ve F6-30e. Historická data se nikdy nepřiřazují k trhu odhadem podle měny a historické migrace se neupravují.
