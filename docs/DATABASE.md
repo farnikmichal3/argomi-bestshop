@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.17 · 2. 12. 2026  
+**Revize:** 2.18 · 2. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -445,3 +445,14 @@ Následující body jsou cílové požadavky, nikoliv aktuálně migrované tabu
 Pracovní entity (dosud nemigrované): `sales_market`, `sales_market_currency`, `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration`. Vlastníci: Market pro trh a jeho povolené/výchozí měny; Tax pro profily, verze a registrace. Existující `currency` a `iso4217_currency` zůstávají globálním katalogem. Vazba trhu a měny je M:N; unikátní kombinace `(sales_market_id, currency_code)` a nejvýše jeden výchozí záznam na trh. Alespoň jedna výchozí měna aktivního trhu se ověří v transakční aplikační službě před aktivací.
 
 Cenové tabulky `variant_price` a `option_value_price` dostanou kontext trhu a unikátní klíč zahrnující trh i měnu. `cart` a `shop_order` dostanou identifikaci trhu. Objednávkové daňové snapshoty a rozpad daně budou řešeny samostatně v F6-30f. Přesné sloupce a migrace nejsou schváleny ani implementovány; historická data se nesmí přepočítat a historické migrace se nesmí upravovat.
+
+
+## 10. F6-30b – audit tržního a cenového modelu (návrh)
+
+F6-30b potvrzuje pravidlo jeden trh = jedna země pro první verzi; country_code ale není globálně unikátní. Jeden trh může mít více povolených měn a právě jednu výchozí měnu z nich. Výchozí měna je vlastností vazby trhu a měny, nikoliv globálního katalogu currency.
+
+Cílové entity jsou sales_market, sales_market_currency, tax_profile, tax_profile_version, tax_registration a tax_profile_version_registration. Jde pouze o návrh. Aktivní trh musí mít právě jednu výchozí měnu; unikátní generated key může zajistit nejvýše jednu, alespoň jednu ověří transakční aplikační služba. Verze profilu budou po publikaci neměnné a překryvy účinnosti se budou kontrolovat transakčně.
+
+Audit cenových tabulek doplnil do rozsahu také shipping_method_price (vlastník Shipping), vedle variant_price, variant_price_history a option_value_price (vlastník Pricing). Všechny tyto cenové záznamy musí být jednoznačné pro trh × měnu; historie zachová původní trh. Současné schéma nemá samostatnou tabulku cen platebních metod ani kupónů/promocí; poplatky a slevy se promítají do shop_order_adjustment.
+
+tax_rate zůstává otevřeným bodem F6-30e: dnešní klíč země × daňová třída nemusí sám o sobě vystihnout profil, registraci a zvláštní režim. Stejně tak se nesmí odhadovat země existujících dat podle měny. Žádná historická migrace se neupravuje a žádná nová migrace zatím nevzniká.
