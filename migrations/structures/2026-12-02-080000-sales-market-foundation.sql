@@ -18,7 +18,8 @@ CREATE TABLE sales_market (
     KEY idx_sales_market_default_locale (default_locale),
     CONSTRAINT fk_sales_market_default_locale
         FOREIGN KEY (default_locale) REFERENCES language (code) ON DELETE RESTRICT,
-    CONSTRAINT ck_sales_market_is_active CHECK (is_active IN (0, 1))
+    CONSTRAINT ck_sales_market_is_active CHECK (is_active IN (0, 1)),
+    CONSTRAINT ck_sales_market_active_locale CHECK (is_active = 0 OR default_locale IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE sales_market_currency (
