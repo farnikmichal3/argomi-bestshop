@@ -17,7 +17,7 @@ Automatické rozhodování se v první verzi omezuje na:
 
 Import/IOSS, zvláštní režimy, služby, elektronicky poskytované služby, řetězové obchody, třístranné obchody, skladování zboží v jiné zemi, více zapojených provozoven a další neověřené výjimky jsou mimo automatický rozsah. Musí skončit jako nepodporovaný scénář nebo požadavek na ruční posouzení. Nikdy se nesmí tiše použít běžná sazba ani nulová daň.
 
-Tento rozsah není právním potvrzením každé konkrétní konfigurace. Před produkčním nasazením musí být scénáře a nastavení ověřeny daňovým poradcem pro skutečný obchodní model.
+Tento rozsah není právním potvrzením každé konkrétní konfigurace. Před produkčním nasazením musí být scénáře a nastavení porovnány s právními předpisy účinnými pro dané datum, oficiálními správními pokyny a doloženými fakty skutečného obchodního modelu. Nejednoznačné nebo neúplné případy se nesmějí automaticky zpracovat.
 
 ## 2. Základní hranice odpovědností
 
@@ -494,14 +494,14 @@ Pro první verzi e-shopu je automatická podpora omezena na běžné jednorázov
 
 ### 13.11 Otevřené body právního ověření F6-30e-05
 
-1. Ověřit konečné znění české transpozice směrnice (EU) 2025/516 a návaznost § 8 / § 10i od 1. 1. 2027.
-2. Ověřit konečné znění německé transpozice. K 3. 12. 2026 byl JStG 2026 schválen Bundestagem, ale legislativní proces nebyl dokončen; návrh přesouvá související pravidla do § 3f UStG.
-3. Daňový poradce musí potvrdit přesný okamžik uskutečnění prodeje zboží a záloh v domácím režimu ČR/DE a při Union OSS, včetně účinnosti změny článku 66 od 1. 1. 2027.
-4. Potvrdit metodu převodu částek pro limit a případné národní ekvivalenty; pro ČR aktuální § 8 uvádí ekvivalent 326 000 Kč na základě kurzu ECB k 5. 12. 2017. Tato pevná prahová hodnota se nesmí zaměnit s přepočtem jednotlivých plnění pro účetnictví nebo daňový základ.
-5. Potvrdit právní zacházení s platformami/deemed suppliers, novými dopravními prostředky, instalovaným zbožím, maržovým režimem a spotřebním zbožím. Do potvrzení je resolver odmítá automaticky zpracovat.
-6. Potvrdit evidenční požadavky a uchovávání dokladů. Komise uvádí u OSS uchování záznamů po dobu 10 let; rozsah dat, počátek běhu a způsob dostupnosti musí být promítnuty do samostatného retenčního návrhu.
-7. Uzavření F6-30e-05 vyžaduje písemné odborné potvrzení scénářů ČR/DE/EU a jejich národních implementací. Tato interní analýza ani metodické pokyny Komise toto potvrzení nenahrazují.
-8. U podporovaného B2B intrakomunitárního dodání potvrdit všechny podmínky článku 138 včetně správného souhrnného hlášení, důkazu přepravy a ověřené identity skutečného příjemce. Samotné VIES ověření DIČ není úplným důkazem osvobození; technická nedostupnost VIES nesmí být zaměněna za neplatné DIČ.
+1. Po dokončení legislativního procesu ověřit konečné české znění transpozice směrnice (EU) 2025/516, zejména návaznost § 8 / § 10i, přechodná ustanovení a účinnost od 1. 1. 2027.
+2. Po dokončení legislativního procesu ověřit konečné německé znění JStG 2026, zejména § 3f UStG, vypuštění § 3c odst. 4, účinnost a přechodná ustanovení.
+3. Z primárních předpisů a oficiálních pokynů ověřit přesný okamžik uskutečnění domácího prodeje zboží a přijetí záloh v ČR/DE a při Union OSS, včetně účinnosti změny článku 66 od 1. 1. 2027.
+4. Z národních zákonů a oficiálních kurzových pravidel ověřit metodu převodu částek pro limit a národní ekvivalenty; pro ČR aktuální § 8 uvádí ekvivalent 326 000 Kč na základě kurzu ECB k 5. 12. 2017. Tato pevná prahová hodnota se nesmí zaměnit s přepočtem jednotlivých plnění pro účetnictví nebo daňový základ.
+5. Zákonné zacházení s platformami/deemed suppliers, novými dopravními prostředky, instalovaným zbožím, maržovým režimem a spotřebním zbožím ověřit pro každou jurisdikci a datum. Do jednoznačného doložení je resolver odmítá automaticky zpracovat.
+6. Ověřit evidenční požadavky a uchovávání dokladů podle závazných předpisů a oficiálních správních pokynů. Komise uvádí u OSS uchování záznamů po dobu 10 let; rozsah dat, počátek běhu a způsob dostupnosti musí být promítnuty do samostatného retenčního návrhu.
+7. F6-30e-05 se uzavře po dokončení vlastní rešerše primárních zdrojů, ověření finálních národních znění a zpracování všech otevřených právních otázek. Písemné stanovisko daňového poradce není podmínkou pokračování; nejednoznačnost se řeší omezením automatické podpory, nikoliv odhadem.
+8. U podporovaného B2B intrakomunitárního dodání ověřit všechny podmínky článku 138 včetně správného souhrnného hlášení, důkazu přepravy a ověřené identity skutečného příjemce. Samotné VIES ověření DIČ není úplným důkazem osvobození; technická nedostupnost VIES nesmí být zaměněna za neplatné DIČ.
 
 ### 13.12 Výsledek interní právní kontroly k 3. 12. 2026
 
@@ -550,7 +550,7 @@ Tato kontrola porovnala návrhové scénáře s unijními předpisy, aktuálním
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; čeká na odborné ověření.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako návrhová specifikace; zohledněna změna článku 59c od 1. 1. 2027.
-- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitole 13.12; krok zůstává rozpracován do finální národní transpozice 2027 a písemného potvrzení daňovým poradcem.
+- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitole 13.12 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální národní transpozice 2027 a uzavření otevřených otázek z oficiálních zdrojů. Externí stanovisko poradce není podmínkou.
 
 ## Podklad pro případné externí odborné posouzení
 
