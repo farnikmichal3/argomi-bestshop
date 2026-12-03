@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.6 · 3. 12. 2026
+**Revize:** 1.7 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -118,7 +118,19 @@ První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshr
 
 **Stav:** specifikace F6-30e je rozpracována. Typy, profily, registrace, resolver ani daňový snapshot popsané v návrhu nejsou implementovány. Databáze a aplikační kód se v tomto kroku nemění. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
 
+## F6-30e-03 – profily, registrace a ochrana identifikátorů
+
+Návrhové zásady jsou rozepsány v `docs/TAX-CONTEXT.md`, kapitola 11. Profil má stabilní identitu a append-only publikované verze; koncept je upravitelný, publikovaná verze a její vazby na registrace nikoliv. Deaktivace se provádí novou verzí. Registrace jsou samostatné identity a vazba na profil nese účel použití (`usage_code`).
+
+Historie ověřování je append-only; aktuální stav na registraci je pouze projekce poslední relevantní události. `NOT_REQUIRED` patří do typované konfigurace pravidla, nikoliv do záznamu neexistující registrace.
+
+DIČ a registrační identifikátory se nesmějí ukládat ani logovat v plaintextu. Návrh počítá s libsodium XChaCha20-Poly1305, náhodným nonce, verzovaným šifrovacím klíčem a odděleným HMAC-SHA-256 blind indexem. Klíče jsou mimo repozitář a databázi; chybějící klíč znamená fail-closed. Před implementací je nutné rozšířit `SensitiveDataProcessor` o VAT/tax registration klíče a doplnit testy. Aktuální processor tyto názvy výslovně nepokrývá.
+
+**Stav:** F6-30e-03 je dokončeno jako návrhová specifikace. Žádné registrační/profilové tabulky, šifrovací služby ani změny `composer.json` zatím nevznikly. `ext-sodium` bude ověřena a přidána jako runtime požadavek při implementaci.
+
 ## Historie revizí
+
+- **1.7 · 3. 12. 2026:** doplněna návrhová specifikace profilových verzí, registrací, append-only ověřovací historie a ochrany citlivých daňových identifikátorů.
 
 - **1.6 · 3. 12. 2026:** doplněna rozhodovací matice F6-30e-02 a zpřesněno oddělení místa zdanění od OSS reportingu.
 
