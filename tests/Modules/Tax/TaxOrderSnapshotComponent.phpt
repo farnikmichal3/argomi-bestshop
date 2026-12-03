@@ -30,8 +30,8 @@ $component = new TaxOrderSnapshotComponent(
     12100,
 );
 
-Assert::same(42, $component->toSnapshotArray()['order_item_id']);
-Assert::same(null, $component->toSnapshotArray()['order_adjustment_id']);
+Assert::same('ITEM', $component->toSnapshotArray()['source_type']);
+Assert::same(42, $component->toSnapshotArray()['source_id']);
 Assert::same('2026-12-03', $component->toSnapshotArray()['tax_point_date']);
 Assert::same(12100, $component->toSnapshotArray()['gross_minor']);
 
@@ -51,10 +51,10 @@ $invalid = [
     static fn () => new TaxOrderSnapshotComponent(1, 'ITEM', 42, 'invalid', 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 1, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 121),
     static fn () => new TaxOrderSnapshotComponent(1, 'ITEM', 42, $groupKey, 'UNKNOWN', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 1, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 121),
     static fn () => new TaxOrderSnapshotComponent(1, 'ITEM', 42, $groupKey, 'MAIN_SUPPLY', 'cz', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 1, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 121),
-    static fn () => new TaxOrderSnapshotComponent(1, 42, null, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 0, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 121),
-    static fn () => new TaxOrderSnapshotComponent(1, 42, null, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', null, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 121),
-    static fn () => new TaxOrderSnapshotComponent(1, 42, null, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 1, 'RULE', new DateTimeImmutable('2026-01-01'), -1, false, 100, 21, 121),
-    static fn () => new TaxOrderSnapshotComponent(1, 42, null, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 1, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 122),
+    static fn () => new TaxOrderSnapshotComponent(1, 'ITEM', 42, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 0, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 121),
+    static fn () => new TaxOrderSnapshotComponent(1, 'ITEM', 42, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', null, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 121),
+    static fn () => new TaxOrderSnapshotComponent(1, 'ITEM', 42, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 1, 'RULE', new DateTimeImmutable('2026-01-01'), -1, false, 100, 21, 121),
+    static fn () => new TaxOrderSnapshotComponent(1, 'ITEM', 42, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE', 'GOODS', 'CZ_B2C', 1, 'RULE', new DateTimeImmutable('2026-01-01'), 2100, false, 100, 21, 122),
 ];
 
 foreach ($invalid as $factory) {
@@ -63,7 +63,7 @@ foreach ($invalid as $factory) {
 
 Assert::exception(
     static fn () => new TaxOrderSnapshotComponent(
-        1, 42, null, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE',
+        1, 'ITEM', 42, $groupKey, 'MAIN_SUPPLY', 'CZ', 'DOMESTIC', 'STANDARD_RATE',
         'GOODS', 'CZ_B2C', 1, 'RULE', new DateTimeImmutable('2026-01-01'),
         2100, false, PHP_INT_MAX, 1, PHP_INT_MIN,
     ),
