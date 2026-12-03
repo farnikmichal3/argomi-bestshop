@@ -83,6 +83,24 @@ Assert::exception(
     RuntimeException::class,
 );
 
+$rotatedProtector = new TaxRegistrationIdentifierProtector(
+    [
+        'enc-v1' => str_repeat('E', 32),
+        'enc-v2' => str_repeat('F', 32),
+    ],
+    'enc-v2',
+    [
+        'index-v1' => str_repeat('I', 32),
+        'index-v2' => str_repeat('J', 32),
+    ],
+    'index-v2',
+);
+Assert::same('CZ12345678', $rotatedProtector->reveal($protected, $registrationId, 'VAT', 'CZ'));
+$newVersion = $rotatedProtector->protect($registrationId, 'VAT', 'CZ', 'CZ12345678');
+Assert::same('enc-v2', $newVersion->encryptionKeyVersion);
+Assert::same('index-v2', $newVersion->blindIndexKeyVersion);
+Assert::same('CZ12345678', $rotatedProtector->reveal($newVersion, $registrationId, 'VAT', 'CZ'));
+
 Assert::exception(
     static fn () => $protector->protect($registrationId, 'VAT', 'CZ', 'cz12345678'),
     InvalidArgumentException::class,
