@@ -78,7 +78,47 @@ try {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     );
     $insertAdjustment->execute([$orderId, 'shipping', 'shipping', 'Shipping', 100, 21, 121, 2100]);
+    $shippingAdjustmentId = (int) $pdo->lastInsertId();
     $insertAdjustment->execute([$orderId, 'discount', 'discount', 'Discount', -50, -10, -60, 2000]);
+    $discountAdjustmentId = (int) $pdo->lastInsertId();
+
+    $insertTaxComponent = $pdo->prepare(
+        "INSERT INTO shop_order_tax_component (
+            shop_order_id, shop_order_item_id, shop_order_adjustment_id, component_no,
+            supply_group_key, supply_role, jurisdiction_code, tax_regime_code,
+            tax_treatment_code, tax_class_code_snapshot, tax_profile_code_snapshot,
+            tax_profile_version_no, tax_rule_code_snapshot, tax_point_date,
+            tax_rate_bp, tax_included, taxable_net_minor, tax_minor, gross_minor
+        ) VALUES (?, ?, ?, 1, ?, ?, 'CZ', 'DOMESTIC', 'STANDARD', 'STANDARD',
+                  'default-cz', 1, 'CZ-STANDARD-2026', '2026-12-03', ?, 1, ?, ?, ?)",
+    );
+    $insertTaxComponent->execute([
+        $orderId, $itemId, null, '01J00000000000000000000001', 'MAIN_SUPPLY', 2100, 1000, 210, 1210,
+    ]);
+    $insertTaxComponent->execute([
+        $orderId, $secondItemId, null, '01J00000000000000000000002', 'MAIN_SUPPLY', 2100, 500, 105, 605,
+    ]);
+    $insertTaxComponent->execute([
+        $orderId, null, $shippingAdjustmentId, '01J00000000000000000000003', 'ANCILLARY_TO_MAIN', 2100, 100, 21, 121,
+    ]);
+    $insertTaxComponent->execute([
+        $orderId, null, $discountAdjustmentId, '01J00000000000000000000004', 'ANCILLARY_TO_MAIN', 2000, -50, -10, -60,
+    ]);
+
+    $taxContextSnapshot = json_encode([
+        'schemaVersion' => 1,
+        'marketCode' => 'CZ',
+        'currency' => 'EUR',
+        'taxPoint' => '2026-12-03',
+    ], JSON_THROW_ON_ERROR);
+    $taxResolutionSnapshot = json_encode([
+        'schemaVersion' => 1,
+        'regimeCode' => 'DOMESTIC_B2C',
+        'jurisdictionCode' => 'CZ',
+        'taxTreatmentCode' => 'STANDARD',
+    ], JSON_THROW_ON_ERROR);
+    $taxSnapshotHash = hash('sha256', $taxContextSnapshot . $taxResolutionSnapshot, true);
+    $taxSnapshotCreatedAt = (new DateTimeImmutable())->format('Y-m-d H:i:s');
 
     $updateTotals = $pdo->prepare(
         'UPDATE shop_order
@@ -86,10 +126,22 @@ try {
              adjustments_net_minor = 50,
              tax_total_minor = 326,
              grand_total_minor = 1876,
+             tax_snapshot_status = 'COMPLETE',
+             tax_snapshot_version = 1,
+             tax_context_snapshot = ?,
+             tax_resolution_snapshot = ?,
+             tax_snapshot_hash = ?,
+             tax_snapshot_created_at = ?,
              placed_at = CURRENT_TIMESTAMP
          WHERE id = ?',
     );
-    $updateTotals->execute([$orderId]);
+    $updateTotals->execute([
+        $taxContextSnapshot,
+        $taxResolutionSnapshot,
+        $taxSnapshotHash,
+        $taxSnapshotCreatedAt,
+        $orderId,
+    ]);
 
     $placedOrder = $pdo->prepare(
         'SELECT subtotal_net_minor, adjustments_net_minor, tax_total_minor,
@@ -220,6 +272,10 @@ try {
     $insertItem->execute([
         $badOrderId, 'F3-27-BAD', 'Bad totals item', 100, 2100, 100, 21, 121,
     ]);
+    $badItemId = (int) $pdo->lastInsertId();
+    $insertTaxComponent->execute([
+        $badOrderId, $badItemId, null, '01J00000000000000000000005', 'MAIN_SUPPLY', 2100, 100, 21, 121,
+    ]);
 
     $expectRejected(
         static fn () => $pdo->prepare(
@@ -236,9 +292,21 @@ try {
                  adjustments_net_minor = 0,
                  tax_total_minor = 21,
                  grand_total_minor = 120,
+                 tax_snapshot_status = 'COMPLETE',
+                 tax_snapshot_version = 1,
+                 tax_context_snapshot = ?,
+                 tax_resolution_snapshot = ?,
+                 tax_snapshot_hash = ?,
+                 tax_snapshot_created_at = ?,
                  placed_at = CURRENT_TIMESTAMP
              WHERE id = ?',
-        )->execute([$badOrderId]),
+        )->execute([
+            $taxContextSnapshot,
+            $taxResolutionSnapshot,
+            $taxSnapshotHash,
+            $taxSnapshotCreatedAt,
+            $badOrderId,
+        ]),
         'An order with a subtotal inconsistent with its item snapshots must not be placed.',
     );
 
