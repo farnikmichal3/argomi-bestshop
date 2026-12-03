@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.219 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.220 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.220 (3. 12. 2026)
+- Pokračováno v české právní větvi F6-30e-05: ověřen § 20a a § 21 zákona č. 235/2004 Sb., včetně podmínky dostatečně určitého budoucího plnění pro zdanění přijaté úplaty. Upřesněno, že český tax point nelze automaticky přenášet na přeshraniční dodání s místem plnění v jiném státě; OSS/IOSS reporting je samostatná vrstva.
+- Ověřena oficiální informace Finanční správy k režimům Union OSS, IOSS a Non-Union OSS a souhrnnému vykazování na řádku 24 českého přiznání.
+- Zpřesněna evidence českého sněmovního tisku 218: poslední ověřitelná oficiální stránka PSP zobrazuje stav k 26. 10. 2026 (2. čtení / 34. schůze); pozdější stav k 3. 12. 2026 se nepodařilo doložit, proto není tvrzeno schválení ani předložení změn dne 3. 12. Tax Context 2.5, zdroje 1.3, Tax README 2.8. Pouze dokumentace; bez PHP, DB a testů.
 
 ### v3.219 (3. 12. 2026)
 - Oficiální podklady EU a německý JStG 2026 potvrzují pro Union/Non-Union OSS od 1. 1. 2027 vyloučení národní odchylky podle čl. 66. Doplněno rozlišení čl. 63 (dodání) a čl. 65 (skutečná záloha na přesně identifikované plnění); německý návrh čl. 14 bod 8 výslovně vylučuje § 20 Istversteuerung pro § 18j/§ 18i, účinnost čl. 14 navržena od 1. 1. 2027, ale zákon čeká na Bundesrat a vyhlášení. Přidána judikatura SDEU BUPA/FIRIN. Tax Context 2.4, zdroje 1.2, Tax README 2.7. Bez PHP/DB/testů.
