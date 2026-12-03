@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 3.6 · 3. 12. 2026
+**Revize:** 3.7 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -187,7 +187,19 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - DTO zůstávají v Tax API a neodkazují na třídy modulu Orders. Transakční persistence a orchestrace se doplní v F9, až bude existovat skutečný Orders modul.
 - Testy TaxOrderSnapshotComponent.phpt a TaxOrderSnapshot.phpt pokrývají vazbu zdroje, kódy, signed částky, přetečení, součty, kanonický hash a odmítnutí citlivých polí. CI run 47101418446 prošel: 116 PHPT, PHPStan, CS-Fixer a Deptrac; lokální check.bat musí potvrdit uživatel po pullu.
 
+## F6-30e-03b – kryptografický základ registrací
+
+- Infrastructure/Security/TaxRegistrationIdentifierProtector používá XChaCha20-Poly1305-IETF přes ext-sodium. Každé šifrování dostane náhodný 24bajtový nonce; associated data vážou ciphertext na PublicId registrace, scheme_code a issuing_country_code.
+- ProtectedTaxIdentifier nese pouze ciphertext (17–144 bajtů), nonce, verzi šifrovacího klíče, 32bajtový HMAC-SHA-256 blind index a jeho verzi. Plaintext není součástí DTO.
+- Šifrovací klíč má přesně 32 bajtů; samostatný HMAC klíč má nejméně 32 bajtů. Key ring podporuje více verzí a aktivní verzi pro nové zápisy. Chybějící klíč, chyba AEAD nebo neshoda blind indexu končí chybou bez fallbacku.
+- Blind index je doménově oddělený HMAC nad schématem, zemí vydání a normalizovaným identifikátorem; nezahrnuje PublicId, aby bylo možné porovnávat duplicitní registrace v rámci stejného schématu a země. reveal() ověřuje AEAD i HMAC; starší verze klíčů lze číst, pokud zůstávají v key ringu.
+- Vstup musí být předem normalizovaný scheme/country normalizátorem: uppercase ASCII, bez whitespace, 1–128 bajtů. Třída sama neodstraňuje znaky ani nemění významné nuly.
+- Zatím jde o kryptografický základ: bez DI registrace, externího SecretProvideru, databázové persistence a registračních migrací. ext-sodium je kontrolováno při konstrukci; Composer platform requirement musí být přidán před zapojením do produkčního DI. HMAC reindex/duplicitní kontrola při rotaci vyžaduje samostatnou transakční orchestrace.
+- CI run 47103293295 prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální check.bat čeká na pull.
+
 ## Historie revizí
+
+- **3.7 · 3. 12. 2026:** přidán kryptografický základ F6-30e-03b: XChaCha20-Poly1305, AAD, verzované key ringy, HMAC blind index a testy rotace/tampering; CI 47103293295 prošel (117 PHPT). DB/DI/SecretProvider zatím nejsou implementovány.
 
 - **3.6 · 3. 12. 2026:** CI run 47101418446 úspěšně ověřil 116 PHPT, PHPStan, coding standard a Deptrac pro snapshot DTO. Lokální check.bat čeká na pull a potvrzení.
 
