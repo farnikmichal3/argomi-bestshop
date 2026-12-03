@@ -1,10 +1,14 @@
 # Modul Tax
 
-**Revize:** 2.8 · 3. 12. 2026
+**Revize:** 2.9 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
 číst daňové tabulky přímo.
+
+## Legislativní verzování českých sazeb
+
+České sazby a produktová klasifikace musí být verzované podle jurisdikce, právní klasifikace a data účinnosti. Návrh pozměňovacího bodu ani parlamentní tisk nikdy nesmí být aktivní sazbou. K 3. 12. 2026 eviduje PSP návrh 2661 na 6% druhou sníženou sazbu pro vybrané zboží; jde pouze o podaný pozměňovací návrh, nikoliv o účinné právo. Před zavedením nové sazby je nutné ověřit finální schválené a vyhlášené znění a přechodná ustanovení. Daňová klasifikace produktu nesmí být odvozena jen z názvu kategorie.
 
 ## Veřejné API
 
@@ -166,6 +170,8 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 **Stav:** F6-30e-05 zůstává rozpracováno do kontroly finálních národních znění ČR/DE pro rok 2027 a dokončení vlastní rešerše oficiálních zdrojů. Písemné stanovisko daňového poradce není podmínkou pokračování. TaxPoint navíc vyžaduje doloženou daňovou metodu prodávajícího a případné povolení Istversteuerung. Žádné PHP, DB migrace ani runtime konfigurace TaxContext nevznikly.
 
 ## Historie revizí
+
+- **2.9 · 3. 12. 2026:** doplněno verzování sazeb a legislativní stav tisku 218 k 3. 12. 2026 včetně návrhu 6% sazby jako dosud neúčinného pozměňovacího návrhu. Bez PHP/DB.
 
 - **2.8 · 3. 12. 2026:** doplněna česká větev § 20a/§ 21, požadavek dostatečně určitého budoucího plnění pro zálohu, oddělení českého tax point od přeshraničního místa plnění a OSS/IOSS reportingu. Zpřesněn ověřitelný stav tisku 218; bez PHP/DB.
 
