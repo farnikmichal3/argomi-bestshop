@@ -9,6 +9,7 @@ use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Pricing\Api\PricingFacade;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use App\Modules\Market\Api\Dto\MarketContext;
+use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Money\Money;
 use Tester\Assert;
 
@@ -38,7 +39,8 @@ $optionReader = new class($expectedOption) implements CustomerOptionPriceReader 
     public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
     {
         Assert::same(27, $productOptionValueId);
-        Assert::same('CZK', $currency->code);
+        Assert::same('CZ', $marketContext->marketCode);
+        Assert::same('CZK', $marketContext->currency->code);
 
         return $this->expected;
     }

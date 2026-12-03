@@ -23,15 +23,15 @@ $reader = $integration->container->getByType(CustomerOptionPriceReader::class);
 $currency = new Currency('EUR', 2);
 $marketFacade = $integration->container->getByType(MarketFacade::class);
 $czechContext = $marketFacade->resolveContext('CZ', $currency);
-$deMarket = $database->table('sales_market')->where('code', 'DE');
-$deMarket->update(['default_locale' => 'cs', 'is_active' => 1]);
-$germanContext = $marketFacade->resolveContext('DE', $currency);
 $token = bin2hex(random_bytes(5));
 
 $connection = $database->getConnection();
 $connection->beginTransaction();
 
 try {
+    $deMarket = $database->table('sales_market')->where('code', 'DE');
+    $deMarket->update(['default_locale' => 'cs', 'is_active' => 1]);
+    $germanContext = $marketFacade->resolveContext('DE', $currency);
     $taxClasses = $database->table('tax_class')->order('id ASC')->fetchAll();
     Assert::true(count($taxClasses) >= 1);
     $taxClassId = (int) array_values($taxClasses)[0]->id;
@@ -76,7 +76,7 @@ try {
     $database->table('option_value_price')->where('product_option_value_id', $value->id)->where('sales_market_id', $czechContext->marketId)->update([
         'tax_included' => 1,
     ]);
-    $updated = $reader->findPrice((int) $value->id, $currency);
+    $updated = $reader->findPrice((int) $value->id, $czechContext);
     Assert::notNull($updated);
     Assert::same(count($taxClasses) > 1 ? (int) array_values($taxClasses)[1]->id : $taxClassId, $updated->taxClassId);
     Assert::true($updated->taxIncluded);

@@ -36,7 +36,7 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
             ->fetch();
 
         if ($currencyRow === null) {
-            throw new InvalidArgumentException('Měna není registrována v obchodním katalogu.');
+            throw new InvalidArgumentException('Měna není aktivní nebo není registrována v obchodním katalogu.');
         }
 
         $minorUnits = $this->readNonNegativeInteger($currencyRow->minor_units, 'currency.minor_units');

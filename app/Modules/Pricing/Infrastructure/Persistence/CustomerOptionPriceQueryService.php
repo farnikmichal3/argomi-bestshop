@@ -36,7 +36,7 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
             ->fetch();
 
         if ($currencyRow === null) {
-            throw new InvalidArgumentException('Měna není registrována v obchodním katalogu.');
+            throw new InvalidArgumentException('Měna není aktivní nebo není registrována v obchodním katalogu.');
         }
 
         $minorUnits = $this->readUnsignedInteger($currencyRow->minor_units, 'currency.minor_units');

@@ -21,14 +21,14 @@ $connection = $integration->database->getConnection();
 $currency = new Currency('EUR', 2);
 $marketFacade = $integration->container->getByType(MarketFacade::class);
 $czechContext = $marketFacade->resolveContext('CZ', $currency);
-$deMarket = $integration->database->table('sales_market')->where('code', 'DE');
-$deMarket->update(['default_locale' => 'cs', 'is_active' => 1]);
-$germanContext = $marketFacade->resolveContext('DE', $currency);
 $variantId = 1;
 
 $connection->beginTransaction();
 
 try {
+    $deMarket = $integration->database->table('sales_market')->where('code', 'DE');
+    $deMarket->update(['default_locale' => 'cs', 'is_active' => 1]);
+    $germanContext = $marketFacade->resolveContext('DE', $currency);
     // Test běží v transakci a po sobě uklidí i případnou původní testovací cenu.
     $integration->database->table('variant_price')
         ->where('product_variant_id', $variantId)
@@ -58,7 +58,7 @@ try {
         ->where('currency', $currency->code)
         ->update(['tax_included' => 0]);
 
-    $netPrice = $reader->findPrice($variantId, $currency);
+    $netPrice = $reader->findPrice($variantId, $czechContext);
     Assert::notNull($netPrice);
     Assert::false($netPrice->taxIncluded);
 

@@ -13,7 +13,8 @@ mimo veřejné kontrakty Pricing.
   aplikace. Cenové read operace přijímají výhradně `MarketContext` z veřejného API Market.
 - F6-06 založilo veřejnou fasádu bez obchodních metod; F6-07 doplnilo první
   cenový read kontrakt a typované mapování variantní ceny na `Money`.
-- Ostatní moduly nesmějí záviset na interních třídách `Pricing`.\n- `PricingApi` a `PricingInternal` smějí záviset na `MarketApi`, nikoliv na interní implementaci Market; hranici vynucuje Deptrac.
+- Ostatní moduly nesmějí záviset na interních třídách `Pricing`.
+- `PricingApi` a `PricingInternal` smějí záviset na `MarketApi`, nikoliv na interní implementaci Market; hranici vynucuje Deptrac.
 
 ## Vlastnictví a hranice
 
@@ -51,22 +52,24 @@ F6. Historické migrace se kvůli zahájení modulu nemění.
   modulu přes Bootstrap. CI run `46598615578` i lokální `check.bat` jsou potvrzeny
   jako úspěšné.
 - **F6-07 – HOTOVO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
-  `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Cena se mapuje
-  z `amount_minor` na `Money` s předanou `Currency`; kontroluje se shoda přesnosti
-  měny s katalogem a zachovává se `tax_included`. Chybějící cena vrací `null`,
-  kurzový přepočet se neprovádí. CI run `46604543327` i lokální `check.bat`
-  (`All active checks passed.`) jsou úspěšné.
+  `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Původní F6-07 implementace typovala částku jako `Money`, ověřovala přesnost měny a zachovávala `tax_included`; CI run `46604543327` i lokální `check.bat` byly potvrzeny. V rámci F6-30d-03b byl read kontrakt rozšířen o `MarketContext`; aktuální tržní filtrování se ověřuje samostatně níže.
 - **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08c již zavedly `product_option_value.tax_class_id`, `option_value_price.tax_included`, veřejné Pricing DTO/read API/persistence a administrační konfiguraci daňové třídy. Rodičovský krok zůstává otevřen do vyjasnění právního zacházení se samostatným a vedlejším/složeným plněním a do dokončení univerzálního modelu F6-30. Cenová složka nesmí sama určovat právní povahu plnění.
 
 ## Prodejní trhy a daňové hranice (F6-30)
 
 Pricing zůstává vlastníkem peněžních částek, variantních cen a příplatků/slev zákaznických voleb. Varianta bude mít samostatnou cenu pro každou povolenou kombinaci prodejního trhu a měny; měna sama není cenovým klíčem. Automatický kurzový přepočet ani sdílení cen mezi trhy se nepředpokládá. Současný unikát `(product_variant_id, currency)` v `variant_price` proto musí být dopřednou migrací rozšířen o trh. Měna je nezávislá na prodejním trhu: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích. Pricing nepřiřazuje daňový režim podle měny a nerozhoduje, zda příplatek představuje samostatné zdanitelné plnění. Daňovou klasifikaci a výpočet poskytuje Tax na základě explicitního daňového kontextu. Cenový výpočet nesmí být uzavřen před dokončením F6-30 a vyjasněním pravidel složených/vedlejších plnění.
 
-## Tržní identita cen (F6-30d-02)\n\nVeřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPrice()` nyní vyžaduje `MarketContext`. Oba persistence dotazy filtrují současně podle `sales_market_id` a měny z kontextu; měna se ověřuje proti aktivnímu globálnímu katalogu. DTO `VariantPrice` a `CustomerOptionPrice` nesou také `salesMarketId`. Integrační testy ověřují, že cena/příplatek CZ/EUR nejsou dostupné v DE/EUR. Starý unikátní klíč zatím brání souběžnému uložení stejného produktu a měny na dvou trzích; jeho změna a zápisové cesty zůstávají dalším krokem F6-30d.
+## Market context v Pricing (F6-30d-03b)
+
+Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPrice()` nyní vyžaduje `MarketContext`. Oba persistence dotazy filtrují současně podle `sales_market_id` a měny z kontextu; měna se ověřuje proti aktivnímu globálnímu katalogu. DTO `VariantPrice` a `CustomerOptionPrice` nesou také `salesMarketId`. Integrační testy ověřují, že cena/příplatek CZ/EUR nejsou dostupné v DE/EUR. Starý unikátní klíč zatím brání souběžnému uložení stejného produktu a měny na dvou trzích; jeho změna a zápisové cesty zůstávají dalším krokem F6-30d.
+
+## Tržní identita cen (F6-30d-02)
 
 Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Přechodné nullable sloupce a původní unikátní klíče zůstávají zachovány, dokud Pricing a navazující moduly nezačnou při každém zápisu předávat Market context. Všechny existující cenové řádky a historické body se mapují na CZ; do DE se ceny nekopírují.
 
-## Historie revizí\n\n- **2.8 · 3. 12. 2026:** Pricing read API přešlo na explicitní `MarketContext`; oba dotazy filtrují trh i měnu a DTO vracejí identitu trhu. CI a lokální ověření čekají.
+## Historie revizí
+
+- **2.8 · 3. 12. 2026:** Pricing read API přešlo na explicitní `MarketContext`; oba dotazy filtrují trh i měnu a DTO vracejí identitu trhu. CI a lokální ověření čekají.
 
 - **2.7 · 2. 12. 2026:** doplněna přechodná tržní identita cen a pravidla bezpečného legacy backfillu F6-30d-02.
 
@@ -85,12 +88,12 @@ Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` 
 
 ## Plán F6-30 – cenotvorba podle trhu a měny
 
-Cílová cena varianty, její historie a příplatek/sleva zákaznické volby budou rozlišeny kombinací prodejního trhu a měny. Stejný kód měny na dvou trzích nezakládá sdílení ceny; automatický kurzový přepočet se nepoužije. F6-30c/d nejprve zmapuje všechny cenové tabulky a připraví bezpečnou dopřednou migraci včetně existujících cen. Přesné změny API a persistence se provedou až po schválení datového návrhu. Tento zápis neoznačuje změny za implementované.
+Cílová cena varianty, její historie a příplatek/sleva zákaznické volby budou rozlišeny kombinací prodejního trhu a měny. Stejný kód měny na dvou trzích nezakládá sdílení ceny; automatický kurzový přepočet se nepoužije. F6-30c/d nejprve zmapuje všechny cenové tabulky a připraví bezpečnou dopřednou migraci včetně existujících cen. Datový návrh je schválen; veřejné čtecí kontrakty se právě převádějí na explicitní `MarketContext`. Cenové zápisy, finální unikátní klíče a `NOT NULL` zůstávají navazující prací.
 
 
 ### Vlastnictví v modelu více trhů
 
-`Pricing` vlastní ceníky a peněžní částky podle kombinace prodejního trhu a měny. Dostává identifikátor trhu a typovanou měnu přes své veřejné kontrakty; interní persistence nesmí přímo záviset na interním kódu modulu `Market`. Ověření, zda je měna na trhu povolena, zajišťuje orchestrace přes veřejné API `Market` a databázová integrita cenových záznamů. Kurzový přepočet se neprovádí.
+`Pricing` vlastní ceníky a peněžní částky podle kombinace prodejního trhu a měny. Dostává `MarketContext` přes své veřejné kontrakty; interní persistence smí záviset pouze na `MarketApi`, nikoliv na interním kódu modulu `Market`. Ověření, zda je měna na trhu povolena, zajišťuje orchestrace přes veřejné API `Market` a databázová integrita cenových záznamů. Kurzový přepočet se neprovádí.
 
 
 ## Cenové klíče v modelu více trhů (F6-30b)
