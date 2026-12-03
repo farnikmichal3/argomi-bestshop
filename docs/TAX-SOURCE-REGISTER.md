@@ -1,6 +1,6 @@
 # Registr oficiálních zdrojů pro DPH (Tax)
 
-**Verze:** 1.0 · 3. 12. 2026  
+**Verze:** 1.1 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/TAX-CONTEXT.md`, `docs/ROADMAP.md`
 
@@ -36,7 +36,7 @@ Rozpor mezi zdroji se nesmí řešit výběrem výhodnějšího textu. Zaznamen�
 
 | Zdroj | Právní váha a stav | Použití v ArgoMi |
 |---|---|---|
-| [e-Sbírka – zákon č. 235/2004 Sb.](https://e-sbirka.gov.cz/sb/2004/235) | Oficiální zdroj českého zákona o DPH. Aktuální znění k 3. 12. 2026 je od 1. 1. 2026; historie e-Sbírky uvádí budoucí znění od 1. 1. 2027 novelizované předpisem 180/2026 Sb. | Vždy vybrat znění účinné k datu plnění. Budoucí znění zkontrolovat proti všem dalším novelám a dosud nezpracovaným změnám. |
+| [e-Sbírka – zákon č. 235/2004 Sb.](https://e-sbirka.gov.cz/sb/2004/235) | Oficiální zdroj českého zákona o DPH. Aktuální znění k 3. 12. 2026 je od 1. 1. 2026; historie e-Sbírky uvádí budoucí znění od 1. 1. 2027 novelizované předpisem 180/2026 Sb. | Vždy vybrat znění účinné k datu plnění. Budoucí znění zkontrolovat proti všem dalším novelám a dosud nezpracovaným změnám. Pro rozhodný okamžik kontrolovat zejména § 20a a § 21. |
 | [e-Sbírka – historie znění zákona o DPH](https://e-sbirka.gov.cz/sb/2004/235?odkazId=37855457&zalozka=historie) | Oficiální přehled časových verzí. K 3. 12. 2026 uvádí budoucí znění od 1. 1. 2027 s novelou 180/2026 Sb. | Kontrola, které novely e-Sbírka zahrnula do časové verze. Neznamená automaticky, že je dokončena transpozice ViDA. |
 | [PSP – sněmovní tisk 218, novela DPH – EU](https://www.psp.cz/sqw/historie.sqw?o=10&t=218) | Oficiální legislativní stav. K 3. 12. 2026: první čtení 14. 7. 2026, rozpočtový výbor doporučil schválení 17. 9. 2026; návrh zůstává v legislativním procesu. Dne 3. 12. 2026 byly vloženy další pozměňovací návrhy. | Návrh k implementaci ViDA nesmí být považován za platné právo. Před použitím ověřit konečné hlasování, Senát, podpis, vyhlášení a účinnost. |
 | [Finanční správa – OSS](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss) | Oficiální správní informace. | Praktický postup registrace a vykazování OSS; právní podmínky ověřit v zákoně a směrnici. |
@@ -48,10 +48,12 @@ Rozpor mezi zdroji se nesmí řešit výběrem výhodnějšího textu. Zaznamen�
 | Zdroj | Právní váha a stav | Použití v ArgoMi |
 |---|---|---|
 | [Gesetze-im-Internet – UStG § 3c](https://www.gesetze-im-internet.de/ustg_1980/__3c.html) | Oficiální zveřejněné znění UStG; k 3. 12. 2026 obsahuje § 3c odst. 4 a limit 10 000 EUR. | Platné pravidlo do změny účinné podle vyhlášeného zákona. |
+| [Gesetze-im-Internet – UStG § 13](https://www.gesetze-im-internet.de/ustg_1980/__13.html) | Závazné zveřejněné znění německého zákona o vzniku daňové povinnosti; rozlišuje Sollversteuerung, přijaté zálohy a Istversteuerung. | Určení TaxPoint podle skutečné metody prodávajícího. |
+| [Gesetze-im-Internet – UStG § 20](https://www.gesetze-im-internet.de/ustg_1980/__20.html) | Závazné zveřejněné znění; Istversteuerung lze povolit na žádost při splnění zákonných podmínek. | Vyžadovat evidenci skutečného povolení a jeho účinnosti; nepředpokládat cash basis automaticky. |
 | [Gesetze-im-Internet – celé UStG](https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html) | Zveřejněné znění uvádí poslední změnu zákonem z 29. 6. 2026 (BGBl. 2026 I Nr. 197); současný § 3f je označen jako zrušený. | Výchozí zdroj pro aktuální německé právo; budoucí změny kontrolovat zvlášť. |
 | [Bundestag/Bundesrat – Drucksache 693/26, JStG 2026](https://dserver.bundestag.de/brd/2026/0693-26.pdf) | Oficiální zákonodárný dokument z 27. 11. 2026, zákonodárný návrh přijatý Bundestagem 12. 11. 2026 a předložený Bundesratu; k 3. 12. 2026 čeká na další legislativní krok. | Článek 14 navrhuje nový § 3f, vypuštění § 3c odst. 4 a pravidlo, že registrace Union OSS se považuje za volbu. Článek 35 odst. 5 navrhuje účinnost čl. 14 od 1. 1. 2027. Jde zatím o návrh, ne účinný zákon. |
 | [Bundestag – schválení JStG 2026 dne 12. 11. 2026](https://www.bundestag.de/dokumente/textarchiv/2026/kw46-de-jahressteuergesetz-1232588) | Oficiální zpráva parlamentu o přijetí návrhu Bundestagem. | Potvrzuje parlamentní fázi; nenahrazuje souhlas Bundesratu ani vyhlášení v Bundesgesetzblatt. |
-| [BMF – Umsatzsteuer-Anwendungserlass](https://www.bundesfinanzministerium.de/Web/DE/Themen/Steuern/Steuerarten/Umsatzsteuer/Umsatzsteuer_Anwendungserlass/umsatzsteuer_anwendungserlass.html) | Oficiální správní výklad. K 3. 12. 2026 je dostupná konsolidovaná verze UStAE z 13. 11. 2026. Není to zákon. | Důležitý interpretační zdroj pro správní praxi; vždy odlišovat od UStG a soudního výkladu. |
+| [BMF – Umsatzsteuer-Anwendungserlass, aktuální PDF](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile&v=61) | Oficiální správní výklad. K 3. 12. 2026 je dostupná konsolidovaná verze UStAE z 13. 11. 2026; části 13.1, 13.5 a 13.6 se věnují Sollversteuerung, zálohám a Istversteuerung. Není to zákon. | Důležitý interpretační zdroj pro správní praxi a TaxPoint; vždy odlišovat od UStG a soudního výkladu. |
 
 ### 4.1 Závěry k německé transpozici
 
@@ -86,4 +88,5 @@ Změna legislativního návrhu nesmí automaticky přepsat publikované pravidlo
 
 ## Historie revizí
 
+- **1.1 · 3. 12. 2026:** doplněny české § 20a/§ 21 a německé § 13/§ 20 UStG a aktuální UStAE k daňovému okamžiku a metodě zdanění. Bez implementace.
 - **1.0 · 3. 12. 2026:** první centrální registr oficiálních pramenů EU, ČR a Německa; zaznamenán právní status zdrojů a legislativní stav k 3. 12. 2026.
