@@ -151,7 +151,7 @@ final readonly class TaxOrderSnapshot
                     'vatnumber', 'vatid', 'taxid', 'taxidentifier', 'tin',
                     'registrationnumber', 'eori', 'eorinumber',
                 ], true)) {
-                throw new InvalidArgumentException('Daňový snapshot nesmí obsahovat plaintext identifikátoru.');
+                    throw new InvalidArgumentException('Daňový snapshot nesmí obsahovat plaintext identifikátoru.');
                 }
             }
 
