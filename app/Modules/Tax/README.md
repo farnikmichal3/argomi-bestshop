@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 2.3 · 3. 12. 2026
+**Revize:** 2.4 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -159,6 +159,8 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 
 ## Historie revizí
 
+- **2.4 · 3. 12. 2026:** přidán odkaz na podklad pro externí daňové stanovisko. Bez změny implementace.
+
 - **2.3 · 3. 12. 2026:** doplněn souhrn interní právní kontroly F6-30e-05 a přesně vymezené externí podmínky pro uzavření. Bez změny implementace.
 
 - **2.2 · 3. 12. 2026:** doplněn přímý odkaz na aktuální české znění § 64 o osvobození intrakomunitárního dodání.
@@ -182,6 +184,10 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - **1.1 · 1. 12. 2026:** doplněn konkrétní úspěšný CI run pro F6-04.
 - **1.0 · 1. 12. 2026:** zavedeno verzování README a sjednocen popis dokončení F6-01 až F6-05 včetně dohledatelných výsledků CI a lokálního ověření.
 
+
+## Externí odborné posouzení
+
+Podklad pro daňového poradce je v `docs/TAX-ADVISOR-REVIEW.md`. Obsahuje scénáře ČR/DE/EU, otázky k limitu 10 000 EUR, OSS, B2B, registracím, daňovému okamžiku a požadované písemné výstupy. Do získání stanoviska zůstává F6-30e-05 otevřen.
 
 ## Plán F6-30 – více trhů a daňový kontext
 
