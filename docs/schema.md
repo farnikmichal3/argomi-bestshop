@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.17 · 2. 12. 2026  
+**Revize:** 2.18 · 3. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,7 +8,7 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **62 tabulek** a **93 cizích klíčů** po započtení všech 29 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **62 tabulek** a **93 cizích klíčů** po započtení všech 30 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
@@ -41,15 +41,15 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `product_variant` | Konkrétní prodejná varianta produktu. Kombinaci atributů identifikuje stabilní SHA-256 hash kanonického zápisu. Varianta se nemaže, ale deaktivuje přes `is_active = 0`; databáze odmítá přímé `DELETE`, aktivní variantu archivovaného produktu i opětovnou aktivaci varianty archivovaného produktu. Výchozí varianta je označena `is_default`; generovaný `default_flag` a unikátní index `(product_id, default_flag)` dovolují nejvýše jednu výchozí variantu produktu. Přepnutí probíhá v jedné transakci: nejprve se dosavadní výchozí varianta uvolní a poté se nastaví nová. |
 | `product_variant_attribute_value` | Přiřazuje variantě právě jednu hodnotu atributu. CHECK omezení vyžaduje právě jednu z enum, číselné nebo textové hodnoty; vazba na osu i použitou enum hodnotu je chráněna přes `ON DELETE RESTRICT`. |
 | `product_attribute_value` | Hodnota atributu na úrovni produktu, nikoli konkrétní varianty. |
-| `variant_price` / `variant_price_history` | Aktuální cena varianty a její historické body. Obě tabulky nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Historie se nemaže spolu s variantou automaticky. |
+| `variant_price` / `variant_price_history` | Aktuální cena varianty a její historické body. Obě tabulky vyžadují `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují variantu × trh × měnu; historie navíc okamžik `effective_at`. Historie se nemaže spolu s variantou automaticky. |
 | `stock_item` / `stock_movement` | Aktuální stav zásoby varianty a neměnný skladový deník. Demo seed vytváří pro každou variantu s kladným počátečním stavem právě jeden příjem `demo_opening_balance`, jehož množství odpovídá `stock_item.quantity_on_hand`. Pohyby navázané přes `reference_type = 'shop_order'` jsou databázově zakázány pro demo objednávky. |
 | `catalog_message_translation` / `cart_message_translation` / `checkout_message_translation` / `admin_message_translation` | Systémové texty vlastní příslušné domény. Každá tabulka uchovává stabilní `message_key` a jazykové znění; klíč je unikátní v rámci locale a tabulky. Společná tabulka `language` zůstává vlastnictvím infrastruktury Translation. |
-| `cart` | Košík uchovává `sales_market_id`; složený FK kontroluje, že jeho měna je povolena na daném trhu. Tržní sloupec zůstává do dokončení aplikačních zápisů dočasně nullable, ale všechny existující košíky jsou explicitně namapovány. |
+| `cart` | Košík uchovává `sales_market_id`; složený FK kontroluje, že jeho měna je povolena na daném trhu. `sales_market_id` je povinný (`NOT NULL`); všechny existující košíky byly explicitně namapovány na CZ. |
 | `cart_item` | Položka košíku odkazuje na variantu a ukládá identitu produktu pro kontrolu složené vazby. |
-| `shop_order` | Objednávka uchovává identitu trhu v `sales_market_id` a účetní souhrny v minor units. `adjustments_net_minor` je čistý součet úprav; `grand_total_minor` musí odpovídat součtu mezisoučtu, čistých úprav a daně. `placed_at IS NOT NULL` uzavírá finanční snapshot. `is_demo = 1` označuje demonstrační objednávku; její klasifikace je po založení neměnná a databáze nedovolí zařadit ji do provozního Outboxu. |
+| `shop_order` | Objednávka vyžaduje `sales_market_id NOT NULL` a uchovává identitu trhu i účetní souhrny v minor units. `adjustments_net_minor` je čistý součet úprav; `grand_total_minor` musí odpovídat součtu mezisoučtu, čistých úprav a daně. `placed_at IS NOT NULL` uzavírá finanční snapshot. `is_demo = 1` označuje demonstrační objednávku; její klasifikace je po založení neměnná a databáze nedovolí zařadit ji do provozního Outboxu. |
 | `shop_order_item` / `shop_order_item_option` | Historický nákupní snapshot. Hrubá částka řádku musí být součtem čisté částky a daně; po uzavření objednávky jsou položky i jejich volby neměnné. Snapshot nesmí být závislý na aktuálním názvu, ceně ani konfiguraci katalogu. |
 | `shop_order_adjustment` | Historická úprava objednávky (např. doprava nebo sleva); hrubá částka je součtem čisté částky a daně. Souhrn čistých úprav je uložen v `shop_order.adjustments_net_minor`. Po uzavření objednávky nelze úpravy měnit. |
-| `sales_market` / `sales_market_currency` | Prodejní trh a jeho povolené měny. Šest obchodních tabulek (`variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart`, `shop_order`) používá složený FK `(sales_market_id, currency)` na tuto vazební tabulku. `default_market_id` je STORED generated sloupec s UNIQUE indexem; vynucuje nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu při aktivaci ověřuje transakční služba. DE je založen, ale neaktivní a bez `default_locale`, dokud není připravena německá lokalizace. |
+| `sales_market` / `sales_market_currency` | Prodejní trh a jeho povolené měny. Šest obchodních tabulek (`variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart`, `shop_order`) vyžaduje `sales_market_id NOT NULL` a používá složený FK `(sales_market_id, currency)` na tuto vazební tabulku. Čtyři cenové tabulky mají unikátní klíče v rozsahu položka × trh × měna; historie navíc rozlišuje `effective_at`. `default_market_id` je STORED generated sloupec s UNIQUE indexem; vynucuje nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu při aktivaci ověřuje transakční služba. DE je založen, ale neaktivní a bez `default_locale`, dokud není připravena německá lokalizace. |
 | `currency` / `iso4217_currency` | Obchodní měna je navázána na verzovaný katalog ISO 4217; složený FK vynucuje současnou shodu kódu a počtu minor units. |
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
 | `media_asset` / `media_asset_derivative` | Mediální položka a její odvozené obrazové soubory. Originály zůstávají v úložišti mimo `www/`; veřejný endpoint poskytuje pouze deriváty explicitně publikovaných položek. |
