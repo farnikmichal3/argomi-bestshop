@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 2.2 · 3. 12. 2026
+**Revize:** 2.3 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -149,7 +149,17 @@ Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitol�
 
 **Důležitá klasifikace příjemců:** limit není definován pouze běžným B2C/B2B rozlišením. Pravidla zahrnují také zákonem vymezenou skupinu 4 a příjemce podle článku 151 VAT Directive. První verze tyto zvláštní statusy automaticky nevyhodnocuje; pokud mohou ovlivnit souhrn, výsledek je ruční posouzení.\n\n**B2B osvobození:** podporovaný scénář musí prokázat všechny podmínky článku 138 VAT Directive a národní úpravy: skutečný přesun zboží, oprávněného příjemce, platné DIČ sdělené dodavateli, správnou souhrnnou deklaraci a průkaznou evidenci. VIES je pouze vyhledávací rozhraní; jeho technická nedostupnost není neplatným DIČ. Samotné ověření DIČ není důkazem osvobození.\n\n**Stav:** právní analýza je rozpracovaný podklad, nikoliv odborné stanovisko. F6-30e-05 nelze uzavřít bez kontroly finální české a německé transpozice a písemného potvrzení daňovým poradcem. K 3. 12. 2026 ještě nebyl dokončen německý legislativní proces JStG 2026; Bundestag návrh schválil, Bundesrat měl jednat 18. 12. 2026. Bez migrací a aplikačního kódu.
 
+## Interní právní audit F6-30e-05
+
+Interní právní kontrola a její zdroje jsou souhrnně zaznamenány v `docs/TAX-CONTEXT.md`, kapitola 13.12. Potvrzuje oddělení místa zdanění, registrace a OSS reportingu; rozsah limitu 10 000 EUR; požadavky na B2B intrakomunitární osvobození; a časově verzovaná pravidla článků 59c a 66 od 1. 1. 2027.
+
+K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12. 2026) a česká transpozice 2027 musí být ověřena ve finálním znění. Interní rešerše není stanoviskem daňového poradce.
+
+**Stav:** F6-30e-05 zůstává rozpracováno do finální národní transpozice ČR/DE a písemného odborného potvrzení. Žádné PHP, DB migrace ani runtime konfigurace TaxContext nevznikly.
+
 ## Historie revizí
+
+- **2.3 · 3. 12. 2026:** doplněn souhrn interní právní kontroly F6-30e-05 a přesně vymezené externí podmínky pro uzavření. Bez změny implementace.
 
 - **2.2 · 3. 12. 2026:** doplněn přímý odkaz na aktuální české znění § 64 o osvobození intrakomunitárního dodání.
 
