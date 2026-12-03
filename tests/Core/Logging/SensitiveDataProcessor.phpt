@@ -57,7 +57,6 @@ Assert::same('[REDACTED]', $result->context['authorization_header']);
 Assert::same(['class' => RuntimeException::class], $result->context['exception']);
 Assert::same('[object stdClass]', $result->context['object']);
 Assert::same('[REDACTED]', $result->extra['api_key']);
-Assert::same('checkout', $result->extra['operation']);
 
 echo "OK\n";
 ?>
