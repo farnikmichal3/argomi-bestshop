@@ -85,6 +85,14 @@ Assert::exception(
 
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
+        1, 'CZ', 'CZK', ['sellerVatNumber' => 'CZ12345678'],
+        ['rule_code' => 'RULE'], [$first], 2100,
+    ),
+    InvalidArgumentException::class,
+);
+
+Assert::exception(
+    static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['amount' => 12.5],
         ['rule_code' => 'RULE'], [$first], 2100,
     ),
