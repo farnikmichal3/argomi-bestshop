@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.1 · 3. 12. 2026  
+**Revize:** 2.2 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -50,9 +50,13 @@ Musí oddělit:
 - stát relevantního usazení prodávajícího;
 - identitu hlavní provozovny;
 - případnou stálou provozovnu;
-- informaci, zda a jak se konkrétní provozovna účastní dodání.
+- informaci, zda a jak se konkrétní provozovna účastní dodání;
+- daňovou metodu prodávajícího pro každou relevantní jurisdikci a časový interval (ACCRUAL, CASH_RECEIPTS, UNKNOWN);
+- právní titul a důkaz oprávnění k metodě, pokud je metoda podmíněna povolením správce daně.
 
-První verze automatického výpočtu odmítne scénář s více potenciálně relevantními provozovnami nebo nejasným zapojením provozovny. Pouhá země prodejního trhu není důkazem země usazení prodávajícího.
+Daňová metoda není odvozena z obratu, právní formy ani země trhu. Pro Německo vyžaduje CASH_RECEIPTS mimo jiné doložené povolení podle § 20 UStG a splnění jeho podmínek. Záznam musí být časově účinný a navázaný na konkrétní jurisdikci/registraci. Neznámá metoda nebo chybějící povolení znamená MANUAL_REVIEW.
+
+První verze automatického výpočtu odmítne scénář s více potenciálně relevantními provozovnami, nejasným zapojením provozovny nebo neurčenou daňovou metodou. Pouhá země prodejního trhu není důkazem země usazení prodávajícího.
 
 ### 3.2 SupplyMovement
 
@@ -78,9 +82,11 @@ B2B status není odvozen pouze z vyplněného DIČ. Vyžaduje ověřený zákazn
 Obsahuje:
 - právně určené datum zdanitelného plnění;
 - typ zdroje/události, ze které datum vychází;
-- případně referenci na obchodní událost.
+- jurisdikci a verzi pravidla, podle kterého bylo datum určeno;
+- referenci na účinnou SellerTaxAccountingPosition;
+- případně referenci na obchodní událost a důkaz přijetí platby.
 
-Tax nepoužívá `new DateTimeImmutable()`, systémové hodiny ani datum vytvoření košíku/objednávky jako náhradní datum. Chybějící nebo rozporné datum znamená neúplný kontext.
+TaxPoint se nesmí určit bez znalosti daňové metody prodávajícího, pokud ji příslušná jurisdikce pro vznik daňové povinnosti rozlišuje. Tax nepoužívá `new DateTimeImmutable()`, systémové hodiny ani datum vytvoření košíku/objednávky jako náhradní datum. Chybějící, neověřená nebo rozporná daňová metoda či datum znamená neúplný kontext.
 
 ### 3.5 TaxableSupplyGroup
 
@@ -496,12 +502,13 @@ Pro první verzi e-shopu je automatická podpora omezena na běžné jednorázov
 
 1. Po dokončení legislativního procesu ověřit konečné české znění transpozice směrnice (EU) 2025/516, zejména návaznost § 8 / § 10i, přechodná ustanovení a účinnost od 1. 1. 2027.
 2. Po dokončení legislativního procesu ověřit konečné německé znění JStG 2026, zejména § 3f UStG, vypuštění § 3c odst. 4, účinnost a přechodná ustanovení.
-3. Z primárních předpisů a oficiálních pokynů ověřit přesný okamžik uskutečnění domácího prodeje zboží a přijetí záloh v ČR/DE a při Union OSS, včetně účinnosti změny článku 66 od 1. 1. 2027.
+3. Z primárních předpisů a oficiálních pokynů ověřit přesný okamžik uskutečnění domácího prodeje zboží a přijetí záloh v ČR/DE a při Union OSS, včetně účinnosti změny článku 66 od 1. 1. 2027. V Německu navíc zjistit, zda prodávající používá Sollversteuerung, nebo má povolenou Istversteuerung podle § 20 UStG; bez doložené metody nelze automaticky stanovit TaxPoint.
 4. Z národních zákonů a oficiálních kurzových pravidel ověřit metodu převodu částek pro limit a národní ekvivalenty; pro ČR aktuální § 8 uvádí ekvivalent 326 000 Kč na základě kurzu ECB k 5. 12. 2017. Tato pevná prahová hodnota se nesmí zaměnit s přepočtem jednotlivých plnění pro účetnictví nebo daňový základ.
 5. Zákonné zacházení s platformami/deemed suppliers, novými dopravními prostředky, instalovaným zbožím, maržovým režimem a spotřebním zbožím ověřit pro každou jurisdikci a datum. Do jednoznačného doložení je resolver odmítá automaticky zpracovat.
 6. Ověřit evidenční požadavky a uchovávání dokladů podle závazných předpisů a oficiálních správních pokynů. Komise uvádí u OSS uchování záznamů po dobu 10 let; rozsah dat, počátek běhu a způsob dostupnosti musí být promítnuty do samostatného retenčního návrhu.
 7. F6-30e-05 se uzavře po dokončení vlastní rešerše primárních zdrojů, ověření finálních národních znění a zpracování všech otevřených právních otázek. Písemné stanovisko daňového poradce není podmínkou pokračování; nejednoznačnost se řeší omezením automatické podpory, nikoliv odhadem.
 8. U podporovaného B2B intrakomunitárního dodání ověřit všechny podmínky článku 138 včetně správného souhrnného hlášení, důkazu přepravy a ověřené identity skutečného příjemce. Samotné VIES ověření DIČ není úplným důkazem osvobození; technická nedostupnost VIES nesmí být zaměněna za neplatné DIČ.
+9. Uzavřít přesný rozsah daňové metody prodávajícího pro domácí transakce a OSS. Pro Německo ověřit § 13 a § 20 UStG včetně povolení Istversteuerung a dopadu na zálohy; pro ČR § 20a a § 21 zákona o DPH včetně podmínky dostatečně určitého budoucího plnění. TaxPoint musí nést zdroj, jurisdikci a verzi pravidla.
 
 ### 13.12 Výsledek interní právní kontroly k 3. 12. 2026
 
@@ -544,12 +551,54 @@ Tato kontrola porovnala návrhové scénáře s unijními předpisy, aktuálním
 
 **Výsledek F6-30e-05 k 3. 12. 2026:** interní rešerše je provedena pouze v rozsahu uvedených zdrojů a zjištění; krok zůstává rozpracovaný. Německý JStG 2026 ještě čeká na Bundesrat a vyhlášení. Český sněmovní tisk 218, který má implementovat ViDA, je stále v legislativním procesu. Nejde tedy o finální národní transpozici pro rok 2027. Daňového poradce uživatel nemá; jeho písemné stanovisko proto není podmínkou další práce a nesmí být vedeno jako externí blokace. Místo toho budeme systematicky vyhledávat a archivovat oficiální primární prameny a jejich změny. Do potvrzení finálních národních znění zůstávají pravidla 2027 podmíněná a automatická produkční aktivace dotčených scénářů je zakázána. Nejasné nebo fakticky nepodložené případy musí skončit jako `MANUAL_REVIEW`/`TaxScenarioUnsupported`.
 
+### 13.13 Daňová metoda prodávajícího a rozhodný okamžik
+
+Rešerše oficiálních národních zdrojů ukázala, že TaxPoint nelze vždy určit pouze podle okamžiku fyzického dodání a přijetí zálohy. Vstupem musí být také daňová metoda prodávajícího v relevantní jurisdikci.
+
+#### Česká republika
+
+- Podle § 20a zákona č. 235/2004 Sb. vzniká povinnost přiznat daň při dodání zboží ke dni uskutečnění zdanitelného plnění.
+- Je-li před uskutečněním plnění přijata úplata, vzniká povinnost přiznat daň z přijaté úplaty ke dni jejího přijetí pouze tehdy, je-li budoucí plnění k tomuto dni známo dostatečně určitě.
+- Dostatečná určitost vyžaduje alespoň znalost zboží/služby, sazby daně a místa plnění.
+- Podle § 21 odst. 1 se dodání zboží považuje za uskutečněné dnem dodání nebo dnem přenechání zboží k užívání v zákonem stanoveném případě.
+- Pro zálohu proto nestačí pouze fakt, že zákazník zaplatil. Systém musí doložit přiřazení platby ke konkrétnímu budoucímu plnění a splnění podmínek § 20a.
+
+#### Německo
+
+- § 13 odst. 1 UStG rozlišuje vznik daně při zdanění podle sjednaných částek (Sollversteuerung) a podle přijatých částek (Istversteuerung).
+- U běžné Sollversteuerung vzniká daň zásadně v období, ve kterém bylo plnění uskutečněno; u zálohy/části ceny přijaté před uskutečněním plnění vzniká daň v rozsahu přijaté částky v období jejího přijetí.
+- § 20 UStG umožňuje finančnímu úřadu na žádost povolit zdanění podle přijatých částek při splnění zákonných podmínek. Samotný obrat nebo právní forma povolení nedokládají.
+- ArgoMi proto nesmí předpokládat Istversteuerung jen z velikosti obchodníka ani Sollversteuerung bez znalosti jeho skutečné daňové pozice. Pro CASH_RECEIPTS je vyžadováno doložené povolení a jeho interval účinnosti.
+- Oficiální UStAE rozlišuje výklad Sollversteuerung, Istversteuerung záloh a vznik daně při zdanění podle přijatých částek (části 13.1, 13.5 a 13.6; verze k 13. 11. 2026).
+
+#### Návrhový dopad pro TaxContext
+
+Doplnit typovaný vstup SellerTaxAccountingPosition s těmito údaji:
+- jurisdictionCountry;
+- method: ACCRUAL, CASH_RECEIPTS nebo UNKNOWN;
+- validFrom a validTo;
+- authorizationRequired a stav doložení oprávnění;
+- bezpečnou referenci na rozhodnutí/povolení správce daně, pokud je vyžadováno;
+- identifikaci zdroje a právní verze.
+
+Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle měny nebo prodejního trhu. Pro konkrétní transakci se použije pouze účinná a doložená pozice. TaxPoint nese odkaz na použitou verzi. Neznámá metoda, chybějící povolení nebo nevyřešený vztah k OSS znamená MANUAL_REVIEW; systém nesmí sám odhadnout, zda se použije okamžik dodání, nebo přijetí platby.
+
+#### Povinné testovací scénáře před implementací
+
+1. ČR: záloha přijatá před dodáním, budoucí zboží/sazba/místo jsou dostatečně určité.
+2. ČR: záloha přijatá před dodáním, budoucí plnění není dostatečně určité – bez automatického předčasného zdanění.
+3. DE: Sollversteuerung, dodání bez předchozí platby.
+4. DE: Sollversteuerung, částečná záloha před dodáním.
+5. DE: Istversteuerung s doloženým povolením podle § 20 UStG.
+6. DE: tvrzená Istversteuerung bez doloženého povolení – MANUAL_REVIEW.
+7. OSS: samostatně ověřit, zda a jak se daňová metoda uplatní v konkrétním režimu a období; nepřebírat automaticky domácí pravidlo.
+8. Změna metody v čase: rozhoduje metoda účinná pro relevantní plnění, ne aktuální nastavení při pozdější editaci.
 ## 14. Další návrhové kroky
 
 - F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; čeká na odborné ověření.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
-- F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako návrhová specifikace; zohledněna změna článku 59c od 1. 1. 2027.
+- F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako první návrhová specifikace; doplněno rozšíření o daňovou metodu prodávajícího v kap. 13.13, které se musí uzavřít před implementací TaxPoint.
 - F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitole 13.12 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální národní transpozice 2027 a uzavření otevřených otázek z oficiálních zdrojů. Externí stanovisko poradce není podmínkou.
 
 ## Podklad pro případné externí odborné posouzení
@@ -557,6 +606,8 @@ Tato kontrola porovnala návrhové scénáře s unijními předpisy, aktuálním
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **2.2 · 3. 12. 2026:** doplněna daňová metoda prodávajícího a její důkazní požadavky do SellerTaxPosition/TaxPoint; rozlišeny české zálohy podle § 20a/§ 21 a německá Soll-/Istversteuerung podle § 13/§ 20 UStG. Přidány oficiální zdroje a testovací scénáře. Bez změny DB a aplikačního kódu.
 
 - **2.1 · 3. 12. 2026:** změněn pracovní postup podle rozhodnutí uživatele: daňový poradce není podmínkou pokračování; právní rešerše se opírá o oficiální zdroje. Upřesněn aktuální legislativní stav ČR (sněmovní tisk 218) a Německa (JStG 2026, Bundesrat 693/26, návrh § 3f od 1. 1. 2027). Přidán samostatný registr zdrojů. Bez změny DB a aplikačního kódu.
 
