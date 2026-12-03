@@ -115,6 +115,15 @@ Assert::exception(
 );
 
 Assert::exception(
+    static fn () => new ProtectedTaxIdentifier(str_repeat('x', 16), str_repeat('n', 24), 'enc-v1', str_repeat('i', 32), 'index-v1'),
+    InvalidArgumentException::class,
+);
+Assert::exception(
+    static fn () => new ProtectedTaxIdentifier(str_repeat('x', 145), str_repeat('n', 24), 'enc-v1', str_repeat('i', 32), 'index-v1'),
+    InvalidArgumentException::class,
+);
+
+Assert::exception(
     static fn () => new TaxRegistrationIdentifierProtector(
         ['enc-v1' => str_repeat('E', 31)],
         'enc-v1',
