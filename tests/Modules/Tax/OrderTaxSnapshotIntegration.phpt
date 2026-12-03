@@ -44,9 +44,10 @@ $tableCount = (int) $pdo->query(
     "SELECT COUNT(*)
      FROM information_schema.TABLES
      WHERE TABLE_SCHEMA = DATABASE()
-       AND TABLE_TYPE = 'BASE TABLE'",
+       AND TABLE_TYPE = 'BASE TABLE'
+       AND TABLE_NAME <> 'migrations'",
 )->fetchColumn();
-Assert::same(63, $tableCount, 'The schema inventory includes the order tax component table.');
+Assert::same(63, $tableCount, 'The application schema has 63 tables, excluding the Nextras migrations tracking table.');
 
 $foreignKeyCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()',
