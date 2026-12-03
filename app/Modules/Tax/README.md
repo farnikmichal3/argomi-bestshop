@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 2.7 · 3. 12. 2026
+**Revize:** 2.8 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -166,6 +166,8 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 **Stav:** F6-30e-05 zůstává rozpracováno do kontroly finálních národních znění ČR/DE pro rok 2027 a dokončení vlastní rešerše oficiálních zdrojů. Písemné stanovisko daňového poradce není podmínkou pokračování. TaxPoint navíc vyžaduje doloženou daňovou metodu prodávajícího a případné povolení Istversteuerung. Žádné PHP, DB migrace ani runtime konfigurace TaxContext nevznikly.
 
 ## Historie revizí
+
+- **2.8 · 3. 12. 2026:** doplněna česká větev § 20a/§ 21, požadavek dostatečně určitého budoucího plnění pro zálohu, oddělení českého tax point od přeshraničního místa plnění a OSS/IOSS reportingu. Zpřesněn ověřitelný stav tisku 218; bez PHP/DB.
 
 - **2.7 · 3. 12. 2026:** doplněn výklad čl. 66 odst. 2 pro Union/Non-Union OSS a německý návrh JStG 2026 vylučující § 20 Istversteuerung pro § 18j/§ 18i. Rozlišeny čl. 63/65 a přesně identifikované zálohy podle judikatury SDEU BUPA/FIRIN. Bez implementace.
 
