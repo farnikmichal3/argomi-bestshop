@@ -209,12 +209,18 @@ try {
             'combination_hash' => hash('sha256', 'option-' . $token),
         ]);
         $currency = $database->table('currency')->order('code ASC')->fetch();
+        $czechMarketCurrency = $database->table('sales_market_currency')
+            ->where('sales_market_id', $database->table('sales_market')->where('code', 'CZ')->fetchField('id'))
+            ->where('currency_code', $currency?->code)
+            ->fetch();
         $language = $database->table('language')->where('code', 'cs')->fetch();
         Assert::notNull($currency);
+        Assert::notNull($czechMarketCurrency);
         Assert::notNull($language);
         $cart = $database->table('cart')->insert([
             'public_id' => strtoupper(substr(hash('sha256', 'cart-' . $token), 0, 26)),
             'currency' => $currency->code,
+            'sales_market_id' => $czechMarketCurrency->sales_market_id,
             'locale' => $language->code,
         ]);
         $cartItem = $database->table('cart_item')->insert([
