@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.7 · 3. 12. 2026  
+**Revize:** 2.8 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -721,12 +721,83 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako první návrhová specifikace; doplněno rozšíření o daňovou metodu prodávajícího v kap. 13.13, které se musí uzavřít před implementací TaxPoint.
 - F6-30e-05a: interní právní kontrola rozsahu ČR/DE/EU a vlastní rešerše oficiálních zdrojů – HOTOVO. F6-30e-05b: legislativní watch a porovnání konečných vyhlášených znění před implementací/produkční aktivací – ROZDĚLÁNO. Externí stanovisko poradce není podmínkou.
 
+## 15. Neměnný daňový snapshot objednávky (F6-30f)
+
+### 15.1 Účel a životní cyklus
+
+Objednávka musí po přechodu do umístěného/uzavřeného stavu uchovat přesnou daňovou pozici transakce. Historický výsledek se nikdy znovu nepočítá z aktuální sazby, profilu, registrace, produktové klasifikace ani zákaznické konfigurace.
+
+Stávající shop_order.placed_at je databázový okamžik uzavření účetního snapshotu. F6-30f na něj naváže úplnost a neměnnost daňového snapshotu. Rozpracovaná objednávka může mít snapshot ve stavu PENDING; nová objednávka nesmí být umístěna bez COMPLETE snapshotu. Historické již umístěné objednávky, pro které před F6-30f neexistují potřebné právní vstupy, se označí LEGACY_UNAVAILABLE. Jejich hodnoty, měna, datum ani daňové částky se nesmějí domýšlet nebo přepisovat.
+
+### 15.2 Hlavičkový snapshot rozhodnutí
+
+shop_order bude nést:
+- tax_snapshot_status: PENDING, COMPLETE nebo LEGACY_UNAVAILABLE;
+- tax_snapshot_version: verze serializačního kontraktu;
+- tax_context_snapshot: neměnná kopie typovaných vstupů TaxContext;
+- tax_resolution_snapshot: neměnná kopie rozhodnutí, použitého právního režimu, profilu/verze, registrace a důvodů rozhodnutí;
+- tax_snapshot_hash: SHA-256 nad kanonickou reprezentací hlavičky a všech komponent v deterministickém pořadí;
+- tax_snapshot_created_at: čas vytvoření záznamu snapshotu, oddělený od právního TaxPoint.
+
+JSON sloupce jsou snapshotem faktů a rozhodnutí, nikoliv úložištěm daňových pravidel nebo libovolné konfigurace. Struktura je verzovaná a validovaná typovaným PHP DTO. Kanonická serializace musí definovat pořadí klíčů, číselné formáty, kódování a pořadí komponent. Hash je kontrola konzistence/auditní otisk, nikoliv elektronický podpis ani náhrada řízení přístupu.
+
+Snapshot musí zachovat minimálně trh a zemi, měnu, zemi prodávajícího a relevantní provozovnu, zemi odeslání a doručení, zákaznický status, druh a klasifikaci plnění, TaxPoint a jeho zdroj, právní režim, identifikaci profilu a verze, vybranou registraci a její účel/stav ověření, verzi pravidla, důkazy a výsledek rozhodnutí. Identifikátory DIČ a registrační čísla se do objednávky nekopírují v plaintextu; snapshot nese bezpečný interní odkaz/otisk a potřebná metadata ověření.
+
+### 15.3 Daňové komponenty
+
+Nová tabulka shop_order_tax_component bude uchovávat rozpad na úrovni jednotlivého zdroje objednávky a daňové komponenty. Jeden řádek reprezentuje jednu daňovou složku pro položku objednávky nebo úpravu (doprava, poplatek, sleva apod.). Jedna položka může mít více komponent, například pokud bude po právním posouzení obsahovat více samostatných nebo složených daňových složek.
+
+Každá komponenta uchová:
+- objednávku a právě jeden zdroj: shop_order_item_id nebo shop_order_adjustment_id;
+- stabilní klíč skupiny plnění a roli MAIN_SUPPLY, ANCILLARY_TO_MAIN, COMPOSITE_COMPONENT nebo INDEPENDENT_SUPPLY;
+- snapshot jurisdikce, daňového režimu, daňového zacházení a daňové třídy;
+- snapshot kódu profilu, čísla publikované verze a identifikátoru použitého pravidla (bez závislosti na budoucím FK do profilových tabulek);
+- TaxPoint, sazbu v basis points a informaci, zda vstupní cena obsahovala daň;
+- zdanitelný základ, daň a hrubou částku v minor units.
+
+Pro každou komponentu platí gross_minor = taxable_net_minor + tax_minor. Částky jsou podepsané, aby byly možné vratky a záporné slevy. Sazba je nezáporná; nulová sazba sama o sobě nerozlišuje osvobození, nulové zdanění, reverse charge a plnění mimo předmět daně – to nese samostatný tax_treatment_code.
+
+Komponenta používá měnu objednávky; její kód je součástí kanonického hlavičkového snapshotu a hash. Neprovádí se kurzový přepočet.
+
+### 15.4 Databázové invarianty při uzavření
+
+Při přechodu nové objednávky placed_at: NULL → hodnota musí databáze ověřit:
+1. stav snapshotu je COMPLETE a jsou přítomny verze, kontext, výsledek, hash a čas vytvoření;
+2. každá položka objednávky má alespoň jednu daňovou komponentu a součet komponent odpovídá line_net_minor, line_tax_minor a line_gross_minor;
+3. každá úprava objednávky má alespoň jednu komponentu a součet odpovídá jejím netto/daň/brutto částkám;
+4. součet daně všech komponent odpovídá shop_order.tax_total_minor;
+5. zdroj komponenty patří do stejné objednávky a je určen právě jeden zdroj;
+6. měna a trh odpovídají neměnné identitě objednávky.
+
+Po uzavření jsou hlavičkový snapshot i komponenty append-only / neměnné: databáze odmítne vložení, změnu, přesun i odstranění. Oprava již uzavřeného dokladu se provádí samostatnou opravnou obchodní/účetní událostí a novým dokladem, nikdy přepsáním původního snapshotu.
+
+### 15.5 Kompatibilita a přechod
+
+- Stávající tax_rate_bp na shop_order_item a shop_order_adjustment zůstane pro kompatibilitu historických dat; po zavedení komponent není dostatečným zdrojem právního daňového zacházení.
+- Existující umístěné objednávky se označí LEGACY_UNAVAILABLE. Nesmí se zpětně dopočítávat ani předstírat úplný TaxContext.
+- Demo objednávky zůstanou historickými demo záznamy; jejich is_demo klasifikace ani částky se nemění.
+- Profilové a registrační tabulky z F6-30e mohou být zavedeny později. Snapshot musí být soběstačný i při archivaci nebo odstranění zdrojové konfigurace; proto se používají kopie kódů/verzí a bezpečné důkazní reference, nikoliv pouze FK na živý profil.
+- Nové objednávky se nesmějí umístit přes starou cestu, která by obcházela výpočet a uložení kompletního daňového snapshotu.
+
+### 15.6 Povinné testy
+
+- historické umístěné objednávky zůstanou LEGACY_UNAVAILABLE a částky se nezmění;
+- nová objednávka bez kompletního snapshotu se nedá umístit;
+- chybějící komponenta položky nebo úpravy zablokuje uzavření;
+- nesoulad součtů komponent s položkou/úpravou nebo hlavičkou zablokuje uzavření;
+- komponenta nemůže odkazovat na zdroj z jiné objednávky ani mít oba/žádný zdroj;
+- po umístění nelze měnit, vložit, přesunout ani odstranit komponentu a snapshot;
+- změna sazby, profilu, registrace nebo klasifikace po uzavření nemění snapshot;
+- vícesložkové plnění, záporná sleva, vratka, nulová sazba, osvobození, reverse charge a přesnost měn 0–4;
+- kanonický hash je stabilní pro stejný obsah a mění se při změně libovolného daňově relevantního vstupu.
+
 ## Podklad pro případné externí odborné posouzení
 
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
 
+- **2.8 · 3. 12. 2026:** zahájen F6-30f; definován hlavičkový neměnný TaxContext/TaxResolution snapshot, komponentní daňový rozpad, legacy stav bez domýšlení a databázové invarianty uzavření. Pouze návrhová specifikace, bez migrace a PHP.
 - **2.7 · 3. 12. 2026:** dokončena interní rešerše hranice platformního usnadnění podle čl. 5b nařízení 282/2011, národní metodiky Finanční správy a rozšířeného čl. 14a od 1. 1. 2027; doplněny rozhodovací vstupy, výjimky pro pouhé platby/inzerci/přesměrování a oddělení vlastního e-shopu od marketplace. F6-30e-05 interně uzavřen jako rešeršní výstup; legislativní ověření ČR/DE zůstává samostatnou blokací před produkční aktivací. Bez PHP/DB.
 
 - **2.5 · 3. 12. 2026:** doplněna česká právní větev § 20a/§ 21, přesná podmínka dostatečně určitého plnění, hranice použití českého tax point u přeshraničního prodeje, OSS/IOSS reporting a opatrně zaznamenaný stav sněmovního tisku 218 podle poslední ověřitelné oficiální stránky PSP k 26. 10. 2026. Bez PHP/DB.
