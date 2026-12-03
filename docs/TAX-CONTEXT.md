@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.3 · 3. 12. 2026  
+**Revize:** 3.4 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -343,7 +343,7 @@ Ciphertext ponese verzi klíče. Rotace šifrovacího klíče proběhne řízen�
 
 ### 11.5 Logování, oprávnění a auditní přístup
 
-Stávající `SensitiveDataProcessor` rediguje obecné přístupové údaje, ale aktuálně nepokrývá explicitně klíče jako `vat_number`, `tax_id`, `tin`, `registration_number` nebo `eori`. Před implementací registrací se rozšíří jeho klíčové vzory a testy pro vnořené kontexty. Citlivé hodnoty se nesmějí skládat do textu log message ani výjimek; redakce je druhá ochranná vrstva, ne náhrada zákazu logování.
+`SensitiveDataProcessor` nyní rediguje také klíče `vat_number`, `vat_id`, `tax_id`, `tax_identifier`, `tin`, `registration_number` a `eori`, včetně camelCase/prefix variant a vnořených polí v context/extra. Rediguje také explicitní zápisy klíč=hodnota v log message. Test `tests/Core/Logging/SensitiveDataProcessor.phpt` ověřuje DIČ/VAT, TIN, registrační čísla a EORI. CI run `47102127709` prošel (116 PHPT, PHPStan, CS-Fixer, Deptrac). Redakce je druhá ochranná vrstva; identifikátory se nesmějí vkládat do volného textu, výjimek ani jiných polí, jejichž název nelze rozpoznat.
 
 Oprávnění se rozdělí minimálně na správu registrací, ověření/změnu stavu a zobrazení plného identifikátoru. Plné zobrazení bude výjimečné, auditované a nebude součástí běžného seznamu. Přístup k šifrovacím klíčům nemá administrační uživatel ani databázová role.
 
@@ -815,6 +815,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.4 · 3. 12. 2026:** implementována první část F6-30e-03 – redakce daňových identifikátorů v SensitiveDataProcessor, včetně vnořených/camelCase klíčů a key=value textu. CI run 47102127709 prošel; šifrování registrací a správa klíčů zůstávají neimplementované.
 
 - **3.3 · 3. 12. 2026:** CI run 47101418446 úspěšně ověřil PHP snapshot kontrakt (116 PHPT, PHPStan, CS a Deptrac); doplněno ověření UTC času vytvoření a hashe. Lokální kontrola čeká na uživatele.
 
