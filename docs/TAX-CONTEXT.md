@@ -550,9 +550,11 @@ Tato kontrola porovnala návrhové scénáře s dostupným zněním unijních p�
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; čeká na odborné ověření.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako návrhová specifikace; zohledněna změna článku 59c od 1. 1. 2027.
-- F6-30e-05: odborná kontrola právního rozsahu a uzavření specifikace před databázovým návrhem.
+- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitole 13.12; krok zůstává rozpracován do finální národní transpozice 2027 a písemného potvrzení daňovým poradcem.
 
 ## Historie revizí
+
+- **1.9 · 3. 12. 2026:** doplněna souhrnná interní právní kontrola ČR/DE/EU, rozhodovací matice závěrů, primární zdroje a explicitní externí podmínky uzavření F6-30e-05. Bez změny DB a aplikačního kódu.
 
 - **1.8 · 3. 12. 2026:** rozšířen odkaz na českou e-Sbírku tak, aby pokrýval také § 64 o osvobození intrakomunitárního dodání; potvrzeny primární zdroje pro české, německé a unijní podmínky. Bez změny databáze a aplikačního kódu.
 - **1.7 · 3. 12. 2026:** doplněny primární zdroje a kontrolní body pro osvobození B2B intrakomunitárního dodání podle článku 138, § 6a UStG a českého § 64; výslovně vyžadován dokladový a účetní důkaz a správné souhrnné hlášení. Zpřesněno chování VIES při technické nedostupnosti a sjednáno číslování kapitol 13.7–13.11. Bez změny databáze a aplikačního kódu.
