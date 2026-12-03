@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.212 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.213 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.213 (3. 12. 2026)
+- Doplněn přímý odkaz na českou e-Sbírku pro § 64 zákona o DPH, který upravuje osvobození intrakomunitárního dodání; Tax Context revize 1.8 a Tax README revize 2.2.
+- F6-30e-05 zůstává otevřený do písemného odborného ověření. Bez změny DB, PHP a testů.
 
 ### v3.212 (3. 12. 2026)
 - Právní audit F6-30e-05 rozšířen o podmínky B2B intrakomunitárního osvobození podle článku 138 VAT Directive, německého § 6a UStG a českého § 64. Doplněny povinné důkazy přepravy, identity příjemce, platného DIČ a správného souhrnného hlášení; VIES nedostupnost není automaticky neplatné DIČ.
