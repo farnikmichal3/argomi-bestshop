@@ -133,8 +133,14 @@ app/
 │   ├── Shipping/
 │   ├── Tax/
 │   │   ├── Api/
-│   │   │   ├── Dto/TaxOrderSnapshot.php
-│   │   │   ├── Dto/TaxOrderSnapshotComponent.php
+│   │   │   ├── Dto/
+│   │   │   │   ├── TaxClassOption.php
+│   │   │   │   ├── TaxRate.php
+│   │   │   │   ├── TaxAmount.php
+│   │   │   │   ├── TaxCalculation.php
+│   │   │   │   ├── RoundedTaxCalculation.php
+│   │   │   │   ├── TaxOrderSnapshot.php
+│   │   │   │   └── TaxOrderSnapshotComponent.php
 │   │   │   ├── TaxFacade.php
 │   │   │   ├── TaxCalculator.php
 │   │   │   ├── TaxClassOptionReader.php
@@ -143,6 +149,8 @@ app/
 │   │       ├── Calculation/TaxCalculatorService.php
 │   │       ├── DI/TaxExtension.php
 │   │       └── Persistence/
+│   │           ├── TaxClassOptionQueryService.php
+│   │           └── TaxRateQueryService.php
 │   └── Translation/
 │       ├── Api/
 │       │   ├── Dto/
@@ -568,6 +576,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 3. 12. 2026 | v4.61: doplněny readonly TaxOrderSnapshotComponent a TaxOrderSnapshot, validace účetních invariantů, citlivých polí a kanonického SHA-256; transakční Orders integrace odložena do F9. |
 | 3. 12. 2026 | v4.59: Catalog kopírování archivovaného produktu zachovává `sales_market_id` u variantních cen i příplatků; demo cenové testy filtrují CZ trh. CI run `47057679691` prošel, lokální ověření čeká. |
 
 | 3. 12. 2026 | v4.56: Market API doplněno o `MarketFacade`, `MarketContextReader`, `MarketContext`, `MarketContextQueryService` a DI registraci přes `ModuleRegistry`; CI run `47055755294` prošel včetně Deptracu, lokální ověření čeká. Aktualizován strom projektu, stav modulů a Market implementační kapitola. |
