@@ -33,8 +33,8 @@ final readonly class TaxOrderSnapshotComponent
         public string $taxRegimeCode,
         public string $taxTreatmentCode,
         public string $taxClassCode,
-        public string $profileCode,
-        public int $profileVersion,
+        public ?string $profileCode,
+        public ?int $profileVersion,
         public string $ruleCode,
         public DateTimeImmutable $taxPointDate,
         public int $rateBasisPoints,
@@ -43,7 +43,7 @@ final readonly class TaxOrderSnapshotComponent
         public int $taxMinor,
         public int $grossMinor,
     ) {
-        if ($componentNo < 1) {
+        if ($componentNo < 1 || $componentNo > 65535) {
             throw new InvalidArgumentException('Číslo daňové komponenty musí být kladné.');
         }
 
@@ -57,8 +57,8 @@ final readonly class TaxOrderSnapshotComponent
             throw new InvalidArgumentException('ID zdroje daňové komponenty musí být kladné.');
         }
 
-        if (trim($supplyGroupKey) === '') {
-            throw new InvalidArgumentException('Skupina plnění musí mít stabilní neprázdný klíč.');
+        if (preg_match('/\\A[0-7][0-9A-HJKMNP-TV-Z]{25}\\z/', $supplyGroupKey) !== 1) {
+            throw new InvalidArgumentException('Klíč skupiny plnění musí být kanonický 26znakový ULID.');
         }
 
         if (!in_array($supplyRole, self::SUPPLY_ROLES, true)) {
