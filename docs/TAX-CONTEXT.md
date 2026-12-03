@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.0 · 3. 12. 2026  
+**Revize:** 3.1 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -794,7 +794,7 @@ Po uzavření jsou hlavičkový snapshot i komponenty append-only / neměnné: d
 
 ### 15.8 Veřejný PHP kontrakt F6-30f-04
 
-TaxOrderSnapshotComponent je readonly DTO pro jednu komponentu a zachovává zdroj (právě položka nebo úprava), skupinu/roli plnění, jurisdikci, režim, zacházení, daňovou třídu, profil/verzi, pravidlo, TaxPoint, sazbu a podepsané netto/daň/brutto. Konstruktor vynucuje ULID skupiny plnění, rozsah component_no podle SMALLINT UNSIGNED, SQL délky stabilních kódů, kladnou verzi profilu, pokud je profil uveden, nezápornou sazbu, právě jeden zdroj a přesnou integerovou rovnici gross = net + tax včetně ochrany proti přetečení. Kód a verze profilu jsou podle DB kontraktu buď oba vyplněné, nebo oba NULL.
+TaxOrderSnapshotComponent je readonly DTO pro jednu komponentu a zachovává obecný sourceType ITEM/ADJUSTMENT a sourceId (bez vazby na databázové entity nebo namespace Orders), skupinu/roli plnění, jurisdikci, režim, zacházení, daňovou třídu, profil/verzi, pravidlo, TaxPoint, sazbu a podepsané netto/daň/brutto. Konstruktor vynucuje ULID skupiny plnění, rozsah component_no podle SMALLINT UNSIGNED, SQL délky stabilních kódů, kladnou verzi profilu, pokud je profil uveden, nezápornou sazbu, právě jeden zdroj a přesnou integerovou rovnici gross = net + tax včetně ochrany proti přetečení. Kód a verze profilu jsou podle DB kontraktu buď oba vyplněné, nebo oba NULL.
 
 TaxOrderSnapshot je readonly agregát hlavičky a komponent. Uchovává verzi snapshotu, trh, měnu, vstupní kontext a výsledek rozhodnutí. Kontroluje součet daní komponent vůči dani objednávky, jedinečnost pořadí komponent pro každý zdroj a bezpečný typ JSON hodnot. Floaty, objekty a citlivé plaintext klíče identifikátorů (VAT/TIN/registration/EORI) odmítá i vnořeně, včetně snake_case a camelCase variant.
 
@@ -815,6 +815,8 @@ Orders aplikační modul ani ukládací API zatím nevznikly. Tato migrace zaji�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.1 · 3. 12. 2026:** snapshot komponenta byla oddělena od konkrétních entit Orders; používá obecný typ zdroje a ID, ULID skupiny plnění, SQL délkové limity kódů a párovou nullovatelnost profilu/verze. Bez změny DB.
 
 - **3.0 · 3. 12. 2026:** implementován veřejný PHP kontrakt F6-30f-04: TaxOrderSnapshotComponent, TaxOrderSnapshot, integerové invarianty, bezpečný payload, deterministická serializace a SHA-256. Testy přidány; CI čeká na dokončení.
 
