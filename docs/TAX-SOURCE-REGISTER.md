@@ -1,6 +1,6 @@
 # Registr oficiálních zdrojů pro DPH (Tax)
 
-**Verze:** 1.4 · 3. 12. 2026  
+**Verze:** 1.5 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/TAX-CONTEXT.md`, `docs/ROADMAP.md`
 
@@ -111,13 +111,16 @@ Změna legislativního návrhu nesmí automaticky přepsat publikované pravidlo
 |---|---|---|
 | [PSP – oficiální historie tisku 218](https://www.psp.cz/sqw/historie.sqw?t=218) | Oficiální parlamentní záznam, při kontrole uvádí stav k 3. 12. 2026. Tisk je stále v legislativním procesu; eviduje pozměňovací návrhy 2647, 2655 a 2661 podané 3. 12. 2026. | Vždy ověřit aktuální stav před aktivací českých pravidel 2027. Návrhy nejsou účinné právo. |
 | [PSP – stenozáznam prvního čtení tisku 218](https://www.psp.cz/eknih/2025ps/stenprot/027schuz/bqbs/b04001001.htm) | Oficiální stenozáznam 14. 7. 2026. Předkladatel vymezuje první etapu jako OSS, elektronická rozhraní a call-off stock; další části ViDA budou následovat později. | Rozdělit českou transpozici do časových etap, nikoliv zavést jediný přepínač ViDA. |
+| [EUR-Lex – prováděcí nařízení 282/2011, čl. 5b](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02011R0282-20250414) | Závazné prováděcí nařízení EU; vymezuje „facilitates“ pro elektronická rozhraní a výjimky, kdy platforma dodání neusnadňuje. | Právní základ pro rozhodovací vstupy marketplace / deemed-supplier; odlišit od pouhé platební brány či inzertního katalogu. |
+| [Finanční správa – informace pro provozovatele elektronického rozhraní, režim EU](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss/rezim-eu/informace-pro-provozovatele-elektronickeho-rozhrani) | Oficiální metodická informace; popisuje usnadnění přes podmínky dodání, platbu, objednávku/doručení a výjimky pro pouhou platbu, inzerci či přesměrování. | Praktická kontrolní pomůcka; nesmí nahradit závazný text směrnice a posouzení konkrétního modelu. |
+| [EUR-Lex – směrnice (EU) 2025/516, čl. 14a a 17a](https://eur-lex.europa.eu/eli/dir/2025/516/oj/eng) | Závazná směrnice; od 1. 1. 2027 rozšiřuje deemed-supplier pravidlo pro některá dodání zboží v EU usnadněná platformou a stanoví konec call-off stock. | Rozhodovací větev pro dodavatele neusazeného v EU; přechodný kalendář call-off stock. |
 | [PSP – pozměňovací návrh 2647, dokument 31647-47861.docx](https://www.psp.cz/sqw/text/orig2.sqw?idd=283732) | Podáno Lucií Sedmihradskou 3. 12. 2026 v 08:20:43; oficiální metadata neuvádějí věcný popis. Úplný text nebyl v této rešerši dostupný. | Obsah nesmí být odhadován; před implementací získat a přečíst úplný text. |
 | [PSP – pozměňovací návrh 2655, dokument 31655-47868.docx](https://www.psp.cz/sqw/text/orig2.sqw?idd=283751) | Podáno Patrikem Pařilem 3. 12. 2026 v 09:13:04; metadata: legislativně-technický návrh / úprava účinnosti. Úplný text nebyl v této rešerši dostupný. | Přesné dotčené body a termíny účinnosti ověřit z dokumentu; nevyvozovat z popisku. |
 | [PSP – pozměňovací návrh 2661, dokument 31661-47875.docx](https://www.psp.cz/sqw/text/orig2.sqw?idd=283768) | Podáno Vendulou Svobodovou 3. 12. 2026 v 10:43:01; metadata popisují návrh druhé snížené sazby 6 % pro vybrané základní potraviny a další vyjmenované zboží. Návrh není schváleným právem. | Neaktivovat 6% sazbu bez schválení, vyhlášení a určení účinnosti; sazby musejí být časově verzované. |
 
 ## Historie revizí
 
-- **1.4 · 3. 12. 2026:** opraven dřívější chybný závěr o posledním ověřitelném stavu PSP: oficiální historie tisku 218 zobrazuje stav k 3. 12. 2026 a eviduje tři nové pozměňovací návrhy; doplněna metadata a limity ověření úplných textů. Bez implementace.
+- **1.5 · 3. 12. 2026:** doplněny závazné zdroje k platformnímu usnadnění (čl. 5b nařízení 282/2011), oficiální metodika Finanční správy, rozšířený čl. 14a a přechodný konec call-off stock. Vymezen vlastní e-shop versus marketplace. Bez implementace.
 
 - **1.3 · 3. 12. 2026:** doplněny primární zdroje a návrhové důsledky českého § 20a/§ 21, hranice použití českého tax point při přeshraničním místě plnění a OSS/IOSS reportingu. Původní stav tisku 218 byl následně opraven revizí 1.4 podle aktualizované stránky PSP se stavem k 3. 12. 2026. Bez implementace.
 
