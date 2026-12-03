@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 1.4 · 3. 12. 2026  
+**Revize:** 1.5 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -443,6 +443,37 @@ Pravidla limitu a volby musí být verzována podle data účinnosti a jurisdikc
 
 Konfigurace státu dodá právně ověřený limit, referenční měnu a případný ekvivalent v národní měně. Částka limitu se nesmí odvozovat z aktuální měny trhu. Konverze hodnot jednotlivých plnění, zaokrouhlení a okamžik kurzu musí být samostatně doloženy podle národních pravidel. Není-li konverze spolehlivá, výsledek je `MANUAL_REVIEW`.
 
+### 13.9 Upřesnění rozsahu způsobilosti a volby
+
+Limitní výjimka není obecný režim pro každého prodávajícího. Automatické vyhodnocení první verze je omezeno na prodávajícího usazeného pouze v jednom členském státě EU, bez dalšího relevantního usazení v jiném členském státě. Dodavatelé usazení mimo EU, dodavatelé s více relevantními usazeními, deemed suppliers a situace, kdy není jasné, kdo je pro konkrétní plnění dodavatelem, se odmítnou nebo předají k ručnímu posouzení. Samotné zahraniční DIČ není důkazem provozovny; skutečné usazení a fixed establishment jsou samostatná skutková a právní otázka.
+
+Způsobilost konkrétního prodeje zboží musí ověřit i jeho právní typ. První verze automaticky nepoužije pravidla pro nové dopravní prostředky, zboží s instalací nebo montáží dodavatelem, režim použitého zboží/marže ani spotřební zboží. Tyto případy vyžadují samostatnou klasifikaci podle aktuálního práva a v první verzi skončí `MANUAL_REVIEW`. Obdobně se automaticky nezahrnou dodávky přes elektronické rozhraní, pokud může být za dodavatele považována platforma.
+
+Volba cílového zdanění pod limitem se uplatňuje na obě kategorie, které tvoří limit – přeshraniční TBE služby i způsobilé intrakomunitární prodeje zboží. Nesmí být nastavena jen pro vybrané objednávky, trhy, měny nebo jen jednu z těchto kategorií. Evidence volby musí proto nést rozsah právní osoby a datum účinnosti, nikoliv seznam náhodně vybraných objednávek. Přesné trvání a ukončení volby je parametr účinného národního pravidla:
+- Český § 8 odst. 4 stanoví trvání nejméně do konce druhého kalendářního roku následujícího po kalendářním roce, v němž bylo rozhodnutí učiněno; rozhodnutí se vztahuje také na § 10i.
+- Německý aktuálně zveřejněný § 3c odst. 4 UStG používá formulaci nejméně dva kalendářní roky. Návrh JStG 2026 předpokládá od 1. 1. 2027 konsolidaci pravidla do nového § 3f UStG; k datu této revize ještě není dokončen legislativní proces (Bundesrat má jednat 18. 12. 2026). Produkční konfigurace Německa proto musí počkat na konečné znění ve Bundesgesetzblatt.
+
+### 13.10 Daňový okamžik a zvláštní pravidlo OSS od 1. 1. 2027
+
+`taxPoint` není odvozen z `supplyOccurredOn` bez ohledu na režim. Resolver musí nejprve určit, zda se pro plnění použije běžný režim, Union OSS, nebo jiný režim; poté vybere právní pravidlo okamžiku vzniku daňové povinnosti podle právní verze a typu plnění.
+
+Od 1. 1. 2027 se pro dodání vykazovaná v Union OSS a Non-Union OSS neuplatní národní odchylky podle článku 66 odst. 1 VAT Directive. Použijí se obecná pravidla článků 63–65:
+- běžné dodání zboží: daňový okamžik při uskutečnění dodání;
+- úplná nebo částečná záloha: daňový okamžik při přijetí platby v rozsahu přijaté částky;
+- souvislá/plnění po obdobích: zvláštní pravidla článku 64, pokud jsou pro konkrétní typ dodání použitelná.
+
+Pro první verzi e-shopu je automatická podpora omezena na běžné jednorázové dodání zboží a zálohu, pokud je právně prokázána a správně spárována s konkrétním plněním. Souvislá plnění, zvláštní platby, poukazy, deemed-supplier transakce a nejednoznačné částečné úhrady se předají k ručnímu posouzení. Objednávka, expedice, doručení, fakturace a přijetí platby jsou oddělené události; jejich význam určuje konkrétní právní pravidlo, nikoliv technický stav objednávky.
+
+### 13.11 Otevřené body právního ověření F6-30e-05
+
+1. Ověřit konečné znění české transpozice směrnice (EU) 2025/516 a návaznost § 8 / § 10i od 1. 1. 2027.
+2. Ověřit konečné znění německé transpozice. K 3. 12. 2026 byl JStG 2026 schválen Bundestagem, ale legislativní proces nebyl dokončen; návrh přesouvá související pravidla do § 3f UStG.
+3. Daňový poradce musí potvrdit přesný okamžik uskutečnění prodeje zboží a záloh v domácím režimu ČR/DE a při Union OSS, včetně účinnosti změny článku 66 od 1. 1. 2027.
+4. Potvrdit metodu převodu částek pro limit a případné národní ekvivalenty; pro ČR aktuální § 8 uvádí ekvivalent 326 000 Kč na základě kurzu ECB k 5. 12. 2017. Tato pevná prahová hodnota se nesmí zaměnit s přepočtem jednotlivých plnění pro účetnictví nebo daňový základ.
+5. Potvrdit právní zacházení s platformami/deemed suppliers, novými dopravními prostředky, instalovaným zbožím, maržovým režimem a spotřebním zbožím. Do potvrzení je resolver odmítá automaticky zpracovat.
+6. Potvrdit evidenční požadavky a uchovávání dokladů. Komise uvádí u OSS uchování záznamů po dobu 10 let; rozsah dat, počátek běhu a způsob dostupnosti musí být promítnuty do samostatného retenčního návrhu.
+7. Uzavření F6-30e-05 vyžaduje písemné odborné potvrzení scénářů ČR/DE/EU a jejich národních implementací. Tato interní analýza ani metodické pokyny Komise toto potvrzení nenahrazují.
+
 ### 13.8 Právní podklady a časová účinnost
 
 - [Směrnice Rady (EU) 2025/516 – české znění, článek 2 a změna článku 59c](https://eur-lex.europa.eu/eli/dir/2025/516/oj/ces): změny článku 59c se podle článku 6 použijí od 1. 1. 2027; členské státy mají transpoziční lhůtu do 31. 12. 2026.
@@ -472,6 +503,7 @@ Nezávazné pokyny Komise se používají jako interpretační pomůcka. Před n
 
 ## Historie revizí
 
+- **1.5 · 3. 12. 2026:** doplněna právní kontrola způsobilosti limitu, jednotného rozsahu volby, daňového okamžiku OSS od 1. 1. 2027, české a německé národní odlišnosti a seznam bodů čekajících na odborné potvrzení. Bez změny databáze a aplikačního kódu.
 - **1.4 · 3. 12. 2026:** doplněny oficiální právní zdroje a časová účinnost změny článku 59c; opraven formát historie revizí. Bez změny databáze a aplikačního kódu.
 - **1.3 · 3. 12. 2026:** doplněna evidence událostí limitu 10 000 EUR, souhrn předchozího a aktuálního roku, pravidla překročení, volba cílového zdanění a účinná změna článku 59c od 1. 1. 2027. Zpřesněno zahrnutí pouze TBE a zboží odeslaného ze státu usazení prodávajícího. Bez změny databáze a aplikačního kódu.
 - **1.2 · 3. 12. 2026:** doplněn životní cyklus verzí profilů, registrací, append-only historie ověření, šifrování identifikátorů, blind index, rotace klíčů a bezpečnostní zásady logování. Bez změny databáze a aplikačního kódu.
