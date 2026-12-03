@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.214 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.215 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.215 (3. 12. 2026)
+- Připraven samostatný `docs/TAX-ADVISOR-REVIEW.md` pro odborné daňové posouzení. Obsahuje obchodní předpoklady k potvrzení, seznam chybějících vstupů, otázky pro ČR/DE/EU, OSS, limit 10 000 EUR, B2B, registrace, výjimky a požadované písemné výstupy.
+- Na podklad odkazuje `docs/TAX-CONTEXT.md` a README modulu Tax. F6-30e-05 zůstává `[ROZDĚLÁNO]` do získání písemného stanoviska a finální transpozice 2027. Bez PHP, DB a testů.
 
 ### v3.214 (3. 12. 2026)
 - F6-30e-05: dokončena interní právní kontrola rozsahu ČR/DE/EU a zapsána souhrnná matice v `docs/TAX-CONTEXT.md`, kap. 13.12. Zvlášť ověřeno aktuální znění českého zákona, německé UStG a návrh § 3f UStG v Bundestag Drucksache 693/26, unijní změny článků 59c a 66 od 1. 1. 2027 a podmínky B2B osvobození.
