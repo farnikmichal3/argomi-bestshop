@@ -140,7 +140,7 @@ final readonly class TaxOrderSnapshot
      * Omezí snapshot na JSON skaláry a pole; zakáže floaty, objekty a plaintext
      * daňových identifikátorů. Seznam citlivých klíčů odpovídá Tax security návrhu.
      *
-     * @param array<mixed> $value
+     * @param array<array-key, mixed> $value
      */
     private static function assertSafeSnapshotValue(array $value): void
     {
@@ -170,7 +170,7 @@ final readonly class TaxOrderSnapshot
      * Rekurzivně seřadí asociativní klíče, ale zachová pořadí seznamů.
      *
      * @param array<mixed> $value
-     * @return array<mixed>
+     * @return array<array-key, mixed>
      */
     private static function canonicalize(array $value): array
     {
