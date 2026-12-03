@@ -33,7 +33,7 @@ final readonly class ProtectedTaxIdentifier
         }
 
         foreach ([$encryptionKeyVersion, $blindIndexKeyVersion] as $version) {
-            if (preg_match('/\A[A-Za-z0-9][A-Za-z0-9_.-]{0,31}\z/', $version) !== 1) {
+            if (preg_match('/\A[A-Za-z][A-Za-z0-9_.-]{0,31}\z/', $version) !== 1) {
                 throw new InvalidArgumentException('Verze kryptografického klíče nemá platný formát.');
             }
         }
