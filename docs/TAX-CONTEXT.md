@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.5 · 3. 12. 2026  
+**Revize:** 3.6 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -350,13 +350,6 @@ Oprávnění se rozdělí minimálně na správu registrací, ověření/změnu 
 
 Doba uchování registračních údajů a důkazů se nastaví podle konkrétních zákonných účetních/daňových povinností a skutečného obchodního modelu; nesmí se svévolně odhadnout v kódu. Do skončení povinné doby uchování se nesmí odstranit důkazy potřebné pro obhajobu daňového zacházení.
 
-### 11.7 Implementační stav kryptografického základu (F6-30e-03b)
-
-- `ProtectedTaxIdentifier` validuje ciphertext 17–144 bajtů, nonce 24 bajtů, HMAC 32 bajtů a verze klíčů.
-- `TaxRegistrationIdentifierProtector` používá XChaCha20-Poly1305-IETF s AAD (registration PublicId + scheme + issuing country), náhodným nonce a odděleným HMAC-SHA-256 blind indexem.
-- Test `TaxRegistrationIdentifierProtector.phpt` ověřuje náhodnost nonce, stabilitu indexu, oddělení schématu/země, poškozený ciphertext/index, změnu AAD, starší verze klíčů, rotaci aktivních klíčů a délkové hranice.
-- CI run `47103293295` prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Bez DB migrace; registrace, DI, SecretProvider a produkční oprávněné reveal API nejsou implementovány. Composer ext-sodium requirement musí být doplněn před aktivací produkčního ukládání.
-
 ### 11.6 Invarianty publikace a použití
 
 - Publikovaná verze profilu a její vazby na registrace jsou neměnné.
@@ -367,6 +360,13 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - Jedna registrace může být použita ve více profilech jen přes explicitní N:M vazbu s účelem použití.
 - Změna profilu, registrace, ověření nebo klíče nesmí zpětně změnit daňový snapshot již uzavřeného obchodního případu.
 - Neúplná konfigurace, chybějící klíč, nejednoznačná registrace nebo neplatný interval znamenají blokaci/ruční posouzení; žádný plaintext ani výchozí sazba jako fallback.
+
+### 11.7 Implementační stav kryptografického základu (F6-30e-03b)
+
+- `ProtectedTaxIdentifier` validuje ciphertext 17–144 bajtů, nonce 24 bajtů, HMAC 32 bajtů a verze klíčů.
+- `TaxRegistrationIdentifierProtector` používá XChaCha20-Poly1305-IETF s AAD (registration PublicId + scheme + issuing country), náhodným nonce a odděleným HMAC-SHA-256 blind indexem.
+- Test `TaxRegistrationIdentifierProtector.phpt` ověřuje náhodnost nonce, stabilitu indexu, oddělení schématu/země, poškozený ciphertext/index, změnu AAD, starší verze klíčů, rotaci aktivních klíčů a délkové hranice.
+- CI run `47103293295` prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Bez DB migrace; registrace, DI, SecretProvider a produkční oprávněné reveal API nejsou implementovány. Composer ext-sodium requirement musí být doplněn před aktivací produkčního ukládání.
 
 ## 13. Rozhodné datum, limit 10 000 EUR a volba místa zdanění (F6-30e-04)
 
@@ -823,6 +823,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.6 · 3. 12. 2026:** opraveno pořadí kapitol 11.6/11.7; kryptografický základ F6-30e-03b je popsán po obecných bezpečnostních invariantách.
 
 - **3.5 · 3. 12. 2026:** částečně implementován F6-30e-03b: XChaCha20-Poly1305, AAD, verzované šifrovací/HMAC klíče, blind index a testy rotace; CI 47103293295 prošel (117 PHPT). DB/DI/SecretProvider a produkční reveal zůstávají otevřené.
 
