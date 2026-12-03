@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 2.5 · 3. 12. 2026
+**Revize:** 2.6 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -120,7 +120,7 @@ Návrhová specifikace je vedena v [`docs/TAX-CONTEXT.md`](../../../docs/TAX-CON
 
 První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ. Rozhodovací matice rozlišuje místo zdanění od OSS reportingu. Limit 10 000 EUR se vyhodnocuje na úrovni daňové identity prodávajícího z přeshraničních B2C TBE služeb a relevantních intrakomunitárních prodejů zboží odeslaných ze státu jeho usazení; nezapočítává se zboží odeslané ze skladu v jiném členském státě. Chybějící údaje z jiných prodejních kanálů znamenají ruční posouzení. Od 1. 1. 2027 se registrace do Union OSS považuje za uplatnění volby cílového zdanění podle změněného článku 59c.
 
-**Stav:** specifikace F6-30e je rozpracována. Typy, profily, registrace, resolver ani daňový snapshot popsané v návrhu nejsou implementovány. Databáze a aplikační kód se v tomto kroku nemění. Právní rešerše pokračuje na základě oficiálních zdrojů; externí daňový poradce není podmínkou pokračování. Finální česká a německá transpozice změn pro rok 2027 se ověří po vyhlášení a do té doby se dotčené scénáře neaktivují. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
+**Stav:** specifikace F6-30e je rozpracována. Typy, profily, registrace, resolver ani daňový snapshot popsané v návrhu nejsou implementovány. Databáze a aplikační kód se v tomto kroku nemění. Právní rešerše pokračuje na základě oficiálních zdrojů; externí daňový poradce není podmínkou pokračování. Finální česká a německá transpozice změn pro rok 2027 se ověří po vyhlášení a do té doby se dotčené scénáře neaktivují. TaxPoint musí zohlednit daňovou metodu prodávajícího v příslušné jurisdikci; německá Istversteuerung vyžaduje doložené povolení podle § 20 UStG. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
 
 ## F6-30e-03 – profily, registrace a ochrana identifikátorů
 
@@ -163,9 +163,11 @@ Interní právní kontrola a její zdroje jsou souhrnně zaznamenány v `docs/TA
 
 K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12. 2026) a česká transpozice 2027 musí být ověřena ve finálním znění. Interní rešerše není stanoviskem daňového poradce.
 
-**Stav:** F6-30e-05 zůstává rozpracováno do kontroly finálních národních znění ČR/DE pro rok 2027 a dokončení vlastní rešerše oficiálních zdrojů. Písemné stanovisko daňového poradce není podmínkou pokračování. Žádné PHP, DB migrace ani runtime konfigurace TaxContext nevznikly.
+**Stav:** F6-30e-05 zůstává rozpracováno do kontroly finálních národních znění ČR/DE pro rok 2027 a dokončení vlastní rešerše oficiálních zdrojů. Písemné stanovisko daňového poradce není podmínkou pokračování. TaxPoint navíc vyžaduje doloženou daňovou metodu prodávajícího a případné povolení Istversteuerung. Žádné PHP, DB migrace ani runtime konfigurace TaxContext nevznikly.
 
 ## Historie revizí
+
+- **2.6 · 3. 12. 2026:** doplněna daňová metoda prodávajícího do TaxPoint, rozdíly českých záloh a německé Soll-/Istversteuerung a požadavek na důkaz povolení podle § 20 UStG. Bez implementace.
 
 - **2.4 · 3. 12. 2026:** přidán odkaz na podklad pro externí daňové stanovisko. Bez změny implementace.
 
