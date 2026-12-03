@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.202 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.203 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 220, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 333, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 220, rozděláno 3, k úpravě 1, rozhodnout 0, blokováno 0, plán 332, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 220, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 8 | 1 | 0 | 0 | 0 | 21 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 8 | 2 | 0 | 0 | 0 | 20 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 220, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.203 (3. 12. 2026)
+- Zahájeno F6-30e a rozděleno na ověřitelné návrhové kroky F6-30e-01 až F6-30e-05. Vznikla `docs/TAX-CONTEXT.md` s prvním návrhem neměnného `TaxContext`, důkazů, výsledků resolveru a validačních invariantů. Jde pouze o specifikaci: žádná migrace ani aplikační změna nevznikla.
+- F6-08 zůstává `[ROZDĚLÁNO]`; hotové části F6-08a–F6-08c zůstávají zachovány. Dokončení je nadále podmíněno F6-30 a následně se k F6-08 vrátíme před F6-09.
+- Aktualizován stav F6 a souhrn roadmapy: 563 kroků, 220 hotovo, 3 rozpracováno, 332 plán, 1 k úpravě a 7 zrušeno.
 
 ### v3.202 (3. 12. 2026)
 - F6-30d je **HOTOVO**. Po dokončení Market context read API, zapojení Pricing čtení a auditu skutečných zápisových cest byla dokončena dopředná migrace `2026-12-03-080000-enforce-sales-market-commerce-identity.sql`. Všech šest tabulek (`variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart`, `shop_order`) nyní vyžaduje `sales_market_id NOT NULL`; čtyři cenové tabulky mají unikátní klíče rozšířené o trh a měnu. Složené FK na povolenou kombinaci trhu a měny zůstávají zachovány.
@@ -1196,7 +1201,12 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[HOTOVO]` **F6-30d-03b** Zapojení `MarketContext` do Pricing read API: `VariantPriceReader` a `CustomerOptionPriceReader` nyní přijímají explicitní kontext, oba dotazy filtrují `sales_market_id + currency` a DTO nesou `salesMarketId`. Testy ověřují izolaci CZ/EUR a DE/EUR. CI run `47056965041` prošel; lokální kontroly byly následně potvrzeny v rámci kompletního F6-30d.
 - `[HOTOVO]` **F6-30d-03c** Audit a migrace cenových zápisů: aktuální audit našel kopírování cen v `DatabaseProductLifecycleRepository`; kopie variantních cen i příplatků nyní zachovávají `sales_market_id`. Testy ověřují kopii CZ/EUR a filtrování demo cen podle trhu. Samostatné Pricing/Shipping/Cart/Orders write use-cases zatím neexistují; při jejich zavedení budou povinně přijímat Market context. CI run `47057679691` prošel; lokální `check.bat` bylo potvrzeno. Následné F6-30d-04 dokončilo audit a vynucení databázových invariantů.
 - `[HOTOVO]` **F6-30d-04** Vynucení databázových invariantů: nová dopředná migrace mění `sales_market_id` na NOT NULL ve všech šesti obchodních tabulkách a zavádí tržně/měnově specifické unikátní klíče pro variantní ceny, historii, zákaznické příplatky a dopravu. Integrační test ověřuje povinnost trhu a přesné sloupce indexů. CI, lokální migrace a `check.bat` jsou potvrzeny.
-- `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.
+- `[ROZDĚLÁNO]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění. Návrhová specifikace je vedena v `docs/TAX-CONTEXT.md`; zatím bez migrací a změn aplikačního kódu.
+  - `[ROZDĚLÁNO]` **F6-30e-01** Návrh neměnného `TaxContext`, typovaných vstupních hodnot, výsledků `TaxResolution` a validačních invariantů; první návrh je v `docs/TAX-CONTEXT.md` a čeká na dopracování rozhodovací matice.
+  - `[PLÁN]` **F6-30e-02** Rozhodovací matice domácího B2C, přeshraničního B2C/OSS a podporovaného B2B včetně přesných podmínek a bezpečného odmítnutí.
+  - `[PLÁN]` **F6-30e-03** Daňové profily, registrace, ochrana identifikátorů a append-only důkazní historie.
+  - `[PLÁN]` **F6-30e-04** Rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění.
+  - `[PLÁN]` **F6-30e-05** Odborná kontrola právního rozsahu a uzavření specifikace před databázovým návrhem.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
 - `[PLÁN]` **F6-30h** Administrační průvodce konfigurací trhu, měn a daňového profilu; audit změn, potvrzení správce, blokace neúplné konfigurace, překlady, integrační testy, dokumentace a odborné daňové ověření scénářů ČR/DE/EU.
