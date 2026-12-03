@@ -28,6 +28,7 @@ $snapshot = new TaxOrderSnapshot(
     ['rule_code' => 'CZ_DOMESTIC_GOODS_V1', 'treatment' => 'STANDARD_RATE'],
     [$first, $adjustment],
     2310,
+    new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
 );
 
 Assert::same(32, strlen($snapshot->hash()));
@@ -39,6 +40,7 @@ Assert::same($snapshot->hash(), (new TaxOrderSnapshot(
     ['treatment' => 'STANDARD_RATE', 'rule_code' => 'CZ_DOMESTIC_GOODS_V1'],
     [$adjustment, $first],
     2310,
+    new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
 ))->hash());
 
 Assert::notSame($snapshot->hash(), (new TaxOrderSnapshot(
@@ -49,12 +51,13 @@ Assert::notSame($snapshot->hash(), (new TaxOrderSnapshot(
     ['rule_code' => 'CZ_DOMESTIC_GOODS_V1', 'treatment' => 'STANDARD_RATE'],
     [$first, $adjustment],
     2310,
+    new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
 ))->hash());
 
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['tax_point_date' => '2026-12-03'],
-        ['rule_code' => 'RULE'], [$first, $adjustment], 2311,
+        ['rule_code' => 'RULE'], [$first, $adjustment], 2311, new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
     ),
     InvalidArgumentException::class,
 );
@@ -62,7 +65,7 @@ Assert::exception(
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['vat_number' => 'CZ12345678'],
-        ['rule_code' => 'RULE'], [$first], 2100,
+        ['rule_code' => 'RULE'], [$first], 2100, new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
     ),
     InvalidArgumentException::class,
 );
@@ -70,7 +73,7 @@ Assert::exception(
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['nested' => ['registrationNumber' => '123']],
-        ['rule_code' => 'RULE'], [$first], 2100,
+        ['rule_code' => 'RULE'], [$first], 2100, new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
     ),
     InvalidArgumentException::class,
 );
@@ -78,7 +81,7 @@ Assert::exception(
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['nested' => ['taxId' => 'CZ12345678']],
-        ['rule_code' => 'RULE'], [$first], 2100,
+        ['rule_code' => 'RULE'], [$first], 2100, new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
     ),
     InvalidArgumentException::class,
 );
@@ -86,7 +89,7 @@ Assert::exception(
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['sellerVatNumber' => 'CZ12345678'],
-        ['rule_code' => 'RULE'], [$first], 2100,
+        ['rule_code' => 'RULE'], [$first], 2100, new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
     ),
     InvalidArgumentException::class,
 );
@@ -94,7 +97,7 @@ Assert::exception(
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['amount' => 12.5],
-        ['rule_code' => 'RULE'], [$first], 2100,
+        ['rule_code' => 'RULE'], [$first], 2100, new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
     ),
     InvalidArgumentException::class,
 );
