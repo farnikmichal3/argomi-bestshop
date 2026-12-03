@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Pricing\Api;
 
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
-use App\Shared\Domain\Money\Currency;
+use App\Modules\Market\Api\Dto\MarketContext;
 
 /**
  * Veřejný read kontrakt pro příplatek hodnoty zákaznické volby.
@@ -21,5 +21,5 @@ interface CustomerOptionPriceReader
      * @throws \InvalidArgumentException Při neplatném ID nebo neregistrované měně.
      * @throws \UnexpectedValueException Při nekonzistentních datech v databázi.
      */
-    public function findPrice(int $productOptionValueId, Currency $currency): ?CustomerOptionPrice;
+    public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice;
 }

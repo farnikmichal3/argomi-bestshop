@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Pricing\Infrastructure\Persistence;
 
+use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Pricing\Api\VariantPriceReader;
-use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Money\Money;
 use InvalidArgumentException;
 use Nette\Database\Explorer;
@@ -21,15 +21,18 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
 {
     public function __construct(private Explorer $database) {}
 
-    public function findPrice(int $productVariantId, Currency $currency): ?VariantPrice
+    public function findPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
     {
         if ($productVariantId < 1) {
             throw new InvalidArgumentException('ID varianty musí být kladné.');
         }
 
-        // Currency VO ověřuje formát, ale autoritativní přesnost určuje katalog měn.
+        $currency = $marketContext->currency;
+
+        // Globální katalog určuje aktivní měny a jejich přesnost.
         $currencyRow = $this->database->table('currency')
             ->where('code', $currency->code)
+            ->where('is_active', 1)
             ->fetch();
 
         if ($currencyRow === null) {
@@ -43,6 +46,7 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
 
         $row = $this->database->table('variant_price')
             ->where('product_variant_id', $productVariantId)
+            ->where('sales_market_id', $marketContext->marketId)
             ->where('currency', $currency->code)
             ->fetch();
 
@@ -56,6 +60,7 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
 
         return new VariantPrice(
             $productVariantId,
+            $marketContext->marketId,
             new Money(
                 $this->readNonNegativeInteger($row->amount_minor, 'variant_price.amount_minor'),
                 $currency,

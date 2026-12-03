@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Modules\Pricing\Infrastructure\Persistence;
 
+use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
-use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Money\Money;
 use InvalidArgumentException;
 use Nette\Database\Explorer;
@@ -22,14 +22,17 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
 {
     public function __construct(private Explorer $database) {}
 
-    public function findPrice(int $productOptionValueId, Currency $currency): ?CustomerOptionPrice
+    public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
     {
         if ($productOptionValueId < 1) {
             throw new InvalidArgumentException('ID hodnoty zákaznické volby musí být kladné.');
         }
 
+        $currency = $marketContext->currency;
+
         $currencyRow = $this->database->table('currency')
             ->where('code', $currency->code)
+            ->where('is_active', 1)
             ->fetch();
 
         if ($currencyRow === null) {
@@ -51,6 +54,7 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
 
         $priceRow = $this->database->table('option_value_price')
             ->where('product_option_value_id', $productOptionValueId)
+            ->where('sales_market_id', $marketContext->marketId)
             ->where('currency', $currency->code)
             ->fetch();
 
@@ -64,6 +68,7 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
 
         return new CustomerOptionPrice(
             $productOptionValueId,
+            $marketContext->marketId,
             new Money(
                 $this->readSignedInteger($priceRow->delta_minor, 'option_value_price.delta_minor'),
                 $currency,

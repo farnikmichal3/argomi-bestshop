@@ -6,7 +6,7 @@ namespace App\Modules\Pricing\Api;
 
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
-use App\Shared\Domain\Money\Currency;
+use App\Modules\Market\Api\Dto\MarketContext;
 
 /**
  * Veřejná vstupní fasáda modulu Pricing.
@@ -21,13 +21,13 @@ final readonly class PricingFacade
     ) {}
 
     /**
-     * Vrátí cenu varianty v přesně požadované měně.
+     * Vrátí cenu varianty v explicitním tržním a měnovém kontextu.
      *
      * Kurzový přepočet se neprovádí; chybějící cena je null.
      */
-    public function findVariantPrice(int $productVariantId, Currency $currency): ?VariantPrice
+    public function findVariantPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
     {
-        return $this->variantPriceReader->findPrice($productVariantId, $currency);
+        return $this->variantPriceReader->findPrice($productVariantId, $marketContext);
     }
 
     /**
@@ -35,8 +35,8 @@ final readonly class PricingFacade
      *
      * Daňovou třídu poskytuje hodnota volby; režim netto/brutto konkrétní cena.
      */
-    public function findCustomerOptionPrice(int $productOptionValueId, Currency $currency): ?CustomerOptionPrice
+    public function findCustomerOptionPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
     {
-        return $this->customerOptionPriceReader->findPrice($productOptionValueId, $currency);
+        return $this->customerOptionPriceReader->findPrice($productOptionValueId, $marketContext);
     }
 }
