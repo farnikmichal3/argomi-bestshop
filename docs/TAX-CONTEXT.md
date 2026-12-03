@@ -794,9 +794,9 @@ Po uzavření jsou hlavičkový snapshot i komponenty append-only / neměnné: d
 
 ### 15.8 Veřejný PHP kontrakt F6-30f-04
 
-TaxOrderSnapshotComponent je readonly DTO pro jednu komponentu a zachovává zdroj (právě položka nebo úprava), skupinu/roli plnění, jurisdikci, režim, zacházení, daňovou třídu, profil/verzi, pravidlo, TaxPoint, sazbu a podepsané netto/daň/brutto. Konstruktor vynucuje stabilní kódy, kladnou verzi profilu, nezápornou sazbu, právě jeden zdroj a přesnou integerovou rovnici gross = net + tax včetně ochrany proti přetečení.
+TaxOrderSnapshotComponent je readonly DTO pro jednu komponentu a zachovává zdroj (právě položka nebo úprava), skupinu/roli plnění, jurisdikci, režim, zacházení, daňovou třídu, profil/verzi, pravidlo, TaxPoint, sazbu a podepsané netto/daň/brutto. Konstruktor vynucuje ULID skupiny plnění, rozsah component_no podle SMALLINT UNSIGNED, SQL délky stabilních kódů, kladnou verzi profilu, pokud je profil uveden, nezápornou sazbu, právě jeden zdroj a přesnou integerovou rovnici gross = net + tax včetně ochrany proti přetečení. Kód a verze profilu jsou podle DB kontraktu buď oba vyplněné, nebo oba NULL.
 
-TaxOrderSnapshot je readonly agregát hlavičky a komponent. Uchovává verzi snapshotu, trh, měnu, vstupní kontext a výsledek rozhodnutí. Kontroluje součet daní komponent vůči dani objednávky, jedinečnost pořadí komponent pro každý zdroj a bezpečný typ JSON hodnot. Floaty, objekty a citlivé plaintext klíče identifikátorů (VAT/TIN/registration/EORI) odmítá i vnořeně.
+TaxOrderSnapshot je readonly agregát hlavičky a komponent. Uchovává verzi snapshotu, trh, měnu, vstupní kontext a výsledek rozhodnutí. Kontroluje součet daní komponent vůči dani objednávky, jedinečnost pořadí komponent pro každý zdroj a bezpečný typ JSON hodnot. Floaty, objekty a citlivé plaintext klíče identifikátorů (VAT/TIN/registration/EORI) odmítá i vnořeně, včetně snake_case a camelCase variant.
 
 Kanonická serializace rekurzivně řadí asociativní klíče a zachovává pořadí seznamů; hash() vrací binární SHA-256 nad celým snapshotem včetně komponent, trhu, měny, kontextu, výsledku a celkové daně. Hash je kontrolní auditní otisk, nikoliv digitální podpis. DTO neznají modul Orders; jeho aplikační orchestrace a transakční zápis se záměrně odkládají do F9.
 
