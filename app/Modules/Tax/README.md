@@ -183,7 +183,7 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 
 - Api/Dto/TaxOrderSnapshotComponent je neměnná reprezentace jedné daňové komponenty položky nebo úpravy. Vynucuje právě jeden zdroj, kladné identifikátory, stabilní kódy, podporovanou roli plnění, nezápornou sazbu a přesnou rovnost netto + daň = brutto v integer minor units včetně kontroly přetečení.
 - Api/Dto/TaxOrderSnapshot agreguje verzi kontraktu, trh, měnu, vstupní TaxContext snapshot, výsledek TaxResolution, komponenty a celkovou daň. Ověřuje součet daní komponent, jedinečnost čísla komponenty v rámci zdroje a JSON bezpečnost payloadu.
-- toCanonicalJson() rekurzivně řadí asociativní klíče, zachovává pořadí seznamů a odmítá floaty, objekty a plaintext klíče vat_number, tax_id, tin, registration_number a eori. hash() vrací binární SHA-256 pro BINARY(32); hash je auditní otisk, nikoliv podpis ani náhrada přístupových práv.
+- toCanonicalJson() rekurzivně řadí asociativní klíče, zachovává pořadí seznamů a odmítá floaty, objekty a plaintext klíče VAT/TIN/DIČ/registrace/EORI v běžných snake_case i camelCase variantách. hash() vrací binární SHA-256 pro BINARY(32); hash je auditní otisk, nikoliv podpis ani náhrada přístupových práv.
 - DTO zůstávají v Tax API a neodkazují na třídy modulu Orders. Transakční persistence a orchestrace se doplní v F9, až bude existovat skutečný Orders modul.
 - Testy TaxOrderSnapshotComponent.phpt a TaxOrderSnapshot.phpt pokrývají vazbu zdroje, kódy, signed částky, přetečení, součty, kanonický hash a odmítnutí citlivých polí. CI pro poslední commit je v běhu; lokální check.bat musí potvrdit uživatel po pullu.
 
