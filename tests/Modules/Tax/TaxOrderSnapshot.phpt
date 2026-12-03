@@ -78,6 +78,14 @@ Assert::notSame($snapshot->hash(), (new TaxOrderSnapshot(
 
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
+        65536, 'CZ', 'CZK', ['tax_point_date' => '2026-12-03'],
+        ['rule_code' => 'RULE'], [$first, $adjustment], 2310, new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
+    ),
+    InvalidArgumentException::class,
+);
+
+Assert::exception(
+    static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['tax_point_date' => '2026-12-03'],
         ['rule_code' => 'RULE'], [$first, $adjustment], 2311, new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
     ),
