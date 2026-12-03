@@ -21,16 +21,24 @@ $pdo = $database->getConnection()->getPdo();
 $token = bin2hex(random_bytes(4));
 $orderNumber = 'F3-27-' . strtoupper($token);
 $publicId = strtoupper(bin2hex(random_bytes(13)));
+$czechEurMarketId = (int) $pdo->query(
+    "SELECT market.id
+     FROM sales_market AS market
+     INNER JOIN sales_market_currency AS market_currency
+        ON market_currency.sales_market_id = market.id
+     WHERE market.code = 'CZ' AND market_currency.currency_code = 'EUR'",
+)->fetchColumn();
+Assert::true($czechEurMarketId > 0, 'The Czech market must explicitly allow EUR.');
 
 $pdo->beginTransaction();
 
 try {
     $insertOrder = $pdo->prepare(
         'INSERT INTO shop_order
-            (public_id, order_number, email, status, locale, currency,
+            (public_id, order_number, email, status, locale, currency, sales_market_id,
              prices_include_tax, subtotal_net_minor, adjustments_net_minor,
              tax_total_minor, grand_total_minor, billing_address, shipping_address)
-         VALUES (?, ?, ?, ?, ?, ?, 1, 0, 0, 0, 0, JSON_OBJECT(), JSON_OBJECT())',
+         VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, 0, 0, 0, JSON_OBJECT(), JSON_OBJECT())',
     );
     $insertOrder->execute([
         $publicId,
@@ -39,6 +47,8 @@ try {
         'draft',
         'en',
         'EUR',
+
+        $czechEurMarketId,
     ]);
     $orderId = (int) $pdo->lastInsertId();
 
@@ -204,6 +214,8 @@ try {
         'draft',
         'en',
         'EUR',
+
+        $czechEurMarketId,
     ]);
     $badOrderId = (int) $pdo->lastInsertId();
     $insertItem->execute([
@@ -240,6 +252,8 @@ try {
         'draft',
         'en',
         'EUR',
+
+        $czechEurMarketId,
     ]);
     $badLineOrderId = (int) $pdo->lastInsertId();
 
