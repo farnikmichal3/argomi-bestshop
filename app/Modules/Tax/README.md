@@ -114,6 +114,8 @@ Daňová třída zákaznické volby není automatickým pokynem k samostatnému 
 
 Centrální seznam oficiálních právních a správních pramenů a jejich aktuální legislativní stav je veden v [`docs/TAX-SOURCE-REGISTER.md`](../../../docs/TAX-SOURCE-REGISTER.md).
 
+Centrální seznam oficiálních právních a správních pramenů a jejich aktuální legislativní stav je veden v [`docs/TAX-SOURCE-REGISTER.md`](../../../docs/TAX-SOURCE-REGISTER.md).
+
 Návrhová specifikace je vedena v [`docs/TAX-CONTEXT.md`](../../../docs/TAX-CONTEXT.md). Definuje hranice mezi `MarketContext`, fakty o prodávajícím, pohybem zboží, zákaznickým statusem, rozhodným datem, klasifikací plnění a důkazy. Navrhuje neměnný `TaxContext` a typované výsledky `TaxDecision`, `TaxReviewRequired` a `TaxScenarioUnsupported`.
 
 První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ. Rozhodovací matice rozlišuje místo zdanění od OSS reportingu. Limit 10 000 EUR se vyhodnocuje na úrovni daňové identity prodávajícího z přeshraničních B2C TBE služeb a relevantních intrakomunitárních prodejů zboží odeslaných ze státu jeho usazení; nezapočítává se zboží odeslané ze skladu v jiném členském státě. Chybějící údaje z jiných prodejních kanálů znamenají ruční posouzení. Od 1. 1. 2027 se registrace do Union OSS považuje za uplatnění volby cílového zdanění podle změněného článku 59c.
@@ -149,7 +151,11 @@ Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitol�
 - české pravidlo minimální závaznosti volby do konce druhého následujícího kalendářního roku a rozdíl proti německému znění;
 - právní výjimky a scénáře, které první verze automaticky odmítá.
 
-**Důležitá klasifikace příjemců:** limit není definován pouze běžným B2C/B2B rozlišením. Pravidla zahrnují také zákonem vymezenou skupinu 4 a příjemce podle článku 151 VAT Directive. První verze tyto zvláštní statusy automaticky nevyhodnocuje; pokud mohou ovlivnit souhrn, výsledek je ruční posouzení.\n\n**B2B osvobození:** podporovaný scénář musí prokázat všechny podmínky článku 138 VAT Directive a národní úpravy: skutečný přesun zboží, oprávněného příjemce, platné DIČ sdělené dodavateli, správnou souhrnnou deklaraci a průkaznou evidenci. VIES je pouze vyhledávací rozhraní; jeho technická nedostupnost není neplatným DIČ. Samotné ověření DIČ není důkazem osvobození.\n\n**Stav:** právní analýza je rozpracovaný podklad, nikoliv odborné stanovisko. F6-30e-05 nelze uzavřít bez kontroly finální české a německé transpozice a písemného potvrzení daňovým poradcem. K 3. 12. 2026 ještě nebyl dokončen německý legislativní proces JStG 2026; Bundestag návrh schválil, Bundesrat měl jednat 18. 12. 2026. Bez migrací a aplikačního kódu.
+**Důležitá klasifikace příjemců:** limit není definován pouze běžným B2C/B2B rozlišením. Pravidla zahrnují také zákonem vymezenou skupinu 4 a příjemce podle článku 151 VAT Directive. První verze tyto zvláštní statusy automaticky nevyhodnocuje; pokud mohou ovlivnit souhrn, výsledek je ruční posouzení.
+
+**B2B osvobození:** podporovaný scénář musí prokázat všechny podmínky článku 138 VAT Directive a národní úpravy: skutečný přesun zboží, oprávněného příjemce, platné DIČ sdělené dodavateli, správnou souhrnnou deklaraci a průkaznou evidenci. VIES je pouze vyhledávací rozhraní; jeho technická nedostupnost není neplatným DIČ. Samotné ověření DIČ není důkazem osvobození.
+
+**Stav:** právní analýza je rozpracovaný interní podklad založený na oficiálních pramenech, nikoliv závazný výklad správce daně. F6-30e-05 zůstává otevřeno do kontroly finální české a německé transpozice a uzavření otevřených otázek z primárních zdrojů. Externí daňový poradce není podmínkou pokračování. K 3. 12. 2026 německý JStG 2026 čeká na Bundesrat a vyhlášení; český sněmovní tisk 218 je stále v legislativním procesu. Bez migrací a aplikačního kódu.
 
 ## Interní právní audit F6-30e-05
 
@@ -187,9 +193,9 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - **1.0 · 1. 12. 2026:** zavedeno verzování README a sjednocen popis dokončení F6-01 až F6-05 včetně dohledatelných výsledků CI a lokálního ověření.
 
 
-## Externí odborné posouzení
+## Podklad pro případné externí posouzení
 
-Podklad pro daňového poradce je v `docs/TAX-ADVISOR-REVIEW.md`. Obsahuje scénáře ČR/DE/EU, otázky k limitu 10 000 EUR, OSS, B2B, registracím, daňovému okamžiku a požadované písemné výstupy. Do získání stanoviska zůstává F6-30e-05 otevřen.
+`docs/TAX-ADVISOR-REVIEW.md` je volitelný podklad pro případné budoucí odborné posouzení; není podmínkou další práce. Aktuální právní rešerše a evidence zdrojů jsou vedeny v `docs/TAX-SOURCE-REGISTER.md`.
 
 ## Plán F6-30 – více trhů a daňový kontext
 
