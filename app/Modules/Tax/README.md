@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.8 · 3. 12. 2026
+**Revize:** 1.9 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -138,7 +138,20 @@ Od 1. 1. 2027 změna článku 59c směrnice (EU) 2025/516 stanoví, že registra
 
 **Stav:** F6-30e-04 je dokončeno jako návrhová specifikace. Bez DB migrací a aplikační implementace; právní konfigurace ČR/DE a přesná konverzní pravidla musí projít odborným ověřením ve F6-30e-05.
 
+## F6-30e-05 – právní kontrola a omezení první verze
+
+Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitolách 13.9–13.11. Byly doplněny:
+- omezení limitu na způsobilé dodavatele a výslovné ruční posouzení dodavatelů mimo EU, deemed suppliers a nejednoznačných případů;
+- jednotný rozsah volby cílového zdanění pro TBE služby i způsobilé intrakomunitární prodeje zboží;
+- daňový okamžik pro Union/Non-Union OSS od 1. 1. 2027 podle obecných pravidel článků 63–65 a změněného článku 66;
+- české pravidlo minimální závaznosti volby do konce druhého následujícího kalendářního roku a rozdíl proti německému znění;
+- právní výjimky a scénáře, které první verze automaticky odmítá.
+
+**Stav:** právní analýza je rozpracovaný podklad, nikoliv odborné stanovisko. F6-30e-05 nelze uzavřít bez kontroly finální české a německé transpozice a písemného potvrzení daňovým poradcem. K 3. 12. 2026 ještě nebyl dokončen německý legislativní proces JStG 2026; Bundestag návrh schválil, Bundesrat měl jednat 18. 12. 2026. Bez migrací a aplikačního kódu.
+
 ## Historie revizí
+
+- **1.9 · 3. 12. 2026:** doplněna právní kontrola F6-30e-05, omezení první verze, změna daňového okamžiku OSS a čekající národní transpozice ČR/DE.
 
 - **1.8 · 3. 12. 2026:** doplněna specifikace agregace limitu 10 000 EUR, úplnosti externích zdrojů a účinné změny článku 59c od 1. 1. 2027.
 
