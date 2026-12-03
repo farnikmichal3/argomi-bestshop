@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 3.5 · 3. 12. 2026
+**Revize:** 3.6 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -185,9 +185,11 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - Api/Dto/TaxOrderSnapshot agreguje verzi kontraktu, trh, měnu, vstupní TaxContext snapshot, výsledek TaxResolution, komponenty a celkovou daň. Ověřuje součet daní komponent, jedinečnost čísla komponenty v rámci zdroje a JSON bezpečnost payloadu.
 - toCanonicalJson() rekurzivně řadí asociativní klíče, zachovává pořadí seznamů a odmítá floaty, objekty a plaintext klíče VAT/TIN/DIČ/registrace/EORI v běžných snake_case i camelCase variantách. hash() vrací binární SHA-256 pro BINARY(32) nad kanonickým snapshotem včetně času vytvoření normalizovaného do UTC; hash je auditní otisk, nikoliv podpis ani náhrada přístupových práv.
 - DTO zůstávají v Tax API a neodkazují na třídy modulu Orders. Transakční persistence a orchestrace se doplní v F9, až bude existovat skutečný Orders modul.
-- Testy TaxOrderSnapshotComponent.phpt a TaxOrderSnapshot.phpt pokrývají vazbu zdroje, kódy, signed částky, přetečení, součty, kanonický hash a odmítnutí citlivých polí. CI pro poslední commit je v běhu; lokální check.bat musí potvrdit uživatel po pullu.
+- Testy TaxOrderSnapshotComponent.phpt a TaxOrderSnapshot.phpt pokrývají vazbu zdroje, kódy, signed částky, přetečení, součty, kanonický hash a odmítnutí citlivých polí. CI run 47101418446 prošel: 116 PHPT, PHPStan, CS-Fixer a Deptrac; lokální check.bat musí potvrdit uživatel po pullu.
 
 ## Historie revizí
+
+- **3.6 · 3. 12. 2026:** CI run 47101418446 úspěšně ověřil 116 PHPT, PHPStan, coding standard a Deptrac pro snapshot DTO. Lokální check.bat čeká na pull a potvrzení.
 
 - **3.5 · 3. 12. 2026:** snapshot nyní zahrnuje povinný čas vytvoření normalizovaný do UTC a verzi omezenou rozsahem SMALLINT UNSIGNED; testy ověřují normalizaci času a jeho vliv na hash.
 
