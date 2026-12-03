@@ -252,15 +252,110 @@ Ověřené DIČ je nutná, nikoliv sama o sobě postačující podmínka. Resolv
 - Chybějící nebo překrývající se profil, registrace, pravidlo či sazba vede k blokaci nebo ručnímu posouzení.
 - Daňová třída zákaznické volby se použije až po určení skupiny zdanitelného plnění; sama nevytváří samostatné plnění.
 
-## 11. Další návrhové kroky
+## 11. Daňové profily, registrace a ochrana údajů (F6-30e-03)
+
+Tato část uzavírá návrhové zásady pro životní cyklus konfigurace, identitu registrace, ověřovací historii a ochranu identifikátorů. Nejde o implementované tabulky ani služby.
+
+### 11.1 TaxProfile a TaxProfileVersion
+
+`TaxProfile` je stabilní identita konfigurace pro konkrétní trh a rozlišitelný daňový scénář. Kód profilu je unikátní pouze v rámci trhu. Jeden trh může mít více profilů pro různé režimy; resolver nesmí vybrat profil pouze podle země nebo měny.
+
+`TaxProfileVersion` je verzovaný, typovaný obsah profilu:
+- `version_no` se přiděluje monotónně v rámci profilu a nikdy se znovu nepoužije;
+- `DRAFT` lze upravovat, publikovanou verzi nikoliv;
+- publikace proběhne transakčně po validaci všech pravidel, sazebních vazeb a požadovaných registrací;
+- `effective_from` je povinné před publikací;
+- publikovaná verze obsahuje `published_at` a `published_by`; důvod změny a identita změnového požadavku se zaznamenají do auditu;
+- účinnost končí dnem před začátkem následující publikované verze téhož profilu; koncept ani nepublikovaná verze interval neukončuje;
+- deaktivace se provádí novou publikovanou verzí s `is_enabled = false`, nikdy úpravou již publikované verze;
+- publikovanou verzi ani její vazby na registrace nelze smazat nebo přepsat.
+
+Publikace musí zamknout identitu profilu, ověřit monotónnost verze, jednoznačnost `effective_from`, úplnost konfigurace a absenci nejednoznačných pravidel. Dvě verze téhož profilu nesmějí být účinné pro stejný den. Více profilů může být souběžně účinných, pokud se liší explicitním scénářem a resolver je umí jednoznačně rozlišit.
+
+Zpětně účinná oprava nesmí přepsat starou publikovanou verzi. Vyžaduje novou auditovanou korekční verzi a samostatné rozhodnutí, zda a jak se opravují dosud neuzavřené obchodní případy. Historické objednávkové snapshoty se automaticky nepřepočítávají.
+
+Pravidla profilu budou typovaná a relačně validovatelná. Libovolný JSON blob, PHP serializace ani spustitelné výrazy z administrace nejsou povoleny. Konkrétní katalog polí a relačních tabulek se uzavře v databázovém návrhu po F6-30e-05.
+
+### 11.2 TaxRegistration – identita a životní cyklus
+
+Registrace je samostatná identita, nikoliv atribut trhu nebo měny. Záznam minimálně rozlišuje:
+- `scheme_code` – typ registrace/režimu;
+- `issuing_country_code` – stát, který registraci vydal;
+- šifrovaný normalizovaný identifikátor;
+- interval platnosti `valid_from` / `valid_to` s inkluzivními hranicemi;
+- aktuální stav ověření jako rychlou projekci poslední události.
+
+Unikátnost se posuzuje podle schématu, státu vydání a bezpečného vyhledávacího otisku identifikátoru, nikoliv podle samotného zašifrovaného ciphertextu. OSS registrace může mít stát vydání odlišný od cílového trhu. Vazba na verzi profilu je N:M a nese explicitní `usage_code` (např. `seller_vat`, `oss_identification`, `intermediary`, `fiscal_representative`). Samotná vazba neprokazuje, že registrace platí pro konkrétní plnění.
+
+Identita registrace se nemaže. Oprava identifikátoru nebo právně relevantních údajů vytvoří auditovanou náhradu/superseding záznam s vazbou na původní identitu; historické rozhodnutí zachová původní použitou identitu a její tehdejší důkazy. Změny vazeb na profily jsou dovoleny pouze v konceptu; po publikaci jsou neměnné.
+
+Stavy ověření registrace:
+- `PENDING` – čeká na ověření;
+- `VERIFIED` – poslední důvěryhodné ověření potvrdilo platnost;
+- `REJECTED` – poslední důvěryhodné ověření potvrdilo neplatnost;
+- `SUSPENDED` – registrace je pozastavena nebo její použitelnost byla zpochybněna.
+
+`NOT_REQUIRED` není stav neexistující registrace. Je to explicitní konfigurační požadavek profilu/pravidla, že pro konkrétní scénář není registrace vyžadována; musí mít typovaný důvod a nesmí vytvořit falešný řádek `tax_registration`.
+
+### 11.3 Append-only historie ověření a změn
+
+Každé ověření vytvoří novou událost, například `TaxRegistrationVerificationEvent`, s údaji:
+- registrace a schéma ověření;
+- výsledek a stabilní kód důvodu;
+- čas požadavku a čas odpovědi;
+- poskytovatel/zdroj a externí reference;
+- aktér (systém, integrační služba nebo oprávněný administrátor);
+- bezpečná metadata potřebná pro audit.
+
+Událost je append-only. Oprava chybného záznamu se řeší novou korekční událostí s odkazem na původní událost, nikoliv editací historie. Aktuální `verification_status`, `verified_at` a `last_checked_at` na registrační identitě jsou pouze transakčně aktualizovanou projekcí poslední relevantní události; autoritativní audit je historie událostí.
+
+Do historie se neukládá celý surový VIES/API response, pokud to není nezbytné a právně odůvodněné. Ukládají se pouze normalizované výsledek, potřebné důkazní atributy, poskytovatel a reference. Nedostupnost služby vytvoří událost `UNAVAILABLE`/technického výsledku, ale nikdy se nepřepíše na `REJECTED`. Pro B2B rozhodnutí je nutné ověření odpovídající konkrétnímu pravidlu a jeho časová platnost.
+
+### 11.4 Ochrana identifikátorů při uložení
+
+Čísla DIČ a dalších registrací jsou citlivé identifikátory. Prostý text se nesmí ukládat do databáze, logů, běžných DTO, exportů ani diagnostiky.
+
+Navržená ochrana:
+1. Normalizace podle konkrétního `scheme_code` a země vydání; zachovat významné nuly a validovat povolenou syntaxi. Nesmí se používat jedno univerzální odstraňování znaků pro všechny režimy.
+2. Šifrování autentizovanou šifrou libsodium XChaCha20-Poly1305; náhodný nonce pro každý zápis a verze šifrovacího klíče.
+3. Associated data svážou ciphertext s ID registrace, schématem a zemí vydání, aby nešlo bez detekce přesouvat ciphertext mezi záznamy.
+4. Samostatný klíč pro HMAC-SHA-256 blind index; vstup zahrne schéma, zemi vydání a normalizovaný identifikátor. Obyčejný SHA hash nestačí, protože číselné rozsahy lze slovníkově prohledat.
+5. Databáze uchová ciphertext, nonce, verzi šifrovacího klíče a HMAC lookup otisk; neuchovává plaintext ani reverzibilní masku.
+6. Zpřístupnění plného čísla bude omezeno na konkrétní aplikační operaci a oprávnění. Běžné DTO vrací pouze ID, stát, schéma, stav a případně bezpečně maskovaný zobrazovací údaj vytvořený až při oprávněném čtení.
+
+Pro první implementaci se použije PHP rozšíření `ext-sodium` (libsodium), nikoliv vlastní kryptografie ani deterministické šifrování. Rozšíření bude povinnou runtime závislostí pro aktivaci ukládání registrací; jeho dostupnost se ověří v CI i na cílovém hostingu. Šifrovací a HMAC klíče budou oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
+
+Ciphertext ponese verzi klíče. Rotace šifrovacího klíče proběhne řízeným dešifrováním a opětovným zašifrováním, s podporou starého klíče po dobu migrace a auditovaným dokončením. Rotace HMAC klíče vyžaduje řízené přepočítání blind indexů a kontrolu duplicit; nesmí vzniknout období, kdy lze tutéž registraci založit dvakrát kvůli rozdílným verzím indexu. Zálohy databáze a klíčů musí být chráněny a obnovitelné společně; samotná databázová záloha bez klíčů není použitelná.
+
+### 11.5 Logování, oprávnění a auditní přístup
+
+Stávající `SensitiveDataProcessor` rediguje obecné přístupové údaje, ale aktuálně nepokrývá explicitně klíče jako `vat_number`, `tax_id`, `tin`, `registration_number` nebo `eori`. Před implementací registrací se rozšíří jeho klíčové vzory a testy pro vnořené kontexty. Citlivé hodnoty se nesmějí skládat do textu log message ani výjimek; redakce je druhá ochranná vrstva, ne náhrada zákazu logování.
+
+Oprávnění se rozdělí minimálně na správu registrací, ověření/změnu stavu a zobrazení plného identifikátoru. Plné zobrazení bude výjimečné, auditované a nebude součástí běžného seznamu. Přístup k šifrovacím klíčům nemá administrační uživatel ani databázová role.
+
+Doba uchování registračních údajů a důkazů se nastaví podle konkrétních zákonných účetních/daňových povinností a skutečného obchodního modelu; nesmí se svévolně odhadnout v kódu. Do skončení povinné doby uchování se nesmí odstranit důkazy potřebné pro obhajobu daňového zacházení.
+
+### 11.6 Invarianty publikace a použití
+
+- Publikovaná verze profilu a její vazby na registrace jsou neměnné.
+- Registrace je použitelná pouze v intervalu platnosti a pro povolený `usage_code`.
+- Stav `VERIFIED` musí pocházet z doložené události; administrátor nesmí ručně přepsat historii ověření.
+- `PENDING`, `REJECTED`, `SUSPENDED` nebo nedostupná ověřovací služba nikdy nesplní požadavek na ověřenou registraci.
+- `NOT_REQUIRED` patří do typované konfigurace pravidla, nikoliv do identity registrace.
+- Jedna registrace může být použita ve více profilech jen přes explicitní N:M vazbu s účelem použití.
+- Změna profilu, registrace, ověření nebo klíče nesmí zpětně změnit daňový snapshot již uzavřeného obchodního případu.
+- Neúplná konfigurace, chybějící klíč, nejednoznačná registrace nebo neplatný interval znamenají blokaci/ruční posouzení; žádný plaintext ani výchozí sazba jako fallback.
+
+## 12. Další návrhové kroky
 
 - F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; čeká na odborné ověření.
-- F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie.
+- F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR a evidence volby místa zdanění.
 - F6-30e-05: odborná kontrola právního rozsahu a uzavření specifikace před databázovým návrhem.
 
 ## Historie revizí
 
+- **1.2 · 3. 12. 2026:** doplněn životní cyklus verzí profilů, registrací, append-only historie ověření, šifrování identifikátorů, blind index, rotace klíčů a bezpečnostní zásady logování. Bez změny databáze a aplikačního kódu.
 - **1.1 · 3. 12. 2026:** doplněna rozhodovací matice první verze, rozlišení místa zdanění a OSS reportingu, požadavky na limit 10 000 EUR a podmínky podporovaného B2B. Bez změny databáze a aplikačního kódu.
 - **1.0 · 3. 12. 2026:** první návrh TaxContext, důkazů, výsledků resolveru a validačních invariantů. Bez změny databáze a aplikačního kódu.
