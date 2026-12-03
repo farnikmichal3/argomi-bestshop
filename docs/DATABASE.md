@@ -498,7 +498,7 @@ Následující body popisují cílové schéma, nikoliv aktuálně aplikované S
 - `tax_profile` bude mít UNIQUE `(sales_market_id, code)`; `tax_profile_version` UNIQUE `(tax_profile_id, version_no)` a `(tax_profile_id, effective_from)`. Draft může mít NULL účinnost; publikace vyžaduje datum, auditní čas a autora.
 - Publikované verze a jejich registrační/konfigurační vazby budou neměnné. Databázové triggery odmítnou UPDATE/DELETE publikované verze a změny podřízených vazeb po publikaci. Ověřovací události registrací budou append-only.
 - `tax_registration_verification` bude mít FK na registraci s RESTRICT a časový index `(tax_registration_id, effective_at, recorded_at, id)`. Registrace nebude mít přepisovaný aktuální ověřovací stav.
-- Cenové tabulky, košík a objednávka již používají složený FK `(sales_market_id, currency)` na povolenou měnu trhu. Všech šest tabulek má odpovídající levý indexový prefix; nullable stav je přechodný do zavedení Market contextu.
+- Cenové tabulky, košík a objednávka používají povinný `sales_market_id NOT NULL` a složený FK `(sales_market_id, currency)` na povolenou měnu trhu. Všech šest tabulek má odpovídající levý indexový prefix.
 - Historické vazby a snapshoty nepoužijí ON DELETE CASCADE. Administrátorské identity použité jako auditní autor budou deaktivovány/anonymizovány, nikoliv fyzicky smazány.
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
@@ -506,7 +506,7 @@ MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluj
 **Aktuální fyzické schéma obsahuje 62 tabulek / 93 FK.** Základní tržní tabulky existují; daňové profily a jejich verze zůstávají návrhem. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
 
 
-## F6-30c – cenové klíče podle trhu × měna (cílový návrh)
+## F6-30c – implementované cenové klíče podle trhu × měna
 
 | Tabulka | Cílový unikátní klíč | Tržní vazba |
 |---|---|---|
@@ -519,7 +519,7 @@ Existující sloupec `currency` se ponechá. Složený FK odkazuje na `sales_mar
 
 `cart` a `shop_order` mají povinný `sales_market_id NOT NULL` a stejný složený FK trhu a měny. Změna trhu/měny košíku vyžaduje úplné nové přecenění; umístěná objednávka má trh a měnu neměnné. Neexistující samostatný ceník platebních metod ani kupónů se nepředjímá.
 
-Toto je cílový návrh unikátních klíčů pro F6-30c/d. Migrace F6-30d-02 doplnila tržní sloupce a složené FK do všech šesti obchodních tabulek a přiřadila legacy data k CZ. Následná migrace F6-30d-04 vynutila NOT NULL a tržní unikátní klíče po auditu všech existujících zápisových cest.
+Tento model je implementován dopřednými migracemi F6-30d-02 a F6-30d-04. Po auditu aplikačních zápisů a testovacích fixture jsou tržní sloupce povinné a cenové unikátní klíče rozlišují trh i měnu.
 
 
 ## F6-30d – zjištění a provedení legacy backfillu
