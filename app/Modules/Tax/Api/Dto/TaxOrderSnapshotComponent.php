@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Tax\\Api\\Dto;
+namespace App\Modules\Tax\Api\Dto;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -64,12 +64,12 @@ final readonly class TaxOrderSnapshotComponent
             throw new InvalidArgumentException('Neznámá role daňové komponenty.');
         }
 
-        if (preg_match('/\\A[A-Z]{2}\\z/', $jurisdictionCode) !== 1) {
+        if (preg_match('/\A[A-Z]{2}\z/', $jurisdictionCode) !== 1) {
             throw new InvalidArgumentException('Jurisdikce musí být dvoupísmenný ISO kód země.');
         }
 
         foreach ([$taxRegimeCode, $taxTreatmentCode, $taxClassCode, $profileCode, $ruleCode] as $code) {
-            if (preg_match('/\\A[A-Z0-9][A-Z0-9_.-]{0,63}\\z/', $code) !== 1) {
+            if (preg_match('/\A[A-Z0-9][A-Z0-9_.-]{0,63}\z/', $code) !== 1) {
                 throw new InvalidArgumentException('Daňové kódy musí být neprázdné stabilní identifikátory.');
             }
         }
