@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.9 · 3. 12. 2026
+**Revize:** 2.0 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -147,9 +147,11 @@ Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitol�
 - české pravidlo minimální závaznosti volby do konce druhého následujícího kalendářního roku a rozdíl proti německému znění;
 - právní výjimky a scénáře, které první verze automaticky odmítá.
 
-**Stav:** právní analýza je rozpracovaný podklad, nikoliv odborné stanovisko. F6-30e-05 nelze uzavřít bez kontroly finální české a německé transpozice a písemného potvrzení daňovým poradcem. K 3. 12. 2026 ještě nebyl dokončen německý legislativní proces JStG 2026; Bundestag návrh schválil, Bundesrat měl jednat 18. 12. 2026. Bez migrací a aplikačního kódu.
+**Důležitá klasifikace příjemců:** limit není definován pouze běžným B2C/B2B rozlišením. Pravidla zahrnují také zákonem vymezenou skupinu 4 a příjemce podle článku 151 VAT Directive. První verze tyto zvláštní statusy automaticky nevyhodnocuje; pokud mohou ovlivnit souhrn, výsledek je ruční posouzení.\n\n**Stav:** právní analýza je rozpracovaný podklad, nikoliv odborné stanovisko. F6-30e-05 nelze uzavřít bez kontroly finální české a německé transpozice a písemného potvrzení daňovým poradcem. K 3. 12. 2026 ještě nebyl dokončen německý legislativní proces JStG 2026; Bundestag návrh schválil, Bundesrat měl jednat 18. 12. 2026. Bez migrací a aplikačního kódu.
 
 ## Historie revizí
+
+- **2.0 · 3. 12. 2026:** doplněna právní klasifikace příjemců podle skupiny 4 a článku 151 VAT Directive; neznámý status blokuje automatické vyhodnocení limitu.
 
 - **1.9 · 3. 12. 2026:** doplněna právní kontrola F6-30e-05, omezení první verze, změna daňového okamžiku OSS a čekající národní transpozice ČR/DE.
 
