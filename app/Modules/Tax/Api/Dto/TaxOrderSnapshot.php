@@ -127,7 +127,7 @@ final readonly class TaxOrderSnapshot
             'tax_total_minor' => $this->taxTotalMinor,
             'created_at_utc' => $this->createdAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
             'components' => array_map(
-                static fn (TaxOrderSnapshotComponent $component): array => $component->toSnapshotArray(),
+                static fn(TaxOrderSnapshotComponent $component): array => $component->toSnapshotArray(),
                 $components,
             ),
         ];
@@ -179,7 +179,7 @@ final readonly class TaxOrderSnapshot
     {
         if (array_is_list($value)) {
             return array_map(
-                static fn (mixed $item): mixed => is_array($item) ? self::canonicalize($item) : $item,
+                static fn(mixed $item): mixed => is_array($item) ? self::canonicalize($item) : $item,
                 $value,
             );
         }
