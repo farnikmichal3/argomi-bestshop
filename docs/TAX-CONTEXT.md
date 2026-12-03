@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 1.3 · 3. 12. 2026  
+**Revize:** 1.4 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -443,6 +443,15 @@ Pravidla limitu a volby musí být verzována podle data účinnosti a jurisdikc
 
 Konfigurace státu dodá právně ověřený limit, referenční měnu a případný ekvivalent v národní měně. Částka limitu se nesmí odvozovat z aktuální měny trhu. Konverze hodnot jednotlivých plnění, zaokrouhlení a okamžik kurzu musí být samostatně doloženy podle národních pravidel. Není-li konverze spolehlivá, výsledek je `MANUAL_REVIEW`.
 
+### 13.8 Právní podklady a časová účinnost
+
+- [Směrnice Rady (EU) 2025/516 – české znění, článek 2 a změna článku 59c](https://eur-lex.europa.eu/eli/dir/2025/516/oj/ces): změny článku 59c se podle článku 6 použijí od 1. 1. 2027; členské státy mají transpoziční lhůtu do 31. 12. 2026.
+- [Evropská komise – Explanatory Notes on VAT e-commerce rules, revize červenec 2026](https://vat-one-stop-shop.ec.europa.eu/document/download/774b31ca-03c6-4fb1-8209-9e447aeeb1e9_en?filename=Explanatory+Notes_revised_1Jan2027_0.pdf): oddíl 3.2.7 a 3.2.7a vysvětluje skladbu limitu, vyloučení zásob z jiného členského státu a dopad registrace Union OSS od 1. 1. 2027.
+- [Evropská komise – Guide to the VAT One Stop Shop, revize červenec 2026](https://vat-one-stop-shop.ec.europa.eu/document/download/55f4ec9d-83e6-4942-9e8d-11d44c243087_en?filename=OSS+Guidelines_revised_1Jan2027_0.pdf): oddíl 9 o limitu a účinnosti volby; průvodce je nezávazné praktické vysvětlení, nikoliv právní předpis.
+- [Směrnice 2006/112/ES – konsolidované znění k 14. 4. 2025](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02006L0112-20250414): článek 59c pro režim před změnami použitelnými od 1. 1. 2027.
+
+Nezávazné pokyny Komise se používají jako interpretační pomůcka. Před nasazením musí být ověřeno finální národní znění transpozice v ČR a Německu, zejména kurzová pravidla, vykazování volby, datum její účinnosti a návazné povinnosti.
+
 ### 13.7 Bezpečnostní a auditní invarianty
 
 - Agregace patří k daňové identitě prodávajícího, ne k Market ID ani k zákaznickému účtu.
@@ -463,6 +472,7 @@ Konfigurace státu dodá právně ověřený limit, referenční měnu a přípa
 
 ## Historie revizí
 
+- **1.4 · 3. 12. 2026:** doplněny oficiální právní zdroje a časová účinnost změny článku 59c; opraven formát historie revizí. Bez změny databáze a aplikačního kódu.
 - **1.3 · 3. 12. 2026:** doplněna evidence událostí limitu 10 000 EUR, souhrn předchozího a aktuálního roku, pravidla překročení, volba cílového zdanění a účinná změna článku 59c od 1. 1. 2027. Zpřesněno zahrnutí pouze TBE a zboží odeslaného ze státu usazení prodávajícího. Bez změny databáze a aplikačního kódu.\n- **1.2 · 3. 12. 2026:** doplněn životní cyklus verzí profilů, registrací, append-only historie ověření, šifrování identifikátorů, blind index, rotace klíčů a bezpečnostní zásady logování. Bez změny databáze a aplikačního kódu.
 - **1.1 · 3. 12. 2026:** doplněna rozhodovací matice první verze, rozlišení místa zdanění a OSS reportingu, požadavky na limit 10 000 EUR a podmínky podporovaného B2B. Bez změny databáze a aplikačního kódu.
 - **1.0 · 3. 12. 2026:** první návrh TaxContext, důkazů, výsledků resolveru a validačních invariantů. Bez změny databáze a aplikačního kódu.
