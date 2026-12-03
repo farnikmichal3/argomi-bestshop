@@ -28,6 +28,11 @@ $transaction = $container->getByType(Transaction::class);
 $writer = $container->getByType(OutboxWriter::class);
 
 $pdo = $database->getConnection()->getPdo();
+$czechMarketId = (int) $pdo->query(
+    "SELECT id FROM sales_market WHERE code = 'CZ'",
+)->fetchColumn();
+Assert::true($czechMarketId > 0, 'The Czech sales market must exist.');
+
 $demoOrderId = (int) $pdo->query(
     "SELECT id FROM shop_order WHERE order_number = '2026-000003' AND is_demo = 1",
 )->fetchColumn();
@@ -48,6 +53,7 @@ try {
         'status' => 'new',
         'locale' => 'cs',
         'currency' => 'CZK',
+        'sales_market_id' => $czechMarketId,
         'prices_include_tax' => 1,
         'subtotal_net_minor' => 0,
         'adjustments_net_minor' => 0,
