@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.66 · 2. 12. 2026
+**Revize:** 1.67 · 3. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -735,11 +735,11 @@ Prodejní trhy budou samostatným modulem `Market`. Ten vlastní trh, jeho aktiv
 
 Fyzicky jsou založeny tabulky `sales_market` a `sales_market_currency` s počáteční konfigurací CZ (aktivní, CZK default + EUR povoleno) a DE (neaktivní, EUR default). Tržní identita je doplněna také do `variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart` a `shop_order`; všech šest tabulek používá složený FK na povolenou kombinaci trhu a měny. Legacy ceny, cenová historie, příplatky, doprava a košíky jsou přiřazeny k CZ. Čtyři známé demo objednávky jsou mapovány přesně podle čísel objednávek a demo identity; další nezmapovaná objednávka zastaví migraci. Historické částky a snapshoty zůstávají nedotčené.
 
-Sloupce `sales_market_id` zůstávají přechodně nullable a původní cenové unikátní klíče se zatím nemění, protože aplikační zápisy ještě nepředávají Market context. Po jeho implementaci bude následovat NOT NULL a tržní unikátní klíče. CI migrací a integračních testů F6-30d-02 je úspěšné; lokální aplikace a `check.bat` čekají na potvrzení. Daňové profily, registrace, TaxContext a objednávkový daňový snapshot zůstávají návrhové.
+Po zavedení Market context read API, zapojení Pricing čtení a auditu všech nalezených aplikačních zápisů byla migrací `2026-12-03-080000-enforce-sales-market-commerce-identity.sql` vynucena hodnota `sales_market_id NOT NULL` ve všech šesti obchodních tabulkách. Čtyři cenové tabulky mají unikátní klíče rozšířené o trh a měnu (u historie také `effective_at`). Testovací fixture košíků a objednávek předávají explicitní CZ trh; EUR objednávky používají CZ/EUR. CI, lokální migrace a kompletní `check.bat` uživatelem potvrzeny. Daňové profily, registrace, TaxContext a objednávkový daňový snapshot zůstávají návrhové.
 
 ## 10.3 Pracovní relační model (F6-30b)
 
-`sales_market` a `sales_market_currency` již tvoří fyzické databázové jádro modulu Market. Daňové entity `tax_profile`, `tax_profile_version`, `tax_registration` a vazba verze profilu na registrace zůstávají návrhem F6-30b/e. Ceny variant, historie, zákaznických voleb a dopravy, stejně jako košík a objednávka, již nesou přechodnou tržní identitu a složený FK na povolenou měnu; cílové tržní unikátní klíče a NOT NULL budou zavedeny po dokončení Market contextu v aplikačních zápisech. Objednávka navíc v budoucnu ponese neměnný daňový kontext a rozpad.
+`sales_market` a `sales_market_currency` již tvoří fyzické databázové jádro modulu Market. Daňové entity `tax_profile`, `tax_profile_version`, `tax_registration` a vazba verze profilu na registrace zůstávají návrhem F6-30b/e. Ceny variant, historie, zákaznických voleb a dopravy, stejně jako košík a objednávka, mají povinnou tržní identitu `NOT NULL` a složený FK na povolenou měnu. Cenové unikátní klíče rozlišují položku × trh × měnu. Market context read API je implementováno; všechny budoucí zápisy musí vyžadovat explicitní kontext. Objednávka navíc v budoucnu ponese neměnný daňový kontext a rozpad.
 
 
 ### 10.4 Zpřesnění relačního návrhu F6-30b
