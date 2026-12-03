@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.217 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.218 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,9 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.218 (3. 12. 2026)
+- Zpřesněn právní default německé daňové metody: Sollversteuerung je výchozí režim; Istversteuerung podle § 20 UStG vyžaduje povolení. Neznámý stav povolení vede k MANUAL_REVIEW. Opraven popis F6-30e-02, který čeká na průběžnou právní verifikaci, nikoliv na poradce.
 
 ### v3.217 (3. 12. 2026)
 - Rešerše oficiálního českého § 20a/§ 21 a německého § 13/§ 20 UStG odhalila, že TaxPoint závisí také na daňové metodě prodávajícího. Do návrhu TaxContext doplněna SellerTaxAccountingPosition, časová účinnost, důkaz povolení a MANUAL_REVIEW při neznámé metodě. Přidány zdroje aktuálního UStAE a testovací scénáře; bez PHP/DB.
