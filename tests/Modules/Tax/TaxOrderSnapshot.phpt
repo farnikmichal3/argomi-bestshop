@@ -10,12 +10,12 @@ use Tester\Assert;
 require __DIR__ . '/../../../vendor/autoload.php';
 
 $first = new TaxOrderSnapshotComponent(
-    1, 42, null, 'item-42-main', 'MAIN_SUPPLY', 'CZ', 'DOMESTIC',
+    1, 42, null, '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'MAIN_SUPPLY', 'CZ', 'DOMESTIC',
     'STANDARD_RATE', 'GOODS_STANDARD', 'CZ_B2C', 3, 'CZ_DOMESTIC_GOODS_V1',
     new DateTimeImmutable('2026-12-03'), 2100, false, 10000, 2100, 12100,
 );
 $adjustment = new TaxOrderSnapshotComponent(
-    1, null, 9, 'adjustment-9-shipping', 'INDEPENDENT_SUPPLY', 'CZ', 'DOMESTIC',
+    1, null, 9, '01ARZ3NDEKTSV4RRFFQ69G5FAW', 'INDEPENDENT_SUPPLY', 'CZ', 'DOMESTIC',
     'STANDARD_RATE', 'SHIPPING_STANDARD', 'CZ_B2C', 3, 'CZ_SHIPPING_V1',
     new DateTimeImmutable('2026-12-03'), 2100, false, 1000, 210, 1210,
 );
@@ -69,7 +69,15 @@ Assert::exception(
 
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
-        1, 'CZ', 'CZK', ['nested' => ['registration_number' => '123']],
+        1, 'CZ', 'CZK', ['nested' => ['registrationNumber' => '123']],
+        ['rule_code' => 'RULE'], [$first], 2100,
+    ),
+    InvalidArgumentException::class,
+);
+
+Assert::exception(
+    static fn () => new TaxOrderSnapshot(
+        1, 'CZ', 'CZK', ['nested' => ['taxId' => 'CZ12345678']],
         ['rule_code' => 'RULE'], [$first], 2100,
     ),
     InvalidArgumentException::class,
