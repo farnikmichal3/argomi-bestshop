@@ -208,14 +208,59 @@ Volající nesmí dodat libovolnou sazbu ani vynutit profil, který neodpovídá
 
 F6-08 zůstává rozpracováno. Již hotové F6-08a až F6-08c se neruší ani nepřepisují. Dokončení cenového a daňového chování příplatků čeká na klasifikaci plnění a resolver F6-30e. Po dokončení F6-30 se vrátíme k F6-08, napojíme zákaznické volby na klasifikaci skupiny plnění a ověříme cenový výpočet včetně zahrnutí/vyloučení DPH. Teprve poté F6-08 uzavřeme a pokračujeme F6-09.
 
-## 10. Další návrhové kroky
+## 10. Rozhodovací matice F6-30e-02
 
-- F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty.
-- F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B.
+Rozhodovací matice popisuje hranice první verze. Nejde o univerzální právní engine pro všechny výjimky. Každé automatické rozhodnutí vyžaduje úplný `TaxContext`, účinný profil, sazbu a odpovídající důkazy.
+
+| Scénář | Předpoklady | Místo / výsledek na straně prodávajícího | Chování |
+|---|---|---|---|
+| Domácí B2C zboží CZ | Odeslání i doručení v ČR, běžné zboží, známý tax point a klasifikace | ČR; příslušná česká sazba | Automaticky podporovat |
+| Domácí B2C zboží DE | Odeslání i doručení v Německu, běžné zboží, známý tax point a klasifikace | Německo; příslušná německá sazba | Automaticky podporovat po aktivaci a úplné konfiguraci DE trhu |
+| Domácí B2B zboží CZ/DE | Odeslání i doručení ve stejné zemi; doložený status zákazníka | Země dodání; standardní domácí zacházení | Podporovat pouze standardní domácí režim; zvláštní domácí reverse charge a výjimky ručně |
+| Přeshraniční B2C zboží EU – limit nepřekročen | Prodávající splňuje podmínku usazení pouze v jednom členském státě; relevantní souhrn za aktuální i předchozí rok nepřekračuje 10 000 EUR; žádná účinná volba cílového zdanění | Zpravidla stát zahájení přepravy | Automaticky podporovat pouze po ověření všech podmínek limitu a úplnosti evidence |
+| Přeshraniční B2C zboží EU – limit překročen | Relevantní souhrn překročil 10 000 EUR nebo je účinná volba cílového zdanění | Stát ukončení přepravy | Zdanit v cílovém státě; OSS je reportingový režim, nikoliv podmínka vzniku místa zdanění |
+| Přeshraniční B2C zboží EU – cílové zdanění bez OSS | Místo zdanění je v cílovém státě, ale OSS registrace není použitelná | Stát ukončení přepravy | Podporovat jen při doložené použitelné lokální registraci a nakonfigurovaném způsobu plnění povinností; jinak ruční posouzení/blokace |
+| Přeshraniční B2B zboží EU | Zboží skutečně přepraveno mezi členskými státy; zákazník má ověřené DIČ vydané jiným členským státem; prodávající splňuje podmínky svého režimu; existují požadované důkazy přepravy a další zákonné podklady | Na straně prodávajícího může jít o osvobozené intrakomunitární dodání; pořízení se posuzuje na straně zákazníka v cílovém státě | Automaticky podporovat až po splnění všech konfigurovaných podmínek a odborném ověření; výsledek nesmí být zaměněn za běžnou nulovou sazbu |
+| Přeshraniční B2B bez ověřeného DIČ nebo důkazů | DIČ neověřeno/neplatné/nedostupné, chybí důkaz přepravy nebo další povinný podklad | Nelze bezpečně potvrdit osvobození | Ruční posouzení; žádné automatické osvobození |
+| Neznámý zákaznický status | Chybí spolehlivá klasifikace B2C/B2B | Neurčeno | Ruční posouzení |
+| Nejasná země odeslání, více relevantních provozoven nebo zboží mimo EU | Skutečnosti neodpovídají podporovanému jednoduchému modelu | Neurčeno | Nepodporovaný scénář nebo ruční posouzení |
+| Import/IOSS, služby, zvláštní režimy a ostatní výjimky | Mimo schválený rozsah první verze | Neurčeno | `TaxScenarioUnsupported` |
+
+### 10.1 Význam limitu 10 000 EUR
+
+Limit se vyhodnocuje na úrovni prodávajícího, nikoliv jednotlivé objednávky, trhu nebo měny košíku. Do relevantního souhrnu patří zákonem vymezená přeshraniční B2C dodání zboží na dálku a vybrané elektronicky poskytované služby (TBE), nikoliv libovolný obrat. Evidence musí pokrýt aktuální i předchozí kalendářní rok, relevantní kanály prodávajícího a zákonnou metodu přepočtu do EUR.
+
+Protože první verze ArgoMi automaticky nepočítá služby, musí být případné relevantní TBE plnění mimo systém dodáno jako ověřený souhrnný podklad. Pokud nelze doložit úplnost souhrnu, výsledek limitu je `MANUAL_REVIEW`, nikoliv předpoklad, že limit nebyl překročen. Podmínka usazení prodávajícího pouze v jednom členském státě a případná volba cílového zdanění se vyhodnocují samostatně.
+
+### 10.2 OSS není pravidlo místa zdanění
+
+Resolver nejprve určí místo zdanění podle charakteru dodání, pohybu zboží, limitu a případné volby. Teprve poté se určí způsob vykázání a odvodu daně:
+- OSS lze použít, pokud konkrétní plnění a registrace spadají do příslušného režimu;
+- bez OSS může vzniknout povinnost lokální registrace v cílovém státě;
+- chybějící OSS registrace nesmí změnit místo zdanění zpět na stát odeslání;
+- OSS registrace sama o sobě nedokazuje, že konkrétní plnění do OSS patří.
+
+### 10.3 B2B intrakomunitární dodání
+
+Ověřené DIČ je nutná, nikoliv sama o sobě postačující podmínka. Resolver musí vyžadovat také skutečný pohyb zboží mezi členskými státy a další zákonné podklady podle nakonfigurovaného pravidla, včetně povinností prodávajícího. Výsledek na straně prodávajícího musí odlišit osvobozené intrakomunitární dodání od nulové sazby a od reverse charge u příjemce. Pokud chybí některá podmínka nebo důkaz, osvobození se automaticky nepřizná.
+
+### 10.4 Zásady výběru profilu a sazby
+
+- Místo zdanění určuje rozhodovací pravidlo; profil a sazba se vybírají až následně.
+- Profil musí odpovídat trhu/daňové jurisdikci a scénáři, nikoliv pouze měně.
+- Pro jednu kombinaci vstupních faktů, data a klasifikace musí existovat nejvýše jedno použitelné rozhodnutí.
+- Chybějící nebo překrývající se profil, registrace, pravidlo či sazba vede k blokaci nebo ručnímu posouzení.
+- Daňová třída zákaznické volby se použije až po určení skupiny zdanitelného plnění; sama nevytváří samostatné plnění.
+
+## 11. Další návrhové kroky
+
+- F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
+- F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; čeká na odborné ověření.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR a evidence volby místa zdanění.
 - F6-30e-05: odborná kontrola právního rozsahu a uzavření specifikace před databázovým návrhem.
 
 ## Historie revizí
 
+- **1.1 · 3. 12. 2026:** doplněna rozhodovací matice první verze, rozlišení místa zdanění a OSS reportingu, požadavky na limit 10 000 EUR a podmínky podporovaného B2B. Bez změny databáze a aplikačního kódu.
 - **1.0 · 3. 12. 2026:** první návrh TaxContext, důkazů, výsledků resolveru a validačních invariantů. Bez změny databáze a aplikačního kódu.
