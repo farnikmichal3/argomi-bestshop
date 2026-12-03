@@ -144,10 +144,16 @@ final readonly class TaxOrderSnapshot
         foreach ($value as $key => $item) {
             if (is_string($key)) {
                 $normalizedKey = strtolower((string) preg_replace('/[^a-z0-9]/i', '', $key));
-                if (in_array($normalizedKey, [
-                    'vatnumber', 'vatid', 'taxid', 'taxidentifier', 'tin',
-                    'registrationnumber', 'eori', 'eorinumber',
-                ], true)) {
+                if (
+                    in_array($normalizedKey, ['vatnumber', 'vatid', 'taxid', 'taxidentifier', 'tin', 'registrationnumber', 'eori', 'eorinumber'], true)
+                    || str_ends_with($normalizedKey, 'vatnumber')
+                    || str_ends_with($normalizedKey, 'vatid')
+                    || str_ends_with($normalizedKey, 'taxid')
+                    || str_ends_with($normalizedKey, 'taxidentifier')
+                    || str_ends_with($normalizedKey, 'tin')
+                    || str_ends_with($normalizedKey, 'registrationnumber')
+                    || str_ends_with($normalizedKey, 'eori')
+                ) {
                     throw new InvalidArgumentException('Daňový snapshot nesmí obsahovat plaintext identifikátoru.');
                 }
             }
