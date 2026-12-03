@@ -143,12 +143,46 @@ foreach ($marketTables as $table) {
            AND COLUMN_NAME = 'sales_market_id'",
     )->fetchColumn();
 
-    Assert::same('YES', $column, sprintf('%s keeps a nullable market column until application writes are migrated.', $table));
+    Assert::same('NO', $column, sprintf('%s must require an explicit sales market.', $table));
 
     $unmapped = (int) $pdo->query(
         "SELECT COUNT(*) FROM `{$table}` WHERE sales_market_id IS NULL",
     )->fetchColumn();
     Assert::same(0, $unmapped, sprintf('All existing rows in %s must have an explicit market.', $table));
+}
+
+$marketScopedUniqueIndexes = [
+    'variant_price' => [
+        'uq_variant_price' => ['product_variant_id', 'sales_market_id', 'currency'],
+    ],
+    'variant_price_history' => [
+        'uq_price_history_point' => ['product_variant_id', 'sales_market_id', 'currency', 'effective_at'],
+    ],
+    'option_value_price' => [
+        'uq_option_value_price' => ['product_option_value_id', 'sales_market_id', 'currency'],
+    ],
+    'shipping_method_price' => [
+        'uq_shipping_method_price' => ['shipping_method_id', 'sales_market_id', 'currency'],
+    ],
+];
+
+foreach ($marketScopedUniqueIndexes as $table => $indexes) {
+    foreach ($indexes as $indexName => $expectedColumns) {
+        $statement = $pdo->prepare(
+            'SELECT COLUMN_NAME
+             FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = ?
+               AND INDEX_NAME = ?
+             ORDER BY SEQ_IN_INDEX',
+        );
+        $statement->execute([$table, $indexName]);
+        Assert::same(
+            $expectedColumns,
+            $statement->fetchAll(PDO::FETCH_COLUMN),
+            sprintf('%s.%s must be unique within the sales market and currency.', $table, $indexName),
+        );
+    }
 }
 
 $nonCzechLegacyPrices = (int) $pdo->query(
