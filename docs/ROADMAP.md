@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.229 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.230 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,7 +78,8 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.229 (3. 12. 2026)
+### v3.230 (3. 12. 2026)
+- F6-30e-03a: `SensitiveDataProcessor` rozšířen o redakci VAT/DIČ, tax ID, TIN, registračních čísel a EORI v nested context/extra, camelCase/prefix variantách i explicitních key=value log zprávách. Testy rozšířeny; CI run `47102127709` prošel (116 PHPT, PHPStan, CS-Fixer, Deptrac). Šifrování registrací, blind indexy a správa klíčů zůstávají samostatnou neimplementovanou částí F6-30e-03.
 - F6-30f-04: CI run `47101418446` úspěšný – 116 PHPT, PHPStan, CS-Fixer a Deptrac; migrace ověřena na aplikační i migrační databázi. Zbývá uživatelské lokální `git pull`, migrace a `check.bat`; do té doby zůstává krok ROZDĚLÁNO.
 - F6-30f-04 rozšířeno o povinný čas vytvoření snapshotu normalizovaný do UTC a zahrnutý do kanonického SHA-256; snapshotVersion odpovídá SMALLINT UNSIGNED. Testy ověřují ekvivalentní časová pásma i změnu hashe při změně času. CI čeká na poslední commit.
 - F6-30f-04 dále zpřesněno podle skutečného SQL kontraktu: component_no odpovídá SMALLINT UNSIGNED, supply_group_key je kanonický ULID, profil a verze jsou společně volitelné podle nullable DB sloupců a kódy dodržují délky sloupců. Tax DTO nyní používá obecný sourceType ITEM/ADJUSTMENT + sourceId, takže veřejná hranice Tax nezná databázové entity Orders. Citlivé identifikátory se odmítají i při camelCase/prefix variantách. CI čeká na poslední commit.
