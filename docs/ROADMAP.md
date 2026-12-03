@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.221 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.222 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.222 (3. 12. 2026)
+- Dokončena interní rešeršní část F6-30e-05 pro první podporovaný obchodní model: vlastní prodej e-shopu versus marketplace, test platformního usnadnění podle čl. 5b nařízení 282/2011, výjimky pro pouhé platby/inzerci/přesměrování a rozšířený čl. 14a od 1. 1. 2027. Doplněny oficiální zdroje Finanční správy a EUR-Lex. Tax Context 2.7, zdroje 1.5, Tax README 3.0.
+- F6-30e-05 je uzavřen jako interní rešeršní výstup pro vlastní e-shop. Samostatný legislativní watch zůstává povinný do vyhlášení konečných českých a německých znění; produkční aktivace dotčených pravidel zůstává blokována do kontroly účinného práva. Bez PHP, DB a testů.
 
 ### v3.221 (3. 12. 2026)
 - Opravena předchozí informace o českém tisku 218: oficiální historie PSP nyní výslovně uvádí stav k 3. 12. 2026. Tisk je stále v legislativním procesu a eviduje tři pozměňovací návrhy podané dnes (2647, 2655, 2661); návrh 2661 podle metadata navrhuje 6% druhou sníženou sazbu pro vybrané zboží. Úplné texty návrhů se nepodařilo načíst, proto jejich neověřený obsah není domýšlen.
@@ -1282,7 +1286,9 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30e-02** První rozhodovací matice domácího B2C, přeshraničního B2C/OSS a podporovaného B2B včetně bezpečných odmítnutí. Výslovně odděluje určení místa zdanění od OSS reportingu, požaduje úplné podklady pro limit 10 000 EUR a ověřené DIČ i další důkazy pro B2B osvobození. Právní správnost scénářů ještě vyžaduje odborné ověření ve F6-30e-05.
   - `[HOTOVO]` **F6-30e-03** Návrhová specifikace životního cyklu `TaxProfileVersion`, registrací a append-only historie ověření; definována ochrana DIČ/registrací pomocí libsodium AEAD, odděleného HMAC blind indexu, verzování a rotace klíčů, redakce logů a omezených oprávnění. Bez migrací a aplikační implementace; podrobnosti v `docs/TAX-CONTEXT.md`.
   - `[HOTOVO]` **F6-30e-04** Návrhová specifikace rozhodného data, agregace limitu 10 000 EUR na úrovni prodávajícího a evidence volby cílového zdanění. Rozlišuje započitatelné TBE služby a intrakomunitární prodej zboží odeslaného ze státu usazení, vylučuje zásoby z jiných členských států a vyžaduje úplné externí podklady. Zohledňuje změnu článku 59c VAT Directive od 1. 1. 2027: registrace Union OSS se považuje za uplatnění volby cílového zdanění. Pravidla jsou účinně verzována; podrobnosti v `docs/TAX-CONTEXT.md`.
-  - `[ROZDĚLÁNO]` **F6-30e-05** Interní právní rešerše ČR/DE/EU a průběžná kontrola primárních zdrojů. Daňový poradce není podmínkou pokračování. K 3. 12. 2026 německý JStG 2026 (Bundesrat 693/26) čeká na Bundesrat a vyhlášení; český sněmovní tisk 218 k implementaci ViDA je stále v legislativním procesu. Vede se `docs/TAX-SOURCE-REGISTER.md`. Pro Union/Non-Union OSS od 1. 1. 2027 se podle čl. 66 odst. 2 nepoužije národní cash-accounting odchylka; rozhodují čl. 63/65. Německý návrh čl. 14 bod 8 výslovně vylučuje § 20 Istversteuerung pro § 18j/§ 18i, ale čeká na vyhlášení. Pravidla 2027 se aktivují až po kontrole konečných národních znění. Nejednoznačné scénáře zůstávají blokované/ručně posuzované. Bez DB a PHP.
+  - `[HOTOVO]` **F6-30e-05a** Interní právní rešerše ČR/DE/EU pro první podporovaný model ArgoMi: uzavřena decision matrix domácího B2C, přeshraničního B2C/OSS a podporovaného B2B; ověřeny tax point/OSS timing, limit 10 000 EUR, B2B důkazy, platformní usnadnění a přechod call-off stock. Oficiální prameny a omezení jsou v `docs/TAX-CONTEXT.md` a `docs/TAX-SOURCE-REGISTER.md`. Bez PHP/DB.
+  - `[ROZDĚLÁNO]` **F6-30e-05b** Legislativní watch a závěrečné porovnání účinných národních předpisů ČR/DE před implementací/produkční aktivací pravidel 2027. Český tisk 218 a německý JStG 2026 nejsou k 3. 12. 2026 finálně vyhlášeny. Externí stanovisko poradce není podmínkou; rozhodující je vyhlášené znění a bezpečné omezení neověřených scénářů.
+  - Pravidla Union/Non-Union OSS od 1. 1. 2027: podle čl. 66 odst. 2 se nepoužije národní cash-accounting odchylka; rozhodují čl. 63/65. Německý návrh čl. 14 bod 8 výslovně vylučuje § 20 Istversteuerung pro § 18j/§ 18i, ale čeká na vyhlášení. Nejednoznačné scénáře zůstávají blokované/ručně posuzované. Bez DB a PHP.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
 - `[PLÁN]` **F6-30h** Administrační průvodce konfigurací trhu, měn a daňového profilu; audit změn, potvrzení správce, blokace neúplné konfigurace, překlady, integrační testy, dokumentace a odborné daňové ověření scénářů ČR/DE/EU.
