@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.6 · 3. 12. 2026  
+**Revize:** 2.7 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -686,6 +686,14 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 - Směrnice (EU) 2025/516 má více časových fází. Evropská komise shrnuje OSS/IOSS změny od 1. 1. 2027, vybrané změny pro platformy a jednotnou registraci od 1. 7. 2028 a přeshraniční digitální vykazování B2B od 1. 7. 2030. Český tisk 218 proto nepředstavuje úplnou implementaci celé ViDA.
 - Podle čl. 17a VAT Directive ve znění směrnice 2025/516 má režim call-off stock skončit 30. 6. 2029; pohyby zahájené nejpozději 30. 6. 2028 podléhají přechodnému režimu. Přesná česká přechodná ustanovení je nutné potvrdit v konečném vyhlášeném zákoně, nikoliv odvozovat pouze z evropského harmonogramu.
 
+#### Platformní deemed-supplier – hranice a rozhodovací vstupy
+
+- Prováděcí nařízení (EU) č. 282/2011, čl. 5b, vymezuje usnadnění dodání jako použití elektronického rozhraní, které umožní zákazníkovi a dodavateli nabízejícímu zboží navázat kontakt vedoucí k dodání přes toto rozhraní. Samotné technické hostování webu nestačí; rozhoduje skutečný obchodní tok a role rozhraní.
+- Oficiální metodika Finanční správy popisuje praktické indicie usnadnění: platforma stanoví podmínky dodání, podílí se na platebním procesu / schválení účtování nebo zajišťuje objednávku či doručení. Pouhé zpracování platby, pouhá inzerce/seznam nabídek nebo pouhé přesměrování bez dalšího zásahu se za usnadnění nepovažují.
+- Od 1. 1. 2027 rozšířený čl. 14a odst. 2 směrnice 2006/112/ES cílí na dodání zboží v EU, které platforma usnadňuje a jehož skutečný dodavatel není usazen v EU; rozsah zahrnuje i zákonem vymezené zákazníky, jejichž pořízení není předmětem DPH podle čl. 3 odst. 1, a další osoby nepovinné k dani. Resolver proto musí znát skutečného dodavatele, jeho usazení, typ zákazníka, pohyb zboží a roli platformy.
+- ArgoMi v první verzi prodává vlastní zásoby/vlastní zboží. Tento běžný vlastní prodej nesmí být chybně převeden na dvě fiktivní dodání platformy. Pokud se později otevře marketplace pro třetí prodejce, vyžaduje samostatný seller-of-record / deemed-supplier model, evidenci usazení dodavatele a důkazů platformní role.
+- Praktické indicie z národní metodiky nejsou náhradou právní kvalifikace konkrétního modelu. Pokud nelze roli platformy nebo usazení dodavatele bezpečně určit, výsledek je `MANUAL_REVIEW`.
+
 #### Dopad pro ArgoMi – rozhodnutí a blokace
 
 1. Legislativní stav musí být uložen jako zdrojová informace s datem kontroly a stavem návrh / schváleno / vyhlášeno / účinné. Pozměňovací návrh nikdy nesmí vytvořit aktivní daňové pravidlo.
@@ -719,7 +727,7 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 
 ## Historie revizí
 
-- **2.6 · 3. 12. 2026:** opravena a aktualizována legislativní historie českého tisku 218 podle oficiální stránky PSP se stavem k 3. 12. 2026; doplněny tři pozměňovací návrhy podané téhož dne, včetně metadata návrhu 6% sazby. Oddělen návrh od účinného práva a doplněny dopady na verzování sazeb, platformní deemed-supplier režim a call-off-stock přechod. Bez PHP/DB.
+- **2.7 · 3. 12. 2026:** dokončena interní rešerše hranice platformního usnadnění podle čl. 5b nařízení 282/2011, národní metodiky Finanční správy a rozšířeného čl. 14a od 1. 1. 2027; doplněny rozhodovací vstupy, výjimky pro pouhé platby/inzerci/přesměrování a oddělení vlastního e-shopu od marketplace. F6-30e-05 interně uzavřen jako rešeršní výstup; legislativní ověření ČR/DE zůstává samostatnou blokací před produkční aktivací. Bez PHP/DB.
 
 - **2.5 · 3. 12. 2026:** doplněna česká právní větev § 20a/§ 21, přesná podmínka dostatečně určitého plnění, hranice použití českého tax point u přeshraničního prodeje, OSS/IOSS reporting a opatrně zaznamenaný stav sněmovního tisku 218 podle poslední ověřitelné oficiální stránky PSP k 26. 10. 2026. Bez PHP/DB.
 
