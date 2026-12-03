@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.203 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.204 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 220, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.204 (3. 12. 2026)
+- F6-30e-02 dokončeno jako první návrhová rozhodovací matice v `docs/TAX-CONTEXT.md`: rozlišeno domácí B2C/B2B, přeshraniční B2C podle limitu a volby místa zdanění, OSS reporting a podmínky B2B osvobození. Chybějící důkazy, neúplná evidence limitu a nepodporované scénáře vedou k ručnímu posouzení/blokaci.
+- Výslovně zaznamenáno, že OSS neurčuje místo zdanění a jeho absence nesmí automaticky vrátit zdanění do státu odeslání; bez OSS musí být doložena odpovídající lokální registrace a způsob plnění povinností. Právní scénáře čekají na odborné ověření ve F6-30e-05.
+- Změny jsou pouze dokumentační; žádná migrace, PHP implementace ani změna výpočtu DPH nevznikla.
 
 ### v3.203 (3. 12. 2026)
 - Zahájeno F6-30e a rozděleno na ověřitelné návrhové kroky F6-30e-01 až F6-30e-05. Vznikla `docs/TAX-CONTEXT.md` s prvním návrhem neměnného `TaxContext`, důkazů, výsledků resolveru a validačních invariantů. Jde pouze o specifikaci: žádná migrace ani aplikační změna nevznikla.
@@ -1203,7 +1208,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[HOTOVO]` **F6-30d-04** Vynucení databázových invariantů: nová dopředná migrace mění `sales_market_id` na NOT NULL ve všech šesti obchodních tabulkách a zavádí tržně/měnově specifické unikátní klíče pro variantní ceny, historii, zákaznické příplatky a dopravu. Integrační test ověřuje povinnost trhu a přesné sloupce indexů. CI, lokální migrace a `check.bat` jsou potvrzeny.
 - `[ROZDĚLÁNO]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění. Návrhová specifikace je vedena v `docs/TAX-CONTEXT.md`; zatím bez migrací a změn aplikačního kódu.
   - `[HOTOVO]` **F6-30e-01** Návrh neměnného `TaxContext`, typovaných vstupních hodnot, výsledků `TaxResolution` a validačních invariantů; kontrakt, důkazní vstupy, bezpečné výsledky a validační invarianty jsou popsány v `docs/TAX-CONTEXT.md`. Rozhodovací matice je samostatný navazující krok F6-30e-02.
-  - `[PLÁN]` **F6-30e-02** Rozhodovací matice domácího B2C, přeshraničního B2C/OSS a podporovaného B2B včetně přesných podmínek a bezpečného odmítnutí.
+  - `[HOTOVO]` **F6-30e-02** První rozhodovací matice domácího B2C, přeshraničního B2C/OSS a podporovaného B2B včetně bezpečných odmítnutí. Výslovně odděluje určení místa zdanění od OSS reportingu, požaduje úplné podklady pro limit 10 000 EUR a ověřené DIČ i další důkazy pro B2B osvobození. Právní správnost scénářů ještě vyžaduje odborné ověření ve F6-30e-05.
   - `[PLÁN]` **F6-30e-03** Daňové profily, registrace, ochrana identifikátorů a append-only důkazní historie.
   - `[PLÁN]` **F6-30e-04** Rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění.
   - `[PLÁN]` **F6-30e-05** Odborná kontrola právního rozsahu a uzavření specifikace před databázovým návrhem.
