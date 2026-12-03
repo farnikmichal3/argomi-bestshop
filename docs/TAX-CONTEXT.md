@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.1 · 3. 12. 2026  
+**Revize:** 3.2 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -792,14 +792,6 @@ Po uzavření jsou hlavičkový snapshot i komponenty append-only / neměnné: d
 - kanonický hash je stabilní pro stejný obsah a mění se při změně libovolného daňově relevantního vstupu.
 
 
-### 15.8 Veřejný PHP kontrakt F6-30f-04
-
-TaxOrderSnapshotComponent je readonly DTO pro jednu komponentu a zachovává obecný sourceType ITEM/ADJUSTMENT a sourceId (bez vazby na databázové entity nebo namespace Orders), skupinu/roli plnění, jurisdikci, režim, zacházení, daňovou třídu, profil/verzi, pravidlo, TaxPoint, sazbu a podepsané netto/daň/brutto. Konstruktor vynucuje ULID skupiny plnění, rozsah component_no podle SMALLINT UNSIGNED, SQL délky stabilních kódů, kladnou verzi profilu, pokud je profil uveden, nezápornou sazbu, právě jeden zdroj a přesnou integerovou rovnici gross = net + tax včetně ochrany proti přetečení. Kód a verze profilu jsou podle DB kontraktu buď oba vyplněné, nebo oba NULL.
-
-TaxOrderSnapshot je readonly agregát hlavičky a komponent. Uchovává verzi snapshotu, trh, měnu, vstupní kontext a výsledek rozhodnutí. Kontroluje součet daní komponent vůči dani objednávky, jedinečnost pořadí komponent pro každý zdroj a bezpečný typ JSON hodnot. Floaty, objekty a citlivé plaintext klíče identifikátorů (VAT/TIN/registration/EORI) odmítá i vnořeně, včetně snake_case a camelCase variant.
-
-Kanonická serializace rekurzivně řadí asociativní klíče a zachovává pořadí seznamů; hash() vrací binární SHA-256 nad celým snapshotem včetně komponent, trhu, měny, kontextu, výsledku a celkové daně. Hash je kontrolní auditní otisk, nikoliv digitální podpis. DTO neznají modul Orders; jeho aplikační orchestrace a transakční zápis se záměrně odkládají do F9.
-
 ### 15.7 Aktuální implementační stav
 
 Dopředná migrace `2026-12-03-100000-order-tax-snapshot.sql` je součástí repozitáře. Přidala do `shop_order` stav snapshotu, verzi kontraktu, JSON kopii TaxContext a TaxResolution, binární SHA-256 hash a čas vytvoření. Všechny již umístěné historické objednávky byly označeny `LEGACY_UNAVAILABLE`; jejich částky ani další historická data se nezměnila.
@@ -810,11 +802,21 @@ Testy `tests/Modules/Tax/OrderTaxSnapshotIntegration.phpt` a aktualizovaný `tes
 
 Orders aplikační modul ani ukládací API zatím nevznikly. Tato migrace zajišťuje databázový kontrakt; napojení objednávkové orchestrace na veřejné Tax API je samostatný krok F6-30f-04.
 
+### 15.8 Veřejný PHP kontrakt F6-30f-04
+
+TaxOrderSnapshotComponent je readonly DTO pro jednu komponentu a zachovává obecný sourceType ITEM/ADJUSTMENT a sourceId (bez vazby na databázové entity nebo namespace Orders), skupinu/roli plnění, jurisdikci, režim, zacházení, daňovou třídu, profil/verzi, pravidlo, TaxPoint, sazbu a podepsané netto/daň/brutto. Konstruktor vynucuje ULID skupiny plnění, rozsah component_no podle SMALLINT UNSIGNED, SQL délky stabilních kódů, kladnou verzi profilu, pokud je profil uveden, nezápornou sazbu, právě jeden zdroj a přesnou integerovou rovnici gross = net + tax včetně ochrany proti přetečení. Kód a verze profilu jsou podle DB kontraktu buď oba vyplněné, nebo oba NULL.
+
+TaxOrderSnapshot je readonly agregát hlavičky a komponent. Uchovává verzi snapshotu v rozsahu SMALLINT UNSIGNED, trh, měnu, vstupní kontext, výsledek rozhodnutí a povinný čas vytvoření; čas normalizuje do UTC a zahrnuje jej do hashe. Kontroluje součet daní komponent vůči dani objednávky, jedinečnost pořadí komponent pro každý zdroj a bezpečný typ JSON hodnot. Floaty, objekty a citlivé plaintext klíče identifikátorů (VAT/TIN/registration/EORI) odmítá i vnořeně, včetně snake_case a camelCase variant.
+
+Kanonická serializace rekurzivně řadí asociativní klíče a zachovává pořadí seznamů; hash() vrací binární SHA-256 nad celým snapshotem včetně komponent, trhu, měny, kontextu, výsledku, celkové daně a UTC času vytvoření. Hash je kontrolní auditní otisk, nikoliv digitální podpis. DTO neznají modul Orders; jeho aplikační orchestrace a transakční zápis se záměrně odkládají do F9.
+
 ## Podklad pro případné externí odborné posouzení
 
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.2 · 3. 12. 2026:** snapshot agregát zahrnuje povinný čas vytvoření normalizovaný do UTC a verzi omezenou na SMALLINT UNSIGNED; kapitola 15.8 přesunuta za implementační stav 15.7.
 
 - **3.1 · 3. 12. 2026:** snapshot komponenta byla oddělena od konkrétních entit Orders; používá obecný typ zdroje a ID, ULID skupiny plnění, SQL délkové limity kódů a párovou nullovatelnost profilu/verze. Bez změny DB.
 
