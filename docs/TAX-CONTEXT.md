@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.0 · 3. 12. 2026  
+**Revize:** 2.1 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -505,7 +505,7 @@ Pro první verzi e-shopu je automatická podpora omezena na běžné jednorázov
 
 ### 13.12 Výsledek interní právní kontroly k 3. 12. 2026
 
-Tato kontrola porovnala návrhové scénáře s dostupným zněním unijních předpisů, českého zákona o DPH, německého UStG a zveřejněným návrhem německého JStG 2026. Jde o interní technickou a právní rešerši; nejde o právní stanovisko ani náhradu písemného potvrzení daňovým poradcem.
+Tato kontrola porovnala návrhové scénáře s unijními předpisy, aktuálním českým a německým právem, oficiálními metodikami a veřejně dostupnými legislativními dokumenty. Rešerše se opírá přednostně o EUR-Lex, e-Sbírku, Parlament ČR, Gesetze-im-Internet, Bundestag/Bundesrat a BMF. Jde o interní dokumentační a technickou analýzu, nikoliv o závazný výklad správce daně. Externí daňový poradce není podmínkou pokračování práce; neuzavřené právní otázky a chybějící obchodní fakta však zůstávají důvodem pro `MANUAL_REVIEW` a blokaci automatického zpracování dotčeného scénáře.
 
 | Oblast | Ověřený závěr pro návrh | Závazné omezení ArgoMi |
 |---|---|---|
@@ -513,8 +513,8 @@ Tato kontrola porovnala návrhové scénáře s dostupným zněním unijních p�
 | Domácí B2C zboží Německo | Obecná sazba je 19 %, snížená 7 % pro zákonem vymezená plnění. | Klasifikace a sazby musí být verzované; samotná kategorie produktu nestačí bez právně schváleného mapování. |
 | Přeshraniční B2C zboží EU | Obecně rozhoduje stát ukončení přepravy. Výjimka 10 000 EUR se uplatní jen při splnění všech podmínek článku 59c; limit je společný s relevantními TBE službami a sleduje aktuální i předchozí kalendářní rok. | Bez úplné evidence všech kanálů, správného statusu příjemce a ověřené způsobilosti prodávajícího žádné automatické použití výjimky. |
 | Limit od 1. 1. 2027 | Směrnice (EU) 2025/516 upřesňuje, že započitatelný prodej zboží musí být odeslán ze státu usazení prodávajícího. Registrace do Union OSS se považuje za uplatnění volby cílového zdanění. | Pravidlo musí mít samostatnou právní verzi s účinností od 1. 1. 2027; žádná zpětná aplikace. |
-| Německá transpozice 2027 | Bundestag schválil JStG 2026 dne 12. 11. 2026; tisk Bundesratu 693/26 obsahuje návrh nového § 3f UStG a jeho účinnost od 1. 1. 2027. K 3. 12. 2026 však ještě neuplynula lhůta Bundesratu 18. 12. 2026 a zákon nebyl vyhlášen. | Německá konfigurace pro období od 1. 1. 2027 zůstává podmíněná konečným zněním Bundesgesetzblatt. Návrh zákona není platné účinné znění. |
-| Česká transpozice 2027 | Směrnice vyžaduje přijetí a zveřejnění národních opatření do 31. 12. 2026 a použití od 1. 1. 2027. Dostupné znění českého zákona je znění účinné od 1. 1. 2026. | Před aktivací pravidel 2027 znovu ověřit finální novelu a její účinnost v e-Sbírce. |
+| Německá transpozice 2027 | Aktuální UStG stále obsahuje § 3c odst. 4 a v obsahu označuje § 3f jako zrušený. Bundestag však 12. 11. 2026 schválil JStG 2026; oficiální tisk Bundesratu 693/26 z 27. 11. 2026 obsahuje v čl. 14 nové znění § 3f, vypuštění § 3c odst. 4 a výslovné pravidlo, že registrace do Union OSS se považuje za uplatnění volby. Čl. 35 odst. 5 návrhu stanoví účinnost čl. 14 od 1. 1. 2027. K 3. 12. 2026 ale ještě neproběhlo konečné schválení Bundesratem ani vyhlášení. | Pro období do 31. 12. 2026 používat aktuální vyhlášené UStG. Pravidla § 3f od 1. 1. 2027 evidovat pouze jako očekávanou legislativu, nikoliv jako účinné právo; aktivovat je až po kontrole konečného znění Bundesgesetzblatt. |
+| Česká transpozice 2027 | Oficiální e-Sbírka k 3. 12. 2026 uvádí aktuální znění zákona č. 235/2004 Sb. od 1. 1. 2026 a budoucí znění od 1. 1. 2027 způsobené novelou č. 180/2026 Sb.; tato budoucí verze sama o sobě nedokládá kompletní transpozici ViDA. Vládní návrh k implementaci směrnice (EU) 2025/516 je veden jako sněmovní tisk 218. Oficiální historie PSP k 3. 12. 2026 uvádí první čtení 14. 7. 2026, projednání rozpočtovým výborem a doporučení schválit z 17. 9. 2026; návrh je stále v legislativním procesu a 3. 12. byly předloženy další pozměňovací návrhy. | Česká pravidla ViDA pro rok 2027 nesmí být označena za finálně transponovaná. Před jejich aktivací ověřit schválené znění, vyhlášení v e-Sbírce, přechodná ustanovení a účinnost. |
 | B2B intrakomunitární dodání | Osvobození vyžaduje skutečný přesun zboží, oprávněného příjemce, jeho sdělené platné DIČ vydané jiným členským státem, souhrnné hlášení a důkazní dokumentaci podle příslušného práva. | VIES je pouze ověřovací zdroj DIČ, nikoliv důkaz celé transakce. Bez úplných podmínek se osvobození automaticky nepřizná. |
 | OSS a daňový okamžik od 1. 1. 2027 | Nový článek 66 odst. 2 vyjímá plnění v Union OSS a Non-Union OSS z národních odchylek podle odstavce 1; rozhodují obecná pravidla článků 63–65. | Režim a jeho právní verze se musí určit před výpočtem tax point. Import/IOSS zůstává mimo automatický rozsah. |
 | Volba cílového zdanění | Minimální doba je formulována jako dva kalendářní roky; český § 8 odst. 4 používá konkrétní konec druhého následujícího kalendářního roku. Německé aktuální znění § 3c odst. 4 a návrh § 3f pracují s formulací nejméně dva kalendářní roky. | Žádné univerzální přičítání 24 měsíců. Výpočet účinnosti a ukončení musí být konfigurován podle národního předpisu a potvrzeného oznámení. |
@@ -528,7 +528,7 @@ Tato kontrola porovnala návrhové scénáře s dostupným zněním unijních p�
 5. **Sazby 21/12 % v ČR a 19/7 % v Německu jsou pouze obecné výchozí sazby.** Zákonné výjimky, osvobození, zvláštní sazby a produktová klasifikace nejsou odvoditelné jen z názvu nebo kategorie produktu.
 6. **První verze odmítá** nové dopravní prostředky, instalaci/montáž, maržový režim, spotřební zboží, dovoz/IOSS, platformy s možným deemed-supplier režimem, více relevantních provozoven, nejasný status příjemce a další neklasifikované výjimky.
 7. **Retence a audit** musí respektovat zvláštní desetiletou OSS evidenci, pokud je relevantní; přesný rozsah, počátek běhu a dostupnost záznamů se uzavřou samostatným retenčním návrhem.
-8. **Daňový poradce musí potvrdit** konkrétní produktové klasifikace, česká a německá národní pravidla, převody měn, tax point domácích dodání/záloh, B2B důkazy a finální transpozici 2027.
+8. **Obchodní fakta musí být doložena a pravidla ověřena z primárních zdrojů.** Zejména skutečné sídlo/usazení a provozovny prodávajícího, sklady a trasy zboží, sortiment a jeho zákonné klasifikace, zákaznické skupiny, registrace, všechny prodejní kanály, tax point a kurzová pravidla. Pokud oficiální prameny nebo dostupná fakta nedávají jednoznačný výsledek, automatické rozhodnutí se nepovolí. Externí poradce může být dodatečnou kontrolou, není však podmínkou pokračování vývoje.
 
 #### Primární právní zdroje zkontrolované při auditu
 
@@ -542,7 +542,7 @@ Tato kontrola porovnala návrhové scénáře s dostupným zněním unijních p�
 - [Bundesrat Drucksache 693/26 – návrh JStG 2026, zejména čl. 14 a § 3f UStG](https://dserver.bundestag.de/brd/2026/0693-26.pdf)
 - [Nařízení (EU) č. 282/2011 – status zákazníka a důkazy](https://eur-lex.europa.eu/eli/reg/2011/282/oj)
 
-**Výsledek F6-30e-05:** interní kontrola rozsahu a technických bezpečnostních pravidel je provedena. Krok však nelze označit za právně uzavřený: chybí finální vyhlášené národní znění pro rok 2027 a písemné odborné stanovisko daňového poradce pro skutečný obchodní model ArgoMi. Do té doby zůstává F6-30e-05 rozpracován a databázový návrh navazující na F6-30e se nesmí považovat za právně schválený. Tato překážka nebrání přípravě technického návrhu, ale brání aktivaci automatického zdanění v produkci.
+**Výsledek F6-30e-05 k 3. 12. 2026:** interní rešerše je provedena pouze v rozsahu uvedených zdrojů a zjištění; krok zůstává rozpracovaný. Německý JStG 2026 ještě čeká na Bundesrat a vyhlášení. Český sněmovní tisk 218, který má implementovat ViDA, je stále v legislativním procesu. Nejde tedy o finální národní transpozici pro rok 2027. Daňového poradce uživatel nemá; jeho písemné stanovisko proto není podmínkou další práce a nesmí být vedeno jako externí blokace. Místo toho budeme systematicky vyhledávat a archivovat oficiální primární prameny a jejich změny. Do potvrzení finálních národních znění zůstávají pravidla 2027 podmíněná a automatická produkční aktivace dotčených scénářů je zakázána. Nejasné nebo fakticky nepodložené případy musí skončit jako `MANUAL_REVIEW`/`TaxScenarioUnsupported`.
 
 ## 14. Další návrhové kroky
 
@@ -552,11 +552,13 @@ Tato kontrola porovnala návrhové scénáře s dostupným zněním unijních p�
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako návrhová specifikace; zohledněna změna článku 59c od 1. 1. 2027.
 - F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitole 13.12; krok zůstává rozpracován do finální národní transpozice 2027 a písemného potvrzení daňovým poradcem.
 
-## Externí odborné posouzení
+## Podklad pro případné externí odborné posouzení
 
-Podklad pro daňového poradce: [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md). Dokument shrnuje zamýšlený rozsah, údaje potřebné od obchodníka, konkrétní otázky pro ČR/DE/EU a požadované písemné výstupy. Jde o podklad k posouzení, nikoli o schválení právního modelu.
+[`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **2.1 · 3. 12. 2026:** změněn pracovní postup podle rozhodnutí uživatele: daňový poradce není podmínkou pokračování; právní rešerše se opírá o oficiální zdroje. Upřesněn aktuální legislativní stav ČR (sněmovní tisk 218) a Německa (JStG 2026, Bundesrat 693/26, návrh § 3f od 1. 1. 2027). Přidán samostatný registr zdrojů. Bez změny DB a aplikačního kódu.
 
 - **2.0 · 3. 12. 2026:** přidán samostatný podklad pro daňového poradce a odkaz na něj; bez změny DB a aplikačního kódu.
 
