@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 1.0 · 3. 12. 2026  
+**Revize:** 1.1 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -216,11 +216,11 @@ Rozhodovací matice popisuje hranice první verze. Nejde o univerzální právn�
 |---|---|---|---|
 | Domácí B2C zboží CZ | Odeslání i doručení v ČR, běžné zboží, známý tax point a klasifikace | ČR; příslušná česká sazba | Automaticky podporovat |
 | Domácí B2C zboží DE | Odeslání i doručení v Německu, běžné zboží, známý tax point a klasifikace | Německo; příslušná německá sazba | Automaticky podporovat po aktivaci a úplné konfiguraci DE trhu |
-| Domácí B2B zboží CZ/DE | Odeslání i doručení ve stejné zemi; doložený status zákazníka | Země dodání; standardní domácí zacházení | Podporovat pouze standardní domácí režim; zvláštní domácí reverse charge a výjimky ručně |
+| Domácí B2B zboží CZ/DE | Odeslání i doručení ve stejné zemi; doložený B2B status, ověřené DIČ a odpovídající profil | Země dodání; standardní domácí zacházení | Podporovat pouze standardní domácí režim při úplných podkladech; zvláštní domácí reverse charge a výjimky ručně |
 | Přeshraniční B2C zboží EU – limit nepřekročen | Prodávající splňuje podmínku usazení pouze v jednom členském státě; relevantní souhrn za aktuální i předchozí rok nepřekračuje 10 000 EUR; žádná účinná volba cílového zdanění | Zpravidla stát zahájení přepravy | Automaticky podporovat pouze po ověření všech podmínek limitu a úplnosti evidence |
 | Přeshraniční B2C zboží EU – limit překročen | Relevantní souhrn překročil 10 000 EUR nebo je účinná volba cílového zdanění | Stát ukončení přepravy | Zdanit v cílovém státě; OSS je reportingový režim, nikoliv podmínka vzniku místa zdanění |
 | Přeshraniční B2C zboží EU – cílové zdanění bez OSS | Místo zdanění je v cílovém státě, ale OSS registrace není použitelná | Stát ukončení přepravy | Podporovat jen při doložené použitelné lokální registraci a nakonfigurovaném způsobu plnění povinností; jinak ruční posouzení/blokace |
-| Přeshraniční B2B zboží EU | Zboží skutečně přepraveno mezi členskými státy; zákazník má ověřené DIČ vydané jiným členským státem; prodávající splňuje podmínky svého režimu; existují požadované důkazy přepravy a další zákonné podklady | Na straně prodávajícího může jít o osvobozené intrakomunitární dodání; pořízení se posuzuje na straně zákazníka v cílovém státě | Automaticky podporovat až po splnění všech konfigurovaných podmínek a odborném ověření; výsledek nesmí být zaměněn za běžnou nulovou sazbu |
+| Přeshraniční B2B zboží EU | Zboží skutečně přepraveno mezi členskými státy; zákazník má ověřené DIČ vydané jiným členským státem; prodávající má použitelnou registraci a splňuje podmínky svého režimu; existují požadované důkazy přepravy a další zákonné podklady | Na straně prodávajícího může jít o osvobozené intrakomunitární dodání; pořízení se posuzuje na straně zákazníka v cílovém státě | Automaticky podporovat až po splnění všech konfigurovaných podmínek a odborném ověření; výsledek nesmí být zaměněn za běžnou nulovou sazbu |
 | Přeshraniční B2B bez ověřeného DIČ nebo důkazů | DIČ neověřeno/neplatné/nedostupné, chybí důkaz přepravy nebo další povinný podklad | Nelze bezpečně potvrdit osvobození | Ruční posouzení; žádné automatické osvobození |
 | Neznámý zákaznický status | Chybí spolehlivá klasifikace B2C/B2B | Neurčeno | Ruční posouzení |
 | Nejasná země odeslání, více relevantních provozoven nebo zboží mimo EU | Skutečnosti neodpovídají podporovanému jednoduchému modelu | Neurčeno | Nepodporovaný scénář nebo ruční posouzení |
