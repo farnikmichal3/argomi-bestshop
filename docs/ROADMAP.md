@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.206 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.207 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.207 (3. 12. 2026)
+- F6-30e-04 dokončeno jako návrhová specifikace v `docs/TAX-CONTEXT.md`: rozlišena právní data uskutečnění a tax point, navržen neměnný záznam `ThresholdSupplyEvent` a agregace předchozího/aktuálního kalendářního roku na úrovni daňové identity prodávajícího. Definováno přesné chování při překročení limitu a stav ručního posouzení při neúplných externích datech.
+- Zpřesněn rozsah limitu: započítávají se přeshraniční B2C TBE služby a relevantní intrakomunitární prodeje zboží odeslané ze státu usazení; nezapočítávají se běžné služby, domácí prodeje, import ani zásoby z jiného členského státu. Zaznamenána změna článku 59c podle směrnice (EU) 2025/516 účinná od 1. 1. 2027, včetně toho, že registrace Union OSS znamená uplatnění volby cílového zdanění.
+- Opraven rozpor v hlavičce `docs/TAX-CONTEXT.md` (revize 1.3) a sjednocen Tax README. Změny jsou dokumentační; bez migrací, PHP implementace a běhu CI/lokálních testů.
 
 ### v3.206 (3. 12. 2026)
 - Drobné sjednocení souhrnu etapy F6: textový stav „Hotovo 7 z 30“ byl v rozporu s aktuální tabulkou stavu F6 (8 hotovo, 2 rozpracováno, 20 plán); opraven na 8 z 30. Bez změny kroků nebo implementace.
@@ -1218,7 +1223,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30e-01** Návrh neměnného `TaxContext`, typovaných vstupních hodnot, výsledků `TaxResolution` a validačních invariantů; kontrakt, důkazní vstupy, bezpečné výsledky a validační invarianty jsou popsány v `docs/TAX-CONTEXT.md`. Rozhodovací matice je samostatný navazující krok F6-30e-02.
   - `[HOTOVO]` **F6-30e-02** První rozhodovací matice domácího B2C, přeshraničního B2C/OSS a podporovaného B2B včetně bezpečných odmítnutí. Výslovně odděluje určení místa zdanění od OSS reportingu, požaduje úplné podklady pro limit 10 000 EUR a ověřené DIČ i další důkazy pro B2B osvobození. Právní správnost scénářů ještě vyžaduje odborné ověření ve F6-30e-05.
   - `[HOTOVO]` **F6-30e-03** Návrhová specifikace životního cyklu `TaxProfileVersion`, registrací a append-only historie ověření; definována ochrana DIČ/registrací pomocí libsodium AEAD, odděleného HMAC blind indexu, verzování a rotace klíčů, redakce logů a omezených oprávnění. Bez migrací a aplikační implementace; podrobnosti v `docs/TAX-CONTEXT.md`.
-  - `[PLÁN]` **F6-30e-04** Rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění.
+  - `[HOTOVO]` **F6-30e-04** Návrhová specifikace rozhodného data, agregace limitu 10 000 EUR na úrovni prodávajícího a evidence volby cílového zdanění. Rozlišuje započitatelné TBE služby a intrakomunitární prodej zboží odeslaného ze státu usazení, vylučuje zásoby z jiných členských států a vyžaduje úplné externí podklady. Zohledňuje změnu článku 59c VAT Directive od 1. 1. 2027: registrace Union OSS se považuje za uplatnění volby cílového zdanění. Pravidla jsou účinně verzována; podrobnosti v `docs/TAX-CONTEXT.md`.
   - `[PLÁN]` **F6-30e-05** Odborná kontrola právního rozsahu a uzavření specifikace před databázovým návrhem.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
