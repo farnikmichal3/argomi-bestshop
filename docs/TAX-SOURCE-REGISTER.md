@@ -1,6 +1,6 @@
 # Registr oficiálních zdrojů pro DPH (Tax)
 
-**Verze:** 1.2 · 3. 12. 2026  
+**Verze:** 1.3 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/TAX-CONTEXT.md`, `docs/ROADMAP.md`
 
@@ -39,10 +39,19 @@ Rozpor mezi zdroji se nesmí řešit výběrem výhodnějšího textu. Zaznamen�
 |---|---|---|
 | [e-Sbírka – zákon č. 235/2004 Sb.](https://e-sbirka.gov.cz/sb/2004/235) | Oficiální zdroj českého zákona o DPH. Aktuální znění k 3. 12. 2026 je od 1. 1. 2026; historie e-Sbírky uvádí budoucí znění od 1. 1. 2027 novelizované předpisem 180/2026 Sb. | Vždy vybrat znění účinné k datu plnění. Budoucí znění zkontrolovat proti všem dalším novelám a dosud nezpracovaným změnám. Pro rozhodný okamžik kontrolovat zejména § 20a a § 21. |
 | [e-Sbírka – historie znění zákona o DPH](https://e-sbirka.gov.cz/sb/2004/235?odkazId=37855457&zalozka=historie) | Oficiální přehled časových verzí. K 3. 12. 2026 uvádí budoucí znění od 1. 1. 2027 s novelou 180/2026 Sb. | Kontrola, které novely e-Sbírka zahrnula do časové verze. Neznamená automaticky, že je dokončena transpozice ViDA. |
-| [PSP – sněmovní tisk 218, novela DPH – EU](https://www.psp.cz/sqw/historie.sqw?o=10&t=218) | Oficiální legislativní stav. K 3. 12. 2026: první čtení 14. 7. 2026, rozpočtový výbor doporučil schválení 17. 9. 2026; návrh zůstává v legislativním procesu. Dne 3. 12. 2026 byly vloženy další pozměňovací návrhy. | Návrh k implementaci ViDA nesmí být považován za platné právo. Před použitím ověřit konečné hlasování, Senát, podpis, vyhlášení a účinnost. |
+| [PSP – sněmovní tisk 218, novela DPH – EU](https://www.psp.cz/sqw/historie.sqw?o=10&t=218) | Oficiální legislativní stav. Oficiální historie PSP dostupná při této kontrole zobrazuje stav k 26. 10. 2026: první čtení 14. 7. 2026, rozpočtový výbor doporučil schválení 17. 9. 2026 a návrh byl ve druhém čtení / zařazen na pořad 34. schůze. Pozdější stav k 3. 12. 2026 se z této stránky nepodařilo ověřit; netvrdíme proto, že návrh byl schválen nebo že byly 3. 12. předloženy další pozměňovací návrhy. | Návrh k implementaci ViDA nesmí být považován za platné právo. Před použitím ověřit konečné hlasování, Senát, podpis, vyhlášení a účinnost. |
 | [Finanční správa – OSS](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss) | Oficiální správní informace. | Praktický postup registrace a vykazování OSS; právní podmínky ověřit v zákoně a směrnici. |
 
-**Otevřený bod:** sněmovní tisk 218 je legislativní návrh, nikoliv vyhlášená novela. Budoucí konsolidované znění v e-Sbírce se nesmí zaměnit za úplnou ViDA transpozici, pokud v něm příslušné ustanovení ještě není obsaženo.
+**Otevřený bod:** sněmovní tisk 218 je legislativní návrh, nikoliv vyhlášená novela. Oficiální stránka PSP, kterou bylo možné ověřit, měla stav k 26. 10. 2026; její pozdější aktualizaci je nutné zkontrolovat znovu. Budoucí konsolidované znění v e-Sbírce se nesmí zaměnit za úplnou ViDA transpozici, pokud v něm příslušné ustanovení ještě není obsaženo.
+
+### 3.1 Český tax point a OSS
+
+| Zdroj | Právní váha a stav | Použití v ArgoMi |
+|---|---|---|
+| [e-Sbírka – zákon č. 235/2004 Sb., § 20a a § 21](https://e-sbirka.gov.cz/sb/2004/235) | Závazné české právo; ověřené aktuální znění pro rok 2026 stanoví okamžik povinnosti přiznat daň, pravidla přijatých úplat a den uskutečnění dodání zboží. | U českého místa plnění: § 20a odst. 2/3 vyžaduje dostatečně určité budoucí plnění (zboží/služba, sazba a místo); § 21 odst. 1 určuje den dodání. Nepoužívat jako automatické pravidlo pro cizí místo plnění. |
+| [Finanční správa – One Stop Shop (OSS)](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss/) | Oficiální správní informace. Popisuje režimy Union OSS, IOSS a Non-Union OSS, způsobilá plnění a souhrnné vykazování na řádku 24 českého přiznání. | Oddělit místo plnění, tax point a OSS reporting; IOSS nepovažovat za běžný Union OSS. |
+| [PSP – sněmovní tisk 218, historie](https://www.psp.cz/cgi-bin/win/sqw/historie.sqw?T=218&o=10) | Oficiální parlamentní záznam. Při kontrole 3. 12. 2026 byla ověřitelná stránka se stavem k 26. 10. 2026: první čtení 14. 7. 2026, doporučení rozpočtového výboru 17. 9. 2026, druhé čtení / zařazení na 34. schůzi. Pozdější stav nebylo možné z této stránky ověřit. | Návrh není účinné právo. Před aktivací pravidel 2027 ověřit aktuální legislativní stav, konečné hlasování, Senát, podpis, vyhlášení a přechodná ustanovení. |
+| [PSP – stenozáznam prvního čtení tisku 218](https://www.psp.cz/eknih/2025ps/stenprot/027schuz/bqbs/b04001001.htm) | Oficiální stenozáznam z 14. 7. 2026; popisuje zamýšlený rozsah první fáze ViDA a plánovanou účinnost od 1. 1. 2027. | Orientační výklad legislativního záměru; nepoužívat místo konečného zákona. |
 
 ## 4. Německo
 
@@ -97,6 +106,8 @@ Změna legislativního návrhu nesmí automaticky přepsat publikované pravidlo
 | [SDEU, C-107/13 FIRIN, ECLI:EU:C:2014:151](https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:62013CJ0107) | Závazný výklad unijního práva; body 35–39 zdůrazňují přesnou identifikaci plnění a jistotu, že plnění nastane. | Testy skutečné zálohy podle čl. 65 a fail-closed u nejistého budoucího plnění. |
 
 ## Historie revizí
+
+- **1.3 · 3. 12. 2026:** doplněny primární zdroje a návrhové důsledky českého § 20a/§ 21, hranice použití českého tax point při přeshraničním místě plnění a OSS/IOSS reportingu. Opraveno tvrzení o aktuálním stavu sněmovního tisku 218: poslední ověřitelná oficiální stránka PSP uvádí stav k 26. 10. 2026; pozdější stav nebylo možné doložit. Bez implementace.
 
 - **1.2 · 3. 12. 2026:** doplněny změny čl. 66 pro Union/Non-Union OSS, čl. 63/65, německý návrh JStG 2026 (Bundesrat 693/26) vylučující § 20 UStG pro § 18j/§ 18i a judikatura SDEU k přesně identifikovaným zálohám. Bez implementace.
 
