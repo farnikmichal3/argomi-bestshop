@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.207 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.208 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.208 (3. 12. 2026)
+- Doplněny přímé odkazy na směrnici (EU) 2025/516, konsolidovanou VAT Directive a metodické pokyny Evropské komise k limitu 10 000 EUR a Union OSS. Opraven formát historie revizí `docs/TAX-CONTEXT.md`; aktuální revize dokumentu je 1.4.
+- Upřesněno, že metodické pokyny Komise jsou nezávazné a před produkčním použitím je nutné ověřit finální národní transpozici ČR/DE a kurzová pravidla. Bez změny implementace.
 
 ### v3.207 (3. 12. 2026)
 - F6-30e-04 dokončeno jako návrhová specifikace v `docs/TAX-CONTEXT.md`: rozlišena právní data uskutečnění a tax point, navržen neměnný záznam `ThresholdSupplyEvent` a agregace předchozího/aktuálního kalendářního roku na úrovni daňové identity prodávajícího. Definováno přesné chování při překročení limitu a stav ručního posouzení při neúplných externích datech.
