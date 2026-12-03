@@ -140,7 +140,7 @@ Od 1. 1. 2027 změna článku 59c směrnice (EU) 2025/516 stanoví, že registra
 
 ## F6-30e-05 – právní kontrola a omezení první verze
 
-Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitolách 13.9–13.11. Byly doplněny:
+Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitolách 13.9–13.12. Byly doplněny:
 - omezení limitu na způsobilé dodavatele a výslovné ruční posouzení dodavatelů mimo EU, deemed suppliers a nejednoznačných případů;
 - jednotný rozsah volby cílového zdanění pro TBE služby i způsobilé intrakomunitární prodeje zboží;
 - daňový okamžik pro Union/Non-Union OSS od 1. 1. 2027 podle obecných pravidel článků 63–65 a změněného článku 66;
