@@ -123,8 +123,8 @@ try {
     }
 }
 
-// Obchodní záznamy nesou identitu trhu. Sloupce zůstávají nullable pouze
-// po dobu přechodu aplikačních zápisů; všechny dosavadní záznamy už jsou mapované.
+// Každý obchodní záznam musí mít povinnou identitu trhu; legacy data jsou
+// po explicitním backfillu přiřazena k českému trhu.
 $marketTables = [
     'variant_price',
     'variant_price_history',
