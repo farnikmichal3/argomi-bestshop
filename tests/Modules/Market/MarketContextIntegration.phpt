@@ -26,6 +26,16 @@ try {
     $czechEur = $facade->resolveContext('CZ', new Currency('EUR', 2));
     $czechCzk = $facade->resolveContext('CZ', new Currency('CZK', 2));
 
+    // Globálně deaktivovanou měnu nelze použít ani tehdy, když ji trh jinak povoluje.
+    $eur = $integration->database->table('currency')->where('code', 'EUR')->fetch();
+    Assert::notNull($eur);
+    $integration->database->table('currency')->where('code', 'EUR')->update(['is_active' => 0]);
+    Assert::exception(
+        static fn () => $facade->resolveContext('CZ', new Currency('EUR', 2)),
+        InvalidArgumentException::class,
+    );
+    $integration->database->table('currency')->where('code', 'EUR')->update(['is_active' => 1]);
+
     Assert::same('CZ', $czechEur->marketCode);
     Assert::same('CZ', $czechEur->countryCode);
     Assert::same('cs', $czechEur->defaultLocale);

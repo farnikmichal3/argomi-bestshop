@@ -90,7 +90,9 @@ app/
 │   │   │   ├── Dto/MarketContext.php
 │   │   │   ├── MarketContextReader.php
 │   │   │   ├── MarketFacade.php
-│   │   │   └── Market*Exception.php
+│   │   │   ├── MarketNotFoundException.php
+│   │   │   ├── MarketInactiveException.php
+│   │   │   └── MarketCurrencyNotAllowedException.php
 │   │   ├── Infrastructure/
 │   │   │   ├── DI/MarketExtension.php
 │   │   │   └── Persistence/MarketContextQueryService.php
@@ -537,7 +539,8 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 1. 12. 2026 je skuteč
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
 | Inventory | Implementované čtení dostupnosti produktu/variant; správa skladových operací a UI zůstávají další prací. |
 | Tax | Veřejný `TaxFacade`, úzký `TaxClassOptionReader`, typovaný `TaxRateReader`, sazby podle země a data platnosti a přesný i zaokrouhlený výpočet DPH přes `TaxCalculator`. F6-01 až F6-05 jsou dokončeny a ověřeny CI i lokálním `check.bat`. |
-| Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI run `47054952743` úspěšný, lokální `check.bat` čeká. Pricing/Shipping/Cart/Orders zatím kontext v zápisech nepoužívají. |\n| Pricing | `PricingFacade`, `VariantPriceReader`, DTO `VariantPrice` a `VariantPriceQueryService`; F6-06 a F6-07 dokončeny a ověřeny CI i lokálním `check.bat`. F6-08 – příplatky zákaznických voleb – zahájeno. Tržní kontext v cenových dotazech zatím není zapojen. |
+| Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI run `47054952743` úspěšný, lokální `check.bat` čeká. Pricing/Shipping/Cart/Orders zatím kontext v zápisech nepoužívají. |
+| Pricing | `PricingFacade`, `VariantPriceReader`, DTO `VariantPrice` a `VariantPriceQueryService`; F6-06 a F6-07 dokončeny a ověřeny CI i lokálním `check.bat`. F6-08 – příplatky zákaznických voleb – zahájeno. Tržní kontext v cenových dotazech zatím není zapojen. |
 | Cart, Checkout, Customer, Mailing, Orders, Payments, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
 
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
@@ -552,7 +555,8 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
-| 3. 12. 2026 | v4.56: Market API doplněno o `MarketFacade`, `MarketContextReader`, `MarketContext`, `MarketContextQueryService` a DI registraci přes `ModuleRegistry`; CI run `47054952743` prošel, lokální ověření čeká. Aktualizován strom projektu, stav modulů a Market implementační kapitola. |\n
+| 3. 12. 2026 | v4.56: Market API doplněno o `MarketFacade`, `MarketContextReader`, `MarketContext`, `MarketContextQueryService` a DI registraci přes `ModuleRegistry`; CI run `47054952743` prošel, lokální ověření čeká. Aktualizován strom projektu, stav modulů a Market implementační kapitola. |
+
 | 1. 12. 2026 | v4.45: F6-07 uzavřeno po CI runu `46604543327` a lokálním `check.bat`. Opraveno pravidlo Deptrac pro `PricingInternal` → vlastní `PricingApi`. F6-08 – příplatky zákaznických voleb – zahájeno. |
 | 1. 12. 2026 | v4.43: dokončena oprava řádku tabulky stavu modulů – skutečné zalomení řádku místo doslovného `\\n`. F6-06 uzavřeno po CI `46598615578` a lokálním `check.bat`; F6-07 zahájeno. |
 | 1. 12. 2026 | v4.41: CI run `46598615578` pro Pricing facade, DI registraci a testy úspěšný; čekalo se na lokální ověření, které bylo následně potvrzeno ve v4.42. |
@@ -691,7 +695,7 @@ Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné k
 
 ### Modul `Market` (F6-30)
 
-`Market` je samostatný doménový modul pro identitu prodejních trhů, aktivaci a povolené/výchozí měny. Obecný `Currency` a globální ISO 4217 katalog zůstávají ve `Shared`; `Tax` vlastní daňové profily a kontext; `Pricing` vlastní ceny trhu × měna. Fyzické databázové jádro Market existuje (`sales_market`, `sales_market_currency`) a šest obchodních tabulek používá složené FK na povolenou kombinaci trhu a měny. Základní veřejné API již existuje: `MarketFacade::resolveContext()`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; Bootstrap registruje `MarketExtension` přes `ModuleRegistry`. Deptrac vrstvy `MarketApi`/`MarketInternal` a plná integrace kontextu do cenových a obchodních zápisů jsou další práce. UI a ostatní moduly budou používat výhradně veřejné API.
+`Market` je samostatný doménový modul pro identitu prodejních trhů, aktivaci a povolené/výchozí měny. Obecný `Currency` a globální ISO 4217 katalog zůstávají ve `Shared`; `Tax` vlastní daňové profily a kontext; `Pricing` vlastní ceny trhu × měna. Fyzické databázové jádro Market existuje (`sales_market`, `sales_market_currency`) a šest obchodních tabulek používá složené FK na povolenou kombinaci trhu a měny. Základní veřejné API již existuje: `MarketFacade::resolveContext()`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; Bootstrap registruje `MarketExtension` přes `ModuleRegistry`. Deptrac vrstvy `MarketApi`/`MarketInternal` jsou nyní zavedeny; plná integrace kontextu do cenových a obchodních zápisů zůstává další prací. UI a ostatní moduly budou používat výhradně veřejné API.
 
 
 ### F6-30b – pracovní datové vlastnictví

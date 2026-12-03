@@ -1,4 +1,4 @@
-﻿deptrac:
+deptrac:
   paths:
     - app/
 
@@ -104,6 +104,15 @@
         - type: classLike
           value: '^App\\Modules\\Mailing\\(?!Api\\)'
 
+    - name: MarketApi
+      collectors:
+        - type: classLike
+          value: '^App\\Modules\\Market\\Api\\'
+    - name: MarketInternal
+      collectors:
+        - type: classLike
+          value: '^App\\Modules\\Market\\(?!Api\\)'
+
     - name: MediaApi
       collectors:
         - type: classLike
@@ -193,6 +202,7 @@
       - IdentityApi
       - InventoryApi
       - MailingApi
+      - MarketApi
       - MediaApi
       - OrdersApi
       - PaymentsApi
@@ -230,6 +240,7 @@
       - IdentityApi
       - InventoryApi
       - MailingApi
+      - MarketApi
       - MediaApi
       - OrdersApi
       - PaymentsApi
@@ -247,6 +258,7 @@
     IdentityApi: [IdentityInternal, Shared, External]
     InventoryApi: [InventoryInternal, Shared, External]
     MailingApi: [MailingInternal, Shared, External]
+    MarketApi: [MarketInternal, Shared, External]
     MediaApi: [MediaInternal, Shared, External]
     OrdersApi: [OrdersInternal, Shared, External]
     PaymentsApi: [PaymentsInternal, Shared, External]
@@ -265,6 +277,7 @@
     IdentityInternal: [Shared, External]
     InventoryInternal: [Shared, External]
     MailingInternal: [Shared, External]
+    MarketInternal: [MarketApi, Shared, External]
     MediaInternal: [MediaApi, Shared, External]
     OrdersInternal: [Shared, External]
     PaymentsInternal: [Shared, External]

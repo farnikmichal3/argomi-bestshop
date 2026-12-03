@@ -40,7 +40,7 @@ F6-30d-02 přidává `sales_market_id` do čtyř cenových tabulek, `cart` a `sh
 - `Api/MarketContextReader` je veřejný read kontrakt a `MarketContext` neměnně nese ID/kód trhu, zemi, výchozí locale a ověřenou měnu.
 - `Infrastructure/Persistence/MarketContextQueryService` používá Nette Database Explorer. Ověřuje aktivní trh, existenci měny a její přesnost v globálním katalogu a povolení měny ve vazební tabulce `sales_market_currency`.
 - Neznámý trh, neaktivní trh a nepovolená měna mají odlišné výjimky. Měna, locale ani země zákazníka nikdy nevyberou trh automaticky.
-- `MarketExtension` je registrována přes `ModuleRegistry`; veřejná fasáda a query service se registrují standardním vyhledáváním `*Facade`/`*Service`.
+- `MarketExtension` je registrována přes `ModuleRegistry`; `MarketApi`/`MarketInternal` hranice jsou definovány v `deptrac.yaml`; veřejná fasáda a query service se registrují standardním vyhledáváním `*Facade`/`*Service`.
 - Integrační test ověřuje CZ/CZK, CZ/EUR, odlišnou identitu CZ/EUR a DE/EUR, blokování neaktivního DE, neznámý trh a chybnou/nepovolenou měnu. Testovací aktivace DE je pouze transakční a po testu se vrací zpět.
 
 ## Implementační stav

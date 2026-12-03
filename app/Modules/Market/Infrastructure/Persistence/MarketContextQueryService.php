@@ -48,10 +48,11 @@ final readonly class MarketContextQueryService implements MarketContextReader
 
         $currencyRow = $this->database->table('currency')
             ->where('code', $currency->code)
+            ->where('is_active', 1)
             ->fetch();
 
         if ($currencyRow === null) {
-            throw new InvalidArgumentException('Měna není registrována v globálním katalogu.');
+            throw new InvalidArgumentException('Měna není aktivní nebo není registrována v globálním katalogu.');
         }
 
         $minorUnits = $this->readNonNegativeInteger($currencyRow->minor_units, 'currency.minor_units');
