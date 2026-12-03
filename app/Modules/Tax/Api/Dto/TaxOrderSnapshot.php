@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Tax\Api\Dto;
+
+use InvalidArgumentException;
+use JsonException;
+use OverflowException;
+
+/**
+ * Neměnný kontrakt daňového snapshotu hlavičky objednávky.
+ *
+ * Neřeší výpočet ani právní klasifikaci. Zachycuje již vyhodnocený výsledek
+ * a jeho komponenty pro bezpečné předání do budoucí orchestrace Orders.
+ */
+final readonly class TaxOrderSnapshot
+{
+    /**
+     * @param array<string, mixed> $contextSnapshot
+     * @param array<string, mixed> $resolutionSnapshot
+     * @param list<TaxOrderSnapshotComponent> $components
+     */
+    public function __construct(
+        public int $snapshotVersion,
+        public string $marketCode,
+        public string $currencyCode,
+        public array $contextSnapshot,
+        public array $resolutionSnapshot,
+        public array $components,
+        public int $taxTotalMinor,
+    ) {
+        if ($snapshotVersion < 1) {
+            throw new InvalidArgumentException('Verze daňového snapshotu musí být kladná.');
+        }
+
+        if (preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,31}\z/', $marketCode) !== 1) {
+            throw new InvalidArgumentException('Kód prodejního trhu nemá platný formát.');
+        }
+
+        if (preg_match('/\A[A-Z]{3}\z/', $currencyCode) !== 1) {
+            throw new InvalidArgumentException('Měna snapshotu musí být třípísmenný ISO kód.');
+        }
+
+        if ($contextSnapshot === [] || $resolutionSnapshot === []) {
+            throw new InvalidArgumentException('Snapshot musí obsahovat vstupní kontext i výsledek rozhodnutí.');
+        }
+
+        self::assertSafeSnapshotValue($contextSnapshot);
+        self::assertSafeSnapshotValue($resolutionSnapshot);
+
+        if ($components === []) {
+            throw new InvalidArgumentException('Kompletní daňový snapshot musí obsahovat alespoň jednu komponentu.');
+        }
+
+        $sum = 0;
+        $componentKeys = [];
+
+        foreach ($components as $component) {
+            if (!$component instanceof TaxOrderSnapshotComponent) {
+                throw new InvalidArgumentException('Snapshot obsahuje neplatný typ daňové komponenty.');
+            }
+
+            $sourceType = $component->orderItemId !== null ? 'ITEM' : 'ADJUSTMENT';
+            $sourceId = $component->orderItemId ?? $component->orderAdjustmentId;
+            $componentKey = $sourceType . ':' . $sourceId . ':' . $component->componentNo;
+
+            if (isset($componentKeys[$componentKey])) {
+                throw new InvalidArgumentException('Číslo daňové komponenty se v rámci stejného zdroje nesmí opakovat.');
+            }
+
+            $componentKeys[$componentKey] = true;
+
+            if (
+                ($component->taxMinor > 0 && $sum > PHP_INT_MAX - $component->taxMinor)
+                || ($component->taxMinor < 0 && $sum < PHP_INT_MIN - $component->taxMinor)
+            ) {
+                throw new OverflowException('Součet daně komponent překračuje rozsah integeru.');
+            }
+
+            $sum += $component->taxMinor;
+        }
+
+        if ($sum !== $taxTotalMinor) {
+            throw new InvalidArgumentException('Součet daně komponent musí odpovídat dani objednávky.');
+        }
+    }
+
+    /**
+     * Vrátí deterministický JSON pro auditní hash.
+     *
+     * @throws JsonException
+     */
+    public function toCanonicalJson(): string
+    {
+        return json_encode(
+            self::canonicalize($this->toSnapshotArray()),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+        );
+    }
+
+    /** Vrátí binární SHA-256 vhodný pro sloupec BINARY(32). */
+    public function hash(): string
+    {
+        return hash('sha256', $this->toCanonicalJson(), true);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toSnapshotArray(): array
+    {
+        $components = $this->components;
+        usort(
+            $components,
+            static function (TaxOrderSnapshotComponent $left, TaxOrderSnapshotComponent $right): int {
+                $leftType = $left->orderItemId !== null ? 'ITEM' : 'ADJUSTMENT';
+                $rightType = $right->orderItemId !== null ? 'ITEM' : 'ADJUSTMENT';
+
+                return [$leftType, $left->orderItemId ?? $left->orderAdjustmentId, $left->componentNo]
+                    <=> [$rightType, $right->orderItemId ?? $right->orderAdjustmentId, $right->componentNo];
+            },
+        );
+
+        return [
+            'snapshot_version' => $this->snapshotVersion,
+            'market_code' => $this->marketCode,
+            'currency_code' => $this->currencyCode,
+            'context' => $this->contextSnapshot,
+            'resolution' => $this->resolutionSnapshot,
+            'tax_total_minor' => $this->taxTotalMinor,
+            'components' => array_map(
+                static fn (TaxOrderSnapshotComponent $component): array => $component->toSnapshotArray(),
+                $components,
+            ),
+        ];
+    }
+
+    /**
+     * Omezí snapshot na JSON skaláry a pole; zakáže floaty, objekty a plaintext
+     * daňových identifikátorů. Seznam citlivých klíčů odpovídá Tax security návrhu.
+     *
+     * @param array<mixed> $value
+     */
+    private static function assertSafeSnapshotValue(array $value): void
+    {
+        foreach ($value as $key => $item) {
+            if (is_string($key) && in_array(strtolower($key), [
+                'vat_number',
+                'tax_id',
+                'tin',
+                'registration_number',
+                'eori',
+            ], true)) {
+                throw new InvalidArgumentException('Daňový snapshot nesmí obsahovat plaintext identifikátoru.');
+            }
+
+            if (is_array($item)) {
+                self::assertSafeSnapshotValue($item);
+                continue;
+            }
+
+            if (!is_string($item) && !is_int($item) && !is_bool($item) && $item !== null) {
+                throw new InvalidArgumentException('Daňový snapshot smí obsahovat pouze JSON skaláry a pole bez desetinných floatů.');
+            }
+        }
+    }
+
+    /**
+     * Rekurzivně seřadí asociativní klíče, ale zachová pořadí seznamů.
+     *
+     * @param array<mixed> $value
+     * @return array<mixed>
+     */
+    private static function canonicalize(array $value): array
+    {
+        if (array_is_list($value)) {
+            return array_map(
+                static fn (mixed $item): mixed => is_array($item) ? self::canonicalize($item) : $item,
+                $value,
+            );
+        }
+
+        ksort($value, SORT_STRING);
+
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                $value[$key] = self::canonicalize($item);
+            }
+        }
+
+        return $value;
+    }
+}
