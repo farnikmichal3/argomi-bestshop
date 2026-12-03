@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.209 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.210 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.210 (3. 12. 2026)
+- Do `docs/TAX-CONTEXT.md` doplněny přímé odkazy na aktuální české znění zákona o DPH (§ 8/§ 10i), německý UStG (§ 3c/§ 18j), zákonodárný postup JStG 2026 a tisk Bundesratu 693/26. Výslovně odlišeno platné německé znění od dosud nedokončené transpozice pro rok 2027.
+- Tax Context je nyní revize 1.5; F6-30e-05 zůstává otevřený do finální transpozice a písemného daňového ověření. Bez změny implementace.
 
 ### v3.209 (3. 12. 2026)
 - Průběžná právní kontrola F6-30e-05 doplnila do `docs/TAX-CONTEXT.md` způsobilost limitu a vyloučené případy, povinný společný rozsah volby cílového zdanění pro obě kategorie, pravidla daňového okamžiku pro OSS od 1. 1. 2027 a konkrétní české/německé rozdíly.
