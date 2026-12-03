@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.2 · 3. 12. 2026  
+**Revize:** 2.3 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -568,7 +568,7 @@ Rešerše oficiálních národních zdrojů ukázala, že TaxPoint nelze vždy u
 - § 13 odst. 1 UStG rozlišuje vznik daně při zdanění podle sjednaných částek (Sollversteuerung) a podle přijatých částek (Istversteuerung).
 - U běžné Sollversteuerung vzniká daň zásadně v období, ve kterém bylo plnění uskutečněno; u zálohy/části ceny přijaté před uskutečněním plnění vzniká daň v rozsahu přijaté částky v období jejího přijetí.
 - § 20 UStG umožňuje finančnímu úřadu na žádost povolit zdanění podle přijatých částek při splnění zákonných podmínek. Samotný obrat nebo právní forma povolení nedokládají.
-- ArgoMi proto nesmí předpokládat Istversteuerung jen z velikosti obchodníka ani Sollversteuerung bez znalosti jeho skutečné daňové pozice. Pro CASH_RECEIPTS je vyžadováno doložené povolení a jeho interval účinnosti.
+- Zákonným výchozím režimem je Sollversteuerung; Istversteuerung je výjimka vyžadující povolení finančního úřadu. Administrační nastavení musí výslovně evidovat, zda účinné povolení existuje. Pro CASH_RECEIPTS je vždy vyžadováno doložené povolení a jeho interval účinnosti; neznámý stav povolení znamená MANUAL_REVIEW.
 - Oficiální UStAE rozlišuje výklad Sollversteuerung, Istversteuerung záloh a vznik daně při zdanění podle přijatých částek (části 13.1, 13.5 a 13.6; verze k 13. 11. 2026).
 
 #### Návrhový dopad pro TaxContext
@@ -596,7 +596,7 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 ## 14. Další návrhové kroky
 
 - F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
-- F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; čeká na odborné ověření.
+- F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; právní verifikace a národní transpozice pokračují v F6-30e-05.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako první návrhová specifikace; doplněno rozšíření o daňovou metodu prodávajícího v kap. 13.13, které se musí uzavřít před implementací TaxPoint.
 - F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitole 13.12 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální národní transpozice 2027 a uzavření otevřených otázek z oficiálních zdrojů. Externí stanovisko poradce není podmínkou.
@@ -606,6 +606,8 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **2.3 · 3. 12. 2026:** upřesněno, že německá Sollversteuerung je zákonným výchozím režimem a Istversteuerung vyžaduje doložené povolení podle § 20 UStG; neznámý stav povolení vede k MANUAL_REVIEW. Opraven odkaz na probíhající právní verifikaci F6-30e-02. Bez implementace.
 
 - **2.2 · 3. 12. 2026:** doplněna daňová metoda prodávajícího a její důkazní požadavky do SellerTaxPosition/TaxPoint; rozlišeny české zálohy podle § 20a/§ 21 a německá Soll-/Istversteuerung podle § 13/§ 20 UStG. Přidány oficiální zdroje a testovací scénáře. Bez změny DB a aplikačního kódu.
 
