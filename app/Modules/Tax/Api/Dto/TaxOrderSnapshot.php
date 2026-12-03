@@ -33,8 +33,8 @@ final readonly class TaxOrderSnapshot
         public int $taxTotalMinor,
         public DateTimeImmutable $createdAt,
     ) {
-        if ($snapshotVersion < 1) {
-            throw new InvalidArgumentException('Verze daňového snapshotu musí být kladná.');
+        if ($snapshotVersion < 1 || $snapshotVersion > 65535) {
+            throw new InvalidArgumentException('Verze daňového snapshotu je mimo rozsah SMALLINT UNSIGNED.');
         }
 
         if (preg_match('/\A[A-Z0-9][A-Z0-9_-]{0,31}\z/', $marketCode) !== 1) {
