@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Tax\Api\Dto;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use InvalidArgumentException;
 use JsonException;
 use OverflowException;
@@ -29,6 +31,7 @@ final readonly class TaxOrderSnapshot
         public array $resolutionSnapshot,
         public array $components,
         public int $taxTotalMinor,
+        public DateTimeImmutable $createdAt,
     ) {
         if ($snapshotVersion < 1) {
             throw new InvalidArgumentException('Verze daňového snapshotu musí být kladná.');
@@ -126,6 +129,7 @@ final readonly class TaxOrderSnapshot
             'context' => $this->contextSnapshot,
             'resolution' => $this->resolutionSnapshot,
             'tax_total_minor' => $this->taxTotalMinor,
+            'created_at_utc' => $this->createdAt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
             'components' => array_map(
                 static fn (TaxOrderSnapshotComponent $component): array => $component->toSnapshotArray(),
                 $components,
@@ -172,7 +176,7 @@ final readonly class TaxOrderSnapshot
     /**
      * Rekurzivně seřadí asociativní klíče, ale zachová pořadí seznamů.
      *
-     * @param array<mixed> $value
+     * @param array<array-key, mixed> $value
      * @return array<array-key, mixed>
      */
     private static function canonicalize(array $value): array
