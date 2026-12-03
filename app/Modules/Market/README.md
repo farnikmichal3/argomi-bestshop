@@ -1,6 +1,6 @@
 # Modul Market
 
-**Revize:** 1.4 · 3. 12. 2026
+**Revize:** 1.5 · 3. 12. 2026
 
 Modul `Market` vlastní identitu prodejních trhů a jejich povolené měny. Trh je obchodní kontext; není odvozen z měny ani z jazyka zákazníka. Jeden trh má v první verzi jednu zemi, ale databáze nezavádí globální unikátnost `country_code`.
 
@@ -32,7 +32,7 @@ Německý trh je založen jako identita, ale není připraven k prodeji. `defaul
 
 ## Tržní identita obchodních záznamů
 
-F6-30d-02 přidává `sales_market_id` do čtyř cenových tabulek, `cart` a `shop_order`. Všech šest tabulek používá složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)`. Sloupce zůstávají dočasně nullable, protože dosavadní aplikační zápisy ještě nepředávají tržní kontext; všechny existující řádky se po dokončení demo seedů mapují na CZ. Neznámá objednávka bez explicitního mapování zastaví backfill. Původní unikátní klíče zůstávají do implementace Market contextu zachovány.
+F6-30d-02 doplnilo `sales_market_id` do čtyř cenových tabulek, `cart` a `shop_order`; legacy řádky byly explicitně přiřazeny k CZ. Následná migrace `2026-12-03-080000-enforce-sales-market-commerce-identity.sql` vynucuje `NOT NULL` ve všech šesti tabulkách. Složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)` zůstává zachován. Unikátní klíče cenových tabulek rozlišují položku × trh × měnu; u `variant_price_history` navíc `effective_at`. Při budoucích zápisech je povinné předat explicitní Market context. Neznámá objednávka bez explicitního mapování zastaví legacy backfill.
 
 ## Veřejné API a Market context
 
@@ -48,15 +48,17 @@ F6-30d-02 přidává `sales_market_id` do čtyř cenových tabulek, `cart` a `sh
 - F6-30a: doménové vlastnictví a hranice modulů – hotovo.
 - F6-30d-01: databázový základ trhů a povolených měn – CI i lokální kontroly potvrzeny.
 - F6-30d-02a/b: doplnění tržní identity šesti obchodních tabulek a explicitní backfill legacy dat na CZ – CI i lokální migrace a `check.bat` uživatelem potvrzeny.
-- F6-30d: backfill legacy cen, košíků a objednávek – rozpracováno.
-- F6-30d-03a: základní Market context read API, fasáda, persistence, DI registrace a integrační testy – CI run `47055755294` úspěšný včetně testů, PHPStan, coding standard a Deptrac; lokální `check.bat` čeká na uživatele.
-- F6-30d-03b: Pricing read API přijímá `MarketContext`; query services filtrují `sales_market_id + currency`, DTO vracejí ID trhu a integrační testy ověřují izolaci CZ/EUR a DE/EUR. CI run `47056965041` úspěšný; lokální `check.bat` čeká.
-- Pricing read API nyní přijímá Market context a filtruje ceny variant i příplatky podle trhu × měny. Zápisy Pricing, Shipping, Cart a Orders zatím kontext nepoužívají; nullable sloupce a původní unikátní klíče proto zůstávají zachovány.
+- F6-30d: legacy backfill, Market context, audit zápisů, NOT NULL a tržní unikátní klíče – hotovo; CI, lokální migrace a `check.bat` potvrzeny.
+- F6-30d-03a: základní Market context read API, fasáda, persistence, DI registrace a integrační testy – hotovo; CI run `47055755294` a následné lokální kontroly potvrzeny.
+- F6-30d-03b: Pricing read API přijímá `MarketContext`; query services filtrují `sales_market_id + currency`, DTO vracejí ID trhu a integrační testy ověřují izolaci CZ/EUR a DE/EUR. CI run `47056965041` i lokální kontroly potvrzeny.
+- Audit skutečných aplikačních zápisů nalezl kopírovací cesty v Catalog; kopie variantních cen i příplatků zachovává `sales_market_id`. Samostatné Pricing/Shipping/Cart/Orders write use-cases zatím neexistují. Testovací fixture pro košíky a objednávky předávají explicitní CZ Market ID; EUR objednávka používá CZ/EUR. F6-30d-04 vynutil povinný tržní kontext ve schématu a unikátní klíče cen. Budoucí write use-cases musí přijímat explicitní Market context.
 
 Historické migrace se neupravují. Všechny další změny vznikají dopřednými migracemi.
 
 
 ## Historie revizí
+
+- **1.5 · 3. 12. 2026:** F6-30d dokončeno. Všech šest obchodních tabulek má `sales_market_id NOT NULL`; čtyři cenové tabulky mají tržně/měnově specifické unikátní klíče. CI, lokální migrace a `check.bat` potvrzeny.
 
 - **1.4 · 3. 12. 2026:** Pricing read API zapojeno do Market contextu; CZ/EUR a DE/EUR jsou izolovány v obou cenových dotazech. CI run `47056965041` prošel.
 - **1.3 · 3. 12. 2026:** doplněna kontrola globálně aktivní měny a Deptrac vrstvy `MarketApi`/`MarketInternal`; CI run `47055755294` prošel.
