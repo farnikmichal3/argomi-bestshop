@@ -5,6 +5,8 @@ Catalog demo product 4 is a localized simple book with one default variant, fixe
 
 use App\Modules\Catalog\Application\ProductDetailService;
 use App\Modules\Inventory\Application\ProductAvailabilityService;
+use App\Modules\Market\Api\MarketFacade;
+use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Locale\Locale;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
@@ -15,6 +17,7 @@ require $rootDir . '/vendor/autoload.php';
 require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
 
 $integration = IntegrationTestBootstrap::boot($rootDir);
+$marketContext = $integration->container->getByType(MarketFacade::class)->resolveContext('CZ', new Currency('CZK', 2));
 
 /** @var ProductDetailService $details */
 $details = $integration->container->getByType(ProductDetailService::class);
@@ -46,6 +49,7 @@ Assert::same('Foundations of Online Retail', $english->translation?->name);
 
 $prices = $integration->database->table('variant_price')
     ->where('product_variant_id', $czech->variants[0]->id)
+    ->where('sales_market_id', $marketContext->marketId)
     ->fetchPairs('currency', 'amount_minor');
 Assert::same(29900, (int) $prices['CZK']);
 Assert::same(1199, (int) $prices['EUR']);

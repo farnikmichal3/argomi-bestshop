@@ -256,6 +256,7 @@ Assert::same(20, (int) $copyVariant->height_mm);
 
 $copyPrice = $database->table('variant_price')
     ->where('product_variant_id', $copyVariant->id)
+    ->where('sales_market_id', $marketContext->marketId)
     ->where('currency', $currency->code)
     ->fetch();
 Assert::notNull($copyPrice);

@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.58 · 3. 12. 2026  
+**Revize:** 4.59 · 3. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 3. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -557,7 +557,8 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
-| 3. 12. 2026 | v4.58: Pricing read kontrakty `VariantPriceReader` a `CustomerOptionPriceReader` přijímají `MarketContext`; oba query services filtrují trh × měnu. CI run `47056965041` prošel, lokální ověření čeká. |\n
+| 3. 12. 2026 | v4.59: Catalog kopírování archivovaného produktu zachovává `sales_market_id` u variantních cen i příplatků; demo cenové testy filtrují CZ trh. CI run `47057679691` prošel, lokální ověření čeká. |
+
 | 3. 12. 2026 | v4.56: Market API doplněno o `MarketFacade`, `MarketContextReader`, `MarketContext`, `MarketContextQueryService` a DI registraci přes `ModuleRegistry`; CI run `47055755294` prošel včetně Deptracu, lokální ověření čeká. Aktualizován strom projektu, stav modulů a Market implementační kapitola. |
 
 | 1. 12. 2026 | v4.45: F6-07 uzavřeno po CI runu `46604543327` a lokálním `check.bat`. Opraveno pravidlo Deptrac pro `PricingInternal` → vlastní `PricingApi`. F6-08 – příplatky zákaznických voleb – zahájeno. |

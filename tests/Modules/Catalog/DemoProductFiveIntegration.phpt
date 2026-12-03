@@ -6,6 +6,8 @@ Catalog demo product 5 is a localized custom mug with required text and priced c
 use App\Modules\Catalog\Application\OptionResolver;
 use App\Modules\Catalog\Application\ProductCustomerOptionQueryService;
 use App\Modules\Catalog\Application\ProductDetailService;
+use App\Modules\Market\Api\MarketFacade;
+use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Locale\Locale;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
@@ -16,6 +18,7 @@ require $rootDir . '/vendor/autoload.php';
 require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
 
 $integration = IntegrationTestBootstrap::boot($rootDir);
+$marketContext = $integration->container->getByType(MarketFacade::class)->resolveContext('CZ', new Currency('CZK', 2));
 
 /** @var ProductDetailService $details */
 $details = $integration->container->getByType(ProductDetailService::class);
@@ -84,18 +87,21 @@ Assert::same('Všechno nejlepší!', $selected->options[1]->textValue);
 
 $prices = $integration->database->table('variant_price')
     ->where('product_variant_id', $czech->variants[0]->id)
+    ->where('sales_market_id', $marketContext->marketId)
     ->fetchPairs('currency', 'amount_minor');
 Assert::same(24900, (int) $prices['CZK']);
 Assert::same(990, (int) $prices['EUR']);
 
 $doubleSidePrices = $integration->database->table('option_value_price')
     ->where('product_option_value_id', $printPlacement->values[1]->id)
+    ->where('sales_market_id', $marketContext->marketId)
     ->fetchPairs('currency', 'delta_minor');
 Assert::same(5000, (int) $doubleSidePrices['CZK']);
 Assert::same(200, (int) $doubleSidePrices['EUR']);
 
 $giftWrapPrices = $integration->database->table('option_value_price')
     ->where('product_option_value_id', $giftWrap->values[1]->id)
+    ->where('sales_market_id', $marketContext->marketId)
     ->fetchPairs('currency', 'delta_minor');
 Assert::same(2500, (int) $giftWrapPrices['CZK']);
 Assert::same(100, (int) $giftWrapPrices['EUR']);
