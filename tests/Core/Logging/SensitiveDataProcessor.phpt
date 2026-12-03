@@ -15,7 +15,7 @@ $record = new LogRecord(
     new DateTimeImmutable(),
     'argomi',
     Level::Error,
-    'Request failed: token=message-secret vat_number=CZ12345678 taxId=DE123456789',
+    'Request failed: token=message-secret vat_number=CZ12345678 taxId=DE123456789 sellerTin=123456789 registrationNumber=123456789 eoriNumber=DE123456789012345',
     [
         'user_id' => 42,
         'credentials' => [
@@ -42,7 +42,7 @@ $record = new LogRecord(
 
 $result = $processor($record);
 
-Assert::same('Request failed: token=[REDACTED] vat_number=[REDACTED] taxId=[REDACTED]', $result->message);
+Assert::same('Request failed: token=[REDACTED] vat_number=[REDACTED] taxId=[REDACTED] sellerTin=[REDACTED] registrationNumber=[REDACTED] eoriNumber=[REDACTED]', $result->message);
 Assert::same(42, $result->context['user_id']);
 Assert::same('[REDACTED]', $result->context['credentials']['password']);
 Assert::same('[REDACTED]', $result->context['credentials']['access_token']);
