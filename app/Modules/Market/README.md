@@ -1,6 +1,6 @@
 # Modul Market
 
-**Revize:** 1.1 · 2. 12. 2026
+**Revize:** 1.2 · 3. 12. 2026
 
 Modul `Market` vlastní identitu prodejních trhů a jejich povolené měny. Trh je obchodní kontext; není odvozen z měny ani z jazyka zákazníka. Jeden trh má v první verzi jednu zemi, ale databáze nezavádí globální unikátnost `country_code`.
 
@@ -34,12 +34,27 @@ Německý trh je založen jako identita, ale není připraven k prodeji. `defaul
 
 F6-30d-02 přidává `sales_market_id` do čtyř cenových tabulek, `cart` a `shop_order`. Všech šest tabulek používá složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)`. Sloupce zůstávají dočasně nullable, protože dosavadní aplikační zápisy ještě nepředávají tržní kontext; všechny existující řádky se po dokončení demo seedů mapují na CZ. Neznámá objednávka bez explicitního mapování zastaví backfill. Původní unikátní klíče zůstávají do implementace Market contextu zachovány.
 
+## Veřejné API a Market context
+
+- `Api/MarketFacade` je veřejná vstupní fasáda modulu; `resolveContext(marketCode, currency)` vyžaduje explicitní kód trhu i `Currency`.
+- `Api/MarketContextReader` je veřejný read kontrakt a `MarketContext` neměnně nese ID/kód trhu, zemi, výchozí locale a ověřenou měnu.
+- `Infrastructure/Persistence/MarketContextQueryService` používá Nette Database Explorer. Ověřuje aktivní trh, existenci měny a její přesnost v globálním katalogu a povolení měny ve vazební tabulce `sales_market_currency`.
+- Neznámý trh, neaktivní trh a nepovolená měna mají odlišné výjimky. Měna, locale ani země zákazníka nikdy nevyberou trh automaticky.
+- `MarketExtension` je registrována přes `ModuleRegistry`; veřejná fasáda a query service se registrují standardním vyhledáváním `*Facade`/`*Service`.
+- Integrační test ověřuje CZ/CZK, CZ/EUR, odlišnou identitu CZ/EUR a DE/EUR, blokování neaktivního DE, neznámý trh a chybnou/nepovolenou měnu. Testovací aktivace DE je pouze transakční a po testu se vrací zpět.
+
 ## Implementační stav
 
 - F6-30a: doménové vlastnictví a hranice modulů – hotovo.
 - F6-30d-01: databázový základ trhů a povolených měn – CI i lokální kontroly potvrzeny.
 - F6-30d-02a/b: doplnění tržní identity šesti obchodních tabulek a explicitní backfill legacy dat na CZ – migrace a integrační kontroly prošly CI; lokální aplikace a `check.bat` čekají na potvrzení.
 - F6-30d: backfill legacy cen, košíků a objednávek – rozpracováno.
-- Veřejné API, fasáda, aplikační služby, persistence a administrace se doplní v dalších krocích F6-30g/h.
+- F6-30d-03a: základní Market context read API, fasáda, persistence, DI registrace a integrační testy – implementováno; čeká na CI a lokální `check.bat`.
+- Cenové čtení/zápisy Pricing, Shipping, Cart a Orders zatím Market context nepoužívají; nullable sloupce a původní unikátní klíče proto zůstávají zachovány.
 
 Historické migrace se neupravují. Všechny další změny vznikají dopřednými migracemi.
+
+
+## Historie revizí
+
+- **1.2 · 3. 12. 2026:** přidán explicitní Market context read API a registrace modulu Market v Bootstrapu.
