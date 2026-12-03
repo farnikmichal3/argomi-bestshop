@@ -409,7 +409,7 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 
 ## Plánovaná změna mimo aktuální diagram
 
-Aktuální diagram zobrazuje skutečný stav po 29 strukturálních migracích: 62 tabulek a 93 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 97 fyzických FK; počet tabulek zůstane 62.
+Aktuální diagram zobrazuje skutečný stav po 30 strukturálních migracích: 62 tabulek a 93 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 97 fyzických FK; počet tabulek zůstane 62.
 
 
 ## 5. Další model prodejních trhů a daní (F6-30)
@@ -507,7 +507,7 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složen
 - `tax_profile_version` N:M `tax_registration` přes `tax_profile_version_registration`; unikátní kombinace je `(tax_profile_version_id, tax_registration_id, usage_code)`.
 - `tax_registration` 1:N `tax_registration_verification`; ověřovací události jsou append-only a časově rozlišují `effective_at` a `recorded_at`.
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
-- Ceny, košík a objednávka již odkazují složeným FK na povolenou kombinaci trhu a měny a mají index začínající dvojicí FK sloupců. Přechodné nullable sloupce budou převedeny na NOT NULL po zavedení Market contextu ve všech zápisových cestách.
+- Ceny, košík a objednávka vyžadují `sales_market_id NOT NULL` a odkazují složeným FK na povolenou kombinaci trhu a měny; všech šest tabulek má odpovídající indexový prefix. Čtyři cenové tabulky mají tržně/měnově specifické unikátní klíče.
 
 Daňové tabulky popsané v této části zůstávají návrhové. Základní tržní tabulky `sales_market` a `sales_market_currency` již existují; aktuální fyzické schéma obsahuje **62 tabulek / 93 FK**.
 
