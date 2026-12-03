@@ -47,7 +47,6 @@ try {
         'draft',
         'en',
         'EUR',
-
         $czechEurMarketId,
     ]);
     $orderId = (int) $pdo->lastInsertId();
