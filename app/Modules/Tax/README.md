@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 2.9 · 3. 12. 2026
+**Revize:** 3.0 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -163,6 +163,16 @@ Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitol�
 
 ## Interní právní audit F6-30e-05
 
+### Uzavření interní rešerše – platformní usnadnění
+
+Interní rešeršní část F6-30e-05 byla dokončena pro první podporovaný obchodní model ArgoMi. Rozlišujeme vlastní prodej e-shopu od marketplace, který usnadňuje dodání třetího dodavatele. Právní test „facilitates“ vychází z čl. 5b prováděcího nařízení 282/2011; národní metodika Finanční správy uvádí indicie v podobě stanovení podmínek, účasti na platbě, objednávce nebo doručení a výjimky pro pouhé zpracování platby, inzerci a přesměrování. Rozšířený čl. 14a od 1. 1. 2027 vyžaduje zvláštní větev pro dodavatele neusazeného v EU a odpovídající typ zákazníka.
+
+První verze ArgoMi nepodporuje marketplace třetích stran, dovoz/IOSS ani platformní deemed-supplier scénáře. Pokud se takový případ objeví, nesmí se zpracovat jako běžný vlastní prodej; musí skončit `MANUAL_REVIEW` nebo `TaxScenarioUnsupported`. Call-off stock je přechodná legislativní oblast: žádné nové zahájení po 30. 6. 2028 a konec přechodných případů 30. 6. 2029 podle směrnice; přesné české přechodné znění se ověří po vyhlášení tisku 218.
+
+**Interní rešeršní výstup F6-30e-05:** HOTOVO. **Legislativní watch:** pokračuje do finálního vyhlášení české transpozice a německého JStG 2026; jde o externí časovou závislost, nikoli o nedokončenou rešerši. Žádné PHP, DB migrace ani runtime konfigurace TaxContext nevznikly.
+
+
+
 Interní právní kontrola a její zdroje jsou souhrnně zaznamenány v `docs/TAX-CONTEXT.md`, kapitola 13.12. Potvrzuje oddělení místa zdanění, registrace a OSS reportingu; rozsah limitu 10 000 EUR; požadavky na B2B intrakomunitární osvobození; a časově verzovaná pravidla článků 59c a 66 od 1. 1. 2027.
 
 K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12. 2026) a česká transpozice 2027 musí být ověřena ve finálním znění. Interní rešerše není stanoviskem daňového poradce.
@@ -171,7 +181,7 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 
 ## Historie revizí
 
-- **2.9 · 3. 12. 2026:** doplněno verzování sazeb a legislativní stav tisku 218 k 3. 12. 2026 včetně návrhu 6% sazby jako dosud neúčinného pozměňovacího návrhu. Bez PHP/DB.
+- **3.0 · 3. 12. 2026:** interní rešerše F6-30e-05 uzavřena pro vlastní e-shop; doplněno právní vymezení platformního usnadnění, výjimek a rozšířeného deemed-supplier pravidla od 1. 1. 2027. Legislativní watch ČR/DE pokračuje do vyhlášení konečných znění. Bez PHP/DB.
 
 - **2.8 · 3. 12. 2026:** doplněna česká větev § 20a/§ 21, požadavek dostatečně určitého budoucího plnění pro zálohu, oddělení českého tax point od přeshraničního místa plnění a OSS/IOSS reportingu. Zpřesněn ověřitelný stav tisku 218; bez PHP/DB.
 
