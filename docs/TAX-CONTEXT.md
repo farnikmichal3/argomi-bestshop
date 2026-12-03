@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 1.1 · 3. 12. 2026  
+**Revize:** 1.3 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -228,9 +228,17 @@ Rozhodovací matice popisuje hranice první verze. Nejde o univerzální právn�
 
 ### 10.1 Význam limitu 10 000 EUR
 
-Limit se vyhodnocuje na úrovni prodávajícího, nikoliv jednotlivé objednávky, trhu nebo měny košíku. Do relevantního souhrnu patří zákonem vymezená přeshraniční B2C dodání zboží na dálku a vybrané elektronicky poskytované služby (TBE), nikoliv libovolný obrat. Evidence musí pokrýt aktuální i předchozí kalendářní rok, relevantní kanály prodávajícího a zákonnou metodu přepočtu do EUR.
+Limit se vyhodnocuje na úrovni jedné osoby povinné k dani (prodávajícího), nikoliv jednotlivé objednávky, prodejního trhu, kanálu nebo měny košíku. Do souhrnu patří pouze:
+- přeshraniční B2C TBE služby;
+- intrakomunitární prodej zboží na dálku, který splňuje podmínky článku 59c; od 1. 1. 2027 musí být zboží pro započtení do limitu odesláno ze členského státu, ve kterém je prodávající usazen.
 
-Protože první verze ArgoMi automaticky nepočítá služby, musí být případné relevantní TBE plnění mimo systém dodáno jako ověřený souhrnný podklad. Pokud nelze doložit úplnost souhrnu, výsledek limitu je `MANUAL_REVIEW`, nikoliv předpoklad, že limit nebyl překročen. Podmínka usazení prodávajícího pouze v jednom členském státě a případná volba cílového zdanění se vyhodnocují samostatně.
+Nezapočítávají se běžné služby mimo TBE, domácí prodeje, prodej zboží ze skladu v jiném členském státě než státě usazení prodávajícího ani prodej dovezeného zboží. Zboží odeslané ze skladu v jiném členském státě se přesto posuzuje podle běžného pravidla místa ukončení přepravy; nejde o „příspěvek do limitu“. Samotné DIČ v jiném státě nedokazuje existenci stálé provozovny, ale skutečná vícečlenská usazení mohou nárok na limit vyloučit.
+
+Podmínka limitu vyžaduje, aby prodávající byl usazen (nebo při absenci usazení měl bydliště/obvyklý pobyt) pouze v jednom členském státě a aby součet relevantních dodání bez DPH nepřekročil hranici v aktuálním ani předchozím kalendářním roce. Přesně 10 000 EUR hranici nepřekračuje; překročení nastává až hodnotou nad limitem. Pokud byl limit překročen již v předchozím kalendářním roce, výjimku nelze použít od začátku aktuálního roku. Pokud je překročen v průběhu aktuálního roku, obecné pravidlo místa zákazníka/doručení se použije od konkrétního dodání, kterým byl limit překročen, a na další relevantní dodání.
+
+Prodejní systém nezná automaticky celý obrat prodávajícího. ArgoMi proto musí agregovat všechny relevantní kanály a přijímat ověřené externí podklady pro TBE služby nebo jiné prodeje, které sám nezpracovává. Externí souhrn musí mít období, kategorii plnění, stát, částku bez DPH, měnu, použitou konverzní metodu, zdroj, osobu odpovědnou za potvrzení a stav úplnosti. Neúplný, neodsouhlasený nebo rozporný souhrn znamená `MANUAL_REVIEW`, nikdy automatický předpoklad, že limit nebyl překročen.
+
+Hranice 10 000 EUR a její ekvivalent v národní měně se nesmí odvozovat aktuálním kurzem měny košíku. Směrnice stanoví pro ekvivalent národní měny referenční kurz ECB k 5. 12. 2017. Konkrétní částku a měnu prahové hodnoty musí dodat právně ověřená konfigurace státu. Převod jednotlivých plnění v jiné měně do referenční částky je samostatná otázka a musí použít zákonem přípustnou metodu a dohledatelný kurzový podklad; systém nesmí použít vlastní dnešní kurz bez právního základu.
 
 ### 10.2 OSS není pravidlo místa zdanění
 
@@ -346,16 +354,115 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - Změna profilu, registrace, ověření nebo klíče nesmí zpětně změnit daňový snapshot již uzavřeného obchodního případu.
 - Neúplná konfigurace, chybějící klíč, nejednoznačná registrace nebo neplatný interval znamenají blokaci/ruční posouzení; žádný plaintext ani výchozí sazba jako fallback.
 
-## 12. Další návrhové kroky
+## 13. Rozhodné datum, limit 10 000 EUR a volba místa zdanění (F6-30e-04)
+
+Tato kapitola definuje evidenci a vyhodnocení limitu a volby místa zdanění. Právní pravidla jsou časově verzovaná. Následující rozlišení zohledňuje právní režim do 31. 12. 2026 a změny článku 59c VAT Directive účinné od 1. 1. 2027. Národní transpozice a konkrétní konfigurace ČR/DE musí být před produkčním použitím ověřeny.
+
+### 13.1 Oddělená data a časové osy
+
+Systém nesmí zaměnit následující okamžiky:
+- `orderCreatedAt` – vytvoření košíku/objednávky; není daňovým ani limitním datem;
+- `paymentReceivedAt` – přijetí platby; může být relevantní pouze pokud konkrétní právní pravidlo určuje zdanitelné plnění nebo jeho okamžik podle zálohy;
+- `supplyOccurredOn` – datum, kdy se dodání/služba považuje za uskutečněnou pro účely příslušného pravidla limitu;
+- `taxPoint` – datum rozhodné pro vznik daňové povinnosti a výběr sazby podle konkrétního právního režimu;
+- `recordedAt` – okamžik, kdy systém událost zapsal; slouží pro audit a opravy opožděných dat, ne pro změnu právního data.
+
+Vstupní datum dodá orchestrace na základě typu plnění a účinného právního pravidla. Resolver ani agregátor nepoužívají systémové hodiny, datum objednávky nebo datum importu jako náhradní údaj. Pokud pravidlo pro limit a tax point používá odlišné časové okamžiky, uchovají se oba a jejich právní zdroj.
+
+### 13.2 Událost započitatelná do limitu
+
+Navržený neměnný `ThresholdSupplyEvent` obsahuje:
+- identitu prodávající právnické/fyzické osoby pro účely DPH;
+- stabilní ID původního plnění a případné opravované události;
+- kategorii `INTRA_COMMUNITY_DISTANCE_GOODS` nebo `CROSS_BORDER_TBE_SERVICE`;
+- stát usazení prodávajícího a stát odeslání zboží / stát zákazníka služby;
+- právně relevantní datum uskutečnění;
+- částku bez DPH, původní měnu a přesnou částku v referenční měně limitu;
+- použitou konverzní metodu, zdroj kurzu a datum kurzu, pokud je konverze nutná;
+- původ dat (ArgoMi, externí účetnictví, jiný prodejní kanál), důkaz a stav ověření;
+- identitu odpovědné osoby nebo integračního zdroje.
+
+Do limitu se započítá pouze událost splňující právní kategorii a podmínky země odeslání/usazení. Události se agregují přes všechny trhy, měny, kanály a systémy stejného prodávajícího. Více právních subjektů se nesmí bez právního důvodu sloučit; naopak různé obchody téhož subjektu se nesmějí započítávat odděleně.
+
+### 13.3 Výsledek agregace a překročení
+
+Agregační služba nevrací boolean. Navržený typovaný výsledek `ThresholdAssessment` obsahuje:
+- právní verzi pravidla a identitu prodávajícího;
+- kalendářní rok uskutečnění a referenční měnu/limit;
+- součet relevantních událostí za předchozí kalendářní rok;
+- součet relevantních událostí za aktuální kalendářní rok před posuzovaným plněním;
+- částku právě posuzovaného plnění;
+- součet po jeho započtení;
+- stav úplnosti a odsouhlasení vstupních dat;
+- stav `NOT_EXCEEDED`, `CROSSED_BY_CURRENT_SUPPLY`, `ALREADY_EXCEEDED_PREVIOUS_YEAR`, `NOT_ELIGIBLE` nebo `MANUAL_REVIEW`;
+- odkazy na zahrnuté/opravené události a důkazy.
+
+Rozhodovací pravidla:
+1. Pokud podmínka usazení pouze v jednom členském státě není splněna, limit se nepoužije.
+2. Pokud předchozí kalendářní rok překročil limit, cílové zdanění se použije od prvního relevantního dodání aktuálního roku.
+3. Pokud předchozí rok limit nepřekročil, ale součet aktuálního roku před plněním a právě posuzovaného plnění překročí limit, právě posuzované plnění je první v režimu cílového zdanění.
+4. Pokud součet zůstane přesně na limitu nebo pod ním a neplatí volba cílového zdanění, zůstává pro relevantní dodání použitelná výjimka státu usazení.
+5. Chybějící historická data, neuzavřené účetní období, neznámý stav dalších prodejních kanálů nebo nespolehlivá konverze vrací `MANUAL_REVIEW`.
+6. Oprava či storno původního plnění vytvoří navázanou korekční událost; původní auditní událost se nemaže. Přepočet agregace musí být reprodukovatelný k okamžiku rozhodnutí a zároveň umožnit audit následné opravy.
+
+Události se zpracovávají v právně relevantním pořadí podle data uskutečnění a stabilního pořadí zdroje. Pokud pořadí více plnění ve stejný den může změnit určení konkrétního plnění překračujícího limit a nelze je doložit, systém nesmí svévolně vybrat pořadí; vyžádá ruční posouzení. Rozhodnutí uložené k objednávce uchová přesný stav agregace, z něhož vycházelo.
+
+### 13.4 Pravidla pro zahrnutí a vyloučení
+
+| Událost | Zahrnout do limitu | Poznámka |
+|---|---:|---|
+| Přeshraniční B2C TBE služba | Ano | I když ji ArgoMi samo neprodává, musí být externě doložena |
+| Intrakomunitární B2C prodej zboží odeslaného ze státu usazení prodávajícího | Ano | Pouze při splnění podmínek článku 59c |
+| Intrakomunitární prodej zboží ze skladu v jiném členském státě | Ne | Místo zdanění je stát ukončení přepravy; limit se na tuto zásilku nepoužije |
+| Prodej zboží v rámci jednoho státu | Ne | Domácí dodání |
+| B2C služba, která není TBE | Ne | Mimo tento limit; může mít jiné místo plnění |
+| Prodej dovezeného zboží / IOSS | Ne | Samostatný režim, mimo limit |
+| B2B dodání zboží | Ne | Není intrakomunitární B2C distance sale |
+| Vrácení, dobropis, storno | Korekce původní události | Zachovat auditní vazbu a právně správné období |
+
+### 13.5 Volba cílového zdanění a závaznost
+
+Volba cílového zdanění je samostatná právní skutečnost, nikoliv odvozený příznak limitu. Navržený `DestinationTaxOption` uchovává:
+- identitu prodávajícího a právní základ volby;
+- rozsah volby (relevantní dodání, nikoliv náhodně vybrané objednávky);
+- způsob uplatnění: explicitní volba podle článku 59c nebo registrace v Union OSS, pokud ji účinná právní úprava považuje za uplatnění volby;
+- datum oznámení/registrace, datum účinnosti a důkaz potvrzení;
+- nejdřívější datum, kdy lze volbu ukončit, podle účinného práva;
+- stav `PENDING`, `ACTIVE`, `EXPIRED`, `REVOKED` nebo `MANUAL_REVIEW`.
+
+Systém nesmí mechanicky přičítat 24 měsíců. Pravidlo stanoví závaznost nejméně na dva kalendářní roky; přesné počítání období a účinný den se odvodí z konkrétního právního režimu a potvrzeného oznámení. Zpětné ukončení nebo zkrácení závazné volby není povoleno bez právně doložené výjimky.
+
+**Změna od 1. 1. 2027:** podle článku 2 směrnice (EU) 2025/516 se za uplatnění volby podle článku 59c považuje registrace prodávajícího do zvláštního režimu Union OSS (hlava XII, kapitola 6, oddíl 3). Pro účinné období od tohoto data proto aktivní registrace Union OSS znamená použití obecných pravidel místa plnění a vzdání se použití limitní výjimky pro relevantní plnění. Tuto změnu je nutné v systému modelovat jako účinnou od data, nikoliv aplikovat zpětně na starší období. Samotné OSS není volbou pro IOSS ani Non-Union OSS; tyto režimy jsou mimo zde podporovaný scénář.
+
+### 13.6 Právní verze a konfigurace
+
+Pravidla limitu a volby musí být verzována podle data účinnosti a jurisdikce. Minimálně se rozliší:
+- právní režim do 31. 12. 2026;
+- režim od 1. 1. 2027 podle transpozice článku 2 směrnice (EU) 2025/516;
+- případné budoucí změny od 1. 7. 2028, které jsou mimo první verzi a vyžadují samostatnou analýzu.
+
+Konfigurace státu dodá právně ověřený limit, referenční měnu a případný ekvivalent v národní měně. Částka limitu se nesmí odvozovat z aktuální měny trhu. Konverze hodnot jednotlivých plnění, zaokrouhlení a okamžik kurzu musí být samostatně doloženy podle národních pravidel. Není-li konverze spolehlivá, výsledek je `MANUAL_REVIEW`.
+
+### 13.7 Bezpečnostní a auditní invarianty
+
+- Agregace patří k daňové identitě prodávajícího, ne k Market ID ani k zákaznickému účtu.
+- Všechny relevantní kanály musí být pokryty; chybějící zdroj dat nikdy neznamená nulový obrat.
+- Každá událost a externí souhrn mají zdroj, období, měnu, částku bez DPH, stav ověření a auditní identitu.
+- Historické součty a rozhodnutí se nemažou; korekce se zapisují novými událostmi.
+- Výpočet limitu je deterministický a reprodukovatelný k okamžiku konkrétního rozhodnutí.
+- Aktivní Union OSS od 1. 1. 2027 se vyhodnotí jako uplatněná volba cílového zdanění podle příslušné právní verze.
+- Žádný chybějící údaj, externí TBE souhrn, konverze nebo datum nesmí být nahrazen nulou, dnešním kurzem ani datem objednávky.
+
+## 14. Další návrhové kroky
 
 - F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; čeká na odborné ověření.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
-- F6-30e-04: rozhodné datum, limit 10 000 EUR a evidence volby místa zdanění.
+- F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako návrhová specifikace; zohledněna změna článku 59c od 1. 1. 2027.
 - F6-30e-05: odborná kontrola právního rozsahu a uzavření specifikace před databázovým návrhem.
 
 ## Historie revizí
 
-- **1.2 · 3. 12. 2026:** doplněn životní cyklus verzí profilů, registrací, append-only historie ověření, šifrování identifikátorů, blind index, rotace klíčů a bezpečnostní zásady logování. Bez změny databáze a aplikačního kódu.
+- **1.3 · 3. 12. 2026:** doplněna evidence událostí limitu 10 000 EUR, souhrn předchozího a aktuálního roku, pravidla překročení, volba cílového zdanění a účinná změna článku 59c od 1. 1. 2027. Zpřesněno zahrnutí pouze TBE a zboží odeslaného ze státu usazení prodávajícího. Bez změny databáze a aplikačního kódu.\n- **1.2 · 3. 12. 2026:** doplněn životní cyklus verzí profilů, registrací, append-only historie ověření, šifrování identifikátorů, blind index, rotace klíčů a bezpečnostní zásady logování. Bez změny databáze a aplikačního kódu.
 - **1.1 · 3. 12. 2026:** doplněna rozhodovací matice první verze, rozlišení místa zdanění a OSS reportingu, požadavky na limit 10 000 EUR a podmínky podporovaného B2B. Bez změny databáze a aplikačního kódu.
 - **1.0 · 3. 12. 2026:** první návrh TaxContext, důkazů, výsledků resolveru a validačních invariantů. Bez změny databáze a aplikačního kódu.
