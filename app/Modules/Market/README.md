@@ -8,7 +8,7 @@ Modul `Market` vlastní identitu prodejních trhů a jejich povolené měny. Trh
 
 - `sales_market`: stabilní kód trhu, země, stav aktivace a volitelné výchozí locale.
 - `sales_market_currency`: povolené měny trhu a jeho výchozí měna.
-- Globální katalog ISO 4217 a hodnotový objekt `Currency` zůstávají ve Shared/Price infrastrukture podle existujícího rozdělení; Market nevytváří kopie měn.
+- Globální katalog ISO 4217 a hodnotový objekt `Currency` zůstávají ve Shared infrastruktury podle existujícího rozdělení; Market nevytváří kopie měn.
 - Cenové tabulky zůstávají vlastnictvím Pricing a Shipping; pouze nesou FK na povolenou kombinaci trhu a měny.
 - Cart a Orders uchovávají identitu trhu. Tax vlastní daňové profily a výpočty.
 
@@ -47,9 +47,9 @@ F6-30d-02 přidává `sales_market_id` do čtyř cenových tabulek, `cart` a `sh
 
 - F6-30a: doménové vlastnictví a hranice modulů – hotovo.
 - F6-30d-01: databázový základ trhů a povolených měn – CI i lokální kontroly potvrzeny.
-- F6-30d-02a/b: doplnění tržní identity šesti obchodních tabulek a explicitní backfill legacy dat na CZ – migrace a integrační kontroly prošly CI; lokální aplikace a `check.bat` čekají na potvrzení.
+- F6-30d-02a/b: doplnění tržní identity šesti obchodních tabulek a explicitní backfill legacy dat na CZ – CI i lokální migrace a `check.bat` uživatelem potvrzeny.
 - F6-30d: backfill legacy cen, košíků a objednávek – rozpracováno.
-- F6-30d-03a: základní Market context read API, fasáda, persistence, DI registrace a integrační testy – implementováno; čeká na CI a lokální `check.bat`.
+- F6-30d-03a: základní Market context read API, fasáda, persistence, DI registrace a integrační testy – CI run `47054952743` úspěšný; lokální `check.bat` čeká na uživatele.
 - Cenové čtení/zápisy Pricing, Shipping, Cart a Orders zatím Market context nepoužívají; nullable sloupce a původní unikátní klíče proto zůstávají zachovány.
 
 Historické migrace se neupravují. Všechny další změny vznikají dopřednými migracemi.
@@ -57,4 +57,4 @@ Historické migrace se neupravují. Všechny další změny vznikají dopředný
 
 ## Historie revizí
 
-- **1.2 · 3. 12. 2026:** přidán explicitní Market context read API a registrace modulu Market v Bootstrapu.
+- **1.2 · 3. 12. 2026:** přidán explicitní Market context read API a registrace modulu Market v Bootstrapu; CI run `47054952743` prošel.

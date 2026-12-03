@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.55 · 2. 12. 2026  
-**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 2. 12. 2026
+**Revize:** 4.56 · 3. 12. 2026  
+**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 3. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
 
@@ -86,6 +86,14 @@ app/
 │   ├── Inventory/
 │   ├── Mailing/
 │   ├── Market/
+│   │   ├── Api/
+│   │   │   ├── Dto/MarketContext.php
+│   │   │   ├── MarketContextReader.php
+│   │   │   ├── MarketFacade.php
+│   │   │   └── Market*Exception.php
+│   │   ├── Infrastructure/
+│   │   │   ├── DI/MarketExtension.php
+│   │   │   └── Persistence/MarketContextQueryService.php
 │   │   └── README.md
 │   ├── Media/
 │   │   ├── Api/
@@ -529,7 +537,7 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 1. 12. 2026 je skuteč
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
 | Inventory | Implementované čtení dostupnosti produktu/variant; správa skladových operací a UI zůstávají další prací. |
 | Tax | Veřejný `TaxFacade`, úzký `TaxClassOptionReader`, typovaný `TaxRateReader`, sazby podle země a data platnosti a přesný i zaokrouhlený výpočet DPH přes `TaxCalculator`. F6-01 až F6-05 jsou dokončeny a ověřeny CI i lokálním `check.bat`. |
-| Pricing | `PricingFacade`, `VariantPriceReader`, DTO `VariantPrice` a `VariantPriceQueryService`; F6-06 a F6-07 dokončeny a ověřeny CI i lokálním `check.bat`. F6-08 – příplatky zákaznických voleb – zahájeno. |
+| Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI run `47054952743` úspěšný, lokální `check.bat` čeká. Pricing/Shipping/Cart/Orders zatím kontext v zápisech nepoužívají. |\n| Pricing | `PricingFacade`, `VariantPriceReader`, DTO `VariantPrice` a `VariantPriceQueryService`; F6-06 a F6-07 dokončeny a ověřeny CI i lokálním `check.bat`. F6-08 – příplatky zákaznických voleb – zahájeno. Tržní kontext v cenových dotazech zatím není zapojen. |
 | Cart, Checkout, Customer, Mailing, Orders, Payments, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
 
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
@@ -544,6 +552,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 3. 12. 2026 | v4.56: Market API doplněno o `MarketFacade`, `MarketContextReader`, `MarketContext`, `MarketContextQueryService` a DI registraci přes `ModuleRegistry`; CI run `47054952743` prošel, lokální ověření čeká. Aktualizován strom projektu, stav modulů a Market implementační kapitola. |\n
 | 1. 12. 2026 | v4.45: F6-07 uzavřeno po CI runu `46604543327` a lokálním `check.bat`. Opraveno pravidlo Deptrac pro `PricingInternal` → vlastní `PricingApi`. F6-08 – příplatky zákaznických voleb – zahájeno. |
 | 1. 12. 2026 | v4.43: dokončena oprava řádku tabulky stavu modulů – skutečné zalomení řádku místo doslovného `\\n`. F6-06 uzavřeno po CI `46598615578` a lokálním `check.bat`; F6-07 zahájeno. |
 | 1. 12. 2026 | v4.41: CI run `46598615578` pro Pricing facade, DI registraci a testy úspěšný; čekalo se na lokální ověření, které bylo následně potvrzeno ve v4.42. |
@@ -682,7 +691,7 @@ Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné k
 
 ### Modul `Market` (F6-30)
 
-`Market` je schválený samostatný doménový modul pro identitu prodejních trhů, aktivaci a povolené/výchozí měny. Obecný `Currency` a globální ISO 4217 katalog zůstávají ve `Shared`; `Tax` vlastní daňové profily a kontext; `Pricing` vlastní ceny trhu × měna. Fyzické databázové jádro Market již existuje (`sales_market`, `sales_market_currency`) a šest obchodních tabulek používá složené FK na povolenou kombinaci trhu a měny. Aplikační `MarketApi`, interní služby a vrstvy `MarketApi`/`MarketInternal` v `deptrac.yaml` zatím nejsou implementovány; adresář `app/Modules/Market` aktuálně obsahuje pouze README. UI a ostatní moduly budou používat výhradně veřejné API.
+`Market` je samostatný doménový modul pro identitu prodejních trhů, aktivaci a povolené/výchozí měny. Obecný `Currency` a globální ISO 4217 katalog zůstávají ve `Shared`; `Tax` vlastní daňové profily a kontext; `Pricing` vlastní ceny trhu × měna. Fyzické databázové jádro Market existuje (`sales_market`, `sales_market_currency`) a šest obchodních tabulek používá složené FK na povolenou kombinaci trhu a měny. Základní veřejné API již existuje: `MarketFacade::resolveContext()`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; Bootstrap registruje `MarketExtension` přes `ModuleRegistry`. Deptrac vrstvy `MarketApi`/`MarketInternal` a plná integrace kontextu do cenových a obchodních zápisů jsou další práce. UI a ostatní moduly budou používat výhradně veřejné API.
 
 
 ### F6-30b – pracovní datové vlastnictví
@@ -714,4 +723,4 @@ Země vydání registrace nemusí být zemí cílového trhu (OSS). Stávající
 
 ## 8. Market – aktuální implementační stav
 
-Databázové jádro Market vzniklo migrací `2026-12-02-080000-sales-market-foundation.sql`: tabulky `sales_market` a `sales_market_currency`, počáteční trhy CZ a DE a jejich povolené měny. Migrace `2026-12-02-090000-add-sales-market-to-commerce-data.sql` doplnila `sales_market_id` do `variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart` a `shop_order` a přidala šest složených FK na `sales_market_currency`. Následující dummy-data migrace `2026-12-02-090000-backfill-sales-market-commerce-data.sql` přiřadila všechny dosavadní ceny, historii, příplatky, dopravu a legacy košíky k CZ; čtyři demo objednávky mapovala podle přesných čísel a `is_demo = 1`. Neznámá nezmapovaná objednávka migraci zastaví. Historické částky, měny, ID, časy a objednávkové snapshoty zůstaly beze změny. Sloupce jsou dočasně nullable a původní unikátní klíče zůstávají do zavedení Market contextu ve všech aplikačních zápisech. CI migrací a integračních testů prošlo; lokální aplikace a `check.bat` čekají na ověření. Aplikační API, fasáda, služby a administrace zatím nejsou implementovány. DE je záměrně neaktivní a bez výchozího jazyka, dokud nebude dostupná německá lokalizace a daňová/obchodní konfigurace.
+Databázové jádro Market vzniklo migrací `2026-12-02-080000-sales-market-foundation.sql`: tabulky `sales_market` a `sales_market_currency`, počáteční trhy CZ a DE a jejich povolené měny. Migrace `2026-12-02-090000-add-sales-market-to-commerce-data.sql` doplnila `sales_market_id` do `variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart` a `shop_order` a přidala šest složených FK na `sales_market_currency`. Následující dummy-data migrace `2026-12-02-090000-backfill-sales-market-commerce-data.sql` přiřadila všechny dosavadní ceny, historii, příplatky, dopravu a legacy košíky k CZ; čtyři demo objednávky mapovala podle přesných čísel a `is_demo = 1`. Neznámá nezmapovaná objednávka migraci zastaví. Historické částky, měny, ID, časy a objednávkové snapshoty zůstaly beze změny. Uživatel potvrdil lokální aplikaci migrací a `check.bat` (`All active checks passed.`). Sloupce jsou dočasně nullable a původní unikátní klíče zůstávají do zavedení Market contextu ve všech aplikačních zápisech. Základní API `MarketFacade::resolveContext()` explicitně načítá aktivní trh a ověřuje měnu v globálním katalogu i vazbě `sales_market_currency`; integrační test ověřuje odlišnou identitu CZ/EUR a DE/EUR a blokování neaktivního DE. CI run `47054952743` prošel; lokální ověření tohoto nového API ještě čeká. DE zůstává záměrně neaktivní a bez výchozího jazyka, dokud nebude dostupná německá lokalizace a daňová/obchodní konfigurace.
