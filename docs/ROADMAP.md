@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.218 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.219 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,6 +78,9 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.219 (3. 12. 2026)
+- Oficiální podklady EU a německý JStG 2026 potvrzují pro Union/Non-Union OSS od 1. 1. 2027 vyloučení národní odchylky podle čl. 66. Doplněno rozlišení čl. 63 (dodání) a čl. 65 (skutečná záloha na přesně identifikované plnění); německý návrh čl. 14 bod 8 výslovně vylučuje § 20 Istversteuerung pro § 18j/§ 18i, účinnost čl. 14 navržena od 1. 1. 2027, ale zákon čeká na Bundesrat a vyhlášení. Přidána judikatura SDEU BUPA/FIRIN. Tax Context 2.4, zdroje 1.2, Tax README 2.7. Bez PHP/DB/testů.
+
 ### v3.218 (3. 12. 2026)
 - Zpřesněn právní default německé daňové metody: Sollversteuerung je výchozí režim; Istversteuerung podle § 20 UStG vyžaduje povolení. Neznámý stav povolení vede k MANUAL_REVIEW. Opraven popis F6-30e-02, který čeká na průběžnou právní verifikaci, nikoliv na poradce.
 
@@ -92,7 +95,7 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 
 ### v3.215 (3. 12. 2026)
 - Připraven samostatný `docs/TAX-ADVISOR-REVIEW.md` pro odborné daňové posouzení. Obsahuje obchodní předpoklady k potvrzení, seznam chybějících vstupů, otázky pro ČR/DE/EU, OSS, limit 10 000 EUR, B2B, registrace, výjimky a požadované písemné výstupy.
-- Na podklad odkazuje `docs/TAX-CONTEXT.md` a README modulu Tax. F6-30e-05 zůstává `[ROZDĚLÁNO]` do získání písemného stanoviska a finální transpozice 2027. Bez PHP, DB a testů.
+- Na podklad odkazuje `docs/TAX-CONTEXT.md` a README modulu Tax. F6-30e-05 zůstává `[ROZDĚLÁNO]` do ověření finální transpozice 2027 a uzavření otevřených otázek oficiálních zdrojů. Externí písemné stanovisko není podmínkou pokračování. Bez PHP, DB a testů.
 
 ### v3.214 (3. 12. 2026)
 - F6-30e-05: dokončena interní právní kontrola rozsahu ČR/DE/EU a zapsána souhrnná matice v `docs/TAX-CONTEXT.md`, kap. 13.12. Zvlášť ověřeno aktuální znění českého zákona, německé UStG a návrh § 3f UStG v Bundestag Drucksache 693/26, unijní změny článků 59c a 66 od 1. 1. 2027 a podmínky B2B osvobození.
@@ -1270,7 +1273,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30e-02** První rozhodovací matice domácího B2C, přeshraničního B2C/OSS a podporovaného B2B včetně bezpečných odmítnutí. Výslovně odděluje určení místa zdanění od OSS reportingu, požaduje úplné podklady pro limit 10 000 EUR a ověřené DIČ i další důkazy pro B2B osvobození. Právní správnost scénářů ještě vyžaduje odborné ověření ve F6-30e-05.
   - `[HOTOVO]` **F6-30e-03** Návrhová specifikace životního cyklu `TaxProfileVersion`, registrací a append-only historie ověření; definována ochrana DIČ/registrací pomocí libsodium AEAD, odděleného HMAC blind indexu, verzování a rotace klíčů, redakce logů a omezených oprávnění. Bez migrací a aplikační implementace; podrobnosti v `docs/TAX-CONTEXT.md`.
   - `[HOTOVO]` **F6-30e-04** Návrhová specifikace rozhodného data, agregace limitu 10 000 EUR na úrovni prodávajícího a evidence volby cílového zdanění. Rozlišuje započitatelné TBE služby a intrakomunitární prodej zboží odeslaného ze státu usazení, vylučuje zásoby z jiných členských států a vyžaduje úplné externí podklady. Zohledňuje změnu článku 59c VAT Directive od 1. 1. 2027: registrace Union OSS se považuje za uplatnění volby cílového zdanění. Pravidla jsou účinně verzována; podrobnosti v `docs/TAX-CONTEXT.md`.
-  - `[ROZDĚLÁNO]` **F6-30e-05** Interní právní rešerše ČR/DE/EU a průběžná kontrola primárních zdrojů. Daňový poradce není podmínkou pokračování. K 3. 12. 2026 německý JStG 2026 (Bundesrat 693/26) čeká na Bundesrat a vyhlášení; český sněmovní tisk 218 k implementaci ViDA je stále v legislativním procesu. Vede se `docs/TAX-SOURCE-REGISTER.md`. Nově doplněna povinnost znát daňovou metodu prodávajícího a doložit případné povolení Istversteuerung; TaxPoint nesmí vycházet pouze z data expedice nebo objednávky. Pravidla 2027 se aktivují až po kontrole konečných vyhlášených národních znění. Nejednoznačné scénáře zůstávají blokované/ručně posuzované. Bez DB a PHP.
+  - `[ROZDĚLÁNO]` **F6-30e-05** Interní právní rešerše ČR/DE/EU a průběžná kontrola primárních zdrojů. Daňový poradce není podmínkou pokračování. K 3. 12. 2026 německý JStG 2026 (Bundesrat 693/26) čeká na Bundesrat a vyhlášení; český sněmovní tisk 218 k implementaci ViDA je stále v legislativním procesu. Vede se `docs/TAX-SOURCE-REGISTER.md`. Pro Union/Non-Union OSS od 1. 1. 2027 se podle čl. 66 odst. 2 nepoužije národní cash-accounting odchylka; rozhodují čl. 63/65. Německý návrh čl. 14 bod 8 výslovně vylučuje § 20 Istversteuerung pro § 18j/§ 18i, ale čeká na vyhlášení. Pravidla 2027 se aktivují až po kontrole konečných národních znění. Nejednoznačné scénáře zůstávají blokované/ručně posuzované. Bez DB a PHP.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
 - `[PLÁN]` **F6-30h** Administrační průvodce konfigurací trhu, měn a daňového profilu; audit změn, potvrzení správce, blokace neúplné konfigurace, překlady, integrační testy, dokumentace a odborné daňové ověření scénářů ČR/DE/EU.
