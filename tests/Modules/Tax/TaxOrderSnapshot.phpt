@@ -54,6 +54,28 @@ Assert::notSame($snapshot->hash(), (new TaxOrderSnapshot(
     new DateTimeImmutable('2026-12-03T10:00:00+00:00'),
 ))->hash());
 
+Assert::same($snapshot->hash(), (new TaxOrderSnapshot(
+    1,
+    'CZ',
+    'CZK',
+    ['seller_country' => 'CZ', 'tax_point_date' => '2026-12-03'],
+    ['treatment' => 'STANDARD_RATE', 'rule_code' => 'CZ_DOMESTIC_GOODS_V1'],
+    [$first, $adjustment],
+    2310,
+    new DateTimeImmutable('2026-12-03T11:00:00+01:00'),
+))->hash());
+
+Assert::notSame($snapshot->hash(), (new TaxOrderSnapshot(
+    1,
+    'CZ',
+    'CZK',
+    ['seller_country' => 'CZ', 'tax_point_date' => '2026-12-03'],
+    ['treatment' => 'STANDARD_RATE', 'rule_code' => 'CZ_DOMESTIC_GOODS_V1'],
+    [$first, $adjustment],
+    2310,
+    new DateTimeImmutable('2026-12-03T10:00:01+00:00'),
+))->hash());
+
 Assert::exception(
     static fn () => new TaxOrderSnapshot(
         1, 'CZ', 'CZK', ['tax_point_date' => '2026-12-03'],
