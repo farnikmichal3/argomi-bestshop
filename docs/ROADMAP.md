@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.230 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.231 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,7 +78,8 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.230 (3. 12. 2026)
+### v3.231 (3. 12. 2026)
+- Oprava rozpisu F6-30e-03: implementační podkrok F6-30e-03a je nyní uveden přímo v seznamu kroků, nikoli pouze v historii. Upřesněno, že šifrování registrací a blind indexy zůstávají otevřené.
 - F6-30e-03a: `SensitiveDataProcessor` rozšířen o redakci VAT/DIČ, tax ID, TIN, registračních čísel a EORI v nested context/extra, camelCase/prefix variantách i explicitních key=value log zprávách. Testy rozšířeny; CI run `47102127709` prošel (116 PHPT, PHPStan, CS-Fixer, Deptrac). Šifrování registrací, blind indexy a správa klíčů zůstávají samostatnou neimplementovanou částí F6-30e-03.
 - F6-30f-04: CI run `47101418446` úspěšný – 116 PHPT, PHPStan, CS-Fixer a Deptrac; migrace ověřena na aplikační i migrační databázi. Zbývá uživatelské lokální `git pull`, migrace a `check.bat`; do té doby zůstává krok ROZDĚLÁNO.
 - F6-30f-04 rozšířeno o povinný čas vytvoření snapshotu normalizovaný do UTC a zahrnutý do kanonického SHA-256; snapshotVersion odpovídá SMALLINT UNSIGNED. Testy ověřují ekvivalentní časová pásma i změnu hashe při změně času. CI čeká na poslední commit.
@@ -1305,7 +1306,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
 - `[ROZDĚLÁNO]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění. Návrhová specifikace je vedena v `docs/TAX-CONTEXT.md`; zatím bez migrací a změn aplikačního kódu.
   - `[HOTOVO]` **F6-30e-01** Návrh neměnného `TaxContext`, typovaných vstupních hodnot, výsledků `TaxResolution` a validačních invariantů; kontrakt, důkazní vstupy, bezpečné výsledky a validační invarianty jsou popsány v `docs/TAX-CONTEXT.md`. Rozhodovací matice je samostatný navazující krok F6-30e-02.
   - `[HOTOVO]` **F6-30e-02** První rozhodovací matice domácího B2C, přeshraničního B2C/OSS a podporovaného B2B včetně bezpečných odmítnutí. Výslovně odděluje určení místa zdanění od OSS reportingu, požaduje úplné podklady pro limit 10 000 EUR a ověřené DIČ i další důkazy pro B2B osvobození. Právní správnost scénářů ještě vyžaduje odborné ověření ve F6-30e-05.
-  - `[HOTOVO]` **F6-30e-03** Návrhová specifikace životního cyklu `TaxProfileVersion`, registrací a append-only historie ověření; definována ochrana DIČ/registrací pomocí libsodium AEAD, odděleného HMAC blind indexu, verzování a rotace klíčů, redakce logů a omezených oprávnění. Bez migrací a aplikační implementace; podrobnosti v `docs/TAX-CONTEXT.md`.
+  - `[HOTOVO]` **F6-30e-03** Návrhová specifikace životního cyklu `TaxProfileVersion`, registrací a append-only historie ověření; definována ochrana DIČ/registrací pomocí libsodium AEAD, odděleného HMAC blind indexu, verzování a rotace klíčů, redakce logů a omezených oprávnění. Šifrování registrací a správa klíčů zatím nejsou implementovány; první implementační podkrok redakce logů je F6-30e-03a. Podrobnosti v `docs/TAX-CONTEXT.md`.
+  - `[ROZDĚLÁNO]` **F6-30e-03a** Implementace redakce citlivých daňových identifikátorů v SensitiveDataProcessor: VAT/DIČ, tax ID, TIN, registrační čísla a EORI vnořeně, v camelCase/prefix variantách i v explicitních key=value log zprávách. Testy rozšířeny; CI run `47102127709` prošel (116 PHPT, PHPStan, CS-Fixer, Deptrac). Lokální check čeká na pull. Šifrování registrací a blind indexy zůstávají otevřené.
   - `[HOTOVO]` **F6-30e-04** Návrhová specifikace rozhodného data, agregace limitu 10 000 EUR na úrovni prodávajícího a evidence volby cílového zdanění. Rozlišuje započitatelné TBE služby a intrakomunitární prodej zboží odeslaného ze státu usazení, vylučuje zásoby z jiných členských států a vyžaduje úplné externí podklady. Zohledňuje změnu článku 59c VAT Directive od 1. 1. 2027: registrace Union OSS se považuje za uplatnění volby cílového zdanění. Pravidla jsou účinně verzována; podrobnosti v `docs/TAX-CONTEXT.md`.
   - `[HOTOVO]` **F6-30e-05a** Interní právní rešerše ČR/DE/EU pro první podporovaný model ArgoMi: uzavřena decision matrix domácího B2C, přeshraničního B2C/OSS a podporovaného B2B; ověřeny tax point/OSS timing, limit 10 000 EUR, B2B důkazy, platformní usnadnění a přechod call-off stock. Oficiální prameny a omezení jsou v `docs/TAX-CONTEXT.md` a `docs/TAX-SOURCE-REGISTER.md`. Bez PHP/DB.
   - `[ROZDĚLÁNO]` **F6-30e-05b** Legislativní watch a závěrečné porovnání účinných národních předpisů ČR/DE před implementací/produkční aktivací pravidel 2027. Český tisk 218 a německý JStG 2026 nejsou k 3. 12. 2026 finálně vyhlášeny. Externí stanovisko poradce není podmínkou; rozhodující je vyhlášené znění a bezpečné omezení neověřených scénářů.
