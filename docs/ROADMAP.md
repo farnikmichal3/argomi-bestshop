@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.199 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.200 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,6 +78,8 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.200 (3. 12. 2026)
+- F6-30d-03b: Pricing `VariantPriceReader` a `CustomerOptionPriceReader` nyní přijímají `MarketContext`; oba dotazy filtrují `sales_market_id + currency` a DTO vracejí `salesMarketId`. Integrační testy potvrzují, že CZ/EUR cena ani příplatek neuniknou do DE/EUR. CI run `47056965041` prošel včetně testů, PHPStan, coding standard a Deptrac; lokální `check.bat` čeká na uživatele.
 ### v3.199 (3. 12. 2026)
 - Zpřesněna validace Market contextu: kromě existence a přesnosti měny se nyní vyžaduje i její globální aktivace; test pokrývá odmítnutí deaktivované měny. Doplněny vrstvy `MarketApi`/`MarketInternal` do Deptracu. CI run `47055755294` prošel včetně testů, PHPStan, coding standard a Deptrac; lokální ověření stále čeká.
 ### v3.198 (3. 12. 2026)
@@ -1181,9 +1183,9 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
 - `[HOTOVO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: uzavřeny kardinality, složené FK/PK, unikátní klíče, indexové prefixy, generated UNIQUE klíč výchozí měny, transakční aktivace/publikace a append-only historie registrací. Citlivé identifikátory a TaxContext navazují ve F6-30e; explicitní legacy mapování ve F6-30d. Bez migrací.
 - `[HOTOVO]` **F6-30c** Databázový návrh ceníků podle trhu a měny: uzavřeny cílové unikátní klíče pro variant_price, variant_price_history, option_value_price a shipping_method_price, složené FK na povolenou měnu trhu, potřebné indexy a vazby cart/shop_order. Historie cen zůstává append-only; žádné kurzové přepočty ani sdílení cen mezi trhy.
-- `[ROZDĚLÁNO]` **F6-30d** Migrační plán a dopředné migrace: F6-30d-01 a F6-30d-02a/b jsou implementovány, CI i lokálně ověřeny; legacy data jsou bezpečně mapována na CZ a všech šest obchodních tabulek má složený FK na povolenou měnu trhu. F6-30d-03a zavedl základní Market context read API; CI run `47055755294` je úspěšný, lokální `check.bat` čeká. Nullable sloupce a původní unikátní klíče zůstávají do úplného zavedení kontextu do všech zápisů.
+- `[ROZDĚLÁNO]` **F6-30d** Migrační plán a dopředné migrace: F6-30d-01 a F6-30d-02a/b jsou implementovány, CI i lokálně ověřeny; legacy data jsou bezpečně mapována na CZ a všech šest obchodních tabulek má složený FK na povolenou měnu trhu. F6-30d-03a zavedl základní Market context read API; CI run `47055755294` je úspěšný. F6-30d-03b zapojil Pricing read API, CI run `47056965041` je úspěšný; lokální `check.bat` pro oba kroky čeká. Nullable sloupce a původní unikátní klíče zůstávají do úplného zavedení kontextu do všech zápisů.
 - `[ROZDĚLÁNO]` **F6-30d-03a** Základní Market context API: `MarketFacade::resolveContext()`, `MarketContextReader`, neměnný `MarketContext`, kontrola aktivního trhu a povolené měny, Market DI extension/Bootstrap registrace a MySQL integrační testy. CI run `47055755294` prošel včetně Deptracu; lokální ověření čeká.
-- `[PLÁN]` **F6-30d-03b** Zapojit `MarketContext` do Pricing read API: oba dotazy musí filtrovat podle `sales_market_id + currency`; testovat oddělené ceny CZ/EUR a DE/EUR a odmítnutí nepovolených kombinací.
+- `[ROZDĚLÁNO]` **F6-30d-03b** Zapojení `MarketContext` do Pricing read API: `VariantPriceReader` a `CustomerOptionPriceReader` nyní přijímají explicitní kontext, oba dotazy filtrují `sales_market_id + currency` a DTO nesou `salesMarketId`. Testy ověřují izolaci CZ/EUR a DE/EUR. CI run `47056965041` prošel; lokální `check.bat` čeká.
 - `[PLÁN]` **F6-30d-03c** Audit a migrace všech cenových zápisů a historie v Pricing, Shipping, Cart a Orders; každá nová obchodní operace musí dostat explicitní tržní kontext. Teprve po auditu všech zápisů připravit NOT NULL a tržní unikátní klíče.
 - `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.

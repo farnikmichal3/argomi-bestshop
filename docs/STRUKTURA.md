@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.57 · 3. 12. 2026  
+**Revize:** 4.58 · 3. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 3. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -122,8 +122,10 @@ app/
 │   ├── Pricing/
 │   │   ├── Api/
 │   │   │   ├── Dto/VariantPrice.php
+│   │   │   ├── Dto/CustomerOptionPrice.php
 │   │   │   ├── PricingFacade.php
-│   │   │   └── VariantPriceReader.php
+│   │   │   ├── VariantPriceReader.php
+│   │   │   └── CustomerOptionPriceReader.php
 │   │   └── Infrastructure/
 │   │       ├── DI/PricingExtension.php
 │   │       └── Persistence/VariantPriceQueryService.php
@@ -540,7 +542,7 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 1. 12. 2026 je skuteč
 | Inventory | Implementované čtení dostupnosti produktu/variant; správa skladových operací a UI zůstávají další prací. |
 | Tax | Veřejný `TaxFacade`, úzký `TaxClassOptionReader`, typovaný `TaxRateReader`, sazby podle země a data platnosti a přesný i zaokrouhlený výpočet DPH přes `TaxCalculator`. F6-01 až F6-05 jsou dokončeny a ověřeny CI i lokálním `check.bat`. |
 | Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI run `47055755294` úspěšný včetně Deptracu, lokální `check.bat` čeká. Pricing/Shipping/Cart/Orders zatím kontext v zápisech nepoužívají. |
-| Pricing | `PricingFacade`, `VariantPriceReader`, DTO `VariantPrice` a `VariantPriceQueryService`; F6-06 a F6-07 dokončeny a ověřeny CI i lokálním `check.bat`. F6-08 – příplatky zákaznických voleb – zahájeno. Tržní kontext v cenových dotazech zatím není zapojen. |
+| Pricing | `PricingFacade`, `VariantPriceReader`, `CustomerOptionPriceReader`, DTO cen a oba query services nyní pracují s explicitním `MarketContext` a filtrují trh × měnu. CI run `47056965041` úspěšný; lokální `check.bat` čeká. Cenové zápisy a finální unikátní klíče zůstávají další prací; F6-08 zůstává otevřeno kvůli daňové klasifikaci voleb. |
 | Cart, Checkout, Customer, Mailing, Orders, Payments, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
 
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
@@ -555,6 +557,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 3. 12. 2026 | v4.58: Pricing read kontrakty `VariantPriceReader` a `CustomerOptionPriceReader` přijímají `MarketContext`; oba query services filtrují trh × měnu. CI run `47056965041` prošel, lokální ověření čeká. |\n
 | 3. 12. 2026 | v4.56: Market API doplněno o `MarketFacade`, `MarketContextReader`, `MarketContext`, `MarketContextQueryService` a DI registraci přes `ModuleRegistry`; CI run `47055755294` prošel včetně Deptracu, lokální ověření čeká. Aktualizován strom projektu, stav modulů a Market implementační kapitola. |
 
 | 1. 12. 2026 | v4.45: F6-07 uzavřeno po CI runu `46604543327` a lokálním `check.bat`. Opraveno pravidlo Deptrac pro `PricingInternal` → vlastní `PricingApi`. F6-08 – příplatky zákaznických voleb – zahájeno. |

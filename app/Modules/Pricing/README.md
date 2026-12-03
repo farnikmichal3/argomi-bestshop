@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 2.8 · 3. 12. 2026
+**Revize:** 2.9 · 3. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -69,7 +69,8 @@ Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` 
 
 ## Historie revizí
 
-- **2.8 · 3. 12. 2026:** Pricing read API přešlo na explicitní `MarketContext`; oba dotazy filtrují trh i měnu a DTO vracejí identitu trhu. CI a lokální ověření čekají.
+- **2.9 · 3. 12. 2026:** F6-30d-03b – oba Pricing read kontrakty a query services přešly na `MarketContext`; integrační testy ověřují oddělení CZ/EUR a DE/EUR. CI run `47056965041` prošel, lokální ověření čeká.
+- **2.8 · 3. 12. 2026:** základní změna Pricing read API na explicitní `MarketContext` a návrat identity trhu v DTO.
 
 - **2.7 · 2. 12. 2026:** doplněna přechodná tržní identita cen a pravidla bezpečného legacy backfillu F6-30d-02.
 

@@ -1,6 +1,6 @@
 # Modul Market
 
-**Revize:** 1.3 · 3. 12. 2026
+**Revize:** 1.4 · 3. 12. 2026
 
 Modul `Market` vlastní identitu prodejních trhů a jejich povolené měny. Trh je obchodní kontext; není odvozen z měny ani z jazyka zákazníka. Jeden trh má v první verzi jednu zemi, ale databáze nezavádí globální unikátnost `country_code`.
 
@@ -50,12 +50,14 @@ F6-30d-02 přidává `sales_market_id` do čtyř cenových tabulek, `cart` a `sh
 - F6-30d-02a/b: doplnění tržní identity šesti obchodních tabulek a explicitní backfill legacy dat na CZ – CI i lokální migrace a `check.bat` uživatelem potvrzeny.
 - F6-30d: backfill legacy cen, košíků a objednávek – rozpracováno.
 - F6-30d-03a: základní Market context read API, fasáda, persistence, DI registrace a integrační testy – CI run `47055755294` úspěšný včetně testů, PHPStan, coding standard a Deptrac; lokální `check.bat` čeká na uživatele.
-- Cenové čtení/zápisy Pricing, Shipping, Cart a Orders zatím Market context nepoužívají; nullable sloupce a původní unikátní klíče proto zůstávají zachovány.
+- F6-30d-03b: Pricing read API přijímá `MarketContext`; query services filtrují `sales_market_id + currency`, DTO vracejí ID trhu a integrační testy ověřují izolaci CZ/EUR a DE/EUR. CI run `47056965041` úspěšný; lokální `check.bat` čeká.
+- Pricing read API nyní přijímá Market context a filtruje ceny variant i příplatky podle trhu × měny. Zápisy Pricing, Shipping, Cart a Orders zatím kontext nepoužívají; nullable sloupce a původní unikátní klíče proto zůstávají zachovány.
 
 Historické migrace se neupravují. Všechny další změny vznikají dopřednými migracemi.
 
 
 ## Historie revizí
 
+- **1.4 · 3. 12. 2026:** Pricing read API zapojeno do Market contextu; CZ/EUR a DE/EUR jsou izolovány v obou cenových dotazech. CI run `47056965041` prošel.
 - **1.3 · 3. 12. 2026:** doplněna kontrola globálně aktivní měny a Deptrac vrstvy `MarketApi`/`MarketInternal`; CI run `47055755294` prošel.
 - **1.2 · 3. 12. 2026:** přidán explicitní Market context read API a registrace modulu Market v Bootstrapu; CI run `47054952743` prošel.
