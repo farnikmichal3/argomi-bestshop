@@ -1,6 +1,6 @@
 # Registr oficiálních zdrojů pro DPH (Tax)
 
-**Verze:** 1.1 · 3. 12. 2026  
+**Verze:** 1.2 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/TAX-CONTEXT.md`, `docs/ROADMAP.md`
 
@@ -23,6 +23,7 @@ Rozpor mezi zdroji se nesmí řešit výběrem výhodnějšího textu. Zaznamen�
 | [Směrnice Rady (EU) 2025/516 – EUR-Lex](https://eur-lex.europa.eu/eli/dir/2025/516/oj/eng) | Závazný právní akt EU; změny VAT Directive mají různé termíny účinnosti. | Autoritativní základ pro ViDA; každé pravidlo verzovat podle konkrétního data účinnosti. |
 | [VAT Directive 2006/112/ES – EUR-Lex](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02006L0112-20250414) | Směrnice v konsolidovaném znění; konsolidace nemusí sama zahrnovat budoucí změny. | Kontrola článků 14a, 33, 59c, 63–66, 138 a režimů OSS. Vždy porovnat s pozdější novelou. |
 | [Evropská komise – OSS Guides](https://vat-one-stop-shop.ec.europa.eu/guides_en) | Oficiální, ale výslovně nezávazná metodika. Revidované Explanatory Notes a OSS Guidelines vydány 24. 7. 2026 pro změny od 1. 1. 2027. | Praktický výklad OSS, limitu 10 000 EUR, daňového okamžiku a procesních detailů. U každého výkladu zachovat odkaz na závazný článek směrnice. |
+| [Evropská komise – Explanatory Notes on VAT e-commerce rules, červenec 2026](https://vat-one-stop-shop.ec.europa.eu/document/download/774b31ca-03c6-4fb1-8209-9e447aeeb1e9_en?filename=Explanatory+Notes_revised_1Jan2027_0.pdf) | Oficiální metodika Komise, výslovně nezávazná; kap. 3.4 a otázka 3.5 na str. 54 vysvětlují změnu čl. 66 pro Union/Non-Union OSS od 1. 1. 2027. | Potvrzení, že národní odchylky čl. 66 se pro tato OSS plnění nepoužijí; číst spolu s právním textem čl. 63 a 65. |
 | [Evropská komise – Place of taxation](https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/place-taxation_en) | Oficiální vysvětlující stránka, nikoliv právní předpis. | Orientace v určení místa zdanění; právní závěr vždy ověřit v VAT Directive a národním právu. |
 | [Evropská komise – VAT in the Digital Age (ViDA)](https://taxation-customs.ec.europa.eu/taxation/vat/vat-digital-age-vida_en) | Oficiální harmonogram implementace ViDA. | Oddělit změny účinné 2027, 2028, 2030 a pozdější fáze. |
 
@@ -50,10 +51,12 @@ Rozpor mezi zdroji se nesmí řešit výběrem výhodnějšího textu. Zaznamen�
 | [Gesetze-im-Internet – UStG § 3c](https://www.gesetze-im-internet.de/ustg_1980/__3c.html) | Oficiální zveřejněné znění UStG; k 3. 12. 2026 obsahuje § 3c odst. 4 a limit 10 000 EUR. | Platné pravidlo do změny účinné podle vyhlášeného zákona. |
 | [Gesetze-im-Internet – UStG § 13](https://www.gesetze-im-internet.de/ustg_1980/__13.html) | Závazné zveřejněné znění německého zákona o vzniku daňové povinnosti; rozlišuje Sollversteuerung, přijaté zálohy a Istversteuerung. | Určení TaxPoint podle skutečné metody prodávajícího. |
 | [Gesetze-im-Internet – UStG § 20](https://www.gesetze-im-internet.de/ustg_1980/__20.html) | Závazné zveřejněné znění; Istversteuerung lze povolit na žádost při splnění zákonných podmínek. | Vyžadovat evidenci skutečného povolení a jeho účinnosti; nepředpokládat cash basis automaticky. |
+| [Bundesrat-Drucksache 693/26 – JStG 2026](https://dserver.bundestag.de/brd/2026/0693-26.pdf) | Oficiální zákonodárný dokument, nikoliv účinný zákon. Bundestag schválil 12. 11. 2026; Bundesrat obdržel tisk 27. 11. 2026, lhůta 18. 12. 2026. Čl. 14 bod 8 navrhuje v § 13 odst. 1 bod 1 písm. f/g UStG vyloučit § 20 pro Non-Union/Union OSS; čl. 35 odst. 5 navrhuje účinnost čl. 14 od 1. 1. 2027. | Sledovat konečné znění transpozice čl. 66 odst. 2 VAT Directive; do vyhlášení nepovažovat za účinné národní právo. |
 | [Gesetze-im-Internet – celé UStG](https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html) | Zveřejněné znění uvádí poslední změnu zákonem z 29. 6. 2026 (BGBl. 2026 I Nr. 197); současný § 3f je označen jako zrušený. | Výchozí zdroj pro aktuální německé právo; budoucí změny kontrolovat zvlášť. |
 | [Bundestag/Bundesrat – Drucksache 693/26, JStG 2026](https://dserver.bundestag.de/brd/2026/0693-26.pdf) | Oficiální zákonodárný dokument z 27. 11. 2026, zákonodárný návrh přijatý Bundestagem 12. 11. 2026 a předložený Bundesratu; k 3. 12. 2026 čeká na další legislativní krok. | Článek 14 navrhuje nový § 3f, vypuštění § 3c odst. 4 a pravidlo, že registrace Union OSS se považuje za volbu. Článek 35 odst. 5 navrhuje účinnost čl. 14 od 1. 1. 2027. Jde zatím o návrh, ne účinný zákon. |
 | [Bundestag – schválení JStG 2026 dne 12. 11. 2026](https://www.bundestag.de/dokumente/textarchiv/2026/kw46-de-jahressteuergesetz-1232588) | Oficiální zpráva parlamentu o přijetí návrhu Bundestagem. | Potvrzuje parlamentní fázi; nenahrazuje souhlas Bundesratu ani vyhlášení v Bundesgesetzblatt. |
 | [BMF – Umsatzsteuer-Anwendungserlass, aktuální PDF](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile&v=61) | Oficiální správní výklad. K 3. 12. 2026 je dostupná konsolidovaná verze UStAE z 13. 11. 2026; části 13.1, 13.5 a 13.6 se věnují Sollversteuerung, zálohám a Istversteuerung. Není to zákon. | Důležitý interpretační zdroj pro správní praxi a TaxPoint; vždy odlišovat od UStG a soudního výkladu. |
+| [BMF – Istversteuerung, Abschnitt 20.1 UStAE](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile) | Oficiální správní výklad; § 20 povolení je individuální správní akt a může být odvoláno; relevantní je skutečné rozhodnutí a doba účinnosti. | Evidence SellerTaxAccountingPosition pro domácí německé transakce mimo OSS. |
 
 ### 4.1 Závěry k německé transpozici
 
@@ -86,7 +89,16 @@ Změna legislativního návrhu nesmí automaticky přepsat publikované pravidlo
 - [ ] Před aktivací pravidel 2027 ověřit všechna účinná a přechodná ustanovení.
 - [ ] Pro každé podporované pravidlo doplnit konkrétní testovací scénáře a citaci paragrafu/článku.
 
+## 5. Judikatura SDEU
+
+| Zdroj | Právní váha a stav | Použití v ArgoMi |
+|---|---|---|
+| [SDEU, C-419/02 BUPA Hospitals, ECLI:EU:C:2006:122](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex:62002CJ0419) | Závazný výklad unijního práva; body 48–51 vyžadují přesnou identifikaci budoucího zboží/služby pro zdanění zálohy. | Podmínky čl. 65 VAT Directive a ochrana proti předčasnému zdanění neurčitých kreditů. |
+| [SDEU, C-107/13 FIRIN, ECLI:EU:C:2014:151](https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:62013CJ0107) | Závazný výklad unijního práva; body 35–39 zdůrazňují přesnou identifikaci plnění a jistotu, že plnění nastane. | Testy skutečné zálohy podle čl. 65 a fail-closed u nejistého budoucího plnění. |
+
 ## Historie revizí
+
+- **1.2 · 3. 12. 2026:** doplněny změny čl. 66 pro Union/Non-Union OSS, čl. 63/65, německý návrh JStG 2026 (Bundesrat 693/26) vylučující § 20 UStG pro § 18j/§ 18i a judikatura SDEU k přesně identifikovaným zálohám. Bez implementace.
 
 - **1.1 · 3. 12. 2026:** doplněny české § 20a/§ 21 a německé § 13/§ 20 UStG a aktuální UStAE k daňovému okamžiku a metodě zdanění. Bez implementace.
 - **1.0 · 3. 12. 2026:** první centrální registr oficiálních pramenů EU, ČR a Německa; zaznamenán právní status zdrojů a legislativní stav k 3. 12. 2026.
