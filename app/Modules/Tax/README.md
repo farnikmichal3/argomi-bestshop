@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 2.6 · 3. 12. 2026
+**Revize:** 2.7 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -147,7 +147,7 @@ Od 1. 1. 2027 změna článku 59c směrnice (EU) 2025/516 stanoví, že registra
 Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitolách 13.9–13.12. Byly doplněny:
 - omezení limitu na způsobilé dodavatele a výslovné ruční posouzení dodavatelů mimo EU, deemed suppliers a nejednoznačných případů;
 - jednotný rozsah volby cílového zdanění pro TBE služby i způsobilé intrakomunitární prodeje zboží;
-- daňový okamžik pro Union/Non-Union OSS od 1. 1. 2027 podle obecných pravidel článků 63–65 a změněného článku 66;
+- daňový okamžik pro Union/Non-Union OSS od 1. 1. 2027 podle článků 63/65 a vyloučení národní odchylky podle čl. 66; německý návrh JStG 2026 výslovně vylučuje § 20 Istversteuerung pro § 18j/§ 18i;
 - české pravidlo minimální závaznosti volby do konce druhého následujícího kalendářního roku a rozdíl proti německému znění;
 - právní výjimky a scénáře, které první verze automaticky odmítá.
 
@@ -155,7 +155,7 @@ Průběžná právní kontrola je zaznamenána v `docs/TAX-CONTEXT.md`, kapitol�
 
 **B2B osvobození:** podporovaný scénář musí prokázat všechny podmínky článku 138 VAT Directive a národní úpravy: skutečný přesun zboží, oprávněného příjemce, platné DIČ sdělené dodavateli, správnou souhrnnou deklaraci a průkaznou evidenci. VIES je pouze vyhledávací rozhraní; jeho technická nedostupnost není neplatným DIČ. Samotné ověření DIČ není důkazem osvobození.
 
-**Stav:** právní analýza je rozpracovaný interní podklad založený na oficiálních pramenech, nikoliv závazný výklad správce daně. F6-30e-05 zůstává otevřeno do kontroly finální české a německé transpozice a uzavření otevřených otázek z primárních zdrojů. Externí daňový poradce není podmínkou pokračování. K 3. 12. 2026 německý JStG 2026 čeká na Bundesrat a vyhlášení; český sněmovní tisk 218 je stále v legislativním procesu. Bez migrací a aplikačního kódu.
+**Stav:** právní analýza je rozpracovaný interní podklad založený na oficiálních pramenech, nikoliv závazný výklad správce daně. F6-30e-05 zůstává otevřeno do kontroly finální české a německé transpozice a uzavření otevřených otázek z primárních zdrojů. Externí daňový poradce není podmínkou pokračování. K 3. 12. 2026 německý JStG 2026 (Bundesrat-Drucksache 693/26) čeká na Bundesrat a vyhlášení; jeho čl. 14 bod 8 navrhuje vyloučit § 20 Istversteuerung pro § 18j/§ 18i od 1. 1. 2027. Český sněmovní tisk 218 je stále v legislativním procesu. Union OSS od 1. 1. 2027 se řídí čl. 63/65; skutečná záloha na přesně identifikované plnění může zdanění vyvolat již při přijetí. Bez migrací a aplikačního kódu.
 
 ## Interní právní audit F6-30e-05
 
@@ -166,6 +166,8 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 **Stav:** F6-30e-05 zůstává rozpracováno do kontroly finálních národních znění ČR/DE pro rok 2027 a dokončení vlastní rešerše oficiálních zdrojů. Písemné stanovisko daňového poradce není podmínkou pokračování. TaxPoint navíc vyžaduje doloženou daňovou metodu prodávajícího a případné povolení Istversteuerung. Žádné PHP, DB migrace ani runtime konfigurace TaxContext nevznikly.
 
 ## Historie revizí
+
+- **2.7 · 3. 12. 2026:** doplněn výklad čl. 66 odst. 2 pro Union/Non-Union OSS a německý návrh JStG 2026 vylučující § 20 Istversteuerung pro § 18j/§ 18i. Rozlišeny čl. 63/65 a přesně identifikované zálohy podle judikatury SDEU BUPA/FIRIN. Bez implementace.
 
 - **2.6 · 3. 12. 2026:** doplněna daňová metoda prodávajícího do TaxPoint, rozdíly českých záloh a německé Soll-/Istversteuerung a požadavek na důkaz povolení podle § 20 UStG. Bez implementace.
 
