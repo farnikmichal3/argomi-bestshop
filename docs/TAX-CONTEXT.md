@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.5 · 3. 12. 2026  
+**Revize:** 2.6 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -668,19 +668,58 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 - OSS/IOSS vykazování: samostatné rozlišení režimu a souhrnného řádku 24 českého přiznání.
 - Transpozice ViDA 2027: testy se spustí proti finálnímu vyhlášenému znění a správné časové verzi, nikoliv proti sněmovnímu tisku 218/0.
 
+### 13.16 Česká transpozice ViDA – aktualizace legislativního stavu k 3. 12. 2026
+
+#### Oficiální stav sněmovního tisku 218
+
+- Oficiální historie Poslanecké sněmovny byla při kontrole dne 3. 12. 2026 aktualizována a výslovně uvádí „Stav projednávání ke dni: 3. prosince 2026“. Tisk 218 je zařazen na pořad 37. schůze od 24. 11. 2026; současně je navrženo projednávání na 38. schůzi od 3. 12. 2026. Tisk tedy zůstává v legislativním procesu, není schváleným ani vyhlášeným zákonem.
+- Historie nyní eviduje tři písemné pozměňovací návrhy podané 3. 12. 2026:
+  - č. 2647, Lucie Sedmihradská, dokument 31647-47861.docx, 08:20:43. Stránka PSP neuvádí popis; věcný obsah se z dostupného metadata nedá bezpečně určit.
+  - č. 2655, Patrik Pařil, dokument 31655-47868.docx, 09:13:04. Metadata jej popisují jako legislativně-technický návrh / úpravu účinnosti. Konkrétní rozsah změny musí být ověřen z úplného textu dokumentu; samotný popis nestačí k určení dotčených ustanovení.
+  - č. 2661, Vendula Svobodová, dokument 31661-47875.docx, 10:43:01. Metadata výslovně popisují návrh druhé snížené sazby DPH 6 % pro vybrané základní potraviny, kojeneckou a dětskou výživu, pitnou vodu, dětské pleny a menstruační vložky a tampony.
+- Dokumenty pozměňovacích návrhů se v této rešerši nepodařilo načíst v úplném znění. Proto nezaznamenáváme neověřený obsah návrhu 2647 ani přesné paragrafové znění návrhů 2655 a 2661. Metadata PSP jsou důkazem jejich podání, nikoliv přijetí.
+- Návrh č. 2661 je samostatný návrh změny sazeb a není sám o sobě transpozicí ViDA. Pokud by byl přijat, ovlivnil by český katalog sazeb a produktovou klasifikaci; dokud není schválen a vyhlášen, 6 % se nesmí aktivovat jako účinná sazba.
+
+#### Ověřený obsah a časová struktura první etapy
+
+- Stenozáznam prvního čtení dne 14. 7. 2026 uvádí, že první etapa české transpozice se soustředí na upřesnění OSS, rozšíření pravidel pro elektronická rozhraní a omezení a následné ukončení režimu skladu (call-off stock). Předkladatel uvedl plánovanou účinnost většiny návrhu od 1. 1. 2027 a zvláštní pozdější termín pro ukončení režimu skladu.
+- Směrnice (EU) 2025/516 má více časových fází. Evropská komise shrnuje OSS/IOSS změny od 1. 1. 2027, vybrané změny pro platformy a jednotnou registraci od 1. 7. 2028 a přeshraniční digitální vykazování B2B od 1. 7. 2030. Český tisk 218 proto nepředstavuje úplnou implementaci celé ViDA.
+- Podle čl. 17a VAT Directive ve znění směrnice 2025/516 má režim call-off stock skončit 30. 6. 2029; pohyby zahájené nejpozději 30. 6. 2028 podléhají přechodnému režimu. Přesná česká přechodná ustanovení je nutné potvrdit v konečném vyhlášeném zákoně, nikoliv odvozovat pouze z evropského harmonogramu.
+
+#### Dopad pro ArgoMi – rozhodnutí a blokace
+
+1. Legislativní stav musí být uložen jako zdrojová informace s datem kontroly a stavem návrh / schváleno / vyhlášeno / účinné. Pozměňovací návrh nikdy nesmí vytvořit aktivní daňové pravidlo.
+2. Sazby musí být verzované podle jurisdikce, klasifikace zboží a intervalu účinnosti. Admin nesmí mít pevný předpoklad, že český trh má pouze dvě sazby; zároveň se nesmí bez účinného právního základu zobrazit ani použít navržených 6 %.
+3. Katalog sazeb a produktová klasifikace zůstávají oddělené: sazba se neurčuje pouze podle názvu kategorie nebo textového štítku. Každá klasifikace musí odkazovat na účinné pravidlo a důkazní podklad.
+4. Platformní deemed-supplier rozhodnutí musí být samostatná větev resolveru. Musí zjistit, zda platforma skutečně usnadňuje dodání, zda je dodavatel usazen mimo EU, jaké zboží a odkud se přepravuje a zda je zákazník osobou nepovinnou k dani / zákonem vymezeným neplátcem. Běžný vlastní prodej e-shopu nesmí být automaticky klasifikován jako platformní dodání.
+5. Call-off stock nelze odstranit bez přechodného modelu: existující zásoby, pohyby před rozhodným datem, 12měsíční období a poslední možné dodání musí být zachyceny podle finálního českého přechodného ustanovení.
+6. OSS způsobilost a rozsah režimu musí být rozhodnuty na úrovni jednotlivého právního typu plnění; přihlášení do OSS nesmí vést k tomu, že se všechna plnění automaticky přesunou do OSS.
+7. Vzhledem k neověřenému úplnému textu návrhů 2647 a 2655 a k nepřijatému návrhu 2661 zůstává F6-30e-05 otevřen. Před implementací českých změn 2027 je nutné získat úplné znění všech schválených pozměňovacích návrhů, konečné hlasování, Senát, podpis, publikaci v e-Sbírce a přechodná ustanovení.
+
+#### Povinné scénáře navíc
+
+- Český trh před účinností a po účinnosti případné nové sazby: stará objednávka / dodání po změně sazby – rozhoduje zákonné přechodné pravidlo a datum daňové povinnosti, ne datum editace produktu.
+- Navržená 6% sazba před schválením: nesmí být dostupná jako aktivní sazba ani v cenovém výpočtu.
+- Platforma usnadňuje dodání zboží od dodavatele mimo EU: samostatné posouzení deemed supplier a odpovědnosti platformy; bez potřebných dat MANUAL_REVIEW.
+- E-shop prodává vlastní zboží: nesmí být zaměněn za deemed-supplier dodání platformou.
+- Call-off stock: nové přemístění po mezním datu, existující zásoba a dodání během přechodného období – výsledek podle finálního národního přechodného práva.
+- Tisk 218 po pozměňovacích návrzích: testovací očekávání se odvozují až od přijatého a vyhlášeného znění, nikoliv od původního tisku 218/0.
+
 ## 14. Další návrhové kroky
 
 - F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; právní verifikace a národní transpozice pokračují v F6-30e-05.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako první návrhová specifikace; doplněno rozšíření o daňovou metodu prodávajícího v kap. 13.13, které se musí uzavřít před implementací TaxPoint.
-- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitolách 13.12–13.15 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální české transpozice a vyhlášení německého JStG 2026, následné kontroly účinných znění a uzavření zbývajících scénářů. Externí stanovisko poradce není podmínkou.
+- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitolách 13.12–13.16 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální české transpozice a vyhlášení německého JStG 2026, následné kontroly účinných znění a uzavření zbývajících scénářů. Externí stanovisko poradce není podmínkou.
 
 ## Podklad pro případné externí odborné posouzení
 
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **2.6 · 3. 12. 2026:** opravena a aktualizována legislativní historie českého tisku 218 podle oficiální stránky PSP se stavem k 3. 12. 2026; doplněny tři pozměňovací návrhy podané téhož dne, včetně metadata návrhu 6% sazby. Oddělen návrh od účinného práva a doplněny dopady na verzování sazeb, platformní deemed-supplier režim a call-off-stock přechod. Bez PHP/DB.
 
 - **2.5 · 3. 12. 2026:** doplněna česká právní větev § 20a/§ 21, přesná podmínka dostatečně určitého plnění, hranice použití českého tax point u přeshraničního prodeje, OSS/IOSS reporting a opatrně zaznamenaný stav sněmovního tisku 218 podle poslední ověřitelné oficiální stránky PSP k 26. 10. 2026. Bez PHP/DB.
 
