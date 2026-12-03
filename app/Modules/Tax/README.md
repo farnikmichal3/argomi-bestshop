@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.7 · 3. 12. 2026
+**Revize:** 1.8 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -114,7 +114,7 @@ Daňová třída zákaznické volby není automatickým pokynem k samostatnému 
 
 Návrhová specifikace je vedena v [`docs/TAX-CONTEXT.md`](../../../docs/TAX-CONTEXT.md). Definuje hranice mezi `MarketContext`, fakty o prodávajícím, pohybem zboží, zákaznickým statusem, rozhodným datem, klasifikací plnění a důkazy. Navrhuje neměnný `TaxContext` a typované výsledky `TaxDecision`, `TaxReviewRequired` a `TaxScenarioUnsupported`.
 
-První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ. Rozhodovací matice v revizi 1.1 dokumentu rozlišuje místo zdanění od OSS reportingu: OSS je způsob vykázání, nikoliv podmínka vzniku místa zdanění. Pokud se uplatní cílové zdanění bez OSS, musí být doložena odpovídající lokální registrace a způsob plnění povinností. Limit 10 000 EUR se vyhodnocuje z úplných relevantních údajů prodávajícího, nikoliv z jediné objednávky nebo měny.
+První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ. Rozhodovací matice rozlišuje místo zdanění od OSS reportingu. Limit 10 000 EUR se vyhodnocuje na úrovni daňové identity prodávajícího z přeshraničních B2C TBE služeb a relevantních intrakomunitárních prodejů zboží odeslaných ze státu jeho usazení; nezapočítává se zboží odeslané ze skladu v jiném členském státě. Chybějící údaje z jiných prodejních kanálů znamenají ruční posouzení. Od 1. 1. 2027 se registrace do Union OSS považuje za uplatnění volby cílového zdanění podle změněného článku 59c.
 
 **Stav:** specifikace F6-30e je rozpracována. Typy, profily, registrace, resolver ani daňový snapshot popsané v návrhu nejsou implementovány. Databáze a aplikační kód se v tomto kroku nemění. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
 
@@ -128,7 +128,19 @@ DIČ a registrační identifikátory se nesmějí ukládat ani logovat v plainte
 
 **Stav:** F6-30e-03 je dokončeno jako návrhová specifikace. Žádné registrační/profilové tabulky, šifrovací služby ani změny `composer.json` zatím nevznikly. `ext-sodium` bude ověřena a přidána jako runtime požadavek při implementaci.
 
+## F6-30e-04 – limit 10 000 EUR a volba místa zdanění
+
+Návrhová pravidla a datový kontrakt jsou v `docs/TAX-CONTEXT.md`, kapitola 13. Limit se agreguje napříč všemi kanály jednoho prodávajícího a kalendářními roky; nejde o limit jednotlivé objednávky, trhu ani měny. Zahrnuje přeshraniční B2C TBE služby a relevantní intrakomunitární prodeje zboží odeslané ze státu usazení. Zboží ze skladu v jiném členském státě do limitu nevstupuje a podléhá běžnému cílovému pravidlu. ArgoMi musí přijmout ověřený externí souhrn TBE a dalších nezpracovávaných kanálů; neúplnost znamená ruční posouzení.
+
+Specifikace odděluje datum uskutečnění dodání pro limit, daňový okamžik, datum objednávky a datum záznamu. Uchovává předchozí i aktuální rok, částky bez DPH, měnu, konverzní podklad, zdroj a korekční historii. Přesně 10 000 EUR limit nepřekračuje; při překročení během roku přechází na cílové zdanění dodání, kterým byl limit překročen, a následující relevantní dodání.
+
+Od 1. 1. 2027 změna článku 59c směrnice (EU) 2025/516 stanoví, že registrace do Union OSS se považuje za uplatnění volby obecných pravidel místa plnění. Pravidlo je účinně verzováno a nesmí se použít zpětně na starší období.
+
+**Stav:** F6-30e-04 je dokončeno jako návrhová specifikace. Bez DB migrací a aplikační implementace; právní konfigurace ČR/DE a přesná konverzní pravidla musí projít odborným ověřením ve F6-30e-05.
+
 ## Historie revizí
+
+- **1.8 · 3. 12. 2026:** doplněna specifikace agregace limitu 10 000 EUR, úplnosti externích zdrojů a účinné změny článku 59c od 1. 1. 2027.
 
 - **1.7 · 3. 12. 2026:** doplněna návrhová specifikace profilových verzí, registrací, append-only ověřovací historie a ochrany citlivých daňových identifikátorů.
 
