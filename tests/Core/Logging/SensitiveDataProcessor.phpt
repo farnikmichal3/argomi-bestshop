@@ -15,12 +15,19 @@ $record = new LogRecord(
     new DateTimeImmutable(),
     'argomi',
     Level::Error,
-    'Request failed: token=message-secret',
+    'Request failed: token=message-secret vat_number=CZ12345678 taxId=DE123456789',
     [
         'user_id' => 42,
         'credentials' => [
             'password' => 'do-not-log',
             'access_token' => 'token-value',
+        ],
+        'tax_registration' => [
+            'sellerVatNumber' => 'CZ12345678',
+            'tax_id' => 'DE123456789',
+            'tin' => '123456789',
+            'registrationNumber' => '123456789',
+            'eoriNumber' => 'DE123456789012345',
         ],
         'url' => '/reset?token=query-secret',
         'authorization_header' => 'Bearer header-secret',
@@ -35,11 +42,17 @@ $record = new LogRecord(
 
 $result = $processor($record);
 
-Assert::same('Request failed: token=[REDACTED]', $result->message);
+Assert::same('Request failed: token=[REDACTED] vat_number=[REDACTED] taxId=[REDACTED]', $result->message);
 Assert::same(42, $result->context['user_id']);
 Assert::same('[REDACTED]', $result->context['credentials']['password']);
 Assert::same('[REDACTED]', $result->context['credentials']['access_token']);
+Assert::same('[REDACTED]', $result->context['tax_registration']['sellerVatNumber']);
+Assert::same('[REDACTED]', $result->context['tax_registration']['tax_id']);
+Assert::same('[REDACTED]', $result->context['tax_registration']['tin']);
+Assert::same('[REDACTED]', $result->context['tax_registration']['registrationNumber']);
+Assert::same('[REDACTED]', $result->context['tax_registration']['eoriNumber']);
 Assert::same('/reset?token=[REDACTED]', $result->context['url']);
+Assert::same('checkout', $result->extra['operation']);
 Assert::same('[REDACTED]', $result->context['authorization_header']);
 Assert::same(['class' => RuntimeException::class], $result->context['exception']);
 Assert::same('[object stdClass]', $result->context['object']);
