@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 2.9 · 3. 12. 2026
+**Revize:** 3.0 · 3. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -61,15 +61,17 @@ Pricing zůstává vlastníkem peněžních částek, variantních cen a přípl
 
 ## Market context v Pricing (F6-30d-03b)
 
-Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPrice()` nyní vyžaduje `MarketContext`. Oba persistence dotazy filtrují současně podle `sales_market_id` a měny z kontextu; měna se ověřuje proti aktivnímu globálnímu katalogu. DTO `VariantPrice` a `CustomerOptionPrice` nesou také `salesMarketId`. Integrační testy ověřují, že cena/příplatek CZ/EUR nejsou dostupné v DE/EUR. Starý unikátní klíč zatím brání souběžnému uložení stejného produktu a měny na dvou trzích; jeho změna a zápisové cesty zůstávají dalším krokem F6-30d.
+Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPrice()` nyní vyžaduje `MarketContext`. Oba persistence dotazy filtrují současně podle `sales_market_id` a měny z kontextu; měna se ověřuje proti aktivnímu globálnímu katalogu. DTO `VariantPrice` a `CustomerOptionPrice` nesou také `salesMarketId`. Integrační testy ověřují, že cena/příplatek CZ/EUR nejsou dostupné v DE/EUR. Tržně/měnové unikátní klíče jsou nyní fyzicky vynuceny migrací F6-30d-04; stejný produkt může mít samostatnou cenu v CZ/EUR a DE/EUR, ale pouze jednu cenu pro konkrétní trh a měnu. Budoucí cenové write use-cases musí vyžadovat explicitní `MarketContext`.
 
 ## Tržní identita cen (F6-30d-02)
 
-Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Přechodné nullable sloupce a původní unikátní klíče zůstávají zachovány, dokud Pricing a navazující moduly nezačnou při každém zápisu předávat Market context. Všechny existující cenové řádky a historické body se mapují na CZ; do DE se ceny nekopírují.
+Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Všechny čtyři cenové tabulky mají `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují položku × trh × měnu (u historie také `effective_at`). Všechny existující cenové řádky a historické body byly explicitně mapovány na CZ; do DE se ceny nekopírovaly.
 
 ## Historie revizí
 
-- **2.9 · 3. 12. 2026:** F6-30d-03b – oba Pricing read kontrakty a query services přešly na `MarketContext`; integrační testy ověřují oddělení CZ/EUR a DE/EUR. CI run `47056965041` prošel, lokální ověření čeká.
+- **3.0 · 3. 12. 2026:** F6-30d uzavřeno. Tržní unikátní klíče a `sales_market_id NOT NULL` jsou fyzicky vynuceny; Market context read API a kopírovací zápisy jsou ověřeny. CI, lokální migrace a `check.bat` potvrzeny.
+
+- **3.0 · 3. 12. 2026:** F6-30d dokončeno: read API používá `MarketContext`, audit kopírování zachovává tržní identitu a migrace vynucuje NOT NULL i tržní unikátní klíče. CI, lokální migrace a `check.bat` potvrzeny.
 - **2.8 · 3. 12. 2026:** základní změna Pricing read API na explicitní `MarketContext` a návrat identity trhu v DTO.
 
 - **2.7 · 2. 12. 2026:** doplněna přechodná tržní identita cen a pravidla bezpečného legacy backfillu F6-30d-02.
@@ -89,7 +91,7 @@ Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` 
 
 ## Plán F6-30 – cenotvorba podle trhu a měny
 
-Cílová cena varianty, její historie a příplatek/sleva zákaznické volby budou rozlišeny kombinací prodejního trhu a měny. Stejný kód měny na dvou trzích nezakládá sdílení ceny; automatický kurzový přepočet se nepoužije. F6-30c/d nejprve zmapuje všechny cenové tabulky a připraví bezpečnou dopřednou migraci včetně existujících cen. Datový návrh je schválen; veřejné čtecí kontrakty se právě převádějí na explicitní `MarketContext`. Cenové zápisy, finální unikátní klíče a `NOT NULL` zůstávají navazující prací.
+Cena varianty, její historie a příplatek/sleva zákaznické volby jsou rozlišeny kombinací prodejního trhu a měny. Stejný kód měny na dvou trzích nezakládá sdílení ceny; automatický kurzový přepočet se nepoužívá. F6-30d dokončilo backfill, Market context read API, audit existujících zápisových cest a databázové vynucení NOT NULL i tržních unikátních klíčů. Budoucí cenové zápisy musí používat explicitní `MarketContext`.
 
 
 ### Vlastnictví v modelu více trhů
@@ -117,7 +119,7 @@ Každý cenový záznam bude obsahovat `sales_market_id` a měnu. Jeho složený
 - `variant_price_history`: `(product_variant_id, sales_market_id, currency_code, effective_at)`.
 - `option_value_price`: `(product_option_value_id, sales_market_id, currency_code)`.
 
-Stejný tržní FK a měnový kontext bude mít `shipping_method_price`, přestože tabulku vlastní Shipping. Každá tabulka dostane samostatný index začínající `(sales_market_id, currency_code)`; unikátní index začínající ID produktu/varianty tuto FK indexaci nenahrazuje. Historické cenové body se nepřepisují ani neslučují. Jde o cílový návrh pro F6-30c/d, nikoliv o hotovou implementaci.
+Stejný tržní FK a měnový kontext bude mít `shipping_method_price`, přestože tabulku vlastní Shipping. Každá tabulka dostane samostatný index začínající `(sales_market_id, currency_code)`; unikátní index začínající ID produktu/varianty tuto FK indexaci nenahrazuje. Historické cenové body se nepřepisují ani neslučují. Tento model je implementován dopřednou migrací F6-30d-04.
 
 
 ## F6-30c – cílové klíče cen podle trhu a měny
@@ -145,4 +147,4 @@ CZ povoluje CZK (default) a EUR; DE povoluje EUR (default). Všechny dosavadní 
 
 ## F6-30d-01 – tržní základ
 
-Databázové jádro Market již obsahuje `sales_market` a `sales_market_currency`. Počáteční konfigurace je CZ s CZK jako výchozí a EUR jako další povolenou měnou; DE s EUR jako výchozí měnou. DE zůstává neaktivní, dokud nebude připraveno německé locale, daňový profil, registrace a vlastní ceník. Pricing zatím stále čte legacy ceny bez `sales_market_id`; jejich rozšíření a backfill je otevřený krok F6-30d/c.
+Databázové jádro Market již obsahuje `sales_market` a `sales_market_currency`. Počáteční konfigurace je CZ s CZK jako výchozí a EUR jako další povolenou měnou; DE s EUR jako výchozí měnou. DE zůstává neaktivní, dokud nebude připraveno německé locale, daňový profil, registrace a vlastní ceník. Pricing čte ceny výhradně v explicitním `MarketContext`; tržní rozšíření a legacy backfill jsou dokončeny ve F6-30d.
