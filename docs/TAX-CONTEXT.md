@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.4 · 3. 12. 2026  
+**Revize:** 3.5 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -329,17 +329,18 @@ Do historie se neukládá celý surový VIES/API response, pokud to není nezbyt
 
 Čísla DIČ a dalších registrací jsou citlivé identifikátory. Prostý text se nesmí ukládat do databáze, logů, běžných DTO, exportů ani diagnostiky.
 
-Navržená ochrana:
-1. Normalizace podle konkrétního `scheme_code` a země vydání; zachovat významné nuly a validovat povolenou syntaxi. Nesmí se používat jedno univerzální odstraňování znaků pro všechny režimy.
-2. Šifrování autentizovanou šifrou libsodium XChaCha20-Poly1305; náhodný nonce pro každý zápis a verze šifrovacího klíče.
-3. Associated data svážou ciphertext s ID registrace, schématem a zemí vydání, aby nešlo bez detekce přesouvat ciphertext mezi záznamy.
-4. Samostatný klíč pro HMAC-SHA-256 blind index; vstup zahrne schéma, zemi vydání a normalizovaný identifikátor. Obyčejný SHA hash nestačí, protože číselné rozsahy lze slovníkově prohledat.
-5. Databáze uchová ciphertext, nonce, verzi šifrovacího klíče a HMAC lookup otisk; neuchovává plaintext ani reverzibilní masku.
-6. Zpřístupnění plného čísla bude omezeno na konkrétní aplikační operaci a oprávnění. Běžné DTO vrací pouze ID, stát, schéma, stav a případně bezpečně maskovaný zobrazovací údaj vytvořený až při oprávněném čtení.
+Závazný návrhový model je nyní částečně implementován v `Infrastructure/Security/TaxRegistrationIdentifierProtector` a `ProtectedTaxIdentifier`:
+1. Scheme/country normalizátor je samostatná odpovědnost. Protector přijímá pouze předem normalizovaný uppercase ASCII identifikátor bez whitespace o délce 1–128 bajtů; nic automaticky neodstraňuje ani nemění významné nuly.
+2. Šifrování používá libsodium XChaCha20-Poly1305-IETF, náhodný 24bajtový nonce a verzovaný 32bajtový klíč.
+3. Associated data vážou ciphertext na PublicId (ULID) registrace, scheme_code a issuing_country_code.
+4. Samostatný verzovaný HMAC-SHA-256 klíč vytváří 32bajtový blind index nad schématem, zemí vydání a normalizovaným identifikátorem. PublicId z indexu záměrně vynecháváme, aby bylo možné kontrolovat duplicity v rámci stejného schématu a země.
+5. ProtectedTaxIdentifier nese ciphertext, nonce, verzi šifrovacího klíče, blind index a verzi HMAC klíče; neobsahuje plaintext. reveal() ověřuje AEAD i blind index a při chybě fail-closed.
+6. Key ring umožňuje ponechat starší verze pro čtení a aktivní verzi pro nové zápisy. Řízený HMAC reindex a databázová kontrola duplicit při rotaci ještě nejsou implementovány.
+7. Zpřístupnění plného čísla musí být později omezeno na konkrétní permissioned a auditovanou aplikační operaci.
 
-Pro první implementaci se použije PHP rozšíření `ext-sodium` (libsodium), nikoliv vlastní kryptografie ani deterministické šifrování. Rozšíření bude povinnou runtime závislostí pro aktivaci ukládání registrací; jeho dostupnost se ověří v CI i na cílovém hostingu. Šifrovací a HMAC klíče budou oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
+Protector při konstrukci ověřuje dostupnost PHP rozšíření `ext-sodium` a při jeho absenci selže. CI run `47103293295` ověřil provoz XChaCha20-Poly1305. Composer platform requirement a cílový hosting musí být ověřeny/připraveny před zapojením do produkčního DI; zatím není registrován žádný SecretProvider ani persistence. Šifrovací a HMAC klíče budou oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
 
-Ciphertext ponese verzi klíče. Rotace šifrovacího klíče proběhne řízeným dešifrováním a opětovným zašifrováním, s podporou starého klíče po dobu migrace a auditovaným dokončením. Rotace HMAC klíče vyžaduje řízené přepočítání blind indexů a kontrolu duplicit; nesmí vzniknout období, kdy lze tutéž registraci založit dvakrát kvůli rozdílným verzím indexu. Zálohy databáze a klíčů musí být chráněny a obnovitelné společně; samotná databázová záloha bez klíčů není použitelná.
+Ciphertext ponese verzi klíče. Protector již podporuje čtení starší verze, pokud je její klíč v key ringu, a zápis aktivní verzí. Plánovaná databázová rotace musí provést řízené dešifrování a opětovné zašifrování s auditovaným dokončením. Rotace HMAC klíče vyžaduje řízené přepočítání blind indexů a kontrolu duplicit; samotná kryptografická primitiva jsou hotová, transakční reindex ještě ne. Zálohy databáze a klíčů musí být chráněny a obnovitelné společně; samotná databázová záloha bez klíčů není použitelná.
 
 ### 11.5 Logování, oprávnění a auditní přístup
 
@@ -348,6 +349,13 @@ Ciphertext ponese verzi klíče. Rotace šifrovacího klíče proběhne řízen�
 Oprávnění se rozdělí minimálně na správu registrací, ověření/změnu stavu a zobrazení plného identifikátoru. Plné zobrazení bude výjimečné, auditované a nebude součástí běžného seznamu. Přístup k šifrovacím klíčům nemá administrační uživatel ani databázová role.
 
 Doba uchování registračních údajů a důkazů se nastaví podle konkrétních zákonných účetních/daňových povinností a skutečného obchodního modelu; nesmí se svévolně odhadnout v kódu. Do skončení povinné doby uchování se nesmí odstranit důkazy potřebné pro obhajobu daňového zacházení.
+
+### 11.7 Implementační stav kryptografického základu (F6-30e-03b)
+
+- `ProtectedTaxIdentifier` validuje ciphertext 17–144 bajtů, nonce 24 bajtů, HMAC 32 bajtů a verze klíčů.
+- `TaxRegistrationIdentifierProtector` používá XChaCha20-Poly1305-IETF s AAD (registration PublicId + scheme + issuing country), náhodným nonce a odděleným HMAC-SHA-256 blind indexem.
+- Test `TaxRegistrationIdentifierProtector.phpt` ověřuje náhodnost nonce, stabilitu indexu, oddělení schématu/země, poškozený ciphertext/index, změnu AAD, starší verze klíčů, rotaci aktivních klíčů a délkové hranice.
+- CI run `47103293295` prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Bez DB migrace; registrace, DI, SecretProvider a produkční oprávněné reveal API nejsou implementovány. Composer ext-sodium requirement musí být doplněn před aktivací produkčního ukládání.
 
 ### 11.6 Invarianty publikace a použití
 
@@ -815,6 +823,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.5 · 3. 12. 2026:** částečně implementován F6-30e-03b: XChaCha20-Poly1305, AAD, verzované šifrovací/HMAC klíče, blind index a testy rotace; CI 47103293295 prošel (117 PHPT). DB/DI/SecretProvider a produkční reveal zůstávají otevřené.
 
 - **3.4 · 3. 12. 2026:** implementována první část F6-30e-03 – redakce daňových identifikátorů v SensitiveDataProcessor, včetně vnořených/camelCase klíčů a key=value textu. CI run 47102127709 prošel; šifrování registrací a správa klíčů zůstávají neimplementované.
 
