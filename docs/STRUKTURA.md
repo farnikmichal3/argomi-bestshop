@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.63 · 3. 12. 2026  
+**Revize:** 4.64 · 3. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 3. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -576,6 +576,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 3. 12. 2026 | v4.64: CI run 47101418446 potvrdil 116 PHPT, PHPStan, coding standard a Deptrac pro Tax snapshot API; lokální check.bat čeká na pull. |
 | 3. 12. 2026 | v4.63: Tax snapshot kontrakt zahrnuje povinný UTC čas vytvoření a verzi v rozsahu SMALLINT UNSIGNED; hash pokrývá také čas vytvoření. |
 | 3. 12. 2026 | v4.62: Tax snapshot API odděleno od konkrétních Orders entit přes obecný sourceType/sourceId; doplněna validace ULID a SQL limitů. |
 | 3. 12. 2026 | v4.61: doplněny readonly TaxOrderSnapshotComponent a TaxOrderSnapshot, validace účetních invariantů, citlivých polí a kanonického SHA-256; transakční Orders integrace odložena do F9. |
