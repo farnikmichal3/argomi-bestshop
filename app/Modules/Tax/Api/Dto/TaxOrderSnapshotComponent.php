@@ -9,13 +9,14 @@ use InvalidArgumentException;
 use OverflowException;
 
 /**
- * Neměnný daňový rozpad jedné položky nebo úpravy objednávky.
+ * Neměnný daňový rozpad jednoho zdroje obchodního dokladu.
  *
- * DTO je nezávislé na modulu Orders, aby jej mohl bezpečně používat
- * budoucí objednávkový adapter bez závislosti Tax -> Orders.
+ * Typ zdroje je záměrně obecný; Tax nezná databázové entity ani namespace Orders.
  */
 final readonly class TaxOrderSnapshotComponent
 {
+    public const SOURCE_TYPES = ['ITEM', 'ADJUSTMENT'];
+
     public const SUPPLY_ROLES = [
         'MAIN_SUPPLY',
         'ANCILLARY_TO_MAIN',
@@ -25,8 +26,8 @@ final readonly class TaxOrderSnapshotComponent
 
     public function __construct(
         public int $componentNo,
-        public ?int $orderItemId,
-        public ?int $orderAdjustmentId,
+        public string $sourceType,
+        public int $sourceId,
         public string $supplyGroupKey,
         public string $supplyRole,
         public string $jurisdictionCode,
@@ -47,14 +48,8 @@ final readonly class TaxOrderSnapshotComponent
             throw new InvalidArgumentException('Číslo daňové komponenty je mimo rozsah SMALLINT UNSIGNED.');
         }
 
-        // Komponenta patří právě jednomu zdroji objednávky.
-        if (($orderItemId === null) === ($orderAdjustmentId === null)) {
-            throw new InvalidArgumentException('Daňová komponenta musí odkazovat právě na položku nebo úpravu objednávky.');
-        }
-
-        $sourceId = $orderItemId ?? $orderAdjustmentId;
-        if ($sourceId === null || $sourceId < 1) {
-            throw new InvalidArgumentException('ID zdroje daňové komponenty musí být kladné.');
+        if (!in_array($sourceType, self::SOURCE_TYPES, true) || $sourceId < 1) {
+            throw new InvalidArgumentException('Daňová komponenta vyžaduje právě jeden podporovaný typ zdroje a kladné ID.');
         }
 
         if (preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $supplyGroupKey) !== 1) {
@@ -125,8 +120,8 @@ final readonly class TaxOrderSnapshotComponent
     {
         return [
             'component_no' => $this->componentNo,
-            'order_item_id' => $this->orderItemId,
-            'order_adjustment_id' => $this->orderAdjustmentId,
+            'source_type' => $this->sourceType,
+            'source_id' => $this->sourceId,
             'supply_group_key' => $this->supplyGroupKey,
             'supply_role' => $this->supplyRole,
             'jurisdiction_code' => $this->jurisdictionCode,
