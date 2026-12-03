@@ -44,7 +44,7 @@ final readonly class TaxOrderSnapshotComponent
         public int $grossMinor,
     ) {
         if ($componentNo < 1 || $componentNo > 65535) {
-            throw new InvalidArgumentException('Číslo daňové komponenty musí být kladné.');
+            throw new InvalidArgumentException('Číslo daňové komponenty je mimo rozsah SMALLINT UNSIGNED.');
         }
 
         // Komponenta patří právě jednomu zdroji objednávky.
@@ -57,7 +57,7 @@ final readonly class TaxOrderSnapshotComponent
             throw new InvalidArgumentException('ID zdroje daňové komponenty musí být kladné.');
         }
 
-        if (preg_match('/\\A[0-7][0-9A-HJKMNP-TV-Z]{25}\\z/', $supplyGroupKey) !== 1) {
+        if (preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $supplyGroupKey) !== 1) {
             throw new InvalidArgumentException('Klíč skupiny plnění musí být kanonický 26znakový ULID.');
         }
 
@@ -69,13 +69,26 @@ final readonly class TaxOrderSnapshotComponent
             throw new InvalidArgumentException('Jurisdikce musí být dvoupísmenný ISO kód země.');
         }
 
-        foreach ([$taxRegimeCode, $taxTreatmentCode, $taxClassCode, $profileCode, $ruleCode] as $code) {
-            if (preg_match('/\A[A-Z0-9][A-Z0-9_.-]{0,63}\z/', $code) !== 1) {
-                throw new InvalidArgumentException('Daňové kódy musí být neprázdné stabilní identifikátory.');
+        foreach ([
+            [$taxRegimeCode, 40],
+            [$taxTreatmentCode, 40],
+            [$taxClassCode, 64],
+            [$ruleCode, 64],
+        ] as [$code, $maxLength]) {
+            if (preg_match('/\A[A-Z0-9][A-Z0-9_.-]{0,' . ($maxLength - 1) . '}\z/', $code) !== 1) {
+                throw new InvalidArgumentException('Daňové kódy musí být neprázdné stabilní identifikátory v povolené délce.');
             }
         }
 
-        if ($profileVersion < 1) {
+        if (($profileCode === null) !== ($profileVersion === null)) {
+            throw new InvalidArgumentException('Kód a verze daňového profilu musí být uvedeny společně.');
+        }
+
+        if ($profileCode !== null && preg_match('/\A[A-Z0-9][A-Z0-9_.-]{0,63}\z/', $profileCode) !== 1) {
+            throw new InvalidArgumentException('Kód daňového profilu nemá platný formát.');
+        }
+
+        if ($profileVersion !== null && $profileVersion < 1) {
             throw new InvalidArgumentException('Verze daňového profilu musí být kladná.');
         }
 
