@@ -52,7 +52,8 @@ final readonly class TaxOrderSnapshotComponent
             throw new InvalidArgumentException('Daňová komponenta musí odkazovat právě na položku nebo úpravu objednávky.');
         }
 
-        if (($orderItemId ?? $orderAdjustmentId) < 1) {
+        $sourceId = $orderItemId ?? $orderAdjustmentId;
+        if ($sourceId === null || $sourceId < 1) {
             throw new InvalidArgumentException('ID zdroje daňové komponenty musí být kladné.');
         }
 
