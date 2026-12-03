@@ -42,7 +42,7 @@ final readonly class TaxOrderSnapshot
             throw new InvalidArgumentException('Měna snapshotu musí být třípísmenný ISO kód.');
         }
 
-        if ($contextSnapshot === [] || $resolutionSnapshot === []) {
+        if ($contextSnapshot === [] || $resolutionSnapshot === [] || array_is_list($contextSnapshot) || array_is_list($resolutionSnapshot)) {
             throw new InvalidArgumentException('Snapshot musí obsahovat vstupní kontext i výsledek rozhodnutí.');
         }
 
@@ -145,14 +145,14 @@ final readonly class TaxOrderSnapshot
     private static function assertSafeSnapshotValue(array $value): void
     {
         foreach ($value as $key => $item) {
-            if (is_string($key) && in_array(strtolower($key), [
-                'vat_number',
-                'tax_id',
-                'tin',
-                'registration_number',
-                'eori',
-            ], true)) {
+            if (is_string($key)) {
+                $normalizedKey = strtolower((string) preg_replace('/[^a-z0-9]/i', '', $key));
+                if (in_array($normalizedKey, [
+                    'vatnumber', 'vatid', 'taxid', 'taxidentifier', 'tin',
+                    'registrationnumber', 'eori', 'eorinumber',
+                ], true)) {
                 throw new InvalidArgumentException('Daňový snapshot nesmí obsahovat plaintext identifikátoru.');
+                }
             }
 
             if (is_array($item)) {
