@@ -3,8 +3,8 @@ TaxOrderSnapshotComponent validates source, legal codes and exact signed account
 --FILE--
 <?php
 
-use App\\Modules\\Tax\\Api\\Dto\\TaxOrderSnapshotComponent;
-use Tester\\Assert;
+use App\Modules\Tax\Api\Dto\TaxOrderSnapshotComponent;
+use Tester\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
@@ -58,7 +58,7 @@ Assert::exception(
     OverflowException::class,
 );
 
-echo "OK\\n";
+echo "OK\n";
 ?>
 --EXPECT--
 OK
