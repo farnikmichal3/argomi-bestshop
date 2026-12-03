@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.2 · 3. 12. 2026  
+**Revize:** 3.3 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -798,7 +798,7 @@ Dopředná migrace `2026-12-03-100000-order-tax-snapshot.sql` je součástí rep
 
 Fyzická tabulka `shop_order_tax_component` obsahuje daňové komponenty položek a úprav. Dva složené FK zajišťují, že odkazovaný zdroj patří do stejné objednávky. Databázové triggery vyžadují při novém uzavření kompletní hlavičkový snapshot a shodu komponentních součtů s každou položkou, úpravou a celkovou daní; po uzavření chrání hlavičku i komponenty před změnou.
 
-Testy `tests/Modules/Tax/OrderTaxSnapshotIntegration.phpt` a aktualizovaný `tests/Core/Database/OrderAccountingIntegration.phpt` ověřují legacy stav, úplnost, součty, složené FK a neměnnost. CI run `47090704564` prošel: migrace byla aplikována na aplikační i migrační DB, všech 114 PHPT prošlo a následné PHPStan, coding standard i Deptrac také. Lokální migrace a `check.bat` ještě čekají na potvrzení uživatele.
+Testy `tests/Modules/Tax/OrderTaxSnapshotIntegration.phpt` a aktualizovaný `tests/Core/Database/OrderAccountingIntegration.phpt` ověřují legacy stav, úplnost, součty, složené FK a neměnnost. CI run `47090704564` prošel pro databázovou část. Následný CI run `47101418446` ověřil nový PHP kontrakt: 116 PHPT, PHPStan, coding standard i Deptrac. Lokální migrace a `check.bat` ještě čekají na potvrzení uživatele.
 
 Orders aplikační modul ani ukládací API zatím nevznikly. Tato migrace zajišťuje databázový kontrakt; napojení objednávkové orchestrace na veřejné Tax API je samostatný krok F6-30f-04.
 
@@ -815,6 +815,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.3 · 3. 12. 2026:** CI run 47101418446 úspěšně ověřil PHP snapshot kontrakt (116 PHPT, PHPStan, CS a Deptrac); doplněno ověření UTC času vytvoření a hashe. Lokální kontrola čeká na uživatele.
 
 - **3.2 · 3. 12. 2026:** snapshot agregát zahrnuje povinný čas vytvoření normalizovaný do UTC a verzi omezenou na SMALLINT UNSIGNED; kapitola 15.8 přesunuta za implementační stav 15.7.
 
