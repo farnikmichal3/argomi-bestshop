@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.201 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.202 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, rozhodnout 0, blokováno 0, plán 333, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 220, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 333, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 7 | 2 | 0 | 0 | 0 | 21 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 8 | 1 | 0 | 0 | 0 | 21 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,12 @@ Celkem **563 očíslovaných kroků**: hotovo 219, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.202 (3. 12. 2026)
+- F6-30d je **HOTOVO**. Po dokončení Market context read API, zapojení Pricing čtení a auditu skutečných zápisových cest byla dokončena dopředná migrace `2026-12-03-080000-enforce-sales-market-commerce-identity.sql`. Všech šest tabulek (`variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart`, `shop_order`) nyní vyžaduje `sales_market_id NOT NULL`; čtyři cenové tabulky mají unikátní klíče rozšířené o trh a měnu. Složené FK na povolenou kombinaci trhu a měny zůstávají zachovány.
+- Audit zápisů pokryl aplikační kopírování cen v Catalog a všechny nalezené přímé testovací inserty. Fixture košíku a objednávek nyní explicitně načítají CZ trh; EUR objednávky v účetních testech používají CZ/EUR, nikoliv odvození DE podle měny. Regresní test kontroluje NOT NULL a přesné složení unikátních indexů.
+- Uživatel potvrdil úspěšné CI, lokální migrace a `check.bat`: `All active checks passed.` Historické částky, měny, ID, časy, cenové body a objednávkové snapshoty nebyly přepočítány ani změněny.
+- Aktuální inventář podle stromu `main`: 80 SQL migrací (30 structures, 2 basic-data, 48 dummy-data), 113 PHPT testů, 62 tabulek a 93 fyzických FK. F6 má 8 hotových kroků, 1 rozpracovaný a 21 plánovaných.
 
 ### v3.201 (3. 12. 2026)
 - F6-30d-03c: audit skutečných aplikačních zápisů nalezl kopírování obchodních cen v `DatabaseProductLifecycleRepository`. Kopie archivovaného produktu nyní zachovává `sales_market_id` u variantních cen i příplatků zákaznických voleb; integrační test ověřuje obě cesty. Demo testy 4/5 a čtení kopie filtrují explicitně CZ trh. Nebyly nalezeny samostatné Pricing/Shipping/Cart/Orders zápisové use-cases; tyto moduly zatím nemají odpovídající aplikační PHP workflow. CI run `47057679691` prošel; lokální `check.bat` čeká.
@@ -1185,10 +1191,11 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 7 z 30 kroků; 2 kr
 - `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
 - `[HOTOVO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: uzavřeny kardinality, složené FK/PK, unikátní klíče, indexové prefixy, generated UNIQUE klíč výchozí měny, transakční aktivace/publikace a append-only historie registrací. Citlivé identifikátory a TaxContext navazují ve F6-30e; explicitní legacy mapování ve F6-30d. Bez migrací.
 - `[HOTOVO]` **F6-30c** Databázový návrh ceníků podle trhu a měny: uzavřeny cílové unikátní klíče pro variant_price, variant_price_history, option_value_price a shipping_method_price, složené FK na povolenou měnu trhu, potřebné indexy a vazby cart/shop_order. Historie cen zůstává append-only; žádné kurzové přepočty ani sdílení cen mezi trhy.
-- `[ROZDĚLÁNO]` **F6-30d** Migrační plán a dopředné migrace: F6-30d-01 a F6-30d-02a/b jsou implementovány, CI i lokálně ověřeny; legacy data jsou bezpečně mapována na CZ a všech šest obchodních tabulek má složený FK na povolenou měnu trhu. F6-30d-03a zavedl základní Market context read API; CI run `47055755294` je úspěšný. F6-30d-03b zapojil Pricing read API (CI `47056965041`) a F6-30d-03c zachovává tržní identitu při kopírování cen (CI `47057679691`); lokální `check.bat` pro tyto nové kroky čeká. Nullable sloupce a původní unikátní klíče zůstávají do úplného zavedení kontextu do všech zápisů.
-- `[ROZDĚLÁNO]` **F6-30d-03a** Základní Market context API: `MarketFacade::resolveContext()`, `MarketContextReader`, neměnný `MarketContext`, kontrola aktivního trhu a povolené měny, Market DI extension/Bootstrap registrace a MySQL integrační testy. CI run `47055755294` prošel včetně Deptracu; lokální ověření čeká.
-- `[ROZDĚLÁNO]` **F6-30d-03b** Zapojení `MarketContext` do Pricing read API: `VariantPriceReader` a `CustomerOptionPriceReader` nyní přijímají explicitní kontext, oba dotazy filtrují `sales_market_id + currency` a DTO nesou `salesMarketId`. Testy ověřují izolaci CZ/EUR a DE/EUR. CI run `47056965041` prošel; lokální `check.bat` čeká.
-- `[ROZDĚLÁNO]` **F6-30d-03c** Audit a migrace cenových zápisů: aktuální audit našel kopírování cen v `DatabaseProductLifecycleRepository`; kopie variantních cen i příplatků nyní zachovávají `sales_market_id`. Testy ověřují kopii CZ/EUR a filtrování demo cen podle trhu. Samostatné Pricing/Shipping/Cart/Orders write use-cases zatím neexistují; při jejich zavedení budou povinně přijímat Market context. CI run `47057679691` prošel; lokální `check.bat` čeká. Následuje dokončení auditu všech zápisů a teprve poté NOT NULL a tržní unikátní klíče.
+- `[HOTOVO]` **F6-30d** Migrační plán a dopředné migrace: trhy CZ/DE, explicitní legacy backfill, Market context read API, Pricing read API, audit a úprava všech nalezených aplikačních zápisů i testovacích fixture. Migrace `2026-12-03-080000-enforce-sales-market-commerce-identity.sql` vynucuje NOT NULL ve všech šesti obchodních tabulkách a tržní unikátní klíče ve čtyřech cenových tabulkách. CI, lokální migrace i `check.bat` uživatelem potvrzeny. Další budoucí zápisové use-cases musí vyžadovat explicitní Market context.
+- `[HOTOVO]` **F6-30d-03a** Základní Market context API: `MarketFacade::resolveContext()`, `MarketContextReader`, neměnný `MarketContext`, kontrola aktivního trhu a povolené měny, Market DI extension/Bootstrap registrace a MySQL integrační testy. CI run `47055755294` prošel včetně Deptracu; lokální ověření bylo následně potvrzeno v rámci kompletního F6-30d.
+- `[HOTOVO]` **F6-30d-03b** Zapojení `MarketContext` do Pricing read API: `VariantPriceReader` a `CustomerOptionPriceReader` nyní přijímají explicitní kontext, oba dotazy filtrují `sales_market_id + currency` a DTO nesou `salesMarketId`. Testy ověřují izolaci CZ/EUR a DE/EUR. CI run `47056965041` prošel; lokální kontroly byly následně potvrzeny v rámci kompletního F6-30d.
+- `[HOTOVO]` **F6-30d-03c** Audit a migrace cenových zápisů: aktuální audit našel kopírování cen v `DatabaseProductLifecycleRepository`; kopie variantních cen i příplatků nyní zachovávají `sales_market_id`. Testy ověřují kopii CZ/EUR a filtrování demo cen podle trhu. Samostatné Pricing/Shipping/Cart/Orders write use-cases zatím neexistují; při jejich zavedení budou povinně přijímat Market context. CI run `47057679691` prošel; lokální `check.bat` bylo potvrzeno. Následné F6-30d-04 dokončilo audit a vynucení databázových invariantů.
+- `[HOTOVO]` **F6-30d-04** Vynucení databázových invariantů: nová dopředná migrace mění `sales_market_id` na NOT NULL ve všech šesti obchodních tabulkách a zavádí tržně/měnově specifické unikátní klíče pro variantní ceny, historii, zákaznické příplatky a dopravu. Integrační test ověřuje povinnost trhu a přesné sloupce indexů. CI, lokální migrace a `check.bat` jsou potvrzeny.
 - `[PLÁN]` **F6-30e** Daňový profil a `TaxContext`: registrace, režimy, ověřovací stavy, rozhodné datum, místo plnění, typ plnění a zákaznický status; explicitně vymezit podporované a odmítané scénáře. Zahrnout složená/vedlejší plnění, aniž by se každá cenová složka automaticky považovala za samostatné plnění.
 - `[PLÁN]` **F6-30f** Neměnný daňový snapshot košíku/objednávky a rozpad daně: trh, verze profilu, kontext, sazby, základy, daň a brutto po odpovídajících daňových složkách; rozšířit stávající ochrany uzavřených objednávek.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
