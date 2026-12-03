@@ -289,7 +289,7 @@ try {
 
     // Druhá objednávka: i s kompletní hlavičkou nelze uzavřít položku bez komponent.
     $publicId2 = 'TAX' . str_pad((string) random_int(10000000, 99999999), 23, '0', STR_PAD_LEFT);
-    $orderNumber2 = 'TEST-TAX-MISSING-' . $suffix;
+    $orderNumber2 = 'TM-' . $suffix;
     $insertOrder->execute([
         $publicId2,
         $orderNumber2,
@@ -331,7 +331,7 @@ try {
 
     // Třetí objednávka: komponenta s chybným základem/částkou nesmí projít.
     $publicId3 = 'TAX' . str_pad((string) random_int(10000000, 99999999), 23, '0', STR_PAD_LEFT);
-    $orderNumber3 = 'TEST-TAX-MISMATCH-' . $suffix;
+    $orderNumber3 = 'TXM-' . $suffix;
     $insertOrder->execute([
         $publicId3,
         $orderNumber3,
