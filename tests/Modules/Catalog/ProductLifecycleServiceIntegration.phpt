@@ -7,12 +7,14 @@ use App\Modules\Catalog\Api\CatalogPermission;
 use App\Modules\Catalog\Application\ProductLifecycleRepository;
 use App\Modules\Catalog\Application\ProductLifecycleService;
 use App\Modules\Catalog\Domain\Product\ProductStatus;
+use App\Modules\Market\Api\MarketFacade;
 use App\Modules\Media\Api\MediaPermission;
 use App\Modules\Media\Application\MediaAssetRepository;
 use App\Modules\Media\Application\MediaAssetService;
 use App\Modules\Media\Application\MediaFileStorage;
 use App\Modules\Media\Application\MediaImageProcessor;
 use App\Shared\Application\Transaction\Transaction;
+use App\Shared\Domain\Money\Currency;
 use Nette\Database\Explorer;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
@@ -100,10 +102,32 @@ $sourceVariant = $database->table('product_variant')->insert([
 $sourceVariantId = (int) $sourceVariant->id;
 $currency = $database->table('currency')->order('code ASC')->fetch();
 Assert::notNull($currency);
+$marketContext = $integration->container->getByType(MarketFacade::class)->resolveContext(
+    'CZ',
+    new Currency((string) $currency->code, (int) $currency->minor_units),
+);
 $database->table('variant_price')->insert([
     'product_variant_id' => $sourceVariantId,
+    'sales_market_id' => $marketContext->marketId,
     'currency' => $currency->code,
     'amount_minor' => 1299,
+    'tax_included' => 1,
+]);
+$sourceOption = $database->table('product_option')->insert([
+    'product_id' => $sourceId,
+    'code' => 'gift_wrap',
+    'type' => 'choice',
+]);
+$sourceOptionValue = $database->table('product_option_value')->insert([
+    'product_option_id' => $sourceOption->id,
+    'code' => 'gift_box',
+    'tax_class_id' => $taxClass->id,
+]);
+$database->table('option_value_price')->insert([
+    'product_option_value_id' => $sourceOptionValue->id,
+    'sales_market_id' => $marketContext->marketId,
+    'currency' => $currency->code,
+    'delta_minor' => 250,
     'tax_included' => 1,
 ]);
 $database->table('stock_item')->insert([
@@ -237,6 +261,16 @@ $copyPrice = $database->table('variant_price')
 Assert::notNull($copyPrice);
 Assert::same(1299, (int) $copyPrice->amount_minor);
 Assert::same(1, (int) $copyPrice->tax_included);
+Assert::same($marketContext->marketId, (int) $copyPrice->sales_market_id);
+$copyOption = $database->table('product_option')->where('product_id', $copyId)->fetch();
+Assert::notNull($copyOption);
+$copyOptionValue = $database->table('product_option_value')->where('product_option_id', $copyOption->id)->fetch();
+Assert::notNull($copyOptionValue);
+$copyOptionPrice = $database->table('option_value_price')->where('product_option_value_id', $copyOptionValue->id)->fetch();
+Assert::notNull($copyOptionPrice);
+Assert::same($marketContext->marketId, (int) $copyOptionPrice->sales_market_id);
+Assert::same($currency->code, $copyOptionPrice->currency);
+Assert::same(250, (int) $copyOptionPrice->delta_minor);
 
 $copyStock = $database->table('stock_item')
     ->where('product_variant_id', $copyVariant->id)

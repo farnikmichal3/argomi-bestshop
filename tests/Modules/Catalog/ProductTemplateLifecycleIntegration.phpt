@@ -7,6 +7,8 @@ use App\Modules\Catalog\Api\CatalogPermission;
 use App\Modules\Catalog\Application\ProductLifecycleRepository;
 use App\Modules\Catalog\Application\ProductLifecycleService;
 use App\Modules\Catalog\Domain\Product\ProductStatus;
+use App\Modules\Market\Api\MarketFacade;
+use App\Shared\Domain\Money\Currency;
 use App\Shared\Application\Transaction\Transaction;
 use Nette\Database\Explorer;
 use Tester\Assert;
@@ -59,8 +61,13 @@ $variant = $database->table('product_variant')->insert([
 $variantId = (int) $variant->id;
 $currency = $database->table('currency')->order('code ASC')->fetch();
 Assert::notNull($currency);
+$marketContext = $integration->container->getByType(MarketFacade::class)->resolveContext(
+    'CZ',
+    new Currency((string) $currency->code, (int) $currency->minor_units),
+);
 $database->table('variant_price')->insert([
     'product_variant_id' => $variantId,
+    'sales_market_id' => $marketContext->marketId,
     'currency' => $currency->code,
     'amount_minor' => 4599,
     'tax_included' => 1,

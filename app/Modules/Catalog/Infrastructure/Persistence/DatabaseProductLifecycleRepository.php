@@ -237,6 +237,7 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
                 ->where('product_variant_id', $sourceVariantId)->fetchAll() as $price) {
                 $this->database->table('variant_price')->insert([
                     'product_variant_id' => $targetVariantId,
+                    'sales_market_id' => $this->integer($price->sales_market_id, 'variant_price.sales_market_id'),
                     'currency' => $price->currency,
                     'amount_minor' => $price->amount_minor,
                     'tax_included' => $price->tax_included,
@@ -386,6 +387,7 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
                         ->where('product_option_value_id', $sourceValueId)->fetchAll() as $price) {
                         $this->database->table('option_value_price')->insert([
                             'product_option_value_id' => $targetValueId,
+                            'sales_market_id' => $this->integer($price->sales_market_id, 'option_value_price.sales_market_id'),
                             'currency' => $price->currency,
                             'delta_minor' => $price->delta_minor,
                             'tax_included' => $price->tax_included,
