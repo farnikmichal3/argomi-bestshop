@@ -19,8 +19,8 @@ use OverflowException;
 final readonly class TaxOrderSnapshot
 {
     /**
-     * @param array<string, mixed> $contextSnapshot
-     * @param array<string, mixed> $resolutionSnapshot
+     * @param array<array-key, mixed> $contextSnapshot
+     * @param array<array-key, mixed> $resolutionSnapshot
      * @param list<TaxOrderSnapshotComponent> $components
      */
     public function __construct(
@@ -60,10 +60,6 @@ final readonly class TaxOrderSnapshot
         $componentKeys = [];
 
         foreach ($components as $component) {
-            if (!$component instanceof TaxOrderSnapshotComponent) {
-                throw new InvalidArgumentException('Snapshot obsahuje neplatný typ daňové komponenty.');
-            }
-
             $sourceType = $component->sourceType;
             $sourceId = $component->sourceId;
             $componentKey = $sourceType . ':' . $sourceId . ':' . $component->componentNo;
@@ -147,7 +143,7 @@ final readonly class TaxOrderSnapshot
     {
         foreach ($value as $key => $item) {
             if (is_string($key)) {
-                $normalizedKey = strtolower((string) preg_replace('/[^a-z0-9]/i', '', $key));
+                $normalizedKey = strtolower(preg_replace('/[^a-z0-9]/i', '', $key));
                 if (
                     in_array($normalizedKey, ['vatnumber', 'vatid', 'taxid', 'taxidentifier', 'tin', 'registrationnumber', 'eori', 'eorinumber'], true)
                     || str_ends_with($normalizedKey, 'vatnumber')
