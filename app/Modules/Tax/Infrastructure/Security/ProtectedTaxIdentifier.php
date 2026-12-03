@@ -20,8 +20,8 @@ final readonly class ProtectedTaxIdentifier
         public string $blindIndex,
         public string $blindIndexKeyVersion,
     ) {
-        if (strlen($ciphertext) < 16) {
-            throw new InvalidArgumentException('Šifrovaný identifikátor nemá platnou délku.');
+        if (strlen($ciphertext) < 17 || strlen($ciphertext) > 144) {
+            throw new InvalidArgumentException('Šifrovaný identifikátor nemá platnou délku pro rozsah 1–128 bajtů plaintextu.');
         }
 
         if (strlen($nonce) !== 24) {
