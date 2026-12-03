@@ -126,7 +126,7 @@ try {
              adjustments_net_minor = 50,
              tax_total_minor = 326,
              grand_total_minor = 1876,
-             tax_snapshot_status = 'COMPLETE',
+             tax_snapshot_status = ?,
              tax_snapshot_version = 1,
              tax_context_snapshot = ?,
              tax_resolution_snapshot = ?,
@@ -136,6 +136,7 @@ try {
          WHERE id = ?',
     );
     $updateTotals->execute([
+        'COMPLETE',
         $taxContextSnapshot,
         $taxResolutionSnapshot,
         $taxSnapshotHash,
@@ -292,7 +293,7 @@ try {
                  adjustments_net_minor = 0,
                  tax_total_minor = 21,
                  grand_total_minor = 120,
-                 tax_snapshot_status = 'COMPLETE',
+                 tax_snapshot_status = ?,
                  tax_snapshot_version = 1,
                  tax_context_snapshot = ?,
                  tax_resolution_snapshot = ?,
@@ -301,6 +302,7 @@ try {
                  placed_at = CURRENT_TIMESTAMP
              WHERE id = ?',
         )->execute([
+            'COMPLETE',
             $taxContextSnapshot,
             $taxResolutionSnapshot,
             $taxSnapshotHash,
