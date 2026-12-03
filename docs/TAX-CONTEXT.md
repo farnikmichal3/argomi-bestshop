@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.8 · 3. 12. 2026  
+**Revize:** 2.9 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -731,7 +731,7 @@ Stávající shop_order.placed_at je databázový okamžik uzavření účetníh
 
 ### 15.2 Hlavičkový snapshot rozhodnutí
 
-shop_order bude nést:
+Migrace F6-30f-02 přidala do shop_order:
 - tax_snapshot_status: PENDING, COMPLETE nebo LEGACY_UNAVAILABLE;
 - tax_snapshot_version: verze serializačního kontraktu;
 - tax_context_snapshot: neměnná kopie typovaných vstupů TaxContext;
@@ -745,7 +745,7 @@ Snapshot musí zachovat minimálně trh a zemi, měnu, zemi prodávajícího a r
 
 ### 15.3 Daňové komponenty
 
-Nová tabulka shop_order_tax_component bude uchovávat rozpad na úrovni jednotlivého zdroje objednávky a daňové komponenty. Jeden řádek reprezentuje jednu daňovou složku pro položku objednávky nebo úpravu (doprava, poplatek, sleva apod.). Jedna položka může mít více komponent, například pokud bude po právním posouzení obsahovat více samostatných nebo složených daňových složek.
+Tabulka shop_order_tax_component uchovává rozpad na úrovni jednotlivého zdroje objednávky a daňové komponenty. Jeden řádek reprezentuje jednu daňovou složku pro položku objednávky nebo úpravu (doprava, poplatek, sleva apod.). Jedna položka může mít více komponent, například pokud bude po právním posouzení obsahovat více samostatných nebo složených daňových složek.
 
 Každá komponenta uchová:
 - objednávku a právě jeden zdroj: shop_order_item_id nebo shop_order_adjustment_id;
@@ -791,12 +791,24 @@ Po uzavření jsou hlavičkový snapshot i komponenty append-only / neměnné: d
 - vícesložkové plnění, záporná sleva, vratka, nulová sazba, osvobození, reverse charge a přesnost měn 0–4;
 - kanonický hash je stabilní pro stejný obsah a mění se při změně libovolného daňově relevantního vstupu.
 
+
+### 15.7 Aktuální implementační stav
+
+Dopředná migrace `2026-12-03-100000-order-tax-snapshot.sql` je součástí repozitáře. Přidala do `shop_order` stav snapshotu, verzi kontraktu, JSON kopii TaxContext a TaxResolution, binární SHA-256 hash a čas vytvoření. Všechny již umístěné historické objednávky byly označeny `LEGACY_UNAVAILABLE`; jejich částky ani další historická data se nezměnila.
+
+Fyzická tabulka `shop_order_tax_component` obsahuje daňové komponenty položek a úprav. Dva složené FK zajišťují, že odkazovaný zdroj patří do stejné objednávky. Databázové triggery vyžadují při novém uzavření kompletní hlavičkový snapshot a shodu komponentních součtů s každou položkou, úpravou a celkovou daní; po uzavření chrání hlavičku i komponenty před změnou.
+
+Testy `tests/Modules/Tax/OrderTaxSnapshotIntegration.phpt` a aktualizovaný `tests/Core/Database/OrderAccountingIntegration.phpt` ověřují legacy stav, úplnost, součty, složené FK a neměnnost. CI run `47090704564` prošel: migrace byla aplikována na aplikační i migrační DB, všech 114 PHPT prošlo a následné PHPStan, coding standard i Deptrac také. Lokální migrace a `check.bat` ještě čekají na potvrzení uživatele.
+
+Orders aplikační modul ani ukládací API zatím nevznikly. Tato migrace zajišťuje databázový kontrakt; napojení objednávkové orchestrace na veřejné Tax API je samostatný krok F6-30f-04.
+
 ## Podklad pro případné externí odborné posouzení
 
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
 
+- **2.9 · 3. 12. 2026:** implementována dopředná DB migrace F6-30f-02 pro hlavičkový TaxContext/TaxResolution snapshot a komponentní rozpad; historické objednávky označeny LEGACY_UNAVAILABLE. CI run `47090704564` ověřil migrace, 114 PHPT, PHPStan, CS a Deptrac. Lokální kontrola čeká.
 - **2.8 · 3. 12. 2026:** zahájen F6-30f; definován hlavičkový neměnný TaxContext/TaxResolution snapshot, komponentní daňový rozpad, legacy stav bez domýšlení a databázové invarianty uzavření. Pouze návrhová specifikace, bez migrace a PHP.
 - **2.7 · 3. 12. 2026:** dokončena interní rešerše hranice platformního usnadnění podle čl. 5b nařízení 282/2011, národní metodiky Finanční správy a rozšířeného čl. 14a od 1. 1. 2027; doplněny rozhodovací vstupy, výjimky pro pouhé platby/inzerci/přesměrování a oddělení vlastního e-shopu od marketplace. F6-30e-05 interně uzavřen jako rešeršní výstup; legislativní ověření ČR/DE zůstává samostatnou blokací před produkční aktivací. Bez PHP/DB.
 

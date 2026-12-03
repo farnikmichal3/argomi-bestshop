@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.18 · 3. 12. 2026  
+**Revize:** 2.19 · 3. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,7 +8,7 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **62 tabulek** a **93 cizích klíčů** po započtení všech 30 strukturálních migrací v aktuálním repozitáři. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **63 aplikačních tabulek** a **96 cizích klíčů** po započtení všech 31 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
@@ -21,7 +21,7 @@ Schéma obsahuje **62 tabulek** a **93 cizích klíčů** po započtení všech 
 | Shipping | 3 | Způsoby dopravy, překlady a ceny dopravy. |
 | Payments | 2 | Platební metody a překlady. |
 | Cart | 4 | Košíky, položky košíku, zvolené možnosti a systémové texty košíku. |
-| Orders | 5 | Objednávky, položky, snapshoty voleb, úpravy a historie stavů. |
+| Orders | 6 | Objednávky, položky, snapshoty voleb, úpravy, historie stavů a daňové komponenty. |
 | Checkout | 1 | Systémové texty průchodu objednávkou. |
 | Translation | 1 | Společný jazykový katalog a překladová infrastruktura. |
 | Identity | 3 | Administrátorské účty, role a jejich vazby. |
@@ -46,7 +46,7 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `catalog_message_translation` / `cart_message_translation` / `checkout_message_translation` / `admin_message_translation` | Systémové texty vlastní příslušné domény. Každá tabulka uchovává stabilní `message_key` a jazykové znění; klíč je unikátní v rámci locale a tabulky. Společná tabulka `language` zůstává vlastnictvím infrastruktury Translation. |
 | `cart` | Košík uchovává `sales_market_id`; složený FK kontroluje, že jeho měna je povolena na daném trhu. `sales_market_id` je povinný (`NOT NULL`); všechny existující košíky byly explicitně namapovány na CZ. |
 | `cart_item` | Položka košíku odkazuje na variantu a ukládá identitu produktu pro kontrolu složené vazby. |
-| `shop_order` | Objednávka vyžaduje `sales_market_id NOT NULL` a uchovává identitu trhu i účetní souhrny v minor units. `adjustments_net_minor` je čistý součet úprav; `grand_total_minor` musí odpovídat součtu mezisoučtu, čistých úprav a daně. `placed_at IS NOT NULL` uzavírá finanční snapshot. `is_demo = 1` označuje demonstrační objednávku; její klasifikace je po založení neměnná a databáze nedovolí zařadit ji do provozního Outboxu. |
+| `shop_order` | Objednávka vyžaduje `sales_market_id NOT NULL` a uchovává identitu trhu i účetní souhrny v minor units. `adjustments_net_minor` je čistý součet úprav; `grand_total_minor` musí odpovídat součtu mezisoučtu, čistých úprav a daně. `placed_at IS NOT NULL` uzavírá finanční snapshot. Daňová hlavička uchovává stav, verzi, JSON TaxContext/TaxResolution, SHA-256 hash a čas vytvoření; nové objednávky se bez COMPLETE snapshotu neuzavřou. Historické uzavřené objednávky jsou LEGACY_UNAVAILABLE bez domýšlení vstupů. `is_demo = 1` označuje demonstrační objednávku; její klasifikace je po založení neměnná a databáze nedovolí zařadit ji do provozního Outboxu. |
 | `shop_order_item` / `shop_order_item_option` | Historický nákupní snapshot. Hrubá částka řádku musí být součtem čisté částky a daně; po uzavření objednávky jsou položky i jejich volby neměnné. Snapshot nesmí být závislý na aktuálním názvu, ceně ani konfiguraci katalogu. |
 | `shop_order_adjustment` | Historická úprava objednávky (např. doprava nebo sleva); hrubá částka je součtem čisté částky a daně. Souhrn čistých úprav je uložen v `shop_order.adjustments_net_minor`. Po uzavření objednávky nelze úpravy měnit. |
 | `sales_market` / `sales_market_currency` | Prodejní trh a jeho povolené měny. Šest obchodních tabulek (`variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart`, `shop_order`) vyžaduje `sales_market_id NOT NULL` a používá složený FK `(sales_market_id, currency)` na tuto vazební tabulku. Čtyři cenové tabulky mají unikátní klíče v rozsahu položka × trh × měna; historie navíc rozlišuje `effective_at`. `default_market_id` je STORED generated sloupec s UNIQUE indexem; vynucuje nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu při aktivaci ověřuje transakční služba. DE je založen, ale neaktivní a bez `default_locale`, dokud není připravena německá lokalizace. |
@@ -240,6 +240,7 @@ flowchart LR
     shop_order_item_option["shop_order_item_option"]
     shop_order_adjustment["shop_order_adjustment"]
     shop_order_status_history["shop_order_status_history"]
+    shop_order_tax_component["shop_order_tax_component"]
   end
   subgraph Identity["Identity"]
     direction TB
@@ -353,6 +354,8 @@ flowchart LR
   shop_order_item_option -->|shop_order_item_id → id| shop_order_item
   shop_order_adjustment -->|shop_order_id → id| shop_order
   shop_order_status_history -->|shop_order_id → id| shop_order
+  shop_order_tax_component -->|shop_order_item_id, shop_order_id → id, shop_order_id| shop_order_item
+  shop_order_tax_component -->|shop_order_adjustment_id, shop_order_id → id, shop_order_id| shop_order_adjustment
   iso4217_currency -->|iso4217_catalog_release_id → id| iso4217_catalog_release
   currency -->|code, minor_units → code, minor_units| iso4217_currency
   outbox_message -->|shop_order_id → id| shop_order
@@ -409,12 +412,12 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 
 ## Plánovaná změna mimo aktuální diagram
 
-Aktuální diagram zobrazuje skutečný stav po 30 strukturálních migracích: 62 tabulek a 93 fyzických FK. F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 97 fyzických FK; počet tabulek zůstane 62.
+Aktuální diagram zobrazuje skutečný stav po 31 strukturálních migracích: 63 aplikačních tabulek a 96 fyzických FK (bez interní tabulky Nextras `migrations`). F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 100 fyzických FK; počet tabulek zůstane 63.
 
 
 ## 5. Další model prodejních trhů a daní (F6-30)
 
-Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek již patří do aktuálního diagramu. Aktuální schéma obsahuje 62 tabulek a 93 fyzických FK. Daňové profily, registrace a objednávkové daňové snapshoty zůstávají návrhové.
+Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek již patří do aktuálního diagramu. Aktuální schéma obsahuje 63 aplikačních tabulek a 96 fyzických FK. Daňové profily a registrace zůstávají návrhové; objednávkový daňový snapshot a jeho komponentní rozpad jsou fyzicky implementovány migrací F6-30f-02.
 
 Návrh musí oddělit:
 - prodejní trh a jeho zemi,
@@ -509,7 +512,7 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složen
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
 - Ceny, košík a objednávka vyžadují `sales_market_id NOT NULL` a odkazují složeným FK na povolenou kombinaci trhu a měny; všech šest tabulek má odpovídající indexový prefix. Čtyři cenové tabulky mají tržně/měnově specifické unikátní klíče.
 
-Daňové tabulky popsané v této části zůstávají návrhové. Základní tržní tabulky `sales_market` a `sales_market_currency` již existují; aktuální fyzické schéma obsahuje **62 tabulek / 93 FK**.
+Daňové tabulky popsané v této části zůstávají návrhové. Základní tržní tabulky `sales_market` a `sales_market_currency` již existují; aktuální fyzické aplikační schéma obsahuje **63 tabulek / 96 FK**.
 
 
 ## 13. F6-30c – cílové cenové klíče (návrh)

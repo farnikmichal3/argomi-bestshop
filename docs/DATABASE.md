@@ -1,22 +1,22 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.30 · 3. 12. 2026  
+**Revize:** 2.31 · 3. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **80 SQL migračních souborů**:
+V aktuálním repozitáři je **81 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 30 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 31 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 2 | Základní číselníky a referenční data |
 | `dummy-data` | 48 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (30)
+### Structures (31)
 
 ```text
 migrations/structures/
@@ -50,6 +50,7 @@ migrations/structures/
 2026-12-02-080000-sales-market-foundation.sql
 2026-12-02-090000-add-sales-market-to-commerce-data.sql
 2026-12-03-080000-enforce-sales-market-commerce-identity.sql
+2026-12-03-100000-order-tax-snapshot.sql
 ```
 
 ### Basic data (2)
@@ -122,7 +123,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 30 aktuálních strukturálních migracích obsahuje schéma **62 tabulek** a **93 fyzických cizích klíčů**. Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků, produktových šablon a šesti složených vazeb obchodních záznamů na povolené měny trhu.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 31 aktuálních strukturálních migracích obsahuje aplikační schéma **63 tabulek** a **96 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků, produktových šablon a šesti složených vazeb obchodních záznamů na povolené měny trhu.
 
 | Oblast | Tabulky |
 |---|---|
@@ -141,9 +142,9 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Doprava | `shipping_method`, `shipping_method_translation`, `shipping_method_price` |
 | Platby | `payment_method`, `payment_method_translation` |
 | Košík | `cart`, `cart_item`, `cart_item_option` |
-| Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history` |
+| Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history`, `shop_order_tax_component` |
 
-Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 26 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 31 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
 
 ### Produktové šablony
 
@@ -287,7 +288,7 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 ## 9. Známé mezery a navazující práce
 
 - ověřit všechny FK, CHECK a mazací strategie,
-- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 62 tabulek a 93 fyzických FK podle aktuálních strukturálních migrací,
+- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 63 aplikačních tabulek a 96 fyzických FK podle aktuálních strukturálních migrací,
 - doplnit testy součtů objednávek a snapshotů,
 - dokončit pravidla archivace produktů/variant,
 - doplnit úplné demo snapshoty a další vlny produktů,
@@ -413,7 +414,7 @@ Plánovaný F3-35 doplní u všech čtyř sloupců FK na `admin_user(id)` s akc�
 
 Před aplikací migrace se musí ověřit, že žádná existující nenulová hodnota `updated_by` neodkazuje na neexistujícího administrátora. Případná nekonzistence se musí vyřešit explicitně, nikoliv skrytě odstranit při migraci. Integrační test ověří odmítnutí neexistujícího ID a nastavení `updated_by = NULL` po smazání administrátora při zachování překladu.
 
-Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **62 tabulek a 93 fyzických FK**. Po dokončení F3-35 se počet tabulek nezmění a počet FK vzroste na 97. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
+Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **63 aplikačních tabulek a 96 fyzických FK**. Po dokončení F3-35 se počet tabulek nezmění a počet FK vzroste na 100. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
 
 
 ## Doménový model prodejních trhů a daňové konfigurace (F6-30)
@@ -428,10 +429,11 @@ Následující body popisují schválený doménový směr a rozlišují hotovou
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
 - Přesný návrh tabulek, unikátních klíčů, FK, auditních sloupců a snapshotu bude součástí F6-30 a následných implementačních kroků. Historická migrace `2026-11-04-200000-init.sql` se nesmí upravovat.
 
-Po dopředných migracích F6-30d-01/02/04 obsahuje aktuální inventář **62 tabulek a 93 fyzických FK** po 30 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
+Po dopředných migracích F6-30d-01/02/04 obsahuje aktuální inventář **63 aplikačních tabulek a 96 fyzických FK** po 31 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
 
 ## Historie revizí
 
+- **2.31 · 3. 12. 2026:** F6-30f-02 přidal hlavičkový daňový snapshot a tabulku `shop_order_tax_component` se dvěma složenými FK na zdrojové položky/úpravy. CI run `47090704564` ověřil migraci na aplikační i migrační DB, 114 PHPT, PHPStan, CS-Fixer a Deptrac. Inventář: 81 SQL (31 structures, 2 basic-data, 48 dummy-data), 114 PHPT, 63 aplikačních tabulek a 96 fyzických FK. Lokální aplikace migrace uživatelem ještě čeká.
 - **2.30 · 3. 12. 2026:** F6-30d uzavřeno. Nová strukturální migrace vynucuje `sales_market_id NOT NULL` v šesti obchodních tabulkách a tržně/měnové unikátní klíče ve čtyřech cenových tabulkách. CI, lokální migrace a `check.bat` potvrzeny. Inventář: 80 SQL (30 structures, 2 basic-data, 48 dummy-data), 113 PHPT, 62 tabulek a 93 FK.
 
 - **2.15 · 2. 12. 2026:** doplněn požadavek samostatných ceníků pro kombinaci prodejního trhu a měny a migrace globální výchozí měny na nastavení trhu.
@@ -446,7 +448,7 @@ Následující body jsou cílové požadavky, nikoliv aktuálně migrované tabu
 - Globální katalog `currency` a katalog ISO 4217 se znovu použijí. Vazební entita trhu a měny určí povolené měny a právě jednu výchozí měnu každého aktivního trhu.
 - `SalesMarket` vlastní zemi a obchodní identitu; `TaxProfile` a jeho verze nejsou odvozovány z měny.
 - Cenové záznamy variant, historie cen a zákaznické příplatky/slevy musí být jednoznačné pro trh i měnu. Stávající klíče bez trhu jsou nedostatečné a budou nahrazeny pouze dopřednou migrací.
-- Košík a objednávka již uchovávají trh a složený FK na povolenou měnu. Objednávka navíc v budoucnu zachytí neměnný daňový kontext a rozpad základu, daně a brutto po daňových složkách.
+- Košík a objednávka již uchovávají trh a složený FK na povolenou měnu. Objednávka nyní zachycuje neměnný daňový kontext a výsledek; tabulka `shop_order_tax_component` uchovává rozpad základu, daně a brutto po daňových složkách.
 - Migrační návrh musí zachovat existující ceny a historické objednávky beze změny. Žádné historické SQL migrace se neupravují.
 
 
@@ -503,7 +505,7 @@ Následující body popisují cílové schéma, nikoliv aktuálně aplikované S
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
 
-**Aktuální fyzické schéma obsahuje 62 tabulek / 93 FK.** Základní tržní tabulky existují; daňové profily a jejich verze zůstávají návrhem. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
+**Aktuální fyzické aplikační schéma obsahuje 63 tabulek / 96 FK.** Základní tržní tabulky existují; daňové profily a jejich verze zůstávají návrhem. Přesná ochrana a unikátnost citlivých registračních identifikátorů se uzavře ve F6-30e.
 
 
 ## F6-30c – implementované cenové klíče podle trhu × měna

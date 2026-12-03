@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.223 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.224 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.224 (3. 12. 2026)
+- F6-30f-02 implementováno: migrace `2026-12-03-100000-order-tax-snapshot.sql` přidala neměnný snapshot hlavičky objednávky a komponentní daňový rozpad, složené FK a databázové ochrany uzavření. Historické uzavřené objednávky jsou LEGACY_UNAVAILABLE bez domýšlení daňových vstupů.
+- F6-30f-03 integrační testy HOTOVO: CI run `47090704564` úspěšně aplikoval migrace na aplikační i migrační DB, ověřil inventář 63 aplikačních tabulek / 96 fyzických FK a provedl 114 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální migrace a `check.bat` čekají na potvrzení uživatele. DATABASE 2.31, schema 2.19, Tax Context 2.9, Tax README 3.2.
 
 ### v3.223 (3. 12. 2026)
 - Zahájen F6-30f: dokončen návrhový kontrakt neměnného objednávkového TaxContext/TaxResolution snapshotu, komponentního daňového rozpadu, bezpečné legacy klasifikace a databázových invariantů při uzavření. Tax Context 2.8, Tax README 3.1. Bez PHP/DB migrace.
@@ -1294,9 +1298,9 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - Pravidla Union/Non-Union OSS od 1. 1. 2027: podle čl. 66 odst. 2 se nepoužije národní cash-accounting odchylka; rozhodují čl. 63/65. Německý návrh čl. 14 bod 8 výslovně vylučuje § 20 Istversteuerung pro § 18j/§ 18i, ale čeká na vyhlášení. Nejednoznačné scénáře zůstávají blokované/ručně posuzované. Bez DB a PHP.
 - `[ROZDĚLÁNO]` **F6-30f** Neměnný daňový snapshot objednávky a rozpad daně. Vlastníkem uloženého snapshotu je Orders, Tax dodává výsledek přes veřejné API. Historické objednávky bez vstupních důkazů se označí LEGACY_UNAVAILABLE a nikdy se zpětně nepřepočítají.
   - `[HOTOVO]` **F6-30f-01** Návrhový kontrakt hlavičkového TaxContext/TaxResolution snapshotu, kanonického hashe, komponentního daňového rozpadu, přechodu legacy objednávek a invariantů při uzavření. Podrobnosti docs/TAX-CONTEXT.md kap. 15.
-  - `[PLÁN]` **F6-30f-02** Dopředná DB migrace: stav a payload snapshotu na shop_order, tabulka shop_order_tax_component, složené FK zdrojů a ochranné triggery. Historické částky a umístěné demo objednávky se zachovají.
-  - `[PLÁN]` **F6-30f-03** MySQL integrační testy pro úplnost při uzavření, součty komponent, vazby na položky/úpravy, legacy stav a neměnnost po uzavření.
-  - `[PLÁN]` **F6-30f-04** Kontrakt napojení Orders na Tax API, ukládání snapshotu v transakci a dokumentační audit DATABASE.md, schema.md, Tax/Orders README.
+  - `[ROZDĚLÁNO]` **F6-30f-02** Dopředná DB migrace `2026-12-03-100000-order-tax-snapshot.sql` přidává stav a payload snapshotu na `shop_order`, tabulku `shop_order_tax_component`, složené FK zdrojů a ochranné triggery. CI migrace prošla na aplikační i migrační DB; čeká se na lokální aplikaci migrace a `check.bat` uživatelem.
+  - `[HOTOVO]` **F6-30f-03** MySQL integrační testy pro úplnost při uzavření, součty komponent, vazby na položky/úpravy, legacy stav a neměnnost po uzavření. CI run `47090704564` ověřil 114 PHPT, PHPStan, CS-Fixer a Deptrac.
+  - `[PLÁN]` **F6-30f-04** Kontrakt napojení Orders na Tax API, transakční ukládání snapshotu v objednávkové orchestraci a dokumentační audit Orders README.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
 - `[PLÁN]` **F6-30h** Administrační průvodce konfigurací trhu, měn a daňového profilu; audit změn, potvrzení správce, blokace neúplné konfigurace, překlady, integrační testy, dokumentace a odborné daňové ověření scénářů ČR/DE/EU.
 ### F7: Cart

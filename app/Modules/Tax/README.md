@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 3.1 · 3. 12. 2026
+**Revize:** 3.2 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -181,6 +181,7 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 
 ## Historie revizí
 
+- **3.2 · 3. 12. 2026:** doplněna implementace databázového daňového snapshotu objednávky a komponentního rozpadu F6-30f-02; CI run `47090704564` prošel včetně 114 PHPT, PHPStan, CS a Deptracu. Orders API zatím nevzniklo.
 - **3.0 · 3. 12. 2026:** interní rešerše F6-30e-05 uzavřena pro vlastní e-shop; doplněno právní vymezení platformního usnadnění, výjimek a rozšířeného deemed-supplier pravidla od 1. 1. 2027. Legislativní watch ČR/DE pokračuje do vyhlášení konečných znění. Bez PHP/DB.
 
 - **2.8 · 3. 12. 2026:** doplněna česká větev § 20a/§ 21, požadavek dostatečně určitého budoucího plnění pro zálohu, oddělení českého tax point od přeshraničního místa plnění a OSS/IOSS reportingu. Zpřesněn ověřitelný stav tisku 218; bez PHP/DB.
@@ -237,4 +238,4 @@ Rozpad daně se ukládá po komponentách navázaných na konkrétní položku n
 
 Historické objednávky bez původních právních vstupů se označí LEGACY_UNAVAILABLE; nevyrábíme zpětně fiktivní TaxContext. Nová objednávka se nesmí umístit bez COMPLETE snapshotu. Po uzavření jsou hlavička i komponenty neměnné; opravy se řeší samostatným dokladem/událostí.
 
-**Stav:** F6-30f-01 – návrhový kontrakt snapshotu HOTOVO. Databázové schéma, migrace, ochranné triggery, integrační testy a Orders API jsou navazující kroky; zatím nejsou implementovány.
+**Stav:** F6-30f-01 – návrhový kontrakt HOTOVO. F6-30f-02 – databázový snapshot, komponentní tabulka, složené FK a ochranné triggery jsou implementovány migrací `2026-12-03-100000-order-tax-snapshot.sql`; CI run `47090704564` ověřil migrace, 114 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální aplikace migrace a `check.bat` čekají na potvrzení uživatele. F6-30f-03 – integrační testy HOTOVO v CI. Orders aplikační API a transakční ukládací orchestrace zůstávají plánem F6-30f-04.
