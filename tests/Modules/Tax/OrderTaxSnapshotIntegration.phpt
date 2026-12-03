@@ -40,6 +40,19 @@ $invalidLegacySnapshots = (int) $pdo->query(
 )->fetchColumn();
 Assert::same(0, $invalidLegacySnapshots);
 
+$tableCount = (int) $pdo->query(
+    "SELECT COUNT(*)
+     FROM information_schema.TABLES
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_TYPE = 'BASE TABLE'",
+)->fetchColumn();
+Assert::same(63, $tableCount, 'The schema inventory includes the order tax component table.');
+
+$foreignKeyCount = (int) $pdo->query(
+    'SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()',
+)->fetchColumn();
+Assert::same(95, $foreignKeyCount, 'The schema inventory includes both composite source foreign keys.');
+
 $marketId = (int) $pdo->query(
     "SELECT id FROM sales_market WHERE code = 'CZ'",
 )->fetchColumn();
