@@ -12,7 +12,7 @@ final class SensitiveDataProcessor implements ProcessorInterface
 {
     private const REDACTED = '[REDACTED]';
 
-    private const SENSITIVE_KEY_PATTERN = '/(?:pass(?:word)?|passwd|pwd|token|secret|authorization|cookie|session|api.?key|private.?key|card.?number|cvv|cvc|security.?code)/i';
+    private const SENSITIVE_KEY_PATTERN = '/(?:pass(?:word)?|passwd|pwd|token|secret|authorization|cookie|session|api.?key|private.?key|card.?number|cvv|cvc|security.?code|vat.?number|vat.?id|tax.?id|tax.?identifier|tin$|registration.?number|eori)/i';
 
     /**
      * @param array<string|int, mixed> $context
