@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.228 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.229 · 3. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,7 +78,8 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.228 (3. 12. 2026)
+### v3.229 (3. 12. 2026)
+- F6-30f-04: CI run `47101418446` úspěšný – 116 PHPT, PHPStan, CS-Fixer a Deptrac; migrace ověřena na aplikační i migrační databázi. Zbývá uživatelské lokální `git pull`, migrace a `check.bat`; do té doby zůstává krok ROZDĚLÁNO.
 - F6-30f-04 rozšířeno o povinný čas vytvoření snapshotu normalizovaný do UTC a zahrnutý do kanonického SHA-256; snapshotVersion odpovídá SMALLINT UNSIGNED. Testy ověřují ekvivalentní časová pásma i změnu hashe při změně času. CI čeká na poslední commit.
 - F6-30f-04 dále zpřesněno podle skutečného SQL kontraktu: component_no odpovídá SMALLINT UNSIGNED, supply_group_key je kanonický ULID, profil a verze jsou společně volitelné podle nullable DB sloupců a kódy dodržují délky sloupců. Tax DTO nyní používá obecný sourceType ITEM/ADJUSTMENT + sourceId, takže veřejná hranice Tax nezná databázové entity Orders. Citlivé identifikátory se odmítají i při camelCase/prefix variantách. CI čeká na poslední commit.
 - F6-30f-04 ROZDĚLÁNO: implementovány readonly DTO `TaxOrderSnapshotComponent` a `TaxOrderSnapshot`. Komponenta validuje právě jeden zdroj, stabilní kódy a přesnou integerovou rovnici netto + daň = brutto s ochranou přetečení. Agregát ověřuje součet daně komponent, jedinečnost komponent v rámci zdroje, odmítá floaty/objekty a citlivé plaintext identifikátory a vytváří deterministický JSON + binární SHA-256. Přidány testy `TaxOrderSnapshotComponent.phpt` a `TaxOrderSnapshot.phpt`; CI běží, lokální check čeká na pull uživatele. Tax README 3.3, TAX-CONTEXT 3.0.
@@ -1312,7 +1313,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30f-01** Návrhový kontrakt hlavičkového TaxContext/TaxResolution snapshotu, kanonického hashe, komponentního daňového rozpadu, přechodu legacy objednávek a invariantů při uzavření. Podrobnosti docs/TAX-CONTEXT.md kap. 15.
   - `[HOTOVO]` **F6-30f-02** Dopředná DB migrace `2026-12-03-100000-order-tax-snapshot.sql` přidává stav a payload snapshotu na `shop_order`, tabulku `shop_order_tax_component`, složené FK zdrojů a ochranné triggery. CI i lokální aplikační/testovací migrace a `check.bat` prošly.
   - `[HOTOVO]` **F6-30f-03** MySQL integrační testy pro úplnost při uzavření, součty komponent, vazby na položky/úpravy, legacy stav a neměnnost po uzavření. CI run `47090704564` ověřil 114 PHPT, PHPStan, CS-Fixer a Deptrac.
-  - `[ROZDĚLÁNO]` **F6-30f-04** Stabilní kontrakt Tax snapshotu pro budoucí Orders orchestrace. DTO komponenty a agregátu, obecný typ zdroje, ULID skupiny plnění, SQL délkové limity, integerové invarianty, bezpečný payload, povinný UTC čas vytvoření, kanonický JSON a SHA-256 jsou implementovány; čeká se na CI a lokální ověření. Orders je zatím prázdná modulová kostra; transakční ukládání snapshotu a Orders README se doplní v etapě F9, až vznikne skutečná objednávková orchestrace.
+  - `[ROZDĚLÁNO]` **F6-30f-04** Stabilní kontrakt Tax snapshotu pro budoucí Orders orchestrace. DTO komponenty a agregátu, obecný typ zdroje, ULID skupiny plnění, SQL délkové limity, integerové invarianty, bezpečný payload, povinný UTC čas vytvoření, kanonický JSON a SHA-256 jsou implementovány; CI run `47101418446` prošel (116 PHPT, PHPStan, CS-Fixer, Deptrac), čeká se už jen na lokální ověření po pullu. Orders je zatím prázdná modulová kostra; transakční ukládání snapshotu a Orders README se doplní v etapě F9, až vznikne skutečná objednávková orchestrace.
 - `[PLÁN]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů.
 - `[PLÁN]` **F6-30h** Administrační průvodce konfigurací trhu, měn a daňového profilu; audit změn, potvrzení správce, blokace neúplné konfigurace, překlady, integrační testy, dokumentace a odborné daňové ověření scénářů ČR/DE/EU.
 ### F7: Cart
