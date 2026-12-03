@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.4 · 2. 12. 2026
+**Revize:** 1.5 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -110,7 +110,17 @@ Konfigurace bude mít validační brány a audit změn; neúplný profil nebude 
 
 Daňová třída zákaznické volby není automatickým pokynem k samostatnému zdanění. Tax musí respektovat výsledek klasifikace samostatného versus vedlejšího/složeného plnění.
 
+## F6-30e – návrh daňového kontextu
+
+Návrhová specifikace je vedena v [`docs/TAX-CONTEXT.md`](../../../docs/TAX-CONTEXT.md). Definuje hranice mezi `MarketContext`, fakty o prodávajícím, pohybem zboží, zákaznickým statusem, rozhodným datem, klasifikací plnění a důkazy. Navrhuje neměnný `TaxContext` a typované výsledky `TaxDecision`, `TaxReviewRequired` a `TaxScenarioUnsupported`.
+
+První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ.
+
+**Stav:** specifikace F6-30e je rozpracována. Typy, profily, registrace, resolver ani daňový snapshot popsané v návrhu nejsou implementovány. Databáze a aplikační kód se v tomto kroku nemění. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
+
 ## Historie revizí
+
+- **1.5 · 3. 12. 2026:** doplněn odkaz a aktuální stav návrhové specifikace F6-30e; výslovně odlišena plánovaná architektura od implementovaného Tax API.
 
 - **1.2 · 2. 12. 2026:** doplněn schválený návrhový směr pro daňové profily trhů, nezávislost měn a explicitní daňový kontext; bez tvrzení o implementaci.
 
