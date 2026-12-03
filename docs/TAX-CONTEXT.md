@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 1.6 · 3. 12. 2026  
+**Revize:** 1.7 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -443,6 +443,34 @@ Pravidla limitu a volby musí být verzována podle data účinnosti a jurisdikc
 
 Konfigurace státu dodá právně ověřený limit, referenční měnu a případný ekvivalent v národní měně. Částka limitu se nesmí odvozovat z aktuální měny trhu. Konverze hodnot jednotlivých plnění, zaokrouhlení a okamžik kurzu musí být samostatně doloženy podle národních pravidel. Není-li konverze spolehlivá, výsledek je `MANUAL_REVIEW`.
 
+### 13.7 Bezpečnostní a auditní invarianty
+
+- Agregace patří k daňové identitě prodávajícího, ne k Market ID ani k zákaznickému účtu.
+- Všechny relevantní kanály musí být pokryty; chybějící zdroj dat nikdy neznamená nulový obrat.
+- Každá událost a externí souhrn mají zdroj, období, měnu, částku bez DPH, stav ověření a auditní identitu.
+- Historické součty a rozhodnutí se nemažou; korekce se zapisují novými událostmi.
+- Výpočet limitu je deterministický a reprodukovatelný k okamžiku konkrétního rozhodnutí.
+- Aktivní Union OSS od 1. 1. 2027 se vyhodnotí jako uplatněná volba cílového zdanění podle příslušné právní verze.
+- Žádný chybějící údaj, externí TBE souhrn, konverze nebo datum nesmí být nahrazen nulou, dnešním kurzem ani datem objednávky.
+
+### 13.8 Právní podklady a časová účinnost
+
+- [Směrnice Rady (EU) 2025/516 – české znění, článek 2 a změna článku 59c](https://eur-lex.europa.eu/eli/dir/2025/516/oj/ces): změny článku 59c se podle článku 6 použijí od 1. 1. 2027; členské státy mají transpoziční lhůtu do 31. 12. 2026.
+- [Evropská komise – Explanatory Notes on VAT e-commerce rules, revize červenec 2026](https://vat-one-stop-shop.ec.europa.eu/document/download/774b31ca-03c6-4fb1-8209-9e447aeeb1e9_en?filename=Explanatory+Notes_revised_1Jan2027_0.pdf): oddíl 3.2.7 a 3.2.7a vysvětluje skladbu limitu, vyloučení zásob z jiného členského státu a dopad registrace Union OSS od 1. 1. 2027.
+- [Evropská komise – Guide to the VAT One Stop Shop, revize červenec 2026](https://vat-one-stop-shop.ec.europa.eu/document/download/55f4ec9d-83e6-4942-9e8d-11d44c243087_en?filename=OSS+Guidelines_revised_1Jan2027_0.pdf): oddíl 9 o limitu a účinnosti volby; průvodce je nezávazné praktické vysvětlení, nikoliv právní předpis.
+- [Směrnice 2006/112/ES – konsolidované znění k 14. 4. 2025](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02006L0112-20250414): článek 59c pro režim před změnami použitelnými od 1. 1. 2027.
+
+- [Český zákon č. 235/2004 Sb., e-Sbírka – § 8 a § 10i, znění k 1. 1. 2026](https://e-sbirka.gov.cz/sb/2004/235): současné české znění limitu a volby; § 8 odst. 4 stanoví závaznost nejméně do konce druhého kalendářního roku následujícího po roce rozhodnutí. § 8 odst. 2 uvádí národní ekvivalent 326 000 Kč.
+- [Německý UStG – § 3c](https://www.gesetze-im-internet.de/ustg_1980/__3c.html) a [§ 18j](https://www.gesetze-im-internet.de/ustg_1980/__18j.html): současné znění pro prodej na dálku a Union OSS; § 3c odst. 4 stanoví závaznost volby nejméně na dva kalendářní roky.
+- [Bundestag – JStG 2026, schválení 12. 11. 2026](https://www.bundestag.de/dokumente/textarchiv/2026/kw46-de-jahressteuergesetz-1232588): návrh obsahuje převod související úpravy do nového § 3f UStG. K 3. 12. 2026 nebyl dokončen legislativní proces; Bundesrat měl jednat 18. 12. 2026.
+- [Bundesrat, Drucksache 693/26](https://dserver.bundestag.de/brd/2026/0693-26.pdf): znění zákona schválené Bundestagem a postoupené Bundesratu.
+- [VAT Directive – článek 138](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02006L0112-20250414): osvobození intrakomunitárního dodání vyžaduje mimo jiné skutečný přesun zboží, oprávněného příjemce, platné DIČ sdělené dodavateli a splnění souvisejících výkazních povinností.
+- [Německý UStG – § 6a](https://www.gesetze-im-internet.de/ustg_1980/__6a.html): německé podmínky intrakomunitárního dodání a povinnost prokázat jejich splnění.
+- [Německý UStAE – důkazní povinnost § 6a](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-31-12-2025.pdf?__blob=publicationFile&v=2#page=410): účetní a dokladový důkaz musí být společně jednoznačný a snadno ověřitelný.
+- [Evropská komise – VIES](https://europa.eu/youreurope/business/finance-and-tax/vat/check-vat-number-vies/index_en.htm): VIES je vyhledávací rozhraní nad národními databázemi; dočasná nedostupnost ani neúplná synchronizace nejsou samy o sobě důkazem neplatnosti DIČ.
+
+Nezávazné pokyny Komise se používají jako interpretační pomůcka. Před nasazením musí být ověřeno finální národní znění transpozice v ČR a Německu, zejména kurzová pravidla, vykazování volby, datum její účinnosti a návazné povinnosti.
+
 ### 13.9 Upřesnění rozsahu způsobilosti a volby
 
 Limitní výjimka není obecný režim pro každého prodávajícího. Automatické vyhodnocení první verze je omezeno na prodávajícího usazeného pouze v jednom členském státě EU, bez dalšího relevantního usazení v jiném členském státě. Dodavatelé usazení mimo EU, dodavatelé s více relevantními usazeními, deemed suppliers a situace, kdy není jasné, kdo je pro konkrétní plnění dodavatelem, se odmítnou nebo předají k ručnímu posouzení. Samotné zahraniční DIČ není důkazem provozovny; skutečné usazení a fixed establishment jsou samostatná skutková a právní otázka.
@@ -473,30 +501,7 @@ Pro první verzi e-shopu je automatická podpora omezena na běžné jednorázov
 5. Potvrdit právní zacházení s platformami/deemed suppliers, novými dopravními prostředky, instalovaným zbožím, maržovým režimem a spotřebním zbožím. Do potvrzení je resolver odmítá automaticky zpracovat.
 6. Potvrdit evidenční požadavky a uchovávání dokladů. Komise uvádí u OSS uchování záznamů po dobu 10 let; rozsah dat, počátek běhu a způsob dostupnosti musí být promítnuty do samostatného retenčního návrhu.
 7. Uzavření F6-30e-05 vyžaduje písemné odborné potvrzení scénářů ČR/DE/EU a jejich národních implementací. Tato interní analýza ani metodické pokyny Komise toto potvrzení nenahrazují.
-
-### 13.8 Právní podklady a časová účinnost
-
-- [Směrnice Rady (EU) 2025/516 – české znění, článek 2 a změna článku 59c](https://eur-lex.europa.eu/eli/dir/2025/516/oj/ces): změny článku 59c se podle článku 6 použijí od 1. 1. 2027; členské státy mají transpoziční lhůtu do 31. 12. 2026.
-- [Evropská komise – Explanatory Notes on VAT e-commerce rules, revize červenec 2026](https://vat-one-stop-shop.ec.europa.eu/document/download/774b31ca-03c6-4fb1-8209-9e447aeeb1e9_en?filename=Explanatory+Notes_revised_1Jan2027_0.pdf): oddíl 3.2.7 a 3.2.7a vysvětluje skladbu limitu, vyloučení zásob z jiného členského státu a dopad registrace Union OSS od 1. 1. 2027.
-- [Evropská komise – Guide to the VAT One Stop Shop, revize červenec 2026](https://vat-one-stop-shop.ec.europa.eu/document/download/55f4ec9d-83e6-4942-9e8d-11d44c243087_en?filename=OSS+Guidelines_revised_1Jan2027_0.pdf): oddíl 9 o limitu a účinnosti volby; průvodce je nezávazné praktické vysvětlení, nikoliv právní předpis.
-- [Směrnice 2006/112/ES – konsolidované znění k 14. 4. 2025](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02006L0112-20250414): článek 59c pro režim před změnami použitelnými od 1. 1. 2027.
-
-- [Český zákon č. 235/2004 Sb., e-Sbírka – § 8 a § 10i, znění k 1. 1. 2026](https://e-sbirka.gov.cz/sb/2004/235): současné české znění limitu a volby; § 8 odst. 4 stanoví závaznost nejméně do konce druhého kalendářního roku následujícího po roce rozhodnutí. § 8 odst. 2 uvádí národní ekvivalent 326 000 Kč.
-- [Německý UStG – § 3c](https://www.gesetze-im-internet.de/ustg_1980/__3c.html) a [§ 18j](https://www.gesetze-im-internet.de/ustg_1980/__18j.html): současné znění pro prodej na dálku a Union OSS; § 3c odst. 4 stanoví závaznost volby nejméně na dva kalendářní roky.
-- [Bundestag – JStG 2026, schválení 12. 11. 2026](https://www.bundestag.de/dokumente/textarchiv/2026/kw46-de-jahressteuergesetz-1232588): návrh obsahuje převod související úpravy do nového § 3f UStG. K 3. 12. 2026 nebyl dokončen legislativní proces; Bundesrat měl jednat 18. 12. 2026.
-- [Bundesrat, Drucksache 693/26](https://dserver.bundestag.de/brd/2026/0693-26.pdf): znění zákona schválené Bundestagem a postoupené Bundesratu.
-
-Nezávazné pokyny Komise se používají jako interpretační pomůcka. Před nasazením musí být ověřeno finální národní znění transpozice v ČR a Německu, zejména kurzová pravidla, vykazování volby, datum její účinnosti a návazné povinnosti.
-
-### 13.7 Bezpečnostní a auditní invarianty
-
-- Agregace patří k daňové identitě prodávajícího, ne k Market ID ani k zákaznickému účtu.
-- Všechny relevantní kanály musí být pokryty; chybějící zdroj dat nikdy neznamená nulový obrat.
-- Každá událost a externí souhrn mají zdroj, období, měnu, částku bez DPH, stav ověření a auditní identitu.
-- Historické součty a rozhodnutí se nemažou; korekce se zapisují novými událostmi.
-- Výpočet limitu je deterministický a reprodukovatelný k okamžiku konkrétního rozhodnutí.
-- Aktivní Union OSS od 1. 1. 2027 se vyhodnotí jako uplatněná volba cílového zdanění podle příslušné právní verze.
-- Žádný chybějící údaj, externí TBE souhrn, konverze nebo datum nesmí být nahrazen nulou, dnešním kurzem ani datem objednávky.
+8. U podporovaného B2B intrakomunitárního dodání potvrdit všechny podmínky článku 138 včetně správného souhrnného hlášení, důkazu přepravy a ověřené identity skutečného příjemce. Samotné VIES ověření DIČ není úplným důkazem osvobození; technická nedostupnost VIES nesmí být zaměněna za neplatné DIČ.
 
 ## 14. Další návrhové kroky
 
@@ -508,6 +513,7 @@ Nezávazné pokyny Komise se používají jako interpretační pomůcka. Před n
 
 ## Historie revizí
 
+- **1.7 · 3. 12. 2026:** doplněny primární zdroje a kontrolní body pro osvobození B2B intrakomunitárního dodání podle článku 138, § 6a UStG a českého § 64; výslovně vyžadován dokladový a účetní důkaz a správné souhrnné hlášení. Zpřesněno chování VIES při technické nedostupnosti a sjednáno číslování kapitol 13.7–13.11. Bez změny databáze a aplikačního kódu.
 - **1.6 · 3. 12. 2026:** upřesněna klasifikace příjemců limitu o zákonnou skupinu 4 a příjemce podle článku 151 VAT Directive; běžné rozlišení B2C/B2B samo nestačí. Neznámý status příjemce blokuje uzavření agregace. Bez změny databáze a aplikačního kódu.
 - **1.5 · 3. 12. 2026:** doplněna právní kontrola způsobilosti limitu, jednotného rozsahu volby, daňového okamžiku OSS od 1. 1. 2027, české a německé národní odlišnosti, oficiální národní zdroje a seznam bodů čekajících na odborné potvrzení. Bez změny databáze a aplikačního kódu.
 - **1.4 · 3. 12. 2026:** doplněny oficiální právní zdroje a časová účinnost změny článku 59c; opraven formát historie revizí. Bez změny databáze a aplikačního kódu.
