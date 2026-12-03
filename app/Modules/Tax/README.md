@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 1.5 · 3. 12. 2026
+**Revize:** 1.6 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -114,11 +114,13 @@ Daňová třída zákaznické volby není automatickým pokynem k samostatnému 
 
 Návrhová specifikace je vedena v [`docs/TAX-CONTEXT.md`](../../../docs/TAX-CONTEXT.md). Definuje hranice mezi `MarketContext`, fakty o prodávajícím, pohybem zboží, zákaznickým statusem, rozhodným datem, klasifikací plnění a důkazy. Navrhuje neměnný `TaxContext` a typované výsledky `TaxDecision`, `TaxReviewRequired` a `TaxScenarioUnsupported`.
 
-První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ.
+První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ. Rozhodovací matice v revizi 1.1 dokumentu rozlišuje místo zdanění od OSS reportingu: OSS je způsob vykázání, nikoliv podmínka vzniku místa zdanění. Pokud se uplatní cílové zdanění bez OSS, musí být doložena odpovídající lokální registrace a způsob plnění povinností. Limit 10 000 EUR se vyhodnocuje z úplných relevantních údajů prodávajícího, nikoliv z jediné objednávky nebo měny.
 
 **Stav:** specifikace F6-30e je rozpracována. Typy, profily, registrace, resolver ani daňový snapshot popsané v návrhu nejsou implementovány. Databáze a aplikační kód se v tomto kroku nemění. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
 
 ## Historie revizí
+
+- **1.6 · 3. 12. 2026:** doplněna rozhodovací matice F6-30e-02 a zpřesněno oddělení místa zdanění od OSS reportingu.
 
 - **1.5 · 3. 12. 2026:** doplněn odkaz a aktuální stav návrhové specifikace F6-30e; výslovně odlišena plánovaná architektura od implementovaného Tax API.
 
