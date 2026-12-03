@@ -552,7 +552,13 @@ Tato kontrola porovnala návrhové scénáře s dostupným zněním unijních p�
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako návrhová specifikace; zohledněna změna článku 59c od 1. 1. 2027.
 - F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitole 13.12; krok zůstává rozpracován do finální národní transpozice 2027 a písemného potvrzení daňovým poradcem.
 
+## Externí odborné posouzení
+
+Podklad pro daňového poradce: [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md). Dokument shrnuje zamýšlený rozsah, údaje potřebné od obchodníka, konkrétní otázky pro ČR/DE/EU a požadované písemné výstupy. Jde o podklad k posouzení, nikoli o schválení právního modelu.
+
 ## Historie revizí
+
+- **2.0 · 3. 12. 2026:** přidán samostatný podklad pro daňového poradce a odkaz na něj; bez změny DB a aplikačního kódu.
 
 - **1.9 · 3. 12. 2026:** doplněna souhrnná interní právní kontrola ČR/DE/EU, rozhodovací matice závěrů, primární zdroje a explicitní externí podmínky uzavření F6-30e-05. Bez změny DB a aplikačního kódu.
 
