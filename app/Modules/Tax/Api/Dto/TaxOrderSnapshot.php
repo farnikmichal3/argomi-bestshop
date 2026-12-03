@@ -61,8 +61,8 @@ final readonly class TaxOrderSnapshot
                 throw new InvalidArgumentException('Snapshot obsahuje neplatný typ daňové komponenty.');
             }
 
-            $sourceType = $component->orderItemId !== null ? 'ITEM' : 'ADJUSTMENT';
-            $sourceId = $component->orderItemId ?? $component->orderAdjustmentId;
+            $sourceType = $component->sourceType;
+            $sourceId = $component->sourceId;
             $componentKey = $sourceType . ':' . $sourceId . ':' . $component->componentNo;
 
             if (isset($componentKeys[$componentKey])) {
@@ -114,11 +114,8 @@ final readonly class TaxOrderSnapshot
         usort(
             $components,
             static function (TaxOrderSnapshotComponent $left, TaxOrderSnapshotComponent $right): int {
-                $leftType = $left->orderItemId !== null ? 'ITEM' : 'ADJUSTMENT';
-                $rightType = $right->orderItemId !== null ? 'ITEM' : 'ADJUSTMENT';
-
-                return [$leftType, $left->orderItemId ?? $left->orderAdjustmentId, $left->componentNo]
-                    <=> [$rightType, $right->orderItemId ?? $right->orderAdjustmentId, $right->componentNo];
+                return [$left->sourceType, $left->sourceId, $left->componentNo]
+                    <=> [$right->sourceType, $right->sourceId, $right->componentNo];
             },
         );
 
