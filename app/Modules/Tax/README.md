@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 3.0 · 3. 12. 2026
+**Revize:** 3.1 · 3. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -227,3 +227,14 @@ Modul Tax zůstane jediným vlastníkem daňových profilů, jejich verzí, daň
 ### Vlastnictví v modelu více trhů
 
 `Tax` vlastní daňové profily, jejich verze, registrace, daňový kontext, klasifikaci a výpočet. Identifikace trhu je vstupem z veřejného API modulu `Market`; `Tax` nesmí přebírat správu měn ani obchodní konfigurace trhu. Daňový profil není odvozován z kódu měny.
+
+
+## F6-30f – objednávkový daňový snapshot
+
+Daňový snapshot objednávky je vlastnictvím Orders; Tax dodává typovaný výsledek resolveru a jeho důkazní metadata přes veřejné API. Orders uloží neměnnou kopii kontextu a výsledku, nikoliv pouze FK na živou verzi profilu. Citlivá DIČ/registrace se do objednávky nekopírují v plaintextu.
+
+Rozpad daně se ukládá po komponentách navázaných na konkrétní položku nebo úpravu objednávky. Každá komponenta zachová jurisdikci, režim, zacházení, klasifikaci, profil/verzi, pravidlo, TaxPoint, sazbu, základ, daň a brutto. Součet komponent musí odpovídat finančnímu snapshotu položky/úpravy a objednávky. Nulová sazba není dostatečná informace o typu daňového zacházení.
+
+Historické objednávky bez původních právních vstupů se označí LEGACY_UNAVAILABLE; nevyrábíme zpětně fiktivní TaxContext. Nová objednávka se nesmí umístit bez COMPLETE snapshotu. Po uzavření jsou hlavička i komponenty neměnné; opravy se řeší samostatným dokladem/událostí.
+
+**Stav:** F6-30f-01 – návrhový kontrakt snapshotu HOTOVO. Databázové schéma, migrace, ochranné triggery, integrační testy a Orders API jsou navazující kroky; zatím nejsou implementovány.
