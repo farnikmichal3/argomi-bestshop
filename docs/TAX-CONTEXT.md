@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.4 · 3. 12. 2026  
+**Revize:** 2.5 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -627,19 +627,62 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 - DE Union OSS od 1. 1. 2027, obecný zákaznický kredit bez určeného zboží: bez automatického zdanění podle čl. 65; vyžadovat klasifikaci platby.
 - DE Union OSS 2026: nepoužít automaticky pravidla účinná od 1. 1. 2027; ověřit dosavadní národní odchylku a skutečný režim.
 - IOSS a deemed supplier platforma: oddělené testy podle vlastních pravidel chargeability; nesdílet bez rozlišení Union OSS resolver.
+### 13.15 Česká republika: § 20a/§ 21, OSS a stav transpozice ViDA
+
+#### Aktuální účinné právo – domácí české plnění
+
+- Oficiální e-Sbírka a aktuální znění zákona č. 235/2004 Sb. potvrzují pro období 1. 1. až 31. 12. 2026 znění § 20a a § 21 popsané níže. Znění je nutné znovu vybrat podle skutečného data plnění; tento odstavec není univerzálním pravidlem pro všechny státy, ve kterých může být místo plnění.
+- Podle § 20a odst. 1 vzniká povinnost přiznat daň ke dni uskutečnění zdanitelného plnění. Podle § 21 odst. 1 je u dodání zboží rozhodným dnem den dodání, případně zákonem vymezený den přenechání zboží k užívání.
+- Přijme-li dodavatel před uskutečněním plnění úplatu, vzniká podle § 20a odst. 2 povinnost přiznat daň z přijaté úplaty ke dni jejího přijetí, ale pouze tehdy, je-li budoucí zdanitelné plnění v tento den známo dostatečně určitě.
+- § 20a odst. 3 stanoví minimální obsah dostatečné určitosti: musí být známo dodávané zboží nebo služba, sazba daně a místo plnění. Jde o kumulativní podmínky; samotná existence platby, objednávky nebo zákaznického kreditu nestačí.
+- U variabilních objednávek s neurčeným zbožím, neuzavřenou klasifikací sazby nebo nevyřešeným místem plnění nesmí systém automaticky označit přijatou částku za zdanitelnou zálohu. Výsledek je MANUAL_REVIEW, dokud nejsou podmínky doloženy.
+- Český § 20a/§ 21 se použije pouze tehdy, pokud je místo plnění v tuzemsku a dané plnění spadá pod český zákon. U přeshraničního prodeje s místem plnění v jiném členském státě musí TaxPoint vycházet z příslušného práva cílového státu a relevantního unijního pravidla; české sídlo prodávajícího samo o sobě nepřenáší český § 20a do cizí jurisdikce.
+
+#### OSS – praktické vymezení
+
+- Finanční správa potvrzuje, že Union OSS je dobrovolný způsob přiznání a odvodu vybraných přeshraničních B2C plnění v členském státě identifikace. OSS samo o sobě neurčuje, zda a kde vzniká místo zdanění; je nutné nejprve určit právní režim a stát spotřeby.
+- Finanční správa rozlišuje režim Unie, dovozní režim IOSS a režim mimo Unii. Pro první automatickou verzi ArgoMi zůstává IOSS mimo podporovaný rozsah; nesmí být zaměněn s běžným Union OSS.
+- Vybraná plnění přiznávaná v OSS/IOSS se podle aktuální informace Finanční správy vykazují také jako souhrnný údaj v tuzemském přiznání k DPH na řádku 24. Jde o vykazovací povinnost, nikoliv o změnu místa plnění nebo tax point.
+
+#### Česká transpozice ViDA – legislativní stav
+
+- Vládní návrh sněmovního tisku 218 provádí první část směrnice (EU) 2025/516 s plánovanou účinností od 1. 1. 2027; oficiální stenozáznam prvního čtení uvádí zejména úpravy OSS, rozšíření pravidel pro elektronická rozhraní a omezení režimu skladu.
+- Při této rešerši se podařilo ověřit oficiální historii tisku PSP, jejíž zobrazený stav je k 26. 10. 2026: první čtení proběhlo 14. 7. 2026, rozpočtový výbor vydal doporučující usnesení 17. 9. 2026 a návrh byl veden ve druhém čtení / zařazen na pořad 34. schůze. Stránka neposkytla ověřitelný pozdější stav k 3. 12. 2026. Proto zde netvrdíme, že návrh byl k 3. 12. schválen, ani že byly k tomuto datu předloženy konkrétní pozměňovací návrhy; legislativní stav je nutné znovu ověřit přímo v PSP.
+- Návrh zákona není účinné právo. Před zapnutím českých pravidel ViDA od 1. 1. 2027 je nutné porovnat finální schválené a vyhlášené znění v e-Sbírce, včetně pozměňovacích návrhů, přechodných ustanovení a přesných dat účinnosti. Do té doby zůstává česká transpozice otevřeným bodem F6-30e-05.
+
+#### Návrhový dopad pro ArgoMi
+
+1. TaxPoint musí nejprve znát zemi místa plnění a právní režim; teprve poté načte národní pravidlo pro datum dodání a zálohu.
+2. Pro domácí české plnění v období, kdy je účinné uvedené znění, musí být záloha zdaněna při přijetí pouze při splnění všech podmínek § 20a odst. 2 a 3.
+3. Přijatá platba bez konkrétního zboží, sazby nebo místa plnění není automaticky zdanitelnou zálohou.
+4. U přeshraničního B2C prodeje nelze automaticky použít české § 20a/§ 21 jen proto, že prodávající sídlí v ČR nebo vede účetnictví v ČR.
+5. OSS/IOSS reporting se modeluje odděleně od místa plnění, právního tax point a národní deklarace.
+6. Verze pravidel pro 2027 se nesmí aktivovat podle parlamentního návrhu; aktivace vyžaduje kontrolu vyhlášeného zákona.
+
+#### Povinné testovací scénáře
+
+- CZ domácí B2C: úplata přijata před dodáním, zboží, sazba a místo plnění jsou známy – tax point z přijaté částky ke dni přijetí.
+- CZ domácí B2C: obecný kredit bez určeného zboží – žádné automatické zdanění zálohy.
+- CZ domácí B2C: zboží je určeno, ale sazba nebo místo plnění nejsou spolehlivě určeny – MANUAL_REVIEW.
+- CZ prodávající, B2C dodání s místem plnění v DE přes Union OSS – český § 20a se nesmí použít jako národní pravidlo tax point.
+- OSS/IOSS vykazování: samostatné rozlišení režimu a souhrnného řádku 24 českého přiznání.
+- Transpozice ViDA 2027: testy se spustí proti finálnímu vyhlášenému znění a správné časové verzi, nikoliv proti sněmovnímu tisku 218/0.
+
 ## 14. Další návrhové kroky
 
 - F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; právní verifikace a národní transpozice pokračují v F6-30e-05.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako první návrhová specifikace; doplněno rozšíření o daňovou metodu prodávajícího v kap. 13.13, které se musí uzavřít před implementací TaxPoint.
-- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitolách 13.12–13.14 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální české transpozice a vyhlášení německého JStG 2026, následné kontroly účinných znění a uzavření zbývajících scénářů. Externí stanovisko poradce není podmínkou.
+- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitolách 13.12–13.15 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální české transpozice a vyhlášení německého JStG 2026, následné kontroly účinných znění a uzavření zbývajících scénářů. Externí stanovisko poradce není podmínkou.
 
 ## Podklad pro případné externí odborné posouzení
 
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **2.5 · 3. 12. 2026:** doplněna česká právní větev § 20a/§ 21, přesná podmínka dostatečně určitého plnění, hranice použití českého tax point u přeshraničního prodeje, OSS/IOSS reporting a opatrně zaznamenaný stav sněmovního tisku 218 podle poslední ověřitelné oficiální stránky PSP k 26. 10. 2026. Bez PHP/DB.
 
 - **2.4 · 3. 12. 2026:** doplněn výklad Union/Non-Union OSS od 1. 1. 2027: čl. 66 odst. 2 vylučuje národní cash-accounting odchylky; čl. 63/65 zůstávají, včetně přesně identifikovaných záloh. Zaznamenán německý návrh JStG 2026, čl. 14 bod 8 a účinnost 1. 1. 2027, stále čekající na Bundesrat a vyhlášení. Přidány testovací scénáře. Bez PHP/DB.
 
