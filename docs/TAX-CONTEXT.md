@@ -549,7 +549,7 @@ Tato kontrola porovnala návrhové scénáře s unijními předpisy, aktuálním
 - [Bundesrat Drucksache 693/26 – návrh JStG 2026, zejména čl. 14 a § 3f UStG](https://dserver.bundestag.de/brd/2026/0693-26.pdf)
 - [Nařízení (EU) č. 282/2011 – status zákazníka a důkazy](https://eur-lex.europa.eu/eli/reg/2011/282/oj)
 
-**Výsledek F6-30e-05 k 3. 12. 2026:** interní rešerše je provedena pouze v rozsahu uvedených zdrojů a zjištění; krok zůstává rozpracovaný. Německý JStG 2026 ještě čeká na Bundesrat a vyhlášení. Český sněmovní tisk 218, který má implementovat ViDA, je stále v legislativním procesu. Nejde tedy o finální národní transpozici pro rok 2027. Daňového poradce uživatel nemá; jeho písemné stanovisko proto není podmínkou další práce a nesmí být vedeno jako externí blokace. Místo toho budeme systematicky vyhledávat a archivovat oficiální primární prameny a jejich změny. Do potvrzení finálních národních znění zůstávají pravidla 2027 podmíněná a automatická produkční aktivace dotčených scénářů je zakázána. Nejasné nebo fakticky nepodložené případy musí skončit jako `MANUAL_REVIEW`/`TaxScenarioUnsupported`.
+**Výsledek F6-30e-05a k 3. 12. 2026:** interní rešeršní výstup pro první podporovaný obchodní model je dokončen a zdokumentován v kapitolách 13.9–13.16 a v registru zdrojů. Zahrnuje českou a německou větev, OSS/daňový okamžik, limit 10 000 EUR, B2B důkazy, platformní usnadnění a přechod call-off stock. Samostatný krok F6-30e-05b zůstává otevřen pouze jako legislativní watch: německý JStG 2026 čeká na Bundesrat a vyhlášení a český tisk 218 zůstává v legislativním procesu. Do ověření finálních národních znění se dotčená pravidla 2027 nesmějí produkčně aktivovat. Nejasné nebo fakticky nepodložené případy musí skončit jako `MANUAL_REVIEW`/`TaxScenarioUnsupported`. Externí stanovisko poradce není podmínkou.
 
 ### 13.13 Daňová metoda prodávajícího a rozhodný okamžik
 
@@ -719,7 +719,7 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; právní verifikace a národní transpozice pokračují v F6-30e-05.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako první návrhová specifikace; doplněno rozšíření o daňovou metodu prodávajícího v kap. 13.13, které se musí uzavřít před implementací TaxPoint.
-- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitolách 13.12–13.16 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální české transpozice a vyhlášení německého JStG 2026, následné kontroly účinných znění a uzavření zbývajících scénářů. Externí stanovisko poradce není podmínkou.
+- F6-30e-05a: interní právní kontrola rozsahu ČR/DE/EU a vlastní rešerše oficiálních zdrojů – HOTOVO. F6-30e-05b: legislativní watch a porovnání konečných vyhlášených znění před implementací/produkční aktivací – ROZDĚLÁNO. Externí stanovisko poradce není podmínkou.
 
 ## Podklad pro případné externí odborné posouzení
 
