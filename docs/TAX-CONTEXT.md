@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 1.5 · 3. 12. 2026  
+**Revize:** 1.6 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -382,7 +382,7 @@ Navržený neměnný `ThresholdSupplyEvent` obsahuje:
 - původ dat (ArgoMi, externí účetnictví, jiný prodejní kanál), důkaz a stav ověření;
 - identitu odpovědné osoby nebo integračního zdroje.
 
-Do limitu se započítá pouze událost splňující právní kategorii a podmínky země odeslání/usazení. Události se agregují přes všechny trhy, měny, kanály a systémy stejného prodávajícího. Více právních subjektů se nesmí bez právního důvodu sloučit; naopak různé obchody téhož subjektu se nesmějí započítávat odděleně.
+Do limitu se započítá pouze událost splňující právní kategorii, status příjemce a podmínky země odeslání/usazení. Datový kontrakt proto uchovává také právní kategorii příjemce: běžná nepovinná osoba, zákazník ze zákonné skupiny 4, příjemce podle článku 151 VAT Directive nebo jiný typ. Skupina 4 zahrnuje za zákonných podmínek nepovinné právnické osoby, zemědělce v paušálním režimu, subjekty v režimu osvobození malých podniků a další osvobozené osoby. Prodej těmto skupinám nelze automaticky klasifikovat pouze podle příznaku B2C/B2B. První verze tyto zvláštní statusy automaticky nevyhodnocuje; pokud mohou ovlivnit souhrn, výsledek je `MANUAL_REVIEW`, dokud není k dispozici úplný právně klasifikovaný podklad. Události se agregují přes všechny trhy, měny, kanály a systémy stejného prodávajícího. Více právních subjektů se nesmí bez právního důvodu sloučit; naopak různé obchody téhož subjektu se nesmějí započítávat odděleně.
 
 ### 13.3 Výsledek agregace a překročení
 
@@ -449,7 +449,7 @@ Limitní výjimka není obecný režim pro každého prodávajícího. Automatic
 
 Způsobilost konkrétního prodeje zboží musí ověřit i jeho právní typ. První verze automaticky nepoužije pravidla pro nové dopravní prostředky, zboží s instalací nebo montáží dodavatelem, režim použitého zboží/marže ani spotřební zboží. Tyto případy vyžadují samostatnou klasifikaci podle aktuálního práva a v první verzi skončí `MANUAL_REVIEW`. Obdobně se automaticky nezahrnou dodávky přes elektronické rozhraní, pokud může být za dodavatele považována platforma.
 
-Volba cílového zdanění pod limitem se uplatňuje na obě kategorie, které tvoří limit – přeshraniční TBE služby i způsobilé intrakomunitární prodeje zboží. Nesmí být nastavena jen pro vybrané objednávky, trhy, měny nebo jen jednu z těchto kategorií. Evidence volby musí proto nést rozsah právní osoby a datum účinnosti, nikoliv seznam náhodně vybraných objednávek. Přesné trvání a ukončení volby je parametr účinného národního pravidla:
+Volba cílového zdanění pod limitem se uplatňuje na obě kategorie, které tvoří limit – přeshraniční TBE služby i způsobilé intrakomunitární prodeje zboží. Nesmí být nastavena jen pro vybrané objednávky, trhy, měny nebo jen jednu z těchto kategorií. Pojem příjemce není omezen jen na běžného spotřebitele: směrnice zahrnuje i některé zákonem vymezené osoby ze skupiny 4 a příjemce podle článku 151. Jejich klasifikace musí být doložena; pokud ji systém neumí bezpečně určit, nesmí uzavřít limitní výpočet jako úplný. Evidence volby musí proto nést rozsah právní osoby a datum účinnosti, nikoliv seznam náhodně vybraných objednávek. Přesné trvání a ukončení volby je parametr účinného národního pravidla:
 - Český § 8 odst. 4 stanoví trvání nejméně do konce druhého kalendářního roku následujícího po kalendářním roce, v němž bylo rozhodnutí učiněno; rozhodnutí se vztahuje také na § 10i.
 - Německý aktuálně zveřejněný § 3c odst. 4 UStG používá formulaci nejméně dva kalendářní roky. Návrh JStG 2026 předpokládá od 1. 1. 2027 konsolidaci pravidla do nového § 3f UStG; k datu této revize ještě není dokončen legislativní proces (Bundesrat má jednat 18. 12. 2026). Produkční konfigurace Německa proto musí počkat na konečné znění ve Bundesgesetzblatt.
 
@@ -508,6 +508,7 @@ Nezávazné pokyny Komise se používají jako interpretační pomůcka. Před n
 
 ## Historie revizí
 
+- **1.6 · 3. 12. 2026:** upřesněna klasifikace příjemců limitu o zákonnou skupinu 4 a příjemce podle článku 151 VAT Directive; běžné rozlišení B2C/B2B samo nestačí. Neznámý status příjemce blokuje uzavření agregace. Bez změny databáze a aplikačního kódu.
 - **1.5 · 3. 12. 2026:** doplněna právní kontrola způsobilosti limitu, jednotného rozsahu volby, daňového okamžiku OSS od 1. 1. 2027, české a německé národní odlišnosti, oficiální národní zdroje a seznam bodů čekajících na odborné potvrzení. Bez změny databáze a aplikačního kódu.
 - **1.4 · 3. 12. 2026:** doplněny oficiální právní zdroje a časová účinnost změny článku 59c; opraven formát historie revizí. Bez změny databáze a aplikačního kódu.
 - **1.3 · 3. 12. 2026:** doplněna evidence událostí limitu 10 000 EUR, souhrn předchozího a aktuálního roku, pravidla překročení, volba cílového zdanění a účinná změna článku 59c od 1. 1. 2027. Zpřesněno zahrnutí pouze TBE a zboží odeslaného ze státu usazení prodávajícího. Bez změny databáze a aplikačního kódu.
