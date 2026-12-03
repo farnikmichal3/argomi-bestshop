@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 1.8 · 3. 12. 2026  
+**Revize:** 1.9 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -502,6 +502,47 @@ Pro první verzi e-shopu je automatická podpora omezena na běžné jednorázov
 6. Potvrdit evidenční požadavky a uchovávání dokladů. Komise uvádí u OSS uchování záznamů po dobu 10 let; rozsah dat, počátek běhu a způsob dostupnosti musí být promítnuty do samostatného retenčního návrhu.
 7. Uzavření F6-30e-05 vyžaduje písemné odborné potvrzení scénářů ČR/DE/EU a jejich národních implementací. Tato interní analýza ani metodické pokyny Komise toto potvrzení nenahrazují.
 8. U podporovaného B2B intrakomunitárního dodání potvrdit všechny podmínky článku 138 včetně správného souhrnného hlášení, důkazu přepravy a ověřené identity skutečného příjemce. Samotné VIES ověření DIČ není úplným důkazem osvobození; technická nedostupnost VIES nesmí být zaměněna za neplatné DIČ.
+
+### 13.12 Výsledek interní právní kontroly k 3. 12. 2026
+
+Tato kontrola porovnala návrhové scénáře s dostupným zněním unijních předpisů, českého zákona o DPH, německého UStG a zveřejněným návrhem německého JStG 2026. Jde o interní technickou a právní rešerši; nejde o právní stanovisko ani náhradu písemného potvrzení daňovým poradcem.
+
+| Oblast | Ověřený závěr pro návrh | Závazné omezení ArgoMi |
+|---|---|---|
+| Domácí B2C zboží ČR | Obecná sazba je 21 % a snížená 12 %, s výjimkami podle zákona a příloh. | Sazby se nesmějí napevno zakódovat; publikovaná data musí být účinná pro datum plnění a konkrétní zboží. |
+| Domácí B2C zboží Německo | Obecná sazba je 19 %, snížená 7 % pro zákonem vymezená plnění. | Klasifikace a sazby musí být verzované; samotná kategorie produktu nestačí bez právně schváleného mapování. |
+| Přeshraniční B2C zboží EU | Obecně rozhoduje stát ukončení přepravy. Výjimka 10 000 EUR se uplatní jen při splnění všech podmínek článku 59c; limit je společný s relevantními TBE službami a sleduje aktuální i předchozí kalendářní rok. | Bez úplné evidence všech kanálů, správného statusu příjemce a ověřené způsobilosti prodávajícího žádné automatické použití výjimky. |
+| Limit od 1. 1. 2027 | Směrnice (EU) 2025/516 upřesňuje, že započitatelný prodej zboží musí být odeslán ze státu usazení prodávajícího. Registrace do Union OSS se považuje za uplatnění volby cílového zdanění. | Pravidlo musí mít samostatnou právní verzi s účinností od 1. 1. 2027; žádná zpětná aplikace. |
+| Německá transpozice 2027 | Bundestag schválil JStG 2026 dne 12. 11. 2026; tisk Bundesratu 693/26 obsahuje návrh nového § 3f UStG a jeho účinnost od 1. 1. 2027. K 3. 12. 2026 však ještě neuplynula lhůta Bundesratu 18. 12. 2026 a zákon nebyl vyhlášen. | Německá konfigurace pro období od 1. 1. 2027 zůstává podmíněná konečným zněním Bundesgesetzblatt. Návrh zákona není platné účinné znění. |
+| Česká transpozice 2027 | Směrnice vyžaduje přijetí a zveřejnění národních opatření do 31. 12. 2026 a použití od 1. 1. 2027. Dostupné znění českého zákona je znění účinné od 1. 1. 2026. | Před aktivací pravidel 2027 znovu ověřit finální novelu a její účinnost v e-Sbírce. |
+| B2B intrakomunitární dodání | Osvobození vyžaduje skutečný přesun zboží, oprávněného příjemce, jeho sdělené platné DIČ vydané jiným členským státem, souhrnné hlášení a důkazní dokumentaci podle příslušného práva. | VIES je pouze ověřovací zdroj DIČ, nikoliv důkaz celé transakce. Bez úplných podmínek se osvobození automaticky nepřizná. |
+| OSS a daňový okamžik od 1. 1. 2027 | Nový článek 66 odst. 2 vyjímá plnění v Union OSS a Non-Union OSS z národních odchylek podle odstavce 1; rozhodují obecná pravidla článků 63–65. | Režim a jeho právní verze se musí určit před výpočtem tax point. Import/IOSS zůstává mimo automatický rozsah. |
+| Volba cílového zdanění | Minimální doba je formulována jako dva kalendářní roky; český § 8 odst. 4 používá konkrétní konec druhého následujícího kalendářního roku. Německé aktuální znění § 3c odst. 4 a návrh § 3f pracují s formulací nejméně dva kalendářní roky. | Žádné univerzální přičítání 24 měsíců. Výpočet účinnosti a ukončení musí být konfigurován podle národního předpisu a potvrzeného oznámení. |
+
+#### Uzavřená technická pravidla
+
+1. **Místo zdanění, registrace a vykázání jsou tři oddělené otázky.** OSS zjednodušuje vykázání vybraných plnění; jeho absence nevrací místo zdanění do státu odeslání.
+2. **Limit 10 000 EUR není limit pro všechny přeshraniční prodeje.** Jeho rozsah je přesně vymezen kategorií plnění, identitou prodávajícího, jeho usazením, příjemcem a skutečným směrem přepravy.
+3. **Zahraniční DIČ samo neprokazuje stálou provozovnu.** Naopak skutečná další provozovna může změnit způsobilost k limitní výjimce.
+4. **Částky limitu a částky plnění se nesmějí převádět stejným neověřeným kurzem.** Český zákon uvádí národní ekvivalent 326 000 Kč; způsob převodu jednotlivých plnění, zaokrouhlení a okamžik kurzu musí být samostatně potvrzeny.
+5. **Sazby 21/12 % v ČR a 19/7 % v Německu jsou pouze obecné výchozí sazby.** Zákonné výjimky, osvobození, zvláštní sazby a produktová klasifikace nejsou odvoditelné jen z názvu nebo kategorie produktu.
+6. **První verze odmítá** nové dopravní prostředky, instalaci/montáž, maržový režim, spotřební zboží, dovoz/IOSS, platformy s možným deemed-supplier režimem, více relevantních provozoven, nejasný status příjemce a další neklasifikované výjimky.
+7. **Retence a audit** musí respektovat zvláštní desetiletou OSS evidenci, pokud je relevantní; přesný rozsah, počátek běhu a dostupnost záznamů se uzavřou samostatným retenčním návrhem.
+8. **Daňový poradce musí potvrdit** konkrétní produktové klasifikace, česká a německá národní pravidla, převody měn, tax point domácích dodání/záloh, B2B důkazy a finální transpozici 2027.
+
+#### Primární právní zdroje zkontrolované při auditu
+
+- [VAT Directive – článek 59c a změny směrnice (EU) 2025/516](https://eur-lex.europa.eu/eli/dir/2025/516/oj/eng)
+- [VAT Directive – články 63–66 a okamžik vzniku daňové povinnosti](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A02006L0112-20250414)
+- [Evropská komise – místo zdanění](https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/place-taxation_en)
+- [Evropská komise – OSS a registrace](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/register-oss_en)
+- [Česká e-Sbírka – zákon č. 235/2004 Sb., znění účinné od 1. 1. 2026](https://e-sbirka.gov.cz/sb/2004/235)
+- [Česká Finanční správa – OSS](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss)
+- [Německý UStG – § 3c](https://www.gesetze-im-internet.de/ustg_1980/__3c.html), [§ 6a](https://www.gesetze-im-internet.de/ustg_1980/__6a.html), [§ 12](https://www.gesetze-im-internet.de/ustg_1980/__12.html), [§ 18j](https://www.gesetze-im-internet.de/ustg_1980/__18j.html)
+- [Bundesrat Drucksache 693/26 – návrh JStG 2026, zejména čl. 14 a § 3f UStG](https://dserver.bundestag.de/brd/2026/0693-26.pdf)
+- [Nařízení (EU) č. 282/2011 – status zákazníka a důkazy](https://eur-lex.europa.eu/eli/reg/2011/282/oj)
+
+**Výsledek F6-30e-05:** interní kontrola rozsahu a technických bezpečnostních pravidel je provedena. Krok však nelze označit za právně uzavřený: chybí finální vyhlášené národní znění pro rok 2027 a písemné odborné stanovisko daňového poradce pro skutečný obchodní model ArgoMi. Do té doby zůstává F6-30e-05 rozpracován a databázový návrh navazující na F6-30e se nesmí považovat za právně schválený. Tato překážka nebrání přípravě technického návrhu, ale brání aktivaci automatického zdanění v produkci.
 
 ## 14. Další návrhové kroky
 
