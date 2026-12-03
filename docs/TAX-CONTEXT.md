@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 2.3 · 3. 12. 2026  
+**Revize:** 2.4 · 3. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -591,21 +591,57 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 4. DE: Sollversteuerung, částečná záloha před dodáním.
 5. DE: Istversteuerung s doloženým povolením podle § 20 UStG.
 6. DE: tvrzená Istversteuerung bez doloženého povolení – MANUAL_REVIEW.
-7. OSS: samostatně ověřit, zda a jak se daňová metoda uplatní v konkrétním režimu a období; nepřebírat automaticky domácí pravidlo.
+7. Union OSS od 1. 1. 2027: u dodávek v režimu postupovat podle článků 63 a 65; národní cash-accounting odchylku podle článku 66 nelze použít. Německý návrh JStG 2026 to výslovně promítá do § 13 odst. 1 bodu 1 písm. g) UStG. Skutečné zálohy podle článku 65 zůstávají samostatně posuzovány.
 8. Změna metody v čase: rozhoduje metoda účinná pro relevantní plnění, ne aktuální nastavení při pozdější editaci.
+### 13.14 Union OSS od 1. 1. 2027: vztah k německé Istversteuerung a zálohám
+
+#### Závazné unijní pravidlo
+
+- Směrnice Rady (EU) 2025/516 nahrazuje článek 66 VAT Directive. Nový čl. 66 odst. 2 písm. b) výslovně stanoví, že národní odchylka podle čl. 66 odst. 1 se nepoužije na dodávky v Union OSS podle hlavy XII kapitoly 6 oddílu 3, pokud dodavatel smí režim používat podle čl. 369b.
+- Pro Union OSS od 1. 1. 2027 proto platí obecné okamžiky podle čl. 63 a 65 bez národní cash-accounting odchylky podle čl. 66. Evropská komise to výslovně potvrzuje v Explanatory Notes (červenec 2026), otázka v kap. 3.5, str. 54. Tyto poznámky jsou oficiální, ale nezávaznou metodikou; závěr stojí primárně na směrnici.
+- Čl. 63: daň je zásadně splatná při uskutečnění dodání. Čl. 65 zůstává zachován: pokud je před dodáním přijata skutečná platba na účet, daň se stává splatnou přijetím platby a z přijaté částky.
+- Záloha podle čl. 65 se vykládá úzce. Podle SDEU, C-419/02 BUPA Hospitals (zejména body 48–51), musí být při přijetí platby známy všechny relevantní údaje o budoucím plnění a zboží/služby musí být přesně identifikovány. Obecný kredit nebo vratná záloha na neurčitý budoucí výběr nestačí. Rozsudek C-107/13 FIRIN potvrzuje, že musí být také dostatečně jisté, že zdanitelné plnění nastane.
+
+#### Německá národní transpozice – JStG 2026
+
+- Aktuální zveřejněný § 13 odst. 1 bod 1 písm. g) UStG zatím uvádí, že u § 18j (Union OSS) zůstává písmeno b) nedotčeno; písmeno b) odkazuje na zdanění podle přijatých částek podle § 20 UStG.
+- Bundestag dne 12. 11. 2026 schválil JStG 2026; Bundesrat-Drucksache 693/26 z 27. 11. 2026 v čl. 14 bodu 8 navrhuje změnit u § 13 odst. 1 bodu 1 písm. f) a g) formulaci „Buchstabe b bleibt unberührt“ na „Buchstabe b findet keine Anwendung“. Tím se výslovně vyloučí § 20 Istversteuerung pro Union OSS (§ 18j) i Non-Union OSS (§ 18i).
+- Článek 35 odst. 5 návrhu stanoví účinnost článku 14 od 1. 1. 2027. K 3. 12. 2026 však návrh ještě čeká na Bundesrat (lhůta 18. 12. 2026) a vyhlášení. Jde o konkrétní návrh transpozice, nikoliv k tomuto datu o účinné německé znění.
+- Pokud bude návrh přijat a vyhlášen v této podobě, domácí německý prodej mimo OSS může nadále používat řádně povolenou Istversteuerung podle § 20 UStG, ale dodávky vykazované přes Union OSS budou mít pro okamžik vzniku daně vlastní režim podle čl. 63/65. Povolení § 20 se nesmí přenášet na OSS transakce.
+
+#### Návrhová pravidla ArgoMi
+
+1. Resolver nejprve určí právní režim konkrétního plnění (domácí režim, Union OSS, Non-Union OSS, IOSS nebo deemed-supplier platforma); teprve poté vybere pravidlo TaxPoint.
+2. Pro německé domácí zdanitelné dodání mimo OSS zůstává relevantní účinná a doložená SellerTaxAccountingPosition; CASH_RECEIPTS vyžaduje povolení podle § 20 UStG.
+3. Pro Union OSS od 1. 1. 2027 se metoda § 20 Istversteuerung nepoužije. Běžné dodání se posoudí podle čl. 63; platba přijatá před dodáním podle čl. 65, pokud jsou budoucí dodávka a zboží přesně identifikovány a plnění je dostatečně jisté.
+4. Nezaměňovat skutečnou zálohu podle čl. 65 s běžnou úhradou pohledávky po dodání. U druhé situace nemá datum přijetí platby odsunout okamžik zdanění v Union OSS.
+5. Platformní deemed-supplier dodání a IOSS jsou zvláštní režimy s vlastními pravidly (čl. 66a a 369n); nejsou součástí tohoto pravidla pro běžný Union OSS prodej vlastním e-shopem.
+6. Pro rok 2026 a starší období je nutné použít tehdy účinné právo a přechodná pravidla. Pravidlo od 1. 1. 2027 se nesmí zpětně aplikovat.
+7. Pokud není jasné, zda platba představuje zálohu na přesně určené zboží, zda se prodej skutečně kvalifikuje do Union OSS, nebo zda jde o platformní/IOSS transakci, výsledek je MANUAL_REVIEW.
+
+#### Povinné testovací scénáře
+
+- DE domácí B2C mimo OSS, povolená Istversteuerung: běžná úhrada po dodání – daň podle přijaté platby v rozsahu povolení.
+- DE Union OSS od 1. 1. 2027, prodej bez zálohy: daň podle uskutečnění dodání, nikoliv podle pozdější úhrady faktury.
+- DE Union OSS od 1. 1. 2027, identifikovaná záloha před dodáním: daň při přijetí zálohy v rozsahu přijaté částky, pokud jsou splněny podmínky čl. 65.
+- DE Union OSS od 1. 1. 2027, obecný zákaznický kredit bez určeného zboží: bez automatického zdanění podle čl. 65; vyžadovat klasifikaci platby.
+- DE Union OSS 2026: nepoužít automaticky pravidla účinná od 1. 1. 2027; ověřit dosavadní národní odchylku a skutečný režim.
+- IOSS a deemed supplier platforma: oddělené testy podle vlastních pravidel chargeability; nesdílet bez rozlišení Union OSS resolver.
 ## 14. Další návrhové kroky
 
 - F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
 - F6-30e-02: rozhodovací matice pro domácí B2C, přeshraniční B2C/OSS a podporované B2B – HOTOVO jako první návrh; právní verifikace a národní transpozice pokračují v F6-30e-05.
 - F6-30e-03: profilová pravidla, registrace, ochrana identifikátorů a append-only důkazní historie – HOTOVO jako návrhová specifikace.
 - F6-30e-04: rozhodné datum, limit 10 000 EUR, agregace relevantních plnění a evidence volby místa zdanění – HOTOVO jako první návrhová specifikace; doplněno rozšíření o daňovou metodu prodávajícího v kap. 13.13, které se musí uzavřít před implementací TaxPoint.
-- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitole 13.12 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální národní transpozice 2027 a uzavření otevřených otázek z oficiálních zdrojů. Externí stanovisko poradce není podmínkou.
+- F6-30e-05: interní právní kontrola rozsahu ČR/DE/EU je zdokumentována v kapitolách 13.12–13.14 a v `docs/TAX-SOURCE-REGISTER.md`; krok zůstává rozpracován do finální české transpozice a vyhlášení německého JStG 2026, následné kontroly účinných znění a uzavření zbývajících scénářů. Externí stanovisko poradce není podmínkou.
 
 ## Podklad pro případné externí odborné posouzení
 
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **2.4 · 3. 12. 2026:** doplněn výklad Union/Non-Union OSS od 1. 1. 2027: čl. 66 odst. 2 vylučuje národní cash-accounting odchylky; čl. 63/65 zůstávají, včetně přesně identifikovaných záloh. Zaznamenán německý návrh JStG 2026, čl. 14 bod 8 a účinnost 1. 1. 2027, stále čekající na Bundesrat a vyhlášení. Přidány testovací scénáře. Bez PHP/DB.
 
 - **2.3 · 3. 12. 2026:** upřesněno, že německá Sollversteuerung je zákonným výchozím režimem a Istversteuerung vyžaduje doložené povolení podle § 20 UStG; neznámý stav povolení vede k MANUAL_REVIEW. Opraven odkaz na probíhající právní verifikaci F6-30e-02. Bez implementace.
 
