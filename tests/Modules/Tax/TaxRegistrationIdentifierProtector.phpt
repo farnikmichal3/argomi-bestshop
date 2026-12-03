@@ -31,6 +31,14 @@ Assert::notSame($protected->ciphertext, $secondProtection->ciphertext);
 Assert::same($protected->blindIndex, $secondProtection->blindIndex);
 Assert::same('CZ12345678', $protector->reveal($protected, $registrationId, 'VAT', 'CZ'));
 Assert::same($protected->blindIndex, $protector->createBlindIndex('VAT', 'CZ', 'CZ12345678'));
+$maximumLengthIdentifier = $protector->protect($registrationId, 'VAT', 'CZ', str_repeat('A', 128));
+Assert::same(144, strlen($maximumLengthIdentifier->ciphertext));
+Assert::same(str_repeat('A', 128), $protector->reveal($maximumLengthIdentifier, $registrationId, 'VAT', 'CZ'));
+Assert::exception(
+    static fn () => $protector->protect($registrationId, 'VAT', 'CZ', str_repeat('A', 129)),
+    InvalidArgumentException::class,
+);
+
 Assert::notSame($protected->blindIndex, $protector->createBlindIndex('EORI', 'CZ', 'CZ12345678'));
 Assert::notSame($protected->blindIndex, $protector->createBlindIndex('VAT', 'DE', 'CZ12345678'));
 
