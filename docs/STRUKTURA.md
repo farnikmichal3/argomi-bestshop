@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.59 · 3. 12. 2026  
+**Revize:** 4.60 · 3. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 3. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -715,7 +715,7 @@ Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné k
 - Shipping: shipping_method_price – také musí být klíčována trhem × měnou; vlastnictví zůstává v Shipping.
 - Cart a Orders: uchovávají identitu trhu; objednávka také neměnný daňový snapshot.
 
-Vlastnictví Market, Pricing, Shipping, Cart a Orders je již promítnuto do fyzického schématu. F6-30d-02 přidal tržní sloupce a složené FK, zatímco cílové tržní unikátní klíče a NOT NULL čekají na aplikační Market context. Tax entity a daňový snapshot zůstávají návrhové.
+Vlastnictví Market, Pricing, Shipping, Cart a Orders je promítnuto do fyzického schématu. F6-30d-02 přidal tržní sloupce a složené FK; F6-30d-04 po auditu zápisových cest vynutil `sales_market_id NOT NULL` ve všech šesti obchodních tabulkách a tržní/měnové unikátní klíče ve čtyřech cenových tabulkách. Tax entity a daňový snapshot zůstávají návrhové.
 
 
 ### F6-30b – Tax: verze a registrace
@@ -731,4 +731,4 @@ Země vydání registrace nemusí být zemí cílového trhu (OSS). Stávající
 
 ## 8. Market – aktuální implementační stav
 
-Databázové jádro Market vzniklo migrací `2026-12-02-080000-sales-market-foundation.sql`: tabulky `sales_market` a `sales_market_currency`, počáteční trhy CZ a DE a jejich povolené měny. Migrace `2026-12-02-090000-add-sales-market-to-commerce-data.sql` doplnila `sales_market_id` do `variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart` a `shop_order` a přidala šest složených FK na `sales_market_currency`. Následující dummy-data migrace `2026-12-02-090000-backfill-sales-market-commerce-data.sql` přiřadila všechny dosavadní ceny, historii, příplatky, dopravu a legacy košíky k CZ; čtyři demo objednávky mapovala podle přesných čísel a `is_demo = 1`. Neznámá nezmapovaná objednávka migraci zastaví. Historické částky, měny, ID, časy a objednávkové snapshoty zůstaly beze změny. Uživatel potvrdil lokální aplikaci migrací a `check.bat` (`All active checks passed.`). Sloupce jsou dočasně nullable a původní unikátní klíče zůstávají do zavedení Market contextu ve všech aplikačních zápisech. Základní API `MarketFacade::resolveContext()` explicitně načítá aktivní trh a ověřuje měnu v globálním katalogu i vazbě `sales_market_currency`; integrační test ověřuje odlišnou identitu CZ/EUR a DE/EUR a blokování neaktivního DE. CI run `47054952743` prošel; lokální ověření tohoto nového API ještě čeká. DE zůstává záměrně neaktivní a bez výchozího jazyka, dokud nebude dostupná německá lokalizace a daňová/obchodní konfigurace.
+Databázové jádro Market vzniklo migrací `2026-12-02-080000-sales-market-foundation.sql`: tabulky `sales_market` a `sales_market_currency`, počáteční trhy CZ a DE a jejich povolené měny. Migrace `2026-12-02-090000-add-sales-market-to-commerce-data.sql` doplnila `sales_market_id` do `variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart` a `shop_order` a přidala šest složených FK na `sales_market_currency`. Následující dummy-data migrace `2026-12-02-090000-backfill-sales-market-commerce-data.sql` přiřadila všechny dosavadní ceny, historii, příplatky, dopravu a legacy košíky k CZ; čtyři demo objednávky mapovala podle přesných čísel a `is_demo = 1`. Neznámá nezmapovaná objednávka migraci zastaví. Historické částky, měny, ID, časy a objednávkové snapshoty zůstaly beze změny. Migrace `2026-12-03-080000-enforce-sales-market-commerce-identity.sql` následně vynutila `sales_market_id NOT NULL` v šesti tabulkách a tržní/měnové unikátní klíče ve čtyřech cenových tabulkách. Audit aplikačních cest opravil kopírování variantních cen a příplatků v Catalog; testovací košíky a objednávky používají explicitní CZ trh, včetně CZ/EUR objednávky. `MarketFacade::resolveContext()` explicitně načítá aktivní trh a ověřuje měnu v globálním katalogu i vazbě `sales_market_currency`; Pricing read API filtruje podle `MarketContext`. CI, lokální migrace a kompletní `check.bat` uživatelem potvrzeny (`All active checks passed.`). DE zůstává záměrně neaktivní a bez výchozího jazyka, dokud nebude dostupná německá lokalizace a daňová/obchodní konfigurace.
