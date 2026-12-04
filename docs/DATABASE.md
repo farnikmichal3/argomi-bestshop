@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – databáze
 
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
-**Revize:** 2.32 · 3. 12. 2026  
+**Revize:** 2.33 · 4. 12. 2026  
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
 
 Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nepředstírá, že budoucí moduly nebo plánované funkce už mají hotové tabulky.
@@ -433,7 +433,9 @@ Po dopředných migracích F6-30d-01/02/04 a F6-30f-02 obsahuje aktuální inven
 
 ## Historie revizí
 
-- **2.32 · 3. 12. 2026:** aktuální inventář po F6-30f a F6-30e bezpečnostních testech: 81 SQL migračních souborů (31 structures, 2 basic-data, 48 dummy-data), 117 PHPT testů, 63 aplikačních tabulek a 96 fyzických FK. Kryptografický základ registrací zatím nepřidává DB tabulky ani migrace.
+- **2.33 · 4. 12. 2026:** inventář po přidání F6-30e-03c: 81 SQL migračních souborů (31 structures, 2 basic-data, 48 dummy-data), 118 PHPT testů, 63 aplikačních tabulek a 96 fyzických FK. Key provider nemění databázové schéma.
+
+- **2.32 · 3. 12. 2026:** aktuální inventář po F6-30f a F6-30e bezpečnostních testech: 81 SQL migračních souborů (31 structures, 2 basic-data, 48 dummy-data), 118 PHPT testů, 63 aplikačních tabulek a 96 fyzických FK. Kryptografický základ registrací zatím nepřidává DB tabulky ani migrace.
 
 - **2.31 · 3. 12. 2026:** F6-30f-02 přidal hlavičkový daňový snapshot a tabulku `shop_order_tax_component` se dvěma složenými FK na zdrojové položky/úpravy. CI run `47090704564` ověřil migraci na aplikační i migrační DB, 114 PHPT, PHPStan, CS-Fixer a Deptrac. Inventář: 81 SQL (31 structures, 2 basic-data, 48 dummy-data), 114 PHPT, 63 aplikačních tabulek a 96 fyzických FK. Lokální aplikace migrace uživatelem ještě čeká.
 - **2.30 · 3. 12. 2026:** F6-30d uzavřeno. Nová strukturální migrace vynucuje `sales_market_id NOT NULL` v šesti obchodních tabulkách a tržně/měnové unikátní klíče ve čtyřech cenových tabulkách. CI, lokální migrace a `check.bat` potvrzeny. Inventář: 80 SQL (30 structures, 2 basic-data, 48 dummy-data), 113 PHPT, 62 tabulek a 93 FK.
