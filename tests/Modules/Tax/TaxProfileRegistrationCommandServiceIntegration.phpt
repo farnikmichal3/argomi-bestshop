@@ -1,0 +1,106 @@
+--TEST--
+Tax profile registration assignment is transactional, market-scoped and draft-only
+--FILE--
+<?php
+
+use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Tax\Api\TaxRegistrationUsage;
+use App\Modules\Tax\Domain\TaxProfileRegistrationAssignmentConflict;
+use App\Modules\Tax\Infrastructure\Persistence\TaxProfileRegistrationCommandService;
+use App\Modules\Tax\Infrastructure\Persistence\TaxProfileRegistrationQueryService;
+use App\Shared\Application\Transaction\Transaction;
+use App\Shared\Domain\Money\Currency;
+use App\Shared\Infrastructure\Transaction\NetteTransaction;
+use Nette\Database\Explorer;
+use Tests\Support\IntegrationTestBootstrap;
+use Tester\Assert;
+
+$rootDir = dirname(__DIR__, 3);
+
+require $rootDir . '/vendor/autoload.php';
+require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
+
+$integration = IntegrationTestBootstrap::boot($rootDir);
+
+/** @var Explorer $database */
+$database = $integration->database;
+$pdo = $database->getConnection()->getPdo();
+$marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
+Assert::true($marketId > 0);
+$marketContext = new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('CZK', 2));
+$service = new TaxProfileRegistrationCommandService($database, new NetteTransaction($database));
+$reader = new TaxProfileRegistrationQueryService($database);
+
+$suffix = strtoupper(bin2hex(random_bytes(6)));
+$profileCode = 'ASSIGN-' . $suffix;
+$registrationPublicId = '01J' . substr($suffix . str_repeat('A', 23), 0, 23);
+$pdo->beginTransaction();
+
+try {
+    $pdo->prepare(
+        'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
+    )->execute([$marketId, $profileCode, 'DOMESTIC_B2C_GOODS', 'Assignment test']);
+    $profileId = (int) $pdo->lastInsertId();
+
+    $pdo->prepare(
+        "INSERT INTO tax_profile_version (tax_profile_id, version_no, status, change_reason)
+         VALUES (?, 1, 'DRAFT', 'Assignment test')",
+    )->execute([$profileId]);
+
+    $pdo->prepare(
+        'INSERT INTO tax_registration (
+            public_id, scheme_code, issuing_country_code,
+            identifier_ciphertext, identifier_nonce, encryption_key_version,
+            identifier_blind_index, blind_index_key_version,
+            valid_from, verification_status
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    )->execute([
+        $registrationPublicId,
+        'VAT',
+        'CZ',
+        str_repeat('C', 17),
+        random_bytes(24),
+        'enc-v1',
+        random_bytes(32),
+        'index-v1',
+        '2026-01-01',
+        'PENDING',
+    ]);
+
+    $service->assign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat);
+    $assigned = $reader->findForProfileVersion($marketContext, $profileCode, 1);
+    Assert::count(1, $assigned);
+    Assert::same($registrationPublicId, $assigned[0]->registrationPublicId);
+    Assert::same(TaxRegistrationUsage::SellerVat, $assigned[0]->usage);
+    Assert::same('PENDING', $assigned[0]->verificationStatus->value);
+    Assert::false(property_exists($assigned[0], 'identifier'));
+    Assert::false(property_exists($assigned[0], 'ciphertext'));
+    Assert::false(property_exists($assigned[0], 'blindIndex'));
+
+    Assert::exception(
+        static fn () => $service->assign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat),
+        TaxProfileRegistrationAssignmentConflict::class,
+    );
+
+    $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat);
+    Assert::same([], $reader->findForProfileVersion($marketContext, $profileCode, 1));
+
+    Assert::exception(
+        static fn () => $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat),
+        TaxProfileRegistrationAssignmentConflict::class,
+    );
+
+    Assert::exception(
+        static fn () => $service->assign($marketContext, $profileCode, 2, $registrationPublicId, TaxRegistrationUsage::SellerVat),
+        TaxProfileRegistrationAssignmentConflict::class,
+    );
+} finally {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+}
+
+echo "OK\n";
+?>
+--EXPECT--
+OK
