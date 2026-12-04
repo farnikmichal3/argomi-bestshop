@@ -14,7 +14,7 @@ use InvalidArgumentException;
 use Nette\Database\Explorer;
 use UnexpectedValueException;
 
-/** Čte pouze bezpečná metadata; ActiveRow ani chráněná pole neopouštějí persistence vrstvu. */
+/** Čte pouze bezpečná metadata v deterministickém pořadí; ActiveRow ani chráněná pole neopouštějí persistence vrstvu. */
 final readonly class TaxProfileRegistrationQueryService implements TaxProfileRegistrationReader
 {
     public function __construct(private Explorer $database) {}
@@ -60,6 +60,17 @@ final readonly class TaxProfileRegistrationQueryService implements TaxProfileReg
                 $registration->verified_at === null ? null : $this->readDateTime($registration->verified_at, 'čas ověření'),
             );
         }
+
+        usort(
+            $registrations,
+            static fn (TaxProfileRegistration $left, TaxProfileRegistration $right): int => [
+                $left->usage->value,
+                $left->registrationPublicId,
+            ] <=> [
+                $right->usage->value,
+                $right->registrationPublicId,
+            ],
+        );
 
         return $registrations;
     }
