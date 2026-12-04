@@ -81,8 +81,8 @@ try {
     $eurRegistrations = $reader->findForProfileVersion($eurContext, 'READER-' . $suffix, 1);
 
     Assert::same(
-        array_map(static fn (TaxProfileRegistration $registration): string => $registration->registrationPublicId, $registrations),
-        array_map(static fn (TaxProfileRegistration $registration): string => $registration->registrationPublicId, $eurRegistrations),
+        array_map(static fn(TaxProfileRegistration $registration): string => $registration->registrationPublicId, $registrations),
+        array_map(static fn(TaxProfileRegistration $registration): string => $registration->registrationPublicId, $eurRegistrations),
         'Tax profile registration identity is bound to the market, not to the market currency.',
     );
     Assert::count(2, $registrations);
