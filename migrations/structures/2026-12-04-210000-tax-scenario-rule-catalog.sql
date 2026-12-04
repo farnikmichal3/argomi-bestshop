@@ -117,7 +117,7 @@ ALTER TABLE tax_profile_version
         FOREIGN KEY (tax_scenario_rule_set_id)
         REFERENCES tax_scenario_rule_set (id) ON DELETE RESTRICT;
 
-DELIMITER $
+DELIMITER $$
 
 CREATE TRIGGER trg_tax_jurisdiction_catalog_bu_immutable
 BEFORE UPDATE ON tax_jurisdiction_catalog
