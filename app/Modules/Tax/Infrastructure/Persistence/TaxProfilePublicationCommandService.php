@@ -94,6 +94,27 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
                     throw TaxProfilePublicationConflict::validationBlocked($validation->blockingIssues);
                 }
 
+                $scenarioRuleSetId = null;
+                if ((bool) $lockedVersion->is_enabled) {
+                    if ($validation->scenarioRuleSetVersionNo === null) {
+                        throw TaxProfilePublicationConflict::validationBlocked(['SCENARIO_RULES_NOT_CONFIGURED']);
+                    }
+
+                    $ruleSet = $this->database->table('tax_scenario_rule_set')
+                        ->where('scenario_code', (string) $profile->scenario_code)
+                        ->where('version_no', $validation->scenarioRuleSetVersionNo)
+                        ->fetch();
+
+                    if ($ruleSet === null) {
+                        throw TaxProfilePublicationConflict::validationBlocked(['SCENARIO_RULES_NOT_CONFIGURED']);
+                    }
+
+                    $scenarioRuleSetId = $this->readPositiveInt(
+                        $ruleSet->getPrimary(),
+                        'interní identita scénářových pravidel',
+                    );
+                }
+
                 $effectiveFrom = $this->readDate($lockedVersion->effective_from);
                 $publishedAt = new DateTimeImmutable();
 
@@ -104,6 +125,7 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
                         'status' => 'PUBLISHED',
                         'published_at' => $publishedAt,
                         'admin_user_id' => $adminUserId,
+                        'tax_scenario_rule_set_id' => $scenarioRuleSetId,
                     ]);
 
                 if ($affected !== 1) {
@@ -124,6 +146,7 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
                         'versionNo' => $versionNo,
                         'effectiveFrom' => $effectiveFrom->format('Y-m-d'),
                         'isEnabled' => (bool) $lockedVersion->is_enabled,
+                        'scenarioRuleSetVersionNo' => $validation->scenarioRuleSetVersionNo,
                     ], JSON_THROW_ON_ERROR),
                     'occurred_at' => $publishedAt,
                 ]);
