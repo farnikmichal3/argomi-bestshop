@@ -47,12 +47,12 @@ $tableCount = (int) $pdo->query(
        AND TABLE_TYPE = 'BASE TABLE'
        AND TABLE_NAME <> 'migrations'",
 )->fetchColumn();
-Assert::same(63, $tableCount, 'The application schema has 63 tables, excluding the Nextras migrations tracking table.');
+Assert::same(68, $tableCount, 'The application schema has 68 tables, excluding the Nextras migrations tracking table.');
 
 $foreignKeyCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()',
 )->fetchColumn();
-Assert::same(96, $foreignKeyCount, 'The schema inventory includes both composite source foreign keys.');
+Assert::same(105, $foreignKeyCount, 'The schema inventory includes all tax-profile and order-snapshot foreign keys.');
 
 $marketId = (int) $pdo->query(
     "SELECT id FROM sales_market WHERE code = 'CZ'",
