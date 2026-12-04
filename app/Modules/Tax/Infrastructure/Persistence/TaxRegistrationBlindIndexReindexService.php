@@ -10,6 +10,7 @@ use App\Shared\Application\Transaction\Transaction;
 use App\Shared\Domain\PublicId\PublicId;
 use InvalidArgumentException;
 use Nette\Database\Explorer;
+use Nette\Database\Table\ActiveRow;
 use Nette\Database\UniqueConstraintViolationException;
 use UnexpectedValueException;
 
