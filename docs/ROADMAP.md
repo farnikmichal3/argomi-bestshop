@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.256 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.257 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,10 +78,14 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.257 (4. 12. 2026)
+- F6-30h-05 **HOTOVO**: uživatel potvrdil lokální `check.bat`: `All active checks passed`; předchozí CI run `47309117583` prošel (85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac).
+- F6-30h-06 **ROZDĚLÁNO**: přidána migrace `2026-12-04-130000-tax-profile-audit-trail.sql` s append-only tabulkou `tax_profile_audit_event`, typovanými událostmi workflow, vazbou na profil/verzi/registraci a administrátora, JSON payloadem omezeným na objekt a triggery zakazující UPDATE/DELETE. Publikace nyní zapisuje `PUBLISHED` událost ve stejné transakci; payload obsahuje pouze stabilní kód profilu, číslo verze, datum účinnosti a příznak aktivace. Integrační test ověřuje administrátora, metadata bez citlivých identifikátorů a zákaz úprav/smazání. CI run čeká; lokální migrace a `check.bat` čekají.
+- F6-30h-05 zůstává dokončeno; F6-30h-04 nadále rozpracováno kvůli chybějícímu typovanému katalogu pravidel scénáře/jurisdikce/režimu a povinných registračních rolí.
+
 ### v3.256 (4. 12. 2026)
-- F6-30h-05: CI run `47309117583` prošel na commitu s implementací publikace: 85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` čeká na uživatele.
 - F6-30h-04 zůstává **ROZDĚLÁNO**: uživatel potvrdil lokální `check.bat`: `All active checks passed` pro dosavadní implementaci (CI `47301138513`). Úplnost pravidel scénáře/jurisdikce/režimu a povinných registračních rolí stále chybí; aktivní profily proto zůstávají blokované.
-- F6-30h-05 **ROZDĚLÁNO**: přidána publikační fasáda a transakční command service. Publikace znovu validuje koncept uvnitř transakce, uzamyká verzi a přiřazené registrace, vyžaduje aktivní účet s rolí `admin`, ukládá `published_at` a `admin_user_id`; databázový trigger a unikátní klíč chrání neměnnost a kolizi účinnosti. Test pokrývá odmítnutí neoprávněného účtu, blokaci aktivního scénáře bez pravidel, publikaci vypnuté verze a opakovanou publikaci. CI run `47309117583` prošel (85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká.
+- F6-30h-05 **HOTOVO**: přidána publikační fasáda a transakční command service. Publikace znovu validuje koncept uvnitř transakce, uzamyká verzi a přiřazené registrace, vyžaduje aktivní účet s rolí `admin`, ukládá `published_at` a `admin_user_id`; databázový trigger a unikátní klíč chrání neměnnost a kolizi účinnosti. Test pokrývá odmítnutí neoprávněného účtu, blokaci aktivního scénáře bez pravidel, publikaci vypnuté verze a opakovanou publikaci. CI run `47309117583` prošel (85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac); uživatel potvrdil lokální `check.bat`: `All active checks passed`.
 - F6-30h-04 **ROZDĚLÁNO**: validační brána přes `TaxFacade::validateProfileDraft()` ověřuje existenci profilu/verze, stav `DRAFT`, datum účinnosti, důvod změny, kolizi s publikovaným datem a platnost/ověření přiřazených registrací. Aktivní profil zůstává fail-closed do zavedení typovaného katalogu pravidel scénáře/jurisdikce/režimu. CI run `47301138513` prošel: 85 migrací na aplikační i migrační DB, 126 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` čeká na uživatele.
 - F6-30h-03 **HOTOVO**: CI run `47297551791` na commitu `c3e1e3a` prošel (85 migrací na aplikační i migrační DB, 125 PHPT, PHPStan, CS-Fixer, Deptrac); uživatel následně potvrdil lokální `check.bat`: `All active checks passed`.
 
@@ -1387,8 +1391,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30h-02** Transakční vytváření prvního konceptu profilu, dalších verzí a editace pouze konceptů přes `TaxFacade`; validace stabilních kódů/scénářů, názvu, data účinnosti a důvodu změny. DB unikátní klíč vynucuje jeden profil na trh/scénář. CI run `47295335126` prošel (85 migrací na obou DB, 124 PHPT, PHPStan, CS-Fixer, Deptrac) a uživatel potvrdil lokální `check.bat`: `All active checks passed`.
   - `[HOTOVO]` **F6-30h-03** Přiřazení/odebrání registrací ke konceptu přes veřejný ULID a typovaný `TaxRegistrationUsage`; transakční persistence, bezpečná metadata a test duplicit/chybějících vazeb. CI run `47297551791` i lokální `check.bat` uživatelem potvrzeny.
   - `[ROZDĚLÁNO]` **F6-30h-04** Publikační validační brána kontroluje koncept, účinnost, důvod změny, kolizi s již publikovanou verzí a ověření/platnost přiřazených registrací. Aktivní profil je záměrně blokován, dokud nebude doplněn typovaný katalog pravidel scénáře, jurisdikce, režimu a povinných registračních rolí; nic se neodhaduje z názvu scénáře.
-  - `[PLÁN]` **F6-30h-05** Append-only publikace verzí; potvrzení oprávněného správce a ochrana proti souběžné změně.
-  - `[PLÁN]` **F6-30h-06** Auditní stopa změn a publikací bez plaintext identifikátorů.
+  - `[HOTOVO]` **F6-30h-05** Append-only publikace verzí; potvrzení oprávněného správce a ochrana proti souběžné změně.
+  - `[ROZDĚLÁNO]` **F6-30h-06** Auditní stopa změn a publikací bez plaintext identifikátorů.
   - `[PLÁN]` **F6-30h-07** Admin UI, překlady cs/en, přístupová práva, integrační testy, dokumentace a kontrolní bod „Úklid a zkrášlení“.
   - Daňové scénáře ČR/DE/EU zůstávají podmíněny odborným právním ověřením; návrhy zákonů nejsou aktivní konfigurací.
 ### F7: Cart
