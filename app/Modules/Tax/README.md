@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.16 · 4. 12. 2026
+**Revize:** 5.17 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -58,7 +58,7 @@ Role `tax_identifier_revealer` se seeduje jako systémová role, ale žádnému 
 
 Při chybě oprávnění nebo neexistující registraci se vrací stejná obecná chyba, aby nebylo možné snadno zjišťovat existenci identifikátorů. Pokud selže auditní zápis, transakce se vrátí zpět a plaintext není vrácen. Účely jsou omezené na `COMPLIANCE_REVIEW`, `REGISTRATION_VERIFICATION`, `AUTHORITY_REQUEST` a `DATA_CORRECTION`.
 
-**Stav ověření:** CI run `47364884572` prošel (130 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální migrace a `check.bat` čekají na uživatele. Funkce není zpřístupněna administračním UI. Řízený HMAC reindex zůstává samostatným otevřeným krokem.
+**Stav ověření:** CI run `47364884572` prošel (130 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální migrace a `check.bat` čekají na uživatele. Funkce není zpřístupněna administračním UI. Řízený HMAC reindex je dokončen a lokálně ověřen; samotná rotace se spustí až při změně klíče a existenci skutečných registračních záznamů.
 
 ## Vrstvy a DI
 
