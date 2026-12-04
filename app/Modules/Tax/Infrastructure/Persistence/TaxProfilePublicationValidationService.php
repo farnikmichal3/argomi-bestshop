@@ -213,7 +213,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
 
         foreach ($rules as $rule) {
             $regime = $this->database->table('tax_regime_catalog')
-                ->where('code', $rule->regime_code)
+                ->where('id', $rule->tax_regime_catalog_id)
                 ->fetch();
 
             $regimeKind = $regime === null
