@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 4.9 · 4. 12. 2026  
+**Revize:** 5.0 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -877,6 +877,8 @@ Zápis konceptů probíhá přes veřejný `TaxProfileDraftWriter` a `TaxFacade`
 Koncepty nejsou součástí veřejného výběru účinného profilu. Publikace, validační brány a append-only ochrana zůstávají samostatnými kroky F6-30h-04/05. CI a lokální ověření této implementace čekají.
 
 ## Historie revizí
+
+- **5.0 · 4. 12. 2026:** F6-30h-02 ověřeno v CI `47295335126`; transakční zápis konceptů, jedinečnost profilu na trh/scénář a integrační testy prošly. Lokální `check.bat` čeká na pull.
 
 - **4.9 · 4. 12. 2026:** F6-30h-01 potvrzeno v CI i lokálně; zahájeno F6-30h-02 – transakční tvorba a editace konceptů, jedinečnost profilu pro trh/scénář a integrační test.
 
