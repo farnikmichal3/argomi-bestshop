@@ -1,0 +1,112 @@
+--TEST--
+Tax profile registration reader exposes only safe metadata and typed assignment status
+--FILE--
+<?php
+
+use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
+use App\Modules\Tax\Api\TaxRegistrationUsage;
+use App\Modules\Tax\Api\TaxRegistrationVerificationStatus;
+use App\Modules\Tax\Infrastructure\Persistence\TaxProfileRegistrationQueryService;
+use Nette\Database\Explorer;
+use Tests\Support\IntegrationTestBootstrap;
+use Tester\Assert;
+
+$rootDir = dirname(__DIR__, 3);
+
+require $rootDir . '/vendor/autoload.php';
+require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
+
+$integration = IntegrationTestBootstrap::boot($rootDir);
+
+/** @var Explorer $database */
+$database = $integration->database;
+$pdo = $database->getConnection()->getPdo();
+$marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
+Assert::true($marketId > 0);
+
+$suffix = strtoupper(bin2hex(random_bytes(6)));
+$pdo->beginTransaction();
+
+try {
+    $pdo->prepare(
+        'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
+    )->execute([$marketId, 'reader-' . strtolower($suffix), 'DOMESTIC_B2C_GOODS', 'Reader test']);
+    $profileId = (int) $pdo->lastInsertId();
+
+    $pdo->prepare(
+        "INSERT INTO tax_profile_version (tax_profile_id, version_no, status, change_reason)
+         VALUES (?, 1, 'DRAFT', 'Registration reader test')",
+    )->execute([$profileId]);
+    $versionId = (int) $pdo->lastInsertId();
+
+    $insertRegistration = $pdo->prepare(
+        'INSERT INTO tax_registration (
+            public_id, scheme_code, issuing_country_code,
+            identifier_ciphertext, identifier_nonce, encryption_key_version,
+            identifier_blind_index, blind_index_key_version,
+            valid_from, valid_to, verification_status, verified_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    );
+
+    $pendingPublicId = '01J' . substr($suffix . str_repeat('A', 23), 0, 23);
+    $verifiedPublicId = '01K' . substr($suffix . str_repeat('B', 23), 0, 23);
+
+    $insertRegistration->execute([
+        $pendingPublicId, 'VAT', 'DE', str_repeat('C', 17), random_bytes(24),
+        'enc-v1', random_bytes(32), 'index-v1', '2026-01-01', null, 'PENDING', null,
+    ]);
+    $pendingId = (int) $pdo->lastInsertId();
+
+    $insertRegistration->execute([
+        $verifiedPublicId, 'VAT', 'CZ', str_repeat('D', 17), random_bytes(24),
+        'enc-v1', random_bytes(32), 'index-v1', '2026-02-01', '2026-12-31',
+        'VERIFIED', '2026-12-04 10:15:00',
+    ]);
+    $verifiedId = (int) $pdo->lastInsertId();
+
+    $pdo->prepare(
+        'INSERT INTO tax_profile_version_registration (tax_profile_version_id, tax_registration_id, usage_code)
+         VALUES (?, ?, ?), (?, ?, ?)',
+    )->execute([
+        $versionId, $pendingId, 'OSS_IDENTIFICATION',
+        $versionId, $verifiedId, 'SELLER_VAT',
+    ]);
+
+    $reader = new TaxProfileRegistrationQueryService($database);
+    $registrations = $reader->findForProfileVersion($versionId);
+
+    Assert::count(2, $registrations);
+    Assert::type(TaxProfileRegistration::class, $registrations[0]);
+    Assert::same(TaxRegistrationUsage::OssIdentification, $registrations[0]->usage);
+    Assert::same(TaxRegistrationVerificationStatus::Pending, $registrations[0]->verificationStatus);
+    Assert::same('DE', $registrations[0]->issuingCountryCode);
+    Assert::same(null, $registrations[0]->validTo);
+    Assert::same(null, $registrations[0]->verifiedAt);
+
+    Assert::same(TaxRegistrationUsage::SellerVat, $registrations[1]->usage);
+    Assert::same(TaxRegistrationVerificationStatus::Verified, $registrations[1]->verificationStatus);
+    Assert::same('2026-12-31', $registrations[1]->validTo?->format('Y-m-d'));
+    Assert::same('2026-12-04 10:15:00', $registrations[1]->verifiedAt?->format('Y-m-d H:i:s'));
+
+    foreach ($registrations as $registration) {
+        Assert::false(property_exists($registration, 'identifier'));
+        Assert::false(property_exists($registration, 'normalizedIdentifier'));
+        Assert::false(property_exists($registration, 'ciphertext'));
+        Assert::false(property_exists($registration, 'blindIndex'));
+    }
+
+    Assert::same([], $reader->findForProfileVersion($versionId + 999));
+    Assert::exception(
+        static fn () => $reader->findForProfileVersion(0),
+        InvalidArgumentException::class,
+    );
+} finally {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+}
+
+echo "OK\n";
+?>
+--EXPECT--
+OK
