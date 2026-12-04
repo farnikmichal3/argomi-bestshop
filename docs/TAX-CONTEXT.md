@@ -393,6 +393,17 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - Výsledek obsahuje i neověřené a pozastavené přiřazené registrace, aby volající mohl bezpečně rozlišit PENDING/REJECTED/SUSPENDED od VERIFIED. Samotné přiřazení ani stav VERIFIED ještě neznamená automatickou použitelnost: resolver musí dále zkontrolovat účel, zemi a interval pro konkrétní scénář.
 - Integrační test `TaxProfileRegistrationQueryServiceIntegration.phpt` ověřuje více účelů, stavy, platnost, metadata, absenci citlivých polí a shodný výsledek pro CZK/EUR na stejném trhu. Finální varianta API s veřejnou identitou `MarketContext + profileCode + versionNo` má úspěšné CI `47287288532` (121 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na pull.
 
+### 11.11 Veřejné čtení účinné verze profilu (F6-30g-02)
+
+`TaxProfileVersionReader` poskytuje bezpečný read kontrakt pro výběr daňového profilu podle explicitního `MarketContext`, `scenarioCode` a kalendářního `effectiveDate`. `TaxFacade::findEffectiveProfile()` je veřejný vstup pro ostatní moduly.
+
+- Identita profilu se hledá v rámci konkrétního trhu a scénáře. Pokud existuje více profilů se stejnou kombinací, čtení skončí chybou nejednoznačné konfigurace; nesmí se použít pořadí databázových řádků ani odhad podle měny.
+- Kandidáty verzí jsou pouze řádky `PUBLISHED`. Koncepty (`DRAFT`) nemění účinnost a nikdy neuzavírají interval publikované verze.
+- Účinná verze je poslední publikovaná verze s `effective_from <= effectiveDate`. Její konec je den před následující publikovanou verzí stejného profilu; bez další publikované verze je konec otevřený.
+- Publikovaná verze s `is_enabled = false` ukončuje použití profilu od svého data účinnosti. Reader vrátí `null` a nesmí se vracet ke starší povolené verzi.
+- `TaxProfileVersion` vrací pouze veřejný kód profilu/scénáře, číslo verze a interval účinnosti. Interní databázová ID a `ActiveRow` zůstávají uvnitř Tax.
+- Integrační test pokrývá začátek a konec intervalu, ignorování draftu, vypnutí bez fallbacku a nejednoznačnost. CI ověření této implementace čeká.
+
 ## 13. Rozhodné datum, limit 10 000 EUR a volba místa zdanění (F6-30e-04)
 
 Tato kapitola definuje evidenci a vyhodnocení limitu a volby místa zdanění. Právní pravidla jsou časově verzovaná. Následující rozlišení zohledňuje právní režim do 31. 12. 2026 a změny článku 59c VAT Directive účinné od 1. 1. 2027. Národní transpozice a konkrétní konfigurace ČR/DE musí být před produkčním použitím ověřeny.
@@ -848,6 +859,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **4.6 · 4. 12. 2026:** F6-30g-01 potvrzen také lokálně po úspěšném CI `47287288532`; zahájeno F6-30g-02 – čtení účinné publikované verze profilu podle trhu, scénáře a data. Implementace a integrační test čekají na CI.
 
 - **4.5 · 4. 12. 2026:** integrační test navíc potvrzuje, že stejný profil trhu vrací stejné registrace pro CZK i EUR; CI `47287288532` prošlo (121 PHPT, migrace, PHPStan, CS-Fixer, Deptrac), lokální `check.bat` čeká na pull.
 
