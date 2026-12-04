@@ -11,6 +11,9 @@ use App\Modules\Market\Api\MarketInactiveException;
 use App\Modules\Market\Api\MarketNotFoundException;
 use App\Modules\Tax\Api\Dto\TaxProfileOverview;
 use App\Modules\Tax\Api\Dto\TaxProfileVersionOverview;
+use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
+use App\Modules\Tax\Api\TaxRegistrationUsage;
+use App\Modules\Tax\Api\TaxProfileRegistrationAssignmentConflictException;
 use App\Modules\Tax\Api\TaxFacade;
 use App\Modules\Tax\Api\TaxProfileDraftConflictException;
 use App\Modules\Tax\Api\TaxPermission;
@@ -45,6 +48,9 @@ final class TaxPresenter extends TranslatedPresenter
     private ?TaxProfileOverview $editProfile = null;
 
     private ?TaxProfileVersionOverview $editVersion = null;
+
+    /** @var list<TaxProfileRegistration> */
+    private array $editRegistrations = [];
 
     public function __construct(
         private readonly TaxFacade $taxFacade,
@@ -139,6 +145,8 @@ final class TaxPresenter extends TranslatedPresenter
             );
             $this->redirect('default', $this->contextParameters());
         }
+
+        $this->editRegistrations = $this->taxFacade->findProfileRegistrations($marketContext, $profileCode, $versionNo);
     }
 
     public function renderEdit(): void
@@ -151,6 +159,7 @@ final class TaxPresenter extends TranslatedPresenter
         $this->template->currencyCode = $this->currencyCode;
         $this->template->profile = $this->editProfile;
         $this->template->version = $this->editVersion;
+        $this->template->registrations = $this->editRegistrations;
     }
 
     protected function createComponentCreateProfileForm(): Form
@@ -366,6 +375,155 @@ final class TaxPresenter extends TranslatedPresenter
         return $form;
     }
 
+    protected function createComponentAssignRegistrationForm(): Form
+    {
+        $marketContext = $this->marketContext;
+        $editProfile = $this->editProfile;
+        $editVersion = $this->editVersion;
+        if (!$this->taxPermission->canManage() || $marketContext === null || $editProfile === null || $editVersion === null) {
+            throw new ForbiddenRequestException();
+        }
+
+        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
+        $registrationOptions = [];
+        foreach ($this->taxFacade->findRegistrations() as $registration) {
+            $registrationOptions[$registration->publicId] = sprintf(
+                '%s · %s · %s · %s',
+                $registration->schemeCode,
+                $registration->issuingCountryCode,
+                $registration->verificationStatus->value,
+                $registration->publicId,
+            );
+        }
+
+        $usageOptions = [];
+        foreach (TaxRegistrationUsage::cases() as $usage) {
+            $usageOptions[$usage->value] = $usage->value;
+        }
+
+        $form = new Form();
+        $form->setTranslator($translator);
+        $form->addSelect('registrationPublicId', 'tax.registration.select', $registrationOptions)
+            ->setHtmlAttribute('class', 'form-select')
+            ->setPrompt('tax.registration.select_prompt')
+            ->setRequired('tax.form.error.required');
+        $form->addSelect('usageCode', 'tax.registration.usage', $usageOptions)
+            ->setHtmlAttribute('class', 'form-select')
+            ->setRequired('tax.form.error.required');
+        $form->addSubmit('submit', 'tax.registration.assign')
+            ->setHtmlAttribute('class', 'btn btn-primary')
+            ->setDisabled($registrationOptions === []);
+
+        $profileCode = $editProfile->profileCode;
+        $versionNo = $editVersion->versionNo;
+        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator, $marketContext, $profileCode, $versionNo): void {
+            if (!$this->taxPermission->canManage()) {
+                throw new ForbiddenRequestException();
+            }
+
+            if (!is_string($values->registrationPublicId) || !is_string($values->usageCode)) {
+                $form->addError($translator->translate('tax.form.error.invalid'));
+                return;
+            }
+
+            $usage = TaxRegistrationUsage::tryFrom($values->usageCode);
+            if ($usage === null) {
+                $form->addError($translator->translate('tax.form.error.invalid'));
+                return;
+            }
+
+            try {
+                $this->taxFacade->assignRegistrationToDraft(
+                    $marketContext,
+                    $profileCode,
+                    $versionNo,
+                    $values->registrationPublicId,
+                    $usage,
+                    $this->getAuthenticatedAdminId(),
+                );
+            } catch (TaxProfileRegistrationAssignmentConflictException|InvalidArgumentException) {
+                $form->addError($translator->translate('tax.registration.assignment_error'));
+                return;
+            }
+
+            $this->flashMessage($translator->translate('tax.registration.assigned'), 'success');
+            $this->redirect('edit', $this->editParameters());
+        };
+
+        return $form;
+    }
+
+    protected function createComponentUnassignRegistrationForm(): Form
+    {
+        $marketContext = $this->marketContext;
+        $editProfile = $this->editProfile;
+        $editVersion = $this->editVersion;
+        if (!$this->taxPermission->canManage() || $marketContext === null || $editProfile === null || $editVersion === null) {
+            throw new ForbiddenRequestException();
+        }
+
+        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
+        $assignmentOptions = [];
+        foreach ($this->editRegistrations as $registration) {
+            $value = $registration->registrationPublicId . '|' . $registration->usage->value;
+            $assignmentOptions[$value] = sprintf(
+                '%s · %s · %s · %s',
+                $registration->schemeCode,
+                $registration->issuingCountryCode,
+                $registration->usage->value,
+                $registration->registrationPublicId,
+            );
+        }
+
+        $form = new Form();
+        $form->setTranslator($translator);
+        $form->addSelect('assignment', 'tax.registration.assignment', $assignmentOptions)
+            ->setHtmlAttribute('class', 'form-select')
+            ->setPrompt('tax.registration.assignment_prompt')
+            ->setRequired('tax.form.error.required');
+        $form->addSubmit('submit', 'tax.registration.unassign')
+            ->setHtmlAttribute('class', 'btn btn-outline-danger')
+            ->setDisabled($assignmentOptions === []);
+
+        $profileCode = $editProfile->profileCode;
+        $versionNo = $editVersion->versionNo;
+        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator, $marketContext, $profileCode, $versionNo): void {
+            if (!$this->taxPermission->canManage()) {
+                throw new ForbiddenRequestException();
+            }
+
+            if (!is_string($values->assignment)) {
+                $form->addError($translator->translate('tax.form.error.invalid'));
+                return;
+            }
+
+            $parts = explode('|', $values->assignment, 2);
+            if (count($parts) !== 2 || ($usage = TaxRegistrationUsage::tryFrom($parts[1])) === null) {
+                $form->addError($translator->translate('tax.form.error.invalid'));
+                return;
+            }
+
+            try {
+                $this->taxFacade->unassignRegistrationFromDraft(
+                    $marketContext,
+                    $profileCode,
+                    $versionNo,
+                    $parts[0],
+                    $usage,
+                    $this->getAuthenticatedAdminId(),
+                );
+            } catch (TaxProfileRegistrationAssignmentConflictException|InvalidArgumentException) {
+                $form->addError($translator->translate('tax.registration.assignment_error'));
+                return;
+            }
+
+            $this->flashMessage($translator->translate('tax.registration.unassigned'), 'success');
+            $this->redirect('edit', $this->editParameters());
+        };
+
+        return $form;
+    }
+
     /**
      * Formuláře se při POST požadavku vytvářejí ještě před renderDefault().
      * Obchodní kontext proto nesmí záviset pouze na inicializaci v render metodě.
@@ -447,6 +605,20 @@ final class TaxPresenter extends TranslatedPresenter
         }
 
         throw new ForbiddenRequestException();
+    }
+
+    /** @return array{profileCode: string, versionNo: int, marketCode: string, currencyCode: string} */
+    private function editParameters(): array
+    {
+        if ($this->editProfile === null || $this->editVersion === null) {
+            throw new ForbiddenRequestException();
+        }
+
+        return [
+            'profileCode' => $this->editProfile->profileCode,
+            'versionNo' => $this->editVersion->versionNo,
+            ...$this->contextParameters(),
+        ];
     }
 
     /** @return array{marketCode: string, currencyCode: string} */
