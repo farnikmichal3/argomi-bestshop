@@ -67,6 +67,7 @@ final readonly class TaxFacade
         string $name,
         DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled = true,
     ): TaxProfileDraft {
         return $this->taxProfileDraftWriter->createDraftProfile(
@@ -76,6 +77,7 @@ final readonly class TaxFacade
             $name,
             $effectiveFrom,
             $changeReason,
+            $adminUserId,
             $isEnabled,
         );
     }
@@ -86,6 +88,7 @@ final readonly class TaxFacade
         string $profileCode,
         DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled = true,
     ): TaxProfileDraft {
         return $this->taxProfileDraftWriter->createDraftVersion(
@@ -93,6 +96,7 @@ final readonly class TaxFacade
             $profileCode,
             $effectiveFrom,
             $changeReason,
+            $adminUserId,
             $isEnabled,
         );
     }
@@ -104,6 +108,7 @@ final readonly class TaxFacade
         int $versionNo,
         DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled,
     ): TaxProfileDraft {
         return $this->taxProfileDraftWriter->updateDraftVersion(
@@ -112,6 +117,7 @@ final readonly class TaxFacade
             $versionNo,
             $effectiveFrom,
             $changeReason,
+            $adminUserId,
             $isEnabled,
         );
     }
