@@ -91,7 +91,7 @@ CREATE TABLE tax_registration (
         (verification_status = 'VERIFIED' AND verified_at IS NOT NULL)
         OR
         (verification_status <> 'VERIFIED' AND verified_at IS NULL)
-    ),
+    )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE tax_profile_version_registration (
