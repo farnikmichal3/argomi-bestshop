@@ -13,7 +13,6 @@ use App\Modules\Tax\Infrastructure\Security\TaxRegistrationKeyProvider;
 use App\Modules\Tax\Infrastructure\Security\TaxRegistrationKeyRing;
 use App\Shared\Infrastructure\PublicId\SymfonyUlidGenerator;
 use App\Shared\Infrastructure\Transaction\NetteTransaction;
-use Nette\Security\SimpleIdentity;
 use Nette\Security\User;
 use Tests\Support\IntegrationTestBootstrap;
 use Tester\Assert;
@@ -80,8 +79,26 @@ try {
         new DateTimeImmutable('2026-01-01'),
     );
 
-    $user = $integration->container->getByType(User::class);
-    $user->login(new SimpleIdentity($adminId, ['tax_identifier_revealer'], []));
+    // Test double avoids starting PHP's native session after PHPT output began.
+    // The production adapter remains the real Nette User implementation.
+    $user = new class ($adminId) extends User {
+        public function __construct(private readonly int $adminId) {}
+
+        public function isLoggedIn(): bool
+        {
+            return true;
+        }
+
+        public function getId(): int
+        {
+            return $this->adminId;
+        }
+
+        public function getRoles(): array
+        {
+            return ['tax_identifier_revealer'];
+        }
+    };
     $permission = new TaxPermissionService($user, new TaxPermissionResolver());
     $service = new TaxRegistrationIdentifierRevealService(
         $database,
