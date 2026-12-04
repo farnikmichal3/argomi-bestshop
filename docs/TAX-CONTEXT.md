@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.6 · 4. 12. 2026  
+**Revize:** 5.7 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -9,7 +9,7 @@ Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeh
 
 ## Auditní stopa profilu F6-30h-06
 
-Migrace `2026-12-04-130000-tax-profile-audit-trail.sql` přidává append-only `tax_profile_audit_event`. Události mají typ, čas, profil, volitelnou verzi a registraci, typ aktéra a volitelného administrátora. JSON payload je omezen na objekt; aplikační kontrakt nesmí do něj ukládat DIČ, plaintext identifikátor, ciphertext, nonce ani blind index. Databázové triggery zakazují UPDATE a DELETE. Publikace zapisuje událost `PUBLISHED` ve stejné transakci jako změnu stavu verze. Ostatní workflow události (`DRAFT_CREATED`, `DRAFT_UPDATED`, `REGISTRATION_ASSIGNED`, `REGISTRATION_UNASSIGNED`) jsou součástí pokračující implementace F6-30h-06. Auditní historie musí být dostupná podle profilu/verze a nesmí umožnit zpětné přepisování.
+Migrace `2026-12-04-130000-tax-profile-audit-trail.sql` přidává append-only `tax_profile_audit_event`. Události mají typ, čas, profil, volitelnou verzi a registraci, typ aktéra a volitelného administrátora. JSON payload je omezen na objekt; aplikační kontrakt nesmí do něj ukládat DIČ, plaintext identifikátor, ciphertext, nonce ani blind index. Databázové triggery zakazují UPDATE a DELETE. Publikace zapisuje událost `PUBLISHED` ve stejné transakci jako změnu stavu verze. Příkazy konceptů a přiřazení registrací rovněž zapisují `DRAFT_CREATED`, `DRAFT_UPDATED`, `REGISTRATION_ASSIGNED` a `REGISTRATION_UNASSIGNED` ve stejné transakci. Tyto příkazy zatím zaznamenávají aktéra `SYSTEM`, protože API dosud nepřijímá autentizovanou identitu; publikace zaznamenává ověřeného administrátora. Před napojením administračního UI musí být předávání aktéra doplněno tak, aby změny správce nebyly chybně připisovány systému. Auditní historie musí být dostupná podle profilu/verze a nesmí umožnit zpětné přepisování.
 
 ## 1. Rozsah první podporované verze
 
@@ -896,7 +896,7 @@ Koncepty nejsou součástí veřejného výběru účinného profilu. Publikace,
 
 ## Historie revizí
 
-- **5.6 · 4. 12. 2026:** zahájen F6-30h-06 – append-only audit profilu a verzí. Přidána auditní tabulka s DB ochranou proti změně/smazání a atomický záznam publikace; ostatní workflow události a lokální/CI ověření čekají.
+- **5.7 · 4. 12. 2026:** F6-30h-06 rozšířen o atomické auditní události tvorby/editace konceptů a přiřazení/odebrání registrací; publikace zaznamenává admin aktéra, ostatní příkazy zatím SYSTEM. CI první běh odhalil chyby v testech/inventáři, opravy čekají na opakované CI a lokální ověření.
 
 
 - **5.2 · 4. 12. 2026:** F6-30h-03 ověřeno v CI `47297551791`: transakční přiřazení/odebrání pouze na konceptech, bezpečná metadata, 125 PHPT a statické kontroly prošly. Lokální `check.bat` čeká.
