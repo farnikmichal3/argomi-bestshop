@@ -77,6 +77,18 @@ try {
     Assert::false(property_exists($assigned[0], 'ciphertext'));
     Assert::false(property_exists($assigned[0], 'blindIndex'));
 
+    $assignedAudit = $database->table('tax_profile_audit_event')
+        ->where('event_type', 'REGISTRATION_ASSIGNED')
+        ->fetch();
+    Assert::true($assignedAudit !== null);
+    Assert::same('SYSTEM', $assignedAudit->actor_type);
+    Assert::same($profileCode, $database->table('tax_profile')->where('code', $profileCode)->fetch()->code);
+    $assignedPayload = json_decode((string) $assignedAudit->event_payload, true, 512, JSON_THROW_ON_ERROR);
+    Assert::same('SELLER_VAT', $assignedPayload['usageCode']);
+    Assert::same($registrationPublicId, $assignedPayload['registrationPublicId']);
+    Assert::false(array_key_exists('ciphertext', $assignedPayload));
+    Assert::false(array_key_exists('identifier', $assignedPayload));
+
     Assert::exception(
         static fn () => $service->assign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat),
         TaxProfileRegistrationAssignmentConflict::class,
@@ -84,6 +96,9 @@ try {
 
     $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat);
     Assert::same([], $reader->findForProfileVersion($marketContext, $profileCode, 1));
+    Assert::same(2, $database->table('tax_profile_audit_event')
+        ->where('event_type', ['REGISTRATION_ASSIGNED', 'REGISTRATION_UNASSIGNED'])
+        ->count('*'));
 
     Assert::exception(
         static fn () => $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat),
