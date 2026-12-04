@@ -1,11 +1,11 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 3.9 · 4. 12. 2026  
+**Revize:** 4.0 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
-Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeho skutečný implementační stav. Databázové základy trhů, profilů/verzí, registrací a objednávkového snapshotu již existují; kryptografická ochrana a environment key provider jsou implementovány. Transakční zápis registrací se právě ověřuje. Kompletní daňový resolver, pravidlový katalog a administrační workflow zůstávají rozpracované.
+Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeho skutečný implementační stav. Databázové základy trhů, profilů/verzí, registrací a objednávkového snapshotu již existují; kryptografická ochrana a environment key provider jsou implementovány. Transakční zápis registrací je implementován; CI run `47282396746` prošel (120 PHPT, migrace, PHPStan, CS-Fixer a Deptrac), lokální kontrola čeká na pull. Kompletní daňový resolver, pravidlový katalog a administrační workflow zůstávají rozpracované.
 
 ## 1. Rozsah první podporované verze
 
@@ -383,7 +383,7 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - `TaxRegistrationCommandService` používá Nette Database Explorer, sdílený aplikační kontrakt `Transaction`, generátor ULID a `TaxRegistrationIdentifierProtectorFactory`. Zápis je transakční a ukládá ciphertext, nonce, verze šifrovacího/HMAC klíče a blind index.
 - Před vložením se kontrolují indexy vypočtené všemi dostupnými HMAC verzemi v key ringu. To zachytí identitu uloženou pod předchozí verzí, pokud je její klíč stále dostupný. Unikátní index databáze chrání souběžné vložení při stejné aktivní HMAC verzi.
 - Pro bezpečný přechod klíčů musí všechny zapisující instance během nasazení používat stejnou aktivní HMAC verzi a současně držet předchozí klíče. Plný reindex je samostatný řízený krok; bez něj se stará HMAC verze nesmí z key ringu odstranit.
-- Test `TaxRegistrationCommandServiceIntegration.phpt` ověřuje uložení ciphertextu, absenci identifikátoru v návratovém DTO a odmítnutí duplicity po změně aktivní HMAC verze. CI a lokální `check.bat` zatím čekají na dokončení této implementační dávky.
+- Test `TaxRegistrationCommandServiceIntegration.phpt` ověřuje uložení ciphertextu, absenci identifikátoru v návratovém DTO a odmítnutí duplicity po změně aktivní HMAC verze. CI run `47282396746` úspěšně ověřil migrace, 120 PHPT, PHPStan, CS-Fixer a Deptrac; lokální `check.bat` čeká na pull.
 
 ## 13. Rozhodné datum, limit 10 000 EUR a volba místa zdanění (F6-30e-04)
 
@@ -840,6 +840,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **4.0 · 4. 12. 2026:** CI run `47282396746` ověřil transakční persistenci registrací, kontrolu duplicit napříč HMAC verzemi, migrace, 120 PHPT, PHPStan, CS-Fixer a Deptrac; lokální `check.bat` čeká na pull.
 
 - **3.9 · 4. 12. 2026:** aktualizován implementační stav profilů/registrací a doplněna transakční persistence F6-30e-03d včetně kontroly duplicit napříč dostupnými HMAC verzemi; CI/lokální ověření zápisové služby čeká.
 

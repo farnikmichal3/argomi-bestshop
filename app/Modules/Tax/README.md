@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 4.0 · 4. 12. 2026
+**Revize:** 4.1 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -122,7 +122,7 @@ Návrhová specifikace je vedena v [`docs/TAX-CONTEXT.md`](../../../docs/TAX-CON
 
 První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ. Rozhodovací matice rozlišuje místo zdanění od OSS reportingu. Limit 10 000 EUR se vyhodnocuje na úrovni daňové identity prodávajícího z přeshraničních B2C TBE služeb a relevantních intrakomunitárních prodejů zboží odeslaných ze státu jeho usazení; nezapočítává se zboží odeslané ze skladu v jiném členském státě. Chybějící údaje z jiných prodejních kanálů znamenají ruční posouzení. Od 1. 1. 2027 se registrace do Union OSS považuje za uplatnění volby cílového zdanění podle změněného článku 59c.
 
-**Stav:** návrh F6-30e je převeden do databázových základů, bezpečnostních primitiv a typovaných kontraktů. Profilové/verzovací a registrační tabulky jsou vytvořeny; XChaCha20-Poly1305, HMAC blind index a environment key provider jsou implementovány. Zápis registrací přes aplikační službu se právě dokončuje a čeká na CI a lokální ověření. Resolver, úplný relační katalog pravidel a administrační workflow zůstávají další prací. Interní rešeršní část F6-30e-05a je dokončena; legislativní watch F6-30e-05b ověří finální českou a německou transpozici po vyhlášení. Dotčené scénáře se do té doby neaktivují. TaxPoint musí zohlednit daňovou metodu prodávajícího; německá Istversteuerung vyžaduje doložené povolení podle § 20 UStG. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
+**Stav:** návrh F6-30e je převeden do databázových základů, bezpečnostních primitiv a typovaných kontraktů. Profilové/verzovací a registrační tabulky jsou vytvořeny; XChaCha20-Poly1305, HMAC blind index a environment key provider jsou implementovány. Zápis registrací přes aplikační službu je implementován; CI run `47282396746` ověřil migrace, 120 PHPT, PHPStan, CS-Fixer a Deptrac. Čeká se na uživatelovo lokální ověření po pullu. Resolver, úplný relační katalog pravidel a administrační workflow zůstávají další prací. Interní rešeršní část F6-30e-05a je dokončena; legislativní watch F6-30e-05b ověří finální českou a německou transpozici po vyhlášení. Dotčené scénáře se do té doby neaktivují. TaxPoint musí zohlednit daňovou metodu prodávajícího; německá Istversteuerung vyžaduje doložené povolení podle § 20 UStG. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
 
 ## F6-30e-03 – profily, registrace a ochrana identifikátorů
 
@@ -132,7 +132,7 @@ Historie ověřování je append-only; aktuální stav na registraci je pouze pr
 
 DIČ a registrační identifikátory se nesmějí ukládat ani logovat v plaintextu. Návrh počítá s libsodium XChaCha20-Poly1305, náhodným nonce, verzovaným šifrovacím klíčem a odděleným HMAC-SHA-256 blind indexem. Klíče jsou mimo repozitář a databázi; chybějící klíč znamená fail-closed. `SensitiveDataProcessor` již rediguje VAT/DIČ, tax ID, TIN, registrační čísla a EORI včetně vnořených/camelCase klíčů a explicitních zápisů key=value; chování je pokryto testy.
 
-**Stav:** návrhová specifikace F6-30e-03 je dokončena. Tabulky profilů, verzí, registrací, vazeb registrací a append-only ověřovací historie jsou implementovány migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`. Log redakce, AEAD/HMAC primitiva a environment key provider/factory jsou implementovány. F6-30e-03d doplňuje transakční zápis registrace a kontrolu duplicit napříč dostupnými HMAC verzemi; tento kód nyní čeká na CI a lokální ověření. Composer požadavek `ext-sodium`, auditované oprávněné reveal API a řízený HMAC reindex zůstávají otevřené.
+**Stav:** návrhová specifikace F6-30e-03 je dokončena. Tabulky profilů, verzí, registrací, vazeb registrací a append-only ověřovací historie jsou implementovány migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`. Log redakce, AEAD/HMAC primitiva a environment key provider/factory jsou implementovány. F6-30e-03d doplňuje transakční zápis registrace a kontrolu duplicit napříč dostupnými HMAC verzemi; CI run `47282396746` prošel, lokální ověření čeká na pull. Composer požadavek `ext-sodium`, auditované oprávněné reveal API a řízený HMAC reindex zůstávají otevřené.
 
 ## F6-30e-04 – limit 10 000 EUR a volba místa zdanění
 
@@ -210,11 +210,12 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - `TaxRegistrationCommandService` zapisuje přes Nette Database Explorer a sdílený `Transaction`. Ukládá pouze ciphertext, nonce a verze klíčů spolu s HMAC blind indexem; počáteční stav je `PENDING`.
 - Kontrola duplicit počítá blind index pro každou dostupnou verzi HMAC klíče, takže zachytí starší záznamy, pokud je jejich klíč stále v key ringu. Unikátní databázový index zůstává poslední ochranou proti souběžnému zápisu se stejnou aktivní verzí.
 - Při rotaci musí všechny zapisující instance používat stejnou aktivní HMAC verzi a zachovat předchozí klíče po dobu přechodu. Samotný řízený reindex starých záznamů je samostatný otevřený krok; smí se provést až s koordinovaným provozním postupem.
-- Integrační test `TaxRegistrationCommandServiceIntegration.phpt` ověřuje šifrované uložení, metadata bez plaintextu a odmítnutí duplicity při přechodu z HMAC `index-v1` na `index-v2`. CI a lokální ověření zatím čekají.
+- Integrační test `TaxRegistrationCommandServiceIntegration.phpt` ověřuje šifrované uložení, metadata bez plaintextu a odmítnutí duplicity při přechodu z HMAC `index-v1` na `index-v2`. CI run `47282396746` prošel (120 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na pull.
 
 ## Historie revizí
 
-- **4.0 · 4. 12. 2026:** doplněna persistence registrací, bezpečné metadata DTO a kontrola duplicit napříč dostupnými HMAC verzemi; stav je zatím před CI/lokálním ověřením. Opraveny rozpory ve stavu F6-30e a duplicitní odkaz na registr právních zdrojů.
+- **4.1 · 4. 12. 2026:** CI run `47282396746` ověřil transakční persistenci registrací (120 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); lokální kontrola čeká na pull.
+- **4.0 · 4. 12. 2026:** doplněna persistence registrací, bezpečné metadata DTO a kontrola duplicit napříč dostupnými HMAC verzemi; opraveny rozpory ve stavu F6-30e a duplicitní odkaz na registr právních zdrojů.
 - **3.9 · 4. 12. 2026:** potvrzeno F6-30e-03c a F6-30f-04: CI run `47279623961` prošel včetně migrací a 119 PHPT; uživatel potvrdil lokální migrace a `check.bat`. Zpřesněn stav otevřených částí registrací a uzavřen snapshot kontrakt.
 - **3.8 · 4. 12. 2026:** přidán versioned key ring, environment provider, protector factory a DI registrace; testy ověřují načítání, Base64, chybějící a neplatné klíče. CI run `47279623961` i lokální `check.bat` potvrzeny.
 
