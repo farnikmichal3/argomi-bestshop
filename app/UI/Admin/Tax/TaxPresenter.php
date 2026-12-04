@@ -391,9 +391,6 @@ final class TaxPresenter extends TranslatedPresenter
         }
 
         $marketContext = $this->marketContext;
-        if ($marketContext === null) {
-            throw new BadRequestException('Neplatný obchodní kontext.');
-        }
 
         if ($loadProfileOverviews && $this->profileOverviews === []) {
             $this->profileOverviews = $this->taxFacade->findProfileOverviews($marketContext);
