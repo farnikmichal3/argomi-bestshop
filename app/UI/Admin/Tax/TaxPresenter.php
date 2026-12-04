@@ -246,7 +246,7 @@ final class TaxPresenter extends TranslatedPresenter
         $form = new Form();
         $form->setTranslator($translator);
         $form->addProtection('tax.form.error.csrf');
-        $form->addSelect('profileCode', 'tax.form.profile', $profileOptions)
+        $form->addSelect('profileCode', 'tax.form.profile_code', $profileOptions)
             ->setHtmlAttribute('class', 'form-select')
             ->setRequired('tax.form.error.required');
         $form->addText('effectiveFrom', 'tax.form.effective_from')
