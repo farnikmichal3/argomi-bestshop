@@ -25,7 +25,7 @@ final readonly class TaxProfileRegistrationQueryService implements TaxProfileReg
         string $profileCode,
         int $versionNo,
     ): array {
-        if (preg_match('/\\A[A-Z0-9][A-Z0-9_.-]{0,63}\\z/', $profileCode) !== 1) {
+        if (preg_match('/\\A[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\\z/', $profileCode) !== 1) {
             throw new InvalidArgumentException('Kód daňového profilu nemá platný formát.');
         }
 
