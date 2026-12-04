@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 4.6 · 4. 12. 2026
+**Revize:** 4.7 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -22,8 +22,9 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
   má inkluzivní hranice a `validTo = null` znamená neomezený konec.
 - `Api/TaxCalculator` je veřejný kontrakt pro přesný i zaokrouhlený výpočet DPH z ceny bez DPH i z ceny včetně DPH.
 - `Api/TaxProfileRegistrationReader` a `Api/Dto/TaxProfileRegistration` poskytují bezpečná metadata registrací přiřazených k verzi profilu. Identita se zadává přes veřejný `MarketContext`, kód profilu a číslo verze, nikdy přes interní DB ID; stav, účel a interval platnosti jsou typované, identifikátor registrace zůstává skrytý.
+- `Api/TaxProfileVersionReader` a `Api/Dto/TaxProfileVersion` vrací jedinou publikovanou a účinnou verzi podle `MarketContext`, scénáře a explicitního kalendářního data. Nejednoznačný profil se odmítá; koncepty se ignorují a vypnutá nejnovější verze neobnovuje starší konfiguraci.
 - `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
-- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
+- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
 
@@ -33,6 +34,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Infrastructure/Persistence/TaxClassOptionQueryService` čte daňové třídy
   přes Nette Database Explorer a mapuje databázové řádky na veřejná DTO.
 - `Infrastructure/Persistence/TaxProfileRegistrationQueryService` načítá přiřazení přes Nette Database Explorer a vrací pouze bezpečná metadata; chráněné identifikátory, ciphertext a blind index zůstávají uvnitř persistence/security vrstev.
+- `Infrastructure/Persistence/TaxProfileVersionQueryService` vybírá profil jednoznačně podle trhu a scénáře a z jeho publikovaných verzí určí účinný interval. Interní ID ani `ActiveRow` neopouštějí persistence vrstvu.
 - `Infrastructure/Persistence/TaxRateQueryService` vyhledává sazbu podle
   `tax_class_id`, ISO kódu země a dne. Vrací nejvýše jednu sazbu; překrývající
   se platné intervaly považuje za porušení datového invariantu a vyvolá chybu.
@@ -215,6 +217,8 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - Integrační test `TaxRegistrationCommandServiceIntegration.phpt` ověřuje šifrované uložení, metadata bez plaintextu a odmítnutí duplicity při přechodu z HMAC `index-v1` na `index-v2`. CI run `47282396746` prošel (120 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); uživatel potvrdil lokální `All active checks passed`.
 
 ## Historie revizí
+
+- **4.7 · 4. 12. 2026:** zahájeno F6-30g-02 – veřejné čtení účinné publikované verze profilu podle trhu, scénáře a data; doplněna query služba, DTO, fasáda a integrační test. CI čeká.
 
 - **4.6 · 4. 12. 2026:** F6-30g-01 má úspěšné CI `47287288532` (121 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); integrační test potvrzuje nezávislost profilu na měně trhu. Lokální `check.bat` čeká na pull.
 - **4.5 · 4. 12. 2026:** API používá stabilní identitu `MarketContext + profileCode + versionNo`, nikoliv interní DB ID; předchozí CI `47286858231` ověřilo základní variantu.
