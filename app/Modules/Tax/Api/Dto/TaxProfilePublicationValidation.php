@@ -14,6 +14,7 @@ final readonly class TaxProfilePublicationValidation
         public string $profileCode,
         public int $versionNo,
         public array $blockingIssues,
+        public ?int $scenarioRuleSetVersionNo = null,
     ) {
         if (preg_match('/\A[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\z/', $this->profileCode) !== 1) {
             throw new InvalidArgumentException('Kód daňového profilu nemá platný formát.');
@@ -21,6 +22,10 @@ final readonly class TaxProfilePublicationValidation
 
         if ($this->versionNo < 1) {
             throw new InvalidArgumentException('Číslo verze daňového profilu musí být kladné.');
+        }
+
+        if ($this->scenarioRuleSetVersionNo !== null && $this->scenarioRuleSetVersionNo < 1) {
+            throw new InvalidArgumentException('Verze scénářových pravidel musí být kladná.');
         }
 
         foreach ($this->blockingIssues as $issue) {
