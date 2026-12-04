@@ -1,0 +1,97 @@
+--TEST--
+Tax profile version reader resolves only the unique published effective version
+--FILE--
+<?php
+
+use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Tax\Api\Dto\TaxProfileVersion;
+use App\Modules\Tax\Infrastructure\Persistence\TaxProfileVersionQueryService;
+use App\Shared\Domain\Money\Currency;
+use Nette\Database\Explorer;
+use Tests\Support\IntegrationTestBootstrap;
+use Tester\Assert;
+
+$rootDir = dirname(__DIR__, 3);
+
+require $rootDir . '/vendor/autoload.php';
+require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
+
+$integration = IntegrationTestBootstrap::boot($rootDir);
+
+/** @var Explorer $database */
+$database = $integration->database;
+$pdo = $database->getConnection()->getPdo();
+$marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
+$adminId = $pdo->query('SELECT id FROM admin_user ORDER BY id LIMIT 1')->fetchColumn();
+Assert::true($marketId > 0);
+Assert::true($adminId !== false);
+
+$context = new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('CZK', 2));
+$suffix = strtoupper(bin2hex(random_bytes(6)));
+$pdo->beginTransaction();
+
+try {
+    $pdo->prepare(
+        'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
+    )->execute([$marketId, 'EFFECTIVE-' . $suffix, 'DOMESTIC_B2C_GOODS', 'Effective profile test']);
+    $profileId = (int) $pdo->lastInsertId();
+
+    $insertVersion = $pdo->prepare(
+        'INSERT INTO tax_profile_version (
+            tax_profile_id, version_no, status, effective_from, is_enabled,
+            change_reason, published_at, published_by
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    );
+
+    $insertVersion->execute([
+        $profileId, 1, 'PUBLISHED', '2026-01-01', 1,
+        'Initial effective version', '2026-01-01 08:00:00', $adminId,
+    ]);
+    $insertVersion->execute([
+        $profileId, 2, 'PUBLISHED', '2026-12-01', 0,
+        'Disable profile', '2026-11-20 08:00:00', $adminId,
+    ]);
+    $insertVersion->execute([
+        $profileId, 3, 'DRAFT', '2027-01-01', 1,
+        'Unpublished future draft', null, null,
+    ]);
+
+    $reader = new TaxProfileVersionQueryService($database);
+    $effective = $reader->findEffective($context, 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-06-15'));
+
+    Assert::type(TaxProfileVersion::class, $effective);
+    Assert::same('EFFECTIVE-' . $suffix, $effective->profileCode);
+    Assert::same('DOMESTIC_B2C_GOODS', $effective->scenarioCode);
+    Assert::same(1, $effective->versionNo);
+    Assert::same('2026-01-01', $effective->effectiveFrom->format('Y-m-d'));
+    Assert::same('2026-11-30', $effective->effectiveTo?->format('Y-m-d'));
+
+    // A published disabled version closes the previous version and must not fall back.
+    Assert::same(
+        null,
+        $reader->findEffective($context, 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-12-04')),
+    );
+
+    Assert::same(
+        null,
+        $reader->findEffective($context, 'UNCONFIGURED_SCENARIO', new DateTimeImmutable('2026-06-15')),
+    );
+
+    $pdo->prepare(
+        'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
+    )->execute([$marketId, 'AMBIGUOUS-' . $suffix, 'DOMESTIC_B2C_GOODS', 'Ambiguous profile test']);
+
+    Assert::exception(
+        static fn() => $reader->findEffective($context, 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-06-15')),
+        UnexpectedValueException::class,
+    );
+} finally {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+}
+
+echo "OK\n";
+?>
+--EXPECT--
+OK
