@@ -82,15 +82,19 @@ try {
     Assert::same('2027-03-01', $stored->effective_from->format('Y-m-d'));
 
     $profileIdForAudit = (int) $database->table('tax_profile')->where('code', 'DRAFT-' . $suffix)->fetch()->id;
-    $draftAuditEvents = $database->table('tax_profile_audit_event')
-        ->where('tax_profile_id', $profileIdForAudit)
-        ->order('id')
-        ->fetchAll();
+    $auditQuery = $pdo->prepare(
+        'SELECT event_type, actor_type
+         FROM tax_profile_audit_event
+         WHERE tax_profile_id = ?
+         ORDER BY id',
+    );
+    $auditQuery->execute([$profileIdForAudit]);
+    $draftAuditEvents = $auditQuery->fetchAll(PDO::FETCH_ASSOC);
     Assert::count(3, $draftAuditEvents);
-    Assert::same('DRAFT_CREATED', $draftAuditEvents[0]->event_type);
-    Assert::same('DRAFT_CREATED', $draftAuditEvents[1]->event_type);
-    Assert::same('DRAFT_UPDATED', $draftAuditEvents[2]->event_type);
-    Assert::same('SYSTEM', $draftAuditEvents[2]->actor_type);
+    Assert::same('DRAFT_CREATED', $draftAuditEvents[0]['event_type']);
+    Assert::same('DRAFT_CREATED', $draftAuditEvents[1]['event_type']);
+    Assert::same('DRAFT_UPDATED', $draftAuditEvents[2]['event_type']);
+    Assert::same('SYSTEM', $draftAuditEvents[2]['actor_type']);
 
     Assert::exception(
         fn () => $writer->createDraftProfile(
