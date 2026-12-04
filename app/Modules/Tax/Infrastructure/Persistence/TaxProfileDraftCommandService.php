@@ -12,6 +12,7 @@ use App\Shared\Application\Transaction\Transaction;
 use Nette\Database\Explorer;
 use Nette\Database\Table\ActiveRow;
 use Nette\Database\UniqueConstraintViolationException;
+use UnexpectedValueException;
 
 /**
  * Transakční zápis konceptů profilů. Veřejná identita je vždy trh + kód profilu
@@ -64,15 +65,20 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                     throw TaxProfileDraftConflict::scenarioAlreadyExists();
                 }
 
-                $profile = $this->database->table('tax_profile')->insert([
+                $this->database->table('tax_profile')->insert([
                     'sales_market_id' => $marketContext->marketId,
                     'code' => $profileCode,
                     'scenario_code' => $scenarioCode,
                     'name' => trim($name),
                 ]);
 
+                $profile = $this->findProfile($marketContext, $profileCode);
+                if ($profile === null) {
+                    throw new UnexpectedValueException('Vytvořený daňový profil se nepodařilo znovu načíst.');
+                }
+
                 $this->database->table('tax_profile_version')->insert([
-                    'tax_profile_id' => $profile->id,
+                    'tax_profile_id' => $this->readProfileId($profile),
                     'version_no' => 1,
                     'status' => 'DRAFT',
                     'effective_from' => $effectiveFrom->format('Y-m-d'),
@@ -119,14 +125,14 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                 }
 
                 $latest = $this->database->table('tax_profile_version')
-                    ->where('tax_profile_id', $profile->id)
+                    ->where('tax_profile_id', $this->readProfileId($profile))
                     ->order('version_no DESC')
                     ->limit(1)
                     ->fetch();
                 $versionNo = $latest === null ? 1 : (int) $latest->version_no + 1;
 
                 $this->database->table('tax_profile_version')->insert([
-                    'tax_profile_id' => $profile->id,
+                    'tax_profile_id' => $this->readProfileId($profile),
                     'version_no' => $versionNo,
                     'status' => 'DRAFT',
                     'effective_from' => $effectiveFrom->format('Y-m-d'),
@@ -203,14 +209,37 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         bool $isEnabled,
     ): TaxProfileDraft {
         return new TaxProfileDraft(
-            (string) $profile->code,
-            (string) $profile->scenario_code,
-            (string) $profile->name,
+            $this->readString($profile->code, 'kód profilu'),
+            $this->readString($profile->scenario_code, 'kód scénáře'),
+            $this->readString($profile->name, 'název profilu'),
             $versionNo,
             $isEnabled,
             $effectiveFrom->setTime(0, 0),
             trim($changeReason),
         );
+    }
+
+    private function readProfileId(ActiveRow $profile): int
+    {
+        $id = $profile->getPrimary();
+        if (is_int($id) && $id > 0) {
+            return $id;
+        }
+
+        if (is_string($id) && ctype_digit($id) && (int) $id > 0) {
+            return (int) $id;
+        }
+
+        throw new UnexpectedValueException('Daňový profil má neplatnou interní identitu.');
+    }
+
+    private function readString(mixed $value, string $field): string
+    {
+        if (!is_string($value) || $value === '') {
+            throw new UnexpectedValueException(sprintf('Daňový profil obsahuje neplatné pole %s.', $field));
+        }
+
+        return $value;
     }
 
     private function assertProfileInput(string $profileCode, string $scenarioCode, string $name): void
