@@ -216,7 +216,11 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                 ->where('code', $rule->regime_code)
                 ->fetch();
 
-            if ($regime === null || TaxRegimeKind::tryFrom((string) $regime->regime_kind) === null) {
+            $regimeKind = $regime === null
+                ? null
+                : TaxRegimeKind::tryFrom((string) $regime->regime_kind);
+
+            if ($regimeKind === null || $regimeKind === TaxRegimeKind::Other) {
                 $issues[] = 'SCENARIO_REGIME_INVALID';
             }
         }
