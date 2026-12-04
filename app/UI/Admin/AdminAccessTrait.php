@@ -8,6 +8,7 @@ use App\Modules\Catalog\Api\CatalogPermission;
 use App\Modules\Media\Api\MediaPermission;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslationPermission;
+use App\Modules\Tax\Api\TaxPermission;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\Shared\Domain\Locale\InvalidLocaleException;
 use App\Shared\Domain\Locale\Locale;
@@ -26,6 +27,7 @@ trait AdminAccessTrait
     private CatalogPermission $adminCatalogPermission;
     private MediaPermission $adminMediaPermission;
     private TranslationPermission $adminTranslationPermission;
+    private TaxPermission $adminTaxPermission;
 
     public function injectAdminAccess(
         TranslatorFactory $translatorFactory,
@@ -38,7 +40,7 @@ trait AdminAccessTrait
         $this->adminLocaleProvider = $localeProvider;
         $this->adminCatalogPermission = $catalogPermission;
         $this->adminMediaPermission = $mediaPermission;
-        $this->adminTranslationPermission = $translationPermission;
+        $this->adminTranslationPermission = $translationPermission;\n        $this->adminTaxPermission = $taxPermission;
     }
 
     protected function startup(): void
@@ -63,7 +65,7 @@ trait AdminAccessTrait
         $this->template->adminLocaleCode = $adminLocale->getCode();
         $this->template->canViewCatalog = $this->adminCatalogPermission->canView();
         $this->template->canViewMedia = $this->adminMediaPermission->canView();
-        $this->template->canViewTranslations = $this->adminTranslationPermission->canView();
+        $this->template->canViewTranslations = $this->adminTranslationPermission->canView();\n        $this->template->canViewTax = $this->adminTaxPermission->canView();
     }
 
 
