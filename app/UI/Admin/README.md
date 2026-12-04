@@ -90,6 +90,12 @@ a změna výchozí varianty probíhá atomicky. Texty jsou v doméně Catalog.
 
 Administrace atributů je dostupná přes `Admin:Catalog:Attributes` a používá veřejné kontrakty `AttributeAdminReader` a `AttributeWriter`. Stránka nabízí seznam a vytvoření/úpravu/bezpečné odstranění atributu; u typu `enum` také samostatnou správu lokalizovaných hodnot. Formuláře pracují s aktivními jazyky z `LocaleProvider`, jednotky načítají z databáze a zápisy předávají transakční aplikační službě. Oprávnění `CatalogPermission` se kontroluje v presenteru i aplikační vrstvě. Navigační popisek patří do domény Admin, obsah stránky do domény Catalog.
 
+## Správa daňových profilů (F6-30h-07)
+
+Presenter `Admin:Tax` zobrazuje profily a jejich verze přes veřejnou `TaxFacade`; UI nepřistupuje přímo k daňovým tabulkám a nezná interní ID. Kontext se určuje explicitně kódem trhu a měnou. Měny se nabízejí z aktivního katalogu a `MarketFacade` znovu ověřuje, že trh je aktivní a měna pro něj povolená. Výchozí aktuálně připravený kontext je CZ/CZK; neaktivní DE se odmítne.
+
+Oprávnění `TaxPermission` kontroluje přístup na serveru. `tax_viewer` smí pouze číst, `tax_manager` může spravovat a `admin` má plný přístup. Navigační odkaz je jen prezentační pomůcka; samotný presenter kontroluje oprávnění znovu. První podkrok F6-30h-07-01 je read-only. Vytváření a editace konceptů, přiřazení registrací, validace a publikace budou přidány v dalších podkrocích.
+
 ## JavaScript a CSS
 
 - \`assets/js/admin.js\` je jediný vstupní bod Adminu. Načte AdminLTE CSS, Bootstrap Icons, \`shared.js\` a AdminLTE JavaScript v tomto pořadí.
