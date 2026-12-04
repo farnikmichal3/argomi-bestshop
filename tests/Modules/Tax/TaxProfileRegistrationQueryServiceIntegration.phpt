@@ -76,17 +76,22 @@ try {
     $registrations = $reader->findForProfileVersion($versionId);
 
     Assert::count(2, $registrations);
-    Assert::type(TaxProfileRegistration::class, $registrations[0]);
-    Assert::same(TaxRegistrationUsage::OssIdentification, $registrations[0]->usage);
-    Assert::same(TaxRegistrationVerificationStatus::Pending, $registrations[0]->verificationStatus);
-    Assert::same('DE', $registrations[0]->issuingCountryCode);
-    Assert::same(null, $registrations[0]->validTo);
-    Assert::same(null, $registrations[0]->verifiedAt);
+    $byUsage = [];
+    foreach ($registrations as $registration) {
+        Assert::type(TaxProfileRegistration::class, $registration);
+        $byUsage[$registration->usage->value] = $registration;
+    }
 
-    Assert::same(TaxRegistrationUsage::SellerVat, $registrations[1]->usage);
-    Assert::same(TaxRegistrationVerificationStatus::Verified, $registrations[1]->verificationStatus);
-    Assert::same('2026-12-31', $registrations[1]->validTo?->format('Y-m-d'));
-    Assert::same('2026-12-04 10:15:00', $registrations[1]->verifiedAt?->format('Y-m-d H:i:s'));
+    $pending = $byUsage[TaxRegistrationUsage::OssIdentification->value];
+    Assert::same(TaxRegistrationVerificationStatus::Pending, $pending->verificationStatus);
+    Assert::same('DE', $pending->issuingCountryCode);
+    Assert::same(null, $pending->validTo);
+    Assert::same(null, $pending->verifiedAt);
+
+    $verified = $byUsage[TaxRegistrationUsage::SellerVat->value];
+    Assert::same(TaxRegistrationVerificationStatus::Verified, $verified->verificationStatus);
+    Assert::same('2026-12-31', $verified->validTo?->format('Y-m-d'));
+    Assert::same('2026-12-04 10:15:00', $verified->verifiedAt?->format('Y-m-d H:i:s'));
 
     foreach ($registrations as $registration) {
         Assert::false(property_exists($registration, 'identifier'));
