@@ -60,6 +60,7 @@ CREATE TABLE tax_scenario_rule_set (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE tax_scenario_rule_set_jurisdiction (
+    id                      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     tax_scenario_rule_set_id BIGINT UNSIGNED NOT NULL,
     jurisdiction_code       VARCHAR(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     jurisdiction_role       ENUM(
@@ -70,7 +71,8 @@ CREATE TABLE tax_scenario_rule_set_jurisdiction (
                                 'CUSTOMER'
                             ) NOT NULL,
     is_required             TINYINT(1) NOT NULL DEFAULT 1,
-    PRIMARY KEY (tax_scenario_rule_set_id, jurisdiction_code, jurisdiction_role),
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_tax_scenario_jurisdiction_rule (tax_scenario_rule_set_id, jurisdiction_code, jurisdiction_role),
     KEY idx_tax_scenario_jurisdiction_catalog (jurisdiction_code),
     CONSTRAINT fk_tax_scenario_jurisdiction_rule_set
         FOREIGN KEY (tax_scenario_rule_set_id) REFERENCES tax_scenario_rule_set (id) ON DELETE RESTRICT,
@@ -80,9 +82,11 @@ CREATE TABLE tax_scenario_rule_set_jurisdiction (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE tax_scenario_rule_set_regime (
+    id                       BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     tax_scenario_rule_set_id BIGINT UNSIGNED NOT NULL,
     regime_code              VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-    PRIMARY KEY (tax_scenario_rule_set_id, regime_code),
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_tax_scenario_regime_rule (tax_scenario_rule_set_id, regime_code),
     KEY idx_tax_scenario_regime_catalog (regime_code),
     CONSTRAINT fk_tax_scenario_regime_rule_set
         FOREIGN KEY (tax_scenario_rule_set_id) REFERENCES tax_scenario_rule_set (id) ON DELETE RESTRICT,
