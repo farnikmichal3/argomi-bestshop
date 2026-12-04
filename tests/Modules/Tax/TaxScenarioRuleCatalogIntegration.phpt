@@ -60,10 +60,12 @@ try {
         "INSERT INTO tax_jurisdiction_catalog (code, jurisdiction_kind, country_code)
          VALUES ('CZ', 'COUNTRY', 'CZ')",
     )->execute();
+    $jurisdictionId = (int) $pdo->lastInsertId();
     $pdo->prepare(
         "INSERT INTO tax_regime_catalog (code, regime_kind)
          VALUES ('CZ_DOMESTIC_STANDARD', 'DOMESTIC_STANDARD')",
     )->execute();
+    $regimeId = (int) $pdo->lastInsertId();
     $pdo->prepare(
         "INSERT INTO tax_scenario_rule_set
             (scenario_code, version_no, supply_kind, customer_status, support_status, registration_policy, effective_from)
@@ -73,13 +75,13 @@ try {
 
     $pdo->prepare(
         "INSERT INTO tax_scenario_rule_set_jurisdiction
-            (tax_scenario_rule_set_id, jurisdiction_code, jurisdiction_role, is_required)
-         VALUES (?, 'CZ', 'TAXING', 1)",
-    )->execute([$ruleSetId]);
+            (tax_scenario_rule_set_id, tax_jurisdiction_catalog_id, jurisdiction_role, is_required)
+         VALUES (?, ?, 'TAXING', 1)",
+    )->execute([$ruleSetId, $jurisdictionId]);
     $pdo->prepare(
-        "INSERT INTO tax_scenario_rule_set_regime (tax_scenario_rule_set_id, regime_code)
-         VALUES (?, 'CZ_DOMESTIC_STANDARD')",
-    )->execute([$ruleSetId]);
+        "INSERT INTO tax_scenario_rule_set_regime (tax_scenario_rule_set_id, tax_regime_catalog_id)
+         VALUES (?, ?)",
+    )->execute([$ruleSetId, $regimeId]);
     $pdo->prepare(
         "INSERT INTO tax_scenario_rule_set_registration_requirement
             (tax_scenario_rule_set_id, usage_code, requirement_status, issuing_country_code)
