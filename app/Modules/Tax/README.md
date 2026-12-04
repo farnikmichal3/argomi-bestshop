@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.0 · 4. 12. 2026
+**Revize:** 5.1 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -99,7 +99,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 
 `TaxProfileDraftCommandService` vytváří nový profil a jeho první koncept, další číslované koncepty existujícího profilu a upravuje pouze verze ve stavu `DRAFT`. Vstup vyžaduje stabilní formát kódu profilu a scénáře, neprázdný název do 120 znaků, explicitní datum účinnosti a důvod změny do 500 znaků. Veřejná API přijímají `MarketContext + profileCode + versionNo`; interní ID a `ActiveRow` zůstávají uvnitř persistence.
 
-Migrace `2026-12-04-110000-unique-tax-profile-market-scenario.sql` přidává databázovou unikátnost `(sales_market_id, scenario_code)`, protože účinný resolver vyžaduje právě jeden profil pro scénář na trhu. Migrace nejprve odmítne existující duplicitní konfiguraci. Integrační test pokrývá vytvoření, další verzi, úpravu konceptu, trvalé uložení a odmítnutí chybějící verze. CI čeká; publikace zůstává odděleným krokem F6-30h-05.
+Migrace `2026-12-04-110000-unique-tax-profile-market-scenario.sql` přidává databázovou unikátnost `(sales_market_id, scenario_code)`, protože účinný resolver vyžaduje právě jeden profil pro scénář na trhu. Migrace nejprve odmítne existující duplicitní konfiguraci. Integrační test pokrývá vytvoření profilu, další verzi, úpravu konceptu, trvalé uložení, konflikt kódu/scénáře a odmítnutí úpravy publikované i neexistující verze. CI run `47295335126` prošel včetně 85 migrací, 124 PHPT, PHPStan, CS-Fixer a Deptrac; lokální `check.bat` čeká na uživatele. Publikace zůstává odděleným krokem F6-30h-05.
 
 ## Stav F6-30g a navazující administrace
 
