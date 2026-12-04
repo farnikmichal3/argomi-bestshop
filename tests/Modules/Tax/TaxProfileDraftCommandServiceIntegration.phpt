@@ -94,6 +94,41 @@ try {
     );
 
     Assert::exception(
+        fn () => $writer->createDraftProfile(
+            $market,
+            'OTHER-' . $suffix,
+            'DRAFT_SCENARIO_' . $suffix,
+            'Duplicate scenario',
+            new DateTimeImmutable('2027-01-01'),
+            'Duplicate scenario',
+        ),
+        TaxProfileDraftConflict::class,
+    );
+
+    $pdo->prepare(
+        'INSERT INTO admin_user (email, password_hash, status) VALUES (?, ?, \'active\')',
+    )->execute(['tax-draft-publisher-' . $suffix . '@example.invalid', 'test-placeholder-not-for-login']);
+    $adminId = (int) $pdo->lastInsertId();
+    $profileId = (int) $database->table('tax_profile')->where('code', 'DRAFT-' . $suffix)->fetch()->id;
+    $pdo->prepare(
+        "UPDATE tax_profile_version
+         SET status = 'PUBLISHED', effective_from = ?, published_at = ?, admin_user_id = ?
+         WHERE tax_profile_id = ? AND version_no = 1",
+    )->execute(['2027-01-01', '2026-12-04 08:00:00', $adminId, $profileId]);
+
+    Assert::exception(
+        fn () => $writer->updateDraftVersion(
+            $market,
+            'DRAFT-' . $suffix,
+            1,
+            new DateTimeImmutable('2027-04-01'),
+            'Must not change published version',
+            true,
+        ),
+        TaxProfileDraftConflict::class,
+    );
+
+    Assert::exception(
         fn () => $writer->updateDraftVersion(
             $market,
             'DRAFT-' . $suffix,
