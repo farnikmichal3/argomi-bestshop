@@ -293,7 +293,6 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         int $versionNo,
         \DateTimeImmutable $effectiveFrom,
         string $changeReason,
-        int $adminUserId,
         bool $isEnabled,
     ): TaxProfileDraft {
         return new TaxProfileDraft(
