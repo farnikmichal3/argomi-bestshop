@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 4.8 · 4. 12. 2026
+**Revize:** 4.9 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -23,8 +23,9 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/TaxCalculator` je veřejný kontrakt pro přesný i zaokrouhlený výpočet DPH z ceny bez DPH i z ceny včetně DPH.
 - `Api/TaxProfileRegistrationReader` a `Api/Dto/TaxProfileRegistration` poskytují bezpečná metadata registrací přiřazených k verzi profilu. Identita se zadává přes veřejný `MarketContext`, kód profilu a číslo verze, nikdy přes interní DB ID; stav, účel a interval platnosti jsou typované, identifikátor registrace zůstává skrytý.
 - `Api/TaxProfileVersionReader` a `Api/Dto/TaxProfileVersion` vrací jedinou publikovanou a účinnou verzi podle `MarketContext`, scénáře a explicitního kalendářního data. Nejednoznačný profil se odmítá; koncepty se ignorují a vypnutá nejnovější verze neobnovuje starší konfiguraci.
+- `Api/TaxProfileOverviewReader` a DTO `TaxProfileOverview` / `TaxProfileVersionOverview` poskytují bezpečný administrační přehled všech profilů a verzí vybraného trhu včetně konceptů; interní databázová ID ani chráněné identifikátory registrací nejsou součástí výstupu.
 - `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
-- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
+- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `findProfileOverviews(MarketContext $marketContext)`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
 
@@ -87,6 +88,10 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - Pro trh a scénář musí existovat právě jeden profil; více kandidátů je chyba konfigurace. Výběr verze zohledňuje jen publikované řádky. Koncepty neovlivní interval.
 - Konec účinnosti se odvozuje jako den před následující publikovanou verzí. Vypnutá nejnovější verze vrací `null` a nikdy neobnoví starší verzi.
 - `TaxProfileVersionQueryServiceIntegration.phpt` pokrývá interval, draft, vypnutí bez fallbacku, chybějící profil a nejednoznačnost. CI běží; lokální kontrola zatím neproběhla.
+
+## Implementace F6-30h-01 – administrační přehled profilů
+
+`TaxProfileOverviewQueryService` čte profily pouze pro explicitní `MarketContext`, řadí je deterministicky podle kódu a vrací verze od nejnovější. Zahrnuje koncepty i publikované verze. Výstup obsahuje jen stabilní veřejné kódy a metadata; žádná interní ID, ciphertext, nonce ani blind index. Integrační test ověřuje publikovanou i konceptovou verzi a bezpečný DTO výstup. CI čeká.
 
 ## Stav F6-30g a navazující administrace
 
