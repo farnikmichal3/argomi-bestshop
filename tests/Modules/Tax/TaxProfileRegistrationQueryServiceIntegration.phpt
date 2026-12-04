@@ -77,7 +77,14 @@ try {
 
     $reader = new TaxProfileRegistrationQueryService($database);
     $registrations = $reader->findForProfileVersion($marketContext, 'READER-' . $suffix, 1);
+    $eurContext = new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('EUR', 2));
+    $eurRegistrations = $reader->findForProfileVersion($eurContext, 'READER-' . $suffix, 1);
 
+    Assert::same(
+        array_map(static fn (TaxProfileRegistration $registration): string => $registration->registrationPublicId, $registrations),
+        array_map(static fn (TaxProfileRegistration $registration): string => $registration->registrationPublicId, $eurRegistrations),
+        'Tax profile registration identity is bound to the market, not to the market currency.',
+    );
     Assert::count(2, $registrations);
     $byUsage = [];
     foreach ($registrations as $registration) {
