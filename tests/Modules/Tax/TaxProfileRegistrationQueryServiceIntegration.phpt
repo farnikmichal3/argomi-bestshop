@@ -33,7 +33,7 @@ $pdo->beginTransaction();
 try {
     $pdo->prepare(
         'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
-    )->execute([$marketId, 'reader-' . strtolower($suffix), 'DOMESTIC_B2C_GOODS', 'Reader test']);
+    )->execute([$marketId, 'READER-' . $suffix, 'DOMESTIC_B2C_GOODS', 'Reader test']);
     $profileId = (int) $pdo->lastInsertId();
 
     $pdo->prepare(
