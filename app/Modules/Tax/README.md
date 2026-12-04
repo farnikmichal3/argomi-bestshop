@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.8 · 4. 12. 2026
+**Revize:** 5.9 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -31,10 +31,17 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 
 - `Api/TaxProfilePublicationWriter`, DTO `TaxProfilePublication` a `TaxFacade::publishProfileDraft()` provádějí explicitní publikační příkaz. `TaxProfilePublicationCommandService` uvnitř transakce zamyká koncept a jeho registrace, opakuje validační bránu, ověřuje aktivní účet s rolí `admin` a provede pouze přechod `DRAFT` → `PUBLISHED`. Databázový trigger odmítá následnou změnu/smazání publikované verze a unikátní klíč chrání jedinečné datum účinnosti. Aktivní verze bez katalogu pravidel zůstává blokována; vypnutou verzi lze publikovat bez její aktivace. CI run `47309117583` prošel (85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na uživatele.
 
+- Migrace `2026-12-04-130000-tax-profile-audit-trail.sql` zavádí append-only tabulku `tax_profile_audit_event` pro tvorbu/úpravy konceptů, přiřazení/odebrání registrací a publikaci. Událost je svázána s profilem a verzí, u vazeb také s registrací; administrátorský aktér je evidován přes FK. Databázové triggery zakazují UPDATE/DELETE a JSON payload musí být objekt. Payload je určen pouze pro bezpečná metadata; plaintext DIČ, ciphertext, nonce a blind index do něj nepatří. Aktuálně je z aplikačních operací zapojen zápis události `PUBLISHED` atomicky s publikací; pokrytí ostatních příkazů pokračuje ve F6-30h-06.
+- Integrační test publikace kontroluje auditního aktéra, bezpečný payload a odmítnutí UPDATE/DELETE. CI a lokální ověření nové migrace zatím čekají.
+
 - `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
 - `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `findProfileOverviews(MarketContext $marketContext)`, `createDraftProfile()`, `createDraftProfileVersion()` a `updateDraftProfileVersion()`, `validateProfileDraft()`, `publishProfileDraft()`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
+
+## Auditní stopa F6-30h-06
+
+Auditní události profilu jsou append-only. Tabulka uchovává typ události, čas provedení, aktéra a bezpečný kontext vazby na profil/verzi/registraci. Audit není úložištěm daňových identifikátorů ani kopií chráněných registračních údajů. Publikace je první plně zapojenou událostí; tvorba a úpravy konceptů a přiřazování registrací budou doplněny v rámci stejného kroku. Krok zůstává rozpracovaný do pokrytí všech těchto příkazů a ověření migrace.
 
 ## Vrstvy a DI
 
