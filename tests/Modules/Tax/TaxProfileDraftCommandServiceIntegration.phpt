@@ -1,0 +1,116 @@
+--TEST--
+Tax profile draft commands create and update only drafts for the explicit market
+--FILE--
+<?php
+
+use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Tax\Domain\TaxProfileDraftConflict;
+use App\Modules\Tax\Infrastructure\Persistence\TaxProfileDraftCommandService;
+use App\Shared\Application\Transaction\Transaction;
+use App\Shared\Domain\Money\Currency;
+use Nette\Database\Explorer;
+use Tests\Support\IntegrationTestBootstrap;
+use Tester\Assert;
+
+$rootDir = dirname(__DIR__, 3);
+
+require $rootDir . '/vendor/autoload.php';
+require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
+
+$integration = IntegrationTestBootstrap::boot($rootDir);
+
+/** @var Explorer $database */
+$database = $integration->database;
+$pdo = $database->getConnection()->getPdo();
+$marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
+Assert::true($marketId > 0);
+
+$suffix = strtoupper(bin2hex(random_bytes(6)));
+$market = new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('CZK', 2));
+$transaction = new class implements Transaction {
+    public function run(callable $operation): mixed
+    {
+        return $operation();
+    }
+};
+$writer = new TaxProfileDraftCommandService($database, $transaction);
+$pdo->beginTransaction();
+
+try {
+    $draft = $writer->createDraftProfile(
+        $market,
+        'DRAFT-' . $suffix,
+        'DRAFT_SCENARIO_' . $suffix,
+        'Draft test profile',
+        new DateTimeImmutable('2027-01-01'),
+        'Initial draft',
+    );
+
+    Assert::same(1, $draft->versionNo);
+    Assert::same('DRAFT-' . $suffix, $draft->profileCode);
+    Assert::same('DRAFT_SCENARIO_' . $suffix, $draft->scenarioCode);
+    Assert::same('2027-01-01', $draft->effectiveFrom->format('Y-m-d'));
+    Assert::same('Initial draft', $draft->changeReason);
+
+    $next = $writer->createDraftVersion(
+        $market,
+        'DRAFT-' . $suffix,
+        new DateTimeImmutable('2027-02-01'),
+        'Second draft',
+        false,
+    );
+    Assert::same(2, $next->versionNo);
+    Assert::false($next->isEnabled);
+
+    $updated = $writer->updateDraftVersion(
+        $market,
+        'DRAFT-' . $suffix,
+        2,
+        new DateTimeImmutable('2027-03-01'),
+        'Corrected effective date',
+        true,
+    );
+    Assert::same('2027-03-01', $updated->effectiveFrom->format('Y-m-d'));
+    Assert::same('Corrected effective date', $updated->changeReason);
+    Assert::true($updated->isEnabled);
+
+    $stored = $database->table('tax_profile_version')
+        ->where('version_no', 2)
+        ->where('tax_profile_id', $database->table('tax_profile')->where('code', 'DRAFT-' . $suffix)->fetch()->id)
+        ->fetch();
+    Assert::same('DRAFT', $stored->status);
+    Assert::same('2027-03-01', $stored->effective_from->format('Y-m-d'));
+
+    Assert::exception(
+        fn () => $writer->createDraftProfile(
+            $market,
+            'DRAFT-' . $suffix,
+            'ANOTHER_SCENARIO_' . $suffix,
+            'Duplicate profile',
+            new DateTimeImmutable('2027-01-01'),
+            'Duplicate code',
+        ),
+        TaxProfileDraftConflict::class,
+    );
+
+    Assert::exception(
+        fn () => $writer->updateDraftVersion(
+            $market,
+            'DRAFT-' . $suffix,
+            99,
+            new DateTimeImmutable('2027-04-01'),
+            'Missing version',
+            true,
+        ),
+        TaxProfileDraftConflict::class,
+    );
+} finally {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+}
+
+echo "OK\n";
+?>
+--EXPECT--
+OK
