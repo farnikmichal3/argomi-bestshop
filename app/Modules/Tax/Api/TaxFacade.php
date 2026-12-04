@@ -10,6 +10,7 @@ use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
 use App\Modules\Tax\Api\Dto\TaxProfileVersion;
 use App\Modules\Tax\Api\Dto\TaxProfileOverview;
 use App\Modules\Tax\Api\Dto\TaxProfileDraft;
+use App\Modules\Tax\Api\Dto\TaxProfilePublicationValidation;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
 use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Modules\Market\Api\Dto\MarketContext;
@@ -32,6 +33,7 @@ final readonly class TaxFacade
         private TaxProfileOverviewReader $taxProfileOverviewReader,
         private TaxProfileDraftWriter $taxProfileDraftWriter,
         private TaxProfileRegistrationWriter $taxProfileRegistrationWriter,
+        private TaxProfilePublicationValidator $taxProfilePublicationValidator,
     ) {}
 
     /** @return list<TaxClassOption> */
@@ -144,6 +146,15 @@ final readonly class TaxFacade
             $registrationPublicId,
             $usage,
         );
+    }
+
+    /** Ověří, zda lze koncept bezpečně publikovat; samotnou publikaci neprovádí. */
+    public function validateProfileDraft(
+        MarketContext $marketContext,
+        string $profileCode,
+        int $versionNo,
+    ): TaxProfilePublicationValidation {
+        return $this->taxProfilePublicationValidator->validateDraft($marketContext, $profileCode, $versionNo);
     }
 
     /** Vrátí jedinou publikovanou verzi profilu účinnou pro trh, scénář a den. */
