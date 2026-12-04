@@ -80,6 +80,14 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - Nette Database `Selection::fetchAll()` může vrátit řádky v poli klíčovaném primárním klíčem. Query service proto nepředpokládá index `0`, ale vezme první hodnotu pomocí `array_values()`; primární klíč čte z `ActiveRow` přes `getPrimary()`.
 - Integrační test ověřuje existující sazby, intervaly platnosti a nenalezenou sazbu; unit test ověřuje veřejné DTO.
 
+## Implementace F6-30g-02 – čtení účinné verze profilu
+
+- `TaxProfileVersionReader` a `TaxProfileVersion` poskytují veřejné čtení profilu podle `MarketContext`, `scenarioCode` a explicitního kalendářního data.
+- `TaxProfileVersionQueryService` používá Nette Database Explorer. Interní ID profilu/verze a `ActiveRow` zůstávají uvnitř Tax.
+- Pro trh a scénář musí existovat právě jeden profil; více kandidátů je chyba konfigurace. Výběr verze zohledňuje jen publikované řádky. Koncepty neovlivní interval.
+- Konec účinnosti se odvozuje jako den před následující publikovanou verzí. Vypnutá nejnovější verze vrací `null` a nikdy neobnoví starší verzi.
+- `TaxProfileVersionQueryServiceIntegration.phpt` pokrývá interval, draft, vypnutí bez fallbacku, chybějící profil a nejednoznačnost. CI běží; lokální kontrola zatím neproběhla.
+
 ## Implementace F6-03 – dokončeno
 
 - Veřejné API: `TaxCalculator`, `TaxAmount`, `TaxCalculation` a metody
