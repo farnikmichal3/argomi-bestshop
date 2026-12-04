@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 4.1 · 4. 12. 2026  
+**Revize:** 4.2 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -338,7 +338,7 @@ Závazný návrhový model je nyní částečně implementován v `Infrastructur
 6. Key ring umožňuje ponechat starší verze pro čtení a aktivní verzi pro nové zápisy. Řízený HMAC reindex a databázová kontrola duplicit při rotaci ještě nejsou implementovány.
 7. Zpřístupnění plného čísla musí být později omezeno na konkrétní permissioned a auditovanou aplikační operaci.
 
-Protector při konstrukci ověřuje dostupnost PHP rozšíření `ext-sodium` a při jeho absenci selže. CI run `47103293295` ověřil provoz XChaCha20-Poly1305. Composer platform requirement a cílový hosting musí být ověřeny/připraveny před produkční aktivací. `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory` jsou registrovány v DI; provider čte pouze proměnné prostředí procesu, není to přímý adaptér konkrétního secret manageru. Databázové tabulky registrací jsou vytvořeny migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`; transakční aplikační zápis je doplněn v F6-30e-03d a čeká na CI/lokální ověření. Šifrovací a HMAC klíče musí být oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
+Protector při konstrukci ověřuje dostupnost PHP rozšíření `ext-sodium` a při jeho absenci selže. CI run `47103293295` ověřil provoz XChaCha20-Poly1305. Composer platform requirement a cílový hosting musí být ověřeny/připraveny před produkční aktivací. `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory` jsou registrovány v DI; provider čte pouze proměnné prostředí procesu, není to přímý adaptér konkrétního secret manageru. Databázové tabulky registrací jsou vytvořeny migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`; transakční aplikační zápis F6-30e-03d má potvrzené CI i lokální ověření. Šifrovací a HMAC klíče musí být oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
 
 Ciphertext ponese verzi klíče. Protector již podporuje čtení starší verze, pokud je její klíč v key ringu, a zápis aktivní verzí. Plánovaná databázová rotace musí provést řízené dešifrování a opětovné zašifrování s auditovaným dokončením. Rotace HMAC klíče vyžaduje řízené přepočítání blind indexů a kontrolu duplicit; samotná kryptografická primitiva jsou hotová, transakční reindex ještě ne. Zálohy databáze a klíčů musí být chráněny a obnovitelné společně; samotná databázová záloha bez klíčů není použitelná.
 
@@ -391,7 +391,7 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - `TaxProfileRegistration` vrací pouze veřejné ULID, schéma, vydávající zemi, účel použití, interval platnosti a stav/čas ověření. Používá enumy `TaxRegistrationUsage` a `TaxRegistrationVerificationStatus`.
 - `TaxProfileRegistrationQueryService` čte přes Nette Database Explorer; vazba `tax_profile_version_registration` je načtena bez přímého přístupu volajících modulů k tabulkám Tax. DTO nikdy neobsahuje DIČ, normalizovaný identifikátor, ciphertext, nonce ani blind index.
 - Výsledek obsahuje i neověřené a pozastavené přiřazené registrace, aby volající mohl bezpečně rozlišit PENDING/REJECTED/SUSPENDED od VERIFIED. Samotné přiřazení ani stav VERIFIED ještě neznamená automatickou použitelnost: resolver musí dále zkontrolovat účel, zemi a interval pro konkrétní scénář.
-- Integrační test `TaxProfileRegistrationQueryServiceIntegration.phpt` ověřuje více účelů, stavy, platnost, metadata a absenci citlivých polí. Implementace čeká na CI a lokální ověření.
+- Integrační test `TaxProfileRegistrationQueryServiceIntegration.phpt` ověřuje více účelů, stavy, platnost, metadata a absenci citlivých polí. CI run `47285786793` prošel (121 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na pull.
 
 ## 13. Rozhodné datum, limit 10 000 EUR a volba místa zdanění (F6-30e-04)
 
@@ -848,6 +848,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **4.2 · 4. 12. 2026:** F6-30g-01 má úspěšné CI `47285786793` (121 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); lokální `check.bat` čeká na pull. F6-30e-03d je potvrzeno také lokálně.
 
 - **4.1 · 4. 12. 2026:** uživatel potvrdil lokální `check.bat` pro transakční persistenci registrací; F6-30e-03d uzavřeno. Zahájen F6-30g-01: bezpečné read API přiřazených registrací, CI/lokální ověření čeká.
 
