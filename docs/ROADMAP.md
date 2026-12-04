@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.242 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.243 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,8 +78,11 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.243 (4. 12. 2026)
+- F6-30g-01 bylo architektonicky zpřesněno: čtení registrací nyní přijímá `MarketContext + profileCode + versionNo`, interní DB ID nepřekračují hranici Tax. Nový CI běh pro tuto finální variantu čeká; F6-30g-01 zůstává ROZDĚLÁNO.
+
 ### v3.242 (4. 12. 2026)
-- F6-30g-01: CI run `47285786793` na commitu `badf407` prošel; ověřil migrace aplikační i migrační DB, 121 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` čeká na pull; do té doby zůstává F6-30g-01 ROZDĚLÁNO.
+- Předchozí varianta F6-30g-01 měla úspěšné CI run `47285786793` na commitu `badf407` (121 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); po CI kontrole byla upravena veřejná identita tak, aby nepoužívala interní DB ID.
 
 ### v3.241 (4. 12. 2026)
 - Uživatel potvrdil lokální `check.bat`: `All active checks passed`; F6-30e-03d je HOTOVO.
@@ -1343,7 +1346,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30f-03** MySQL integrační testy pro úplnost při uzavření, součty komponent, vazby na položky/úpravy, legacy stav a neměnnost po uzavření. CI run `47090704564` ověřil 114 PHPT, PHPStan, CS-Fixer a Deptrac.
   - `[HOTOVO]` **F6-30f-04** Stabilní kontrakt Tax snapshotu pro budoucí Orders orchestrace. DTO komponenty a agregátu, obecný typ zdroje, ULID skupiny plnění, SQL délkové limity, integerové invarianty, bezpečný payload, povinný UTC čas vytvoření, kanonický JSON a SHA-256 jsou implementovány; CI run `47279623961` i lokální `check.bat` uživatelem potvrzeny. Orders je zatím prázdná modulová kostra; transakční ukládání snapshotu a Orders README se doplní v etapě F9, až vznikne skutečná objednávková orchestrace.
 - `[ROZDĚLÁNO]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů. `Cart` a `Orders` jsou zatím prázdné kostry, proto se jejich orchestrace odloží do F7/F9; nyní se připravují bezpečné Tax kontrakty pro dostupné moduly.
-  - `[ROZDĚLÁNO]` **F6-30g-01** Bezpečné read API přiřazených registrací: `TaxProfileRegistrationReader`, `TaxProfileRegistration` DTO, enumy účelu a stavu, napojení do `TaxFacade::findProfileRegistrations()`. Integrační test ověřuje metadata a zákaz úniku plaintextu; CI run `47285786793` prošel (121 PHPT, migrace, PHPStan, CS-Fixer a Deptrac), lokální `check.bat` čeká na pull.
+  - `[ROZDĚLÁNO]` **F6-30g-01** Bezpečné read API přiřazených registrací: `TaxProfileRegistrationReader`, `TaxProfileRegistration` DTO, enumy účelu a stavu, napojení do `TaxFacade::findProfileRegistrations(MarketContext, profileCode, versionNo)`. Interní databázová ID zůstávají uvnitř Tax. Integrační test ověřuje metadata a zákaz úniku plaintextu; Předchozí varianta CI run `47285786793` prošla; po změně API na veřejnou identitu `MarketContext + profileCode + versionNo` čeká finální varianta na CI a lokální `check.bat`.
 - `[PLÁN]` **F6-30h** Administrační průvodce konfigurací trhu, měn a daňového profilu; audit změn, potvrzení správce, blokace neúplné konfigurace, překlady, integrační testy, dokumentace a odborné daňové ověření scénářů ČR/DE/EU.
 ### F7: Cart
 _Košík jako doménový objekt, ceny přes Pricing a Tax._ Hotovo 0 z 16 kroků.
