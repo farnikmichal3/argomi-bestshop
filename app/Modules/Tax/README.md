@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 3.7 · 3. 12. 2026
+**Revize:** 3.8 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -197,7 +197,18 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - Zatím jde o kryptografický základ: bez DI registrace, externího SecretProvideru, databázové persistence a registračních migrací. ext-sodium je kontrolováno při konstrukci; Composer platform requirement musí být přidán před zapojením do produkčního DI. HMAC reindex/duplicitní kontrola při rotaci vyžaduje samostatnou transakční orchestrace.
 - CI run 47103293295 prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální check.bat čeká na pull.
 
+## F6-30e-03c – načítání klíčů z prostředí
+
+- `TaxRegistrationKeyRing` je neměnný kontejner verzovaných šifrovacích a HMAC klíčů. Ověřuje neprázdné key ringy, formát verzí, přesnou délku AEAD klíče 32 bajtů, minimální délku HMAC klíče 32 bajtů a existenci aktivních verzí.
+- `EnvironmentTaxRegistrationKeyProvider` načítá JSON mapy verzí z proměnných procesu a dekóduje pouze kanonické Base64. Proměnné: `ARGOMI_TAX_ENCRYPTION_KEYS`, `ARGOMI_TAX_ACTIVE_ENCRYPTION_KEY_VERSION`, `ARGOMI_TAX_BLIND_INDEX_KEYS`, `ARGOMI_TAX_ACTIVE_BLIND_INDEX_KEY_VERSION`.
+- `TaxRegistrationIdentifierProtectorFactory` sestaví protector z key ringu. Provider je explicitně registrován v `config/services.neon`; factory se automaticky registruje podle suffixu `Factory`. Klíče se načítají až při vytvoření protector instance, takže běžný start aplikace nevyžaduje aktivní daňové registrace.
+- Produkční tajemství musí být dodávána správcem tajemství/chráněnou konfigurací procesu. Nesmí být v Git repozitáři, Neon konfiguraci, databázi ani logu. Šifrovací a HMAC klíč musí být různé. Lokální testy používají pouze dočasné testovací klíče a obnovují původní prostředí.
+- Příklad formátu (zástupné hodnoty, nikoli skutečné klíče): `ARGOMI_TAX_ENCRYPTION_KEYS={"enc-v1":"<base64-32-byte-key>"}`, `ARGOMI_TAX_ACTIVE_ENCRYPTION_KEY_VERSION=enc-v1`, `ARGOMI_TAX_BLIND_INDEX_KEYS={"index-v1":"<base64-key-at-least-32-bytes>"}`, `ARGOMI_TAX_ACTIVE_BLIND_INDEX_KEY_VERSION=index-v1`.
+- Zůstává otevřeno: přidání `ext-sodium` do Composer runtime požadavků, přímé adaptéry konkrétního secret manageru, databázová persistence registrací, auditované oprávněné reveal API a transakční HMAC reindex při rotaci.
+
 ## Historie revizí
+
+- **3.8 · 4. 12. 2026:** přidán versioned key ring, environment provider, protector factory a DI registrace; testy ověřují načítání, Base64, chybějící a neplatné klíče. Lokální `check.bat` potvrzen uživatelem; CI pro aktuální commit se ověřuje.
 
 - **3.7 · 3. 12. 2026:** přidán kryptografický základ F6-30e-03b: XChaCha20-Poly1305, AAD, verzované key ringy, HMAC blind index a testy rotace/tampering; CI 47103293295 prošel (117 PHPT). DB/DI/SecretProvider zatím nejsou implementovány.
 
