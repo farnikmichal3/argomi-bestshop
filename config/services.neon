@@ -16,6 +16,8 @@ services:
   - App\Modules\Catalog\Application\ProductLifecycleService
   # Autorizační policy je explicitní služba, protože nespadá pod automatické suffixové vyhledávání.
   - App\Modules\Catalog\Application\CatalogPermissionResolver
+  # Daňová oprávnění sdílejí stejný oddělený resolver rolí jako ostatní moduly.
+  - App\Modules\Tax\Application\TaxPermissionResolver
   # Identity authenticator is registered explicitly for Nette Security.
   - App\Modules\Identity\Application\AdminAuthenticator
   # Dispatcher dostává všechny služby označené tagem domainEventListener už při kompilaci DI kontejneru.
