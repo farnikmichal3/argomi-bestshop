@@ -22,9 +22,7 @@ $integration = IntegrationTestBootstrap::boot($rootDir);
 $database = $integration->database;
 $pdo = $database->getConnection()->getPdo();
 $marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
-$adminId = $pdo->query('SELECT id FROM admin_user ORDER BY id LIMIT 1')->fetchColumn();
 Assert::true($marketId > 0);
-Assert::true($adminId !== false);
 
 $context = new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('CZK', 2));
 $suffix = strtoupper(bin2hex(random_bytes(6)));
@@ -32,6 +30,12 @@ $scenarioCode = 'TEST_SCENARIO_' . $suffix;
 $pdo->beginTransaction();
 
 try {
+    $pdo->prepare(
+        'INSERT INTO admin_user (email, password_hash, status) VALUES (?, ?, \'active\')',
+    )->execute(['tax-profile-test-' . $suffix . '@example.invalid', 'test-placeholder-not-for-login']);
+    $adminId = (int) $pdo->lastInsertId();
+    Assert::true($adminId > 0);
+
     $pdo->prepare(
         'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
     )->execute([$marketId, 'EFFECTIVE-' . $suffix, $scenarioCode, 'Effective profile test']);
