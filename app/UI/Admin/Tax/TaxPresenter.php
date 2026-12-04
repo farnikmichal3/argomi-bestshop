@@ -156,7 +156,7 @@ final class TaxPresenter extends TranslatedPresenter
     protected function createComponentCreateProfileForm(): Form
     {
         $marketContext = $this->initializeMarketContextFromRequest();
-        if (!$this->taxPermission->canManage() || $marketContext === null) {
+        if (!$this->taxPermission->canManage()) {
             throw new ForbiddenRequestException();
         }
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
@@ -233,7 +233,7 @@ final class TaxPresenter extends TranslatedPresenter
     protected function createComponentCreateVersionForm(): Form
     {
         $marketContext = $this->initializeMarketContextFromRequest(loadProfileOverviews: true);
-        if (!$this->taxPermission->canManage() || $marketContext === null || $this->profileOverviews === []) {
+        if (!$this->taxPermission->canManage() || $this->profileOverviews === []) {
             throw new ForbiddenRequestException();
         }
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
@@ -370,7 +370,7 @@ final class TaxPresenter extends TranslatedPresenter
      * Formuláře se při POST požadavku vytvářejí ještě před renderDefault().
      * Obchodní kontext proto nesmí záviset pouze na inicializaci v render metodě.
      */
-    private function initializeMarketContextFromRequest(bool $loadProfileOverviews = false): ?MarketContext
+    private function initializeMarketContextFromRequest(bool $loadProfileOverviews = false): MarketContext
     {
         if ($this->marketContext === null) {
             $marketCode = $this->getParameter('marketCode');
@@ -390,11 +390,16 @@ final class TaxPresenter extends TranslatedPresenter
             }
         }
 
-        if ($loadProfileOverviews && $this->profileOverviews === []) {
-            $this->profileOverviews = $this->taxFacade->findProfileOverviews($this->marketContext);
+        $marketContext = $this->marketContext;
+        if ($marketContext === null) {
+            throw new BadRequestException('Neplatný obchodní kontext.');
         }
 
-        return $this->marketContext;
+        if ($loadProfileOverviews && $this->profileOverviews === []) {
+            $this->profileOverviews = $this->taxFacade->findProfileOverviews($marketContext);
+        }
+
+        return $marketContext;
     }
 
     private function resolveMarketContext(string $marketCode, string $currencyCode): MarketContext
