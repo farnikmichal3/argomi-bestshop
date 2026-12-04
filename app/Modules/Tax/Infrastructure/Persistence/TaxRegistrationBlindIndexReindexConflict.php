@@ -11,6 +11,4 @@ use RuntimeException;
  *
  * Výjimka způsobí rollback právě vloženého auditního záznamu.
  */
-final class TaxRegistrationBlindIndexReindexConflict extends RuntimeException
-{
-}
+final class TaxRegistrationBlindIndexReindexConflict extends RuntimeException {}
