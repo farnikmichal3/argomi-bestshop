@@ -15,7 +15,7 @@ Schéma obsahuje **71 aplikačních tabulek** a **113 cizích klíčů** po zapo
 | Market | 2 | Prodejní trhy a povolené měny. |
 | Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
-| Tax | 10 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, vazby registrací, historie ověření a audit citlivého zobrazení. |
+| Tax | 10 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, vazby registrací, historie ověření a append-only audity odhalení DIČ a HMAC reindexu. |
 | Inventory | 2 | Skladové položky a pohyby. |
 | Customer | 2 | Zákazníci a jejich adresy. |
 | Shipping | 3 | Způsoby dopravy, překlady a ceny dopravy. |
