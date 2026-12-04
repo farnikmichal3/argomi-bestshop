@@ -41,6 +41,10 @@ trait AdminAccessTrait
         $this->adminCatalogPermission = $catalogPermission;
         $this->adminMediaPermission = $mediaPermission;
         $this->adminTranslationPermission = $translationPermission;
+    }
+
+    public function injectTaxPermission(TaxPermission $taxPermission): void
+    {
         $this->adminTaxPermission = $taxPermission;
     }
 
