@@ -32,8 +32,9 @@ CREATE TABLE tax_profile_version (
     change_reason   VARCHAR(500) NULL,
     published_at    DATETIME NULL,
     published_by    BIGINT UNSIGNED NULL,
-    published_effective_from DATE
-        GENERATED ALWAYS AS (IF(status = 'PUBLISHED', effective_from, NULL)) STORED,
+    published_effective_from DATE GENERATED ALWAYS AS (
+        CASE WHEN status = 'PUBLISHED' THEN effective_from ELSE NULL END
+    ) STORED,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
