@@ -32,9 +32,7 @@ CREATE TABLE tax_profile_version (
     change_reason   VARCHAR(500) NULL,
     published_at    DATETIME NULL,
     published_by    BIGINT UNSIGNED NULL,
-    published_effective_from DATE GENERATED ALWAYS AS (
-        CASE WHEN status = 'PUBLISHED' THEN effective_from ELSE NULL END
-    ) STORED,
+    published_effective_from DATE NULL,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -167,6 +165,20 @@ CREATE TABLE tax_registration_verification_event (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DELIMITER $$
+
+CREATE TRIGGER trg_tax_profile_version_bi_published_date
+BEFORE INSERT ON tax_profile_version
+FOR EACH ROW
+BEGIN
+    SET NEW.published_effective_from = IF(NEW.status = 'PUBLISHED', NEW.effective_from, NULL);
+END$
+
+CREATE TRIGGER trg_tax_profile_version_bu_published_date
+BEFORE UPDATE ON tax_profile_version
+FOR EACH ROW
+BEGIN
+    SET NEW.published_effective_from = IF(NEW.status = 'PUBLISHED', NEW.effective_from, NULL);
+END$
 
 CREATE TRIGGER trg_tax_registration_ai_no_self_supersedes
 AFTER INSERT ON tax_registration
