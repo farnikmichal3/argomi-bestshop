@@ -129,7 +129,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                     ->order('version_no DESC')
                     ->limit(1)
                     ->fetch();
-                $versionNo = $latest === null ? 1 : (int) $latest->version_no + 1;
+                $versionNo = $latest === null ? 1 : $this->readPositiveInt($latest->version_no, 'číslo verze') + 1;
 
                 $this->database->table('tax_profile_version')->insert([
                     'tax_profile_id' => $this->readProfileId($profile),
@@ -175,7 +175,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
             }
 
             $version = $this->database->table('tax_profile_version')
-                ->where('tax_profile_id', $profile->id)
+                ->where('tax_profile_id', $this->readProfileId($profile))
                 ->where('version_no', $versionNo)
                 ->fetch();
 
@@ -231,6 +231,19 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         }
 
         throw new UnexpectedValueException('Daňový profil má neplatnou interní identitu.');
+    }
+
+    private function readPositiveInt(mixed $value, string $field): int
+    {
+        if (is_int($value) && $value > 0) {
+            return $value;
+        }
+
+        if (is_string($value) && ctype_digit($value) && (int) $value > 0) {
+            return (int) $value;
+        }
+
+        throw new UnexpectedValueException(sprintf('Daňový profil obsahuje neplatné pole %s.', $field));
     }
 
     private function readString(mixed $value, string $field): string
