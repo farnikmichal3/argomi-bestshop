@@ -5,6 +5,7 @@ Tax scenario rule catalog is typed, effective-dated, immutable and enforces regi
 
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Tax\Api\TaxRegistrationUsage;
+use App\Modules\Tax\Infrastructure\Persistence\TaxProfilePublicationCommandService;
 use App\Modules\Tax\Infrastructure\Persistence\TaxProfilePublicationValidationService;
 use App\Modules\Tax\Infrastructure\Persistence\TaxProfileRegistrationCommandService;
 use App\Shared\Domain\Money\Currency;
