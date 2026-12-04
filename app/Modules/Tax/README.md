@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 4.9 · 4. 12. 2026
+**Revize:** 5.0 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -24,8 +24,9 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/TaxProfileRegistrationReader` a `Api/Dto/TaxProfileRegistration` poskytují bezpečná metadata registrací přiřazených k verzi profilu. Identita se zadává přes veřejný `MarketContext`, kód profilu a číslo verze, nikdy přes interní DB ID; stav, účel a interval platnosti jsou typované, identifikátor registrace zůstává skrytý.
 - `Api/TaxProfileVersionReader` a `Api/Dto/TaxProfileVersion` vrací jedinou publikovanou a účinnou verzi podle `MarketContext`, scénáře a explicitního kalendářního data. Nejednoznačný profil se odmítá; koncepty se ignorují a vypnutá nejnovější verze neobnovuje starší konfiguraci.
 - `Api/TaxProfileOverviewReader` a DTO `TaxProfileOverview` / `TaxProfileVersionOverview` poskytují bezpečný administrační přehled všech profilů a verzí vybraného trhu včetně konceptů; interní databázová ID ani chráněné identifikátory registrací nejsou součástí výstupu.
+- `Api/TaxProfileDraftWriter` a DTO `TaxProfileDraft` umožňují vytvořit profil s prvním konceptem, vytvořit další koncept verze a upravit existující koncept. Veřejná identita je `MarketContext + profileCode + versionNo`; publikované verze nelze měnit.
 - `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
-- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `findProfileOverviews(MarketContext $marketContext)`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
+- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `findProfileOverviews(MarketContext $marketContext)`, `createDraftProfile()`, `createDraftProfileVersion()` a `updateDraftProfileVersion()`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
 
@@ -36,6 +37,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
   přes Nette Database Explorer a mapuje databázové řádky na veřejná DTO.
 - `Infrastructure/Persistence/TaxProfileRegistrationQueryService` načítá přiřazení přes Nette Database Explorer a vrací pouze bezpečná metadata; chráněné identifikátory, ciphertext a blind index zůstávají uvnitř persistence/security vrstev.
 - `Infrastructure/Persistence/TaxProfileVersionQueryService` vybírá profil jednoznačně podle trhu a scénáře a z jeho publikovaných verzí určí účinný interval. Interní ID ani `ActiveRow` neopouštějí persistence vrstvu.
+- `Infrastructure/Persistence/TaxProfileDraftCommandService` zapisuje koncepty transakčně přes Nette Database Explorer. Validuje veřejné kódy, název, datum účinnosti a důvod změny; databázová unikátnost chrání jeden profil na trh/scénář a publikované verze jsou mimo editovatelnou cestu.
 - `Infrastructure/Persistence/TaxRateQueryService` vyhledává sazbu podle
   `tax_class_id`, ISO kódu země a dne. Vrací nejvýše jednu sazbu; překrývající
   se platné intervaly považuje za porušení datového invariantu a vyvolá chybu.
@@ -91,7 +93,13 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 
 ## Implementace F6-30h-01 – administrační přehled profilů
 
-`TaxProfileOverviewQueryService` čte profily pouze pro explicitní `MarketContext`, řadí je deterministicky podle kódu a vrací verze od nejnovější. Zahrnuje koncepty i publikované verze. Výstup obsahuje jen stabilní veřejné kódy a metadata; žádná interní ID, ciphertext, nonce ani blind index. Integrační test ověřuje publikovanou i konceptovou verzi a bezpečný DTO výstup. CI čeká.
+`TaxProfileOverviewQueryService` čte profily pouze pro explicitní `MarketContext`, řadí je deterministicky podle kódu a vrací verze od nejnovější. Zahrnuje koncepty i publikované verze. Výstup obsahuje jen stabilní veřejné kódy a metadata; žádná interní ID, ciphertext, nonce ani blind index. Integrační test ověřuje publikovanou i konceptovou verzi a bezpečný DTO výstup. CI run `47291845883` i lokální `check.bat` uživatele prošly.
+
+## Implementace F6-30h-02 – vytváření a editace konceptů
+
+`TaxProfileDraftCommandService` vytváří nový profil a jeho první koncept, další číslované koncepty existujícího profilu a upravuje pouze verze ve stavu `DRAFT`. Vstup vyžaduje stabilní formát kódu profilu a scénáře, neprázdný název do 120 znaků, explicitní datum účinnosti a důvod změny do 500 znaků. Veřejná API přijímají `MarketContext + profileCode + versionNo`; interní ID a `ActiveRow` zůstávají uvnitř persistence.
+
+Migrace `2026-12-04-110000-unique-tax-profile-market-scenario.sql` přidává databázovou unikátnost `(sales_market_id, scenario_code)`, protože účinný resolver vyžaduje právě jeden profil pro scénář na trhu. Migrace nejprve odmítne existující duplicitní konfiguraci. Integrační test pokrývá vytvoření, další verzi, úpravu konceptu, trvalé uložení a odmítnutí chybějící verze. CI čeká; publikace zůstává odděleným krokem F6-30h-05.
 
 ## Stav F6-30g a navazující administrace
 
