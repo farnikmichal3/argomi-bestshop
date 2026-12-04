@@ -4,7 +4,6 @@ Tax profile publication validation fails closed on incomplete scenario rules and
 <?php
 
 use App\Modules\Market\Api\Dto\MarketContext;
-use App\Modules\Tax\Api\Dto\TaxProfilePublicationValidation;
 use App\Modules\Tax\Api\TaxRegistrationUsage;
 use App\Modules\Tax\Infrastructure\Persistence\TaxProfilePublicationValidationService;
 use App\Modules\Tax\Infrastructure\Persistence\TaxProfileRegistrationCommandService;
@@ -74,7 +73,6 @@ try {
         '2026-01-01',
         'PENDING',
     ]);
-    $registrationId = (int) $pdo->lastInsertId();
 
     $assignmentService = new TaxProfileRegistrationCommandService($database, new NetteTransaction($database));
     $assignmentService->assign(
@@ -85,7 +83,6 @@ try {
         TaxRegistrationUsage::SellerVat,
     );
 
-    fwrite(STDERR, "MARK assignment after\n");
     $withPending = $service->validateDraft($marketContext, $profileCode, 2);
     Assert::false($withPending->canPublish());
     Assert::same(['REGISTRATION_NOT_VERIFIED'], $withPending->blockingIssues);
