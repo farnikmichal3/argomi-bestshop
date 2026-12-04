@@ -86,8 +86,9 @@ final class TaxPresenter extends TranslatedPresenter
         $this->template->canManage = $this->taxPermission->canManage();
 
         try {
-            $this->marketContext = $this->resolveMarketContext($this->marketCode, $this->currencyCode);
-            $this->profileOverviews = $this->taxFacade->findProfileOverviews($this->marketContext);
+            $marketContext = $this->resolveMarketContext($this->marketCode, $this->currencyCode);
+            $this->marketContext = $marketContext;
+            $this->profileOverviews = $this->taxFacade->findProfileOverviews($marketContext);
         } catch (InvalidArgumentException|\UnexpectedValueException|MarketNotFoundException|MarketInactiveException|MarketCurrencyNotAllowedException) {
             $this->marketError = 'tax.market.invalid';
         }
@@ -111,11 +112,12 @@ final class TaxPresenter extends TranslatedPresenter
 
         try {
             $this->marketContext = $this->resolveMarketContext($this->marketCode, $this->currencyCode);
+            $marketContext = $this->marketContext;
         } catch (InvalidArgumentException|MarketNotFoundException|MarketInactiveException|MarketCurrencyNotAllowedException) {
             throw new BadRequestException('Neplatný obchodní kontext.');
         }
 
-        foreach ($this->taxFacade->findProfileOverviews($this->marketContext) as $profile) {
+        foreach ($this->taxFacade->findProfileOverviews($marketContext) as $profile) {
             if ($profile->profileCode !== $profileCode) {
                 continue;
             }
@@ -157,6 +159,7 @@ final class TaxPresenter extends TranslatedPresenter
             throw new ForbiddenRequestException();
         }
 
+        $marketContext = $this->marketContext;
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
         $form = new Form();
         $form->setTranslator($translator);
@@ -189,8 +192,8 @@ final class TaxPresenter extends TranslatedPresenter
         $form->addSubmit('submit', 'tax.form.create_profile')
             ->setHtmlAttribute('class', 'btn btn-primary');
 
-        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator): void {
-            if (!$this->taxPermission->canManage() || $this->marketContext === null) {
+        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator, $marketContext): void {
+            if (!$this->taxPermission->canManage()) {
                 throw new ForbiddenRequestException();
             }
 
@@ -208,7 +211,7 @@ final class TaxPresenter extends TranslatedPresenter
 
             try {
                 $this->taxFacade->createDraftProfile(
-                    $this->marketContext,
+                    $marketContext,
                     trim($values->profileCode),
                     trim($values->scenarioCode),
                     trim($values->name),
@@ -235,6 +238,7 @@ final class TaxPresenter extends TranslatedPresenter
             throw new ForbiddenRequestException();
         }
 
+        $marketContext = $this->marketContext;
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
         $profileOptions = [];
         foreach ($this->profileOverviews as $profile) {
@@ -261,8 +265,8 @@ final class TaxPresenter extends TranslatedPresenter
         $form->addSubmit('submit', 'tax.form.create_version')
             ->setHtmlAttribute('class', 'btn btn-primary');
 
-        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator): void {
-            if (!$this->taxPermission->canManage() || $this->marketContext === null) {
+        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator, $marketContext): void {
+            if (!$this->taxPermission->canManage()) {
                 throw new ForbiddenRequestException();
             }
 
@@ -278,7 +282,7 @@ final class TaxPresenter extends TranslatedPresenter
 
             try {
                 $this->taxFacade->createDraftProfileVersion(
-                    $this->marketContext,
+                    $marketContext,
                     $values->profileCode,
                     $this->parseDate($values->effectiveFrom),
                     trim($values->changeReason),
@@ -308,6 +312,9 @@ final class TaxPresenter extends TranslatedPresenter
             throw new ForbiddenRequestException();
         }
 
+        $marketContext = $this->marketContext;
+        $editProfile = $this->editProfile;
+        $editVersion = $this->editVersion;
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
         $form = new Form();
         $form->setTranslator($translator);
@@ -326,15 +333,15 @@ final class TaxPresenter extends TranslatedPresenter
         $form->addSubmit('submit', 'tax.form.save')
             ->setHtmlAttribute('class', 'btn btn-primary');
         $form->setDefaults([
-            'effectiveFrom' => $this->editVersion->effectiveFrom?->format('Y-m-d') ?? '',
-            'changeReason' => $this->editVersion->changeReason ?? '',
-            'isEnabled' => $this->editVersion->isEnabled,
+            'effectiveFrom' => $editVersion->effectiveFrom?->format('Y-m-d') ?? '',
+            'changeReason' => $editVersion->changeReason ?? '',
+            'isEnabled' => $editVersion->isEnabled,
         ]);
 
-        $profileCode = $this->editProfile->profileCode;
-        $versionNo = $this->editVersion->versionNo;
-        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator, $profileCode, $versionNo): void {
-            if (!$this->taxPermission->canManage() || $this->marketContext === null) {
+        $profileCode = $editProfile->profileCode;
+        $versionNo = $editVersion->versionNo;
+        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator, $profileCode, $versionNo, $marketContext): void {
+            if (!$this->taxPermission->canManage()) {
                 throw new ForbiddenRequestException();
             }
 
@@ -345,7 +352,7 @@ final class TaxPresenter extends TranslatedPresenter
 
             try {
                 $this->taxFacade->updateDraftProfileVersion(
-                    $this->marketContext,
+                    $marketContext,
                     $profileCode,
                     $versionNo,
                     $this->parseDate($values->effectiveFrom),
