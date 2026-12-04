@@ -126,6 +126,49 @@ final readonly class TaxRegistrationIdentifierProtector
     }
 
     /**
+     * Vrátí verzi HMAC klíče, kterou budou používat nové zápisy a reindex.
+     */
+    public function activeBlindIndexKeyVersion(): string
+    {
+        return $this->activeBlindIndexKeyVersion;
+    }
+
+    /**
+     * Přepočítá pouze HMAC blind index. Ciphertext, nonce a verze AEAD klíče
+     * zůstávají beze změny; plaintext nikdy neopustí tuto kryptografickou vrstvu.
+     */
+    public function reindexBlindIndex(
+        ProtectedTaxIdentifier $protected,
+        PublicId $registrationId,
+        string $schemeCode,
+        string $issuingCountryCode,
+    ): ProtectedTaxIdentifier {
+        if ($protected->blindIndexKeyVersion === $this->activeBlindIndexKeyVersion) {
+            throw new InvalidArgumentException('Blind index již používá aktivní HMAC klíč.');
+        }
+
+        $normalizedIdentifier = $this->reveal(
+            $protected,
+            $registrationId,
+            $schemeCode,
+            $issuingCountryCode,
+        );
+
+        return new ProtectedTaxIdentifier(
+            $protected->ciphertext,
+            $protected->nonce,
+            $protected->encryptionKeyVersion,
+            $this->createBlindIndexForVersion(
+                $this->activeBlindIndexKeyVersion,
+                $schemeCode,
+                $issuingCountryCode,
+                $normalizedIdentifier,
+            ),
+            $this->activeBlindIndexKeyVersion,
+        );
+    }
+
+    /**
      * Vytvoří index aktivní HMAC klíčovou verzí pro transakční kontrolu duplicit.
      */
     public function createBlindIndex(
