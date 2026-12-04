@@ -37,6 +37,10 @@ $writer = new TaxProfileDraftCommandService($database, $transaction);
 $pdo->beginTransaction();
 
 try {
+    $pdo->prepare("INSERT INTO admin_user (email, password_hash, status) VALUES (?, ?, 'active')")
+        ->execute(['tax-draft-editor-' . $suffix . '@example.invalid', 'test-placeholder-not-for-login']);
+    $adminId = (int) $pdo->lastInsertId();
+
     $draft = $writer->createDraftProfile(
         $market,
         'DRAFT-' . $suffix,
@@ -44,6 +48,7 @@ try {
         'Draft test profile',
         new DateTimeImmutable('2027-01-01'),
         'Initial draft',
+        $adminId,
     );
 
     Assert::same(1, $draft->versionNo);
@@ -57,6 +62,7 @@ try {
         'DRAFT-' . $suffix,
         new DateTimeImmutable('2027-02-01'),
         'Second draft',
+        $adminId,
         false,
     );
     Assert::same(2, $next->versionNo);
@@ -68,6 +74,7 @@ try {
         2,
         new DateTimeImmutable('2027-03-01'),
         'Corrected effective date',
+        $adminId,
         true,
     );
     Assert::same('2027-03-01', $updated->effectiveFrom->format('Y-m-d'));
@@ -94,7 +101,10 @@ try {
     Assert::same('DRAFT_CREATED', $draftAuditEvents[0]['event_type']);
     Assert::same('DRAFT_CREATED', $draftAuditEvents[1]['event_type']);
     Assert::same('DRAFT_UPDATED', $draftAuditEvents[2]['event_type']);
-    Assert::same('SYSTEM', $draftAuditEvents[2]['actor_type']);
+    Assert::same('ADMIN', $draftAuditEvents[2]['actor_type']);
+    $auditAdminQuery = $pdo->prepare('SELECT admin_user_id FROM tax_profile_audit_event WHERE tax_profile_id = ? ORDER BY id LIMIT 1');
+    $auditAdminQuery->execute([$profileIdForAudit]);
+    Assert::same((string) $adminId, (string) $auditAdminQuery->fetchColumn());
 
     Assert::exception(
         fn () => $writer->createDraftProfile(
@@ -120,10 +130,6 @@ try {
         TaxProfileDraftConflict::class,
     );
 
-    $pdo->prepare(
-        'INSERT INTO admin_user (email, password_hash, status) VALUES (?, ?, \'active\')',
-    )->execute(['tax-draft-publisher-' . $suffix . '@example.invalid', 'test-placeholder-not-for-login']);
-    $adminId = (int) $pdo->lastInsertId();
     $profileId = (int) $database->table('tax_profile')->where('code', 'DRAFT-' . $suffix)->fetch()->id;
     $pdo->prepare(
         "UPDATE tax_profile_version
@@ -138,6 +144,7 @@ try {
             1,
             new DateTimeImmutable('2027-04-01'),
             'Must not change published version',
+            $adminId,
             true,
         ),
         TaxProfileDraftConflict::class,
@@ -150,6 +157,7 @@ try {
             99,
             new DateTimeImmutable('2027-04-01'),
             'Missing version',
+            $adminId,
             true,
         ),
         TaxProfileDraftConflict::class,
