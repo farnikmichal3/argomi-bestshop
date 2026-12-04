@@ -257,7 +257,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
             'actor_type' => 'SYSTEM',
             'admin_user_id' => null,
             'event_payload' => json_encode($payload, JSON_THROW_ON_ERROR),
-            'occurred_at' => new \\DateTimeImmutable(),
+            'occurred_at' => new \DateTimeImmutable(),
         ]);
     }
 
