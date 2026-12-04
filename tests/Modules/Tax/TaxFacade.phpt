@@ -20,6 +20,8 @@ use App\Modules\Tax\Api\TaxProfileDraftWriter;
 use App\Modules\Tax\Api\TaxProfileRegistrationWriter;
 use App\Modules\Tax\Api\TaxRegistrationUsage;
 use App\Modules\Tax\Api\Dto\TaxProfileDraft;
+use App\Modules\Tax\Api\Dto\TaxProfilePublicationValidation;
+use App\Modules\Tax\Api\TaxProfilePublicationValidator;
 use App\Modules\Tax\Api\Dto\TaxProfileVersion;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Percentage\Percentage;
@@ -155,9 +157,20 @@ $registrationWriter = new class implements TaxProfileRegistrationWriter {
     }
 };
 
-$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader, $profileOverviewReader, $draftWriter, $registrationWriter);
+$publicationValidator = new class implements TaxProfilePublicationValidator {
+    public function validateDraft(MarketContext $marketContext, string $profileCode, int $versionNo): TaxProfilePublicationValidation
+    {
+        Assert::same('CZ', $marketContext->marketCode);
+        Assert::same('TEST_PROFILE', $profileCode);
+        Assert::same(1, $versionNo);
+        return new TaxProfilePublicationValidation($profileCode, $versionNo, []);
+    }
+};
+
+$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader, $profileOverviewReader, $draftWriter, $registrationWriter, $publicationValidator);
 
 Assert::same($options, $facade->findTaxClassOptions());
+Assert::true($facade->validateProfileDraft(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 1)->canPublish());
 Assert::same([], $facade->findProfileRegistrations(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 2));
 $facade->assignRegistrationToDraft(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 1, '01J00000000000000000000000', TaxRegistrationUsage::SellerVat);
 $facade->unassignRegistrationFromDraft(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 1, '01J00000000000000000000000', TaxRegistrationUsage::SellerVat);
