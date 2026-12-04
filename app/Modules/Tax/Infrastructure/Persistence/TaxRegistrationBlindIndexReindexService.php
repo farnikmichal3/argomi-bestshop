@@ -113,6 +113,11 @@ final readonly class TaxRegistrationBlindIndexReindexService
                         'previous_key_version' => $expectedKeyVersion,
                         'new_key_version' => $activeKeyVersion,
                     ]);
+
+                    if (!$event instanceof ActiveRow) {
+                        throw new UnexpectedValueException('Databáze nevrátila identitu auditní události.');
+                    }
+
                     $eventId = $this->readPositiveInt($event->id, 'identita auditní události');
 
                     try {
