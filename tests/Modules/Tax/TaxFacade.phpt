@@ -15,6 +15,7 @@ use App\Modules\Tax\Api\TaxFacade;
 use App\Modules\Tax\Api\TaxRateReader;
 use App\Modules\Tax\Api\TaxProfileRegistrationReader;
 use App\Modules\Tax\Api\TaxProfileVersionReader;
+use App\Modules\Tax\Api\TaxProfileOverviewReader;
 use App\Modules\Tax\Api\Dto\TaxProfileVersion;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Percentage\Percentage;
@@ -108,11 +109,20 @@ $profileVersionReader = new class implements TaxProfileVersionReader {
     }
 };
 
-$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader);
+$profileOverviewReader = new class implements TaxProfileOverviewReader {
+    public function findForMarket(MarketContext $marketContext): array
+    {
+        Assert::same('CZ', $marketContext->marketCode);
+        return [];
+    }
+};
+
+$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader, $profileOverviewReader);
 
 Assert::same($options, $facade->findTaxClassOptions());
 Assert::same([], $facade->findProfileRegistrations(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 2));
 Assert::same(null, $facade->findEffectiveProfile(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-12-04')));
+Assert::same([], $facade->findProfileOverviews(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2))));
 Assert::same($rate, $facade->findEffectiveRate(1, 'CZ', $date));
 Assert::same($roundedCalculation, $facade->calculateRoundedFromNet(new Money(100, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
 Assert::same($roundedCalculation, $facade->calculateRoundedFromGross(new Money(121, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
