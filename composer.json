@@ -33,7 +33,8 @@
 		"nextras/migrations": "^3.5",
 		"symfony/uid": "^7.4",
 		"tracy/tracy": "^2.10",
-		"ublaboo/datagrid": "^7.2"
+		"ublaboo/datagrid": "^7.2",
+		"ext-sodium": "*"
 	},
 	"require-dev": {
 		"deptrac/deptrac": "^4.7",
