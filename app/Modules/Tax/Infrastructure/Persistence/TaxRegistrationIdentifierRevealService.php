@@ -59,8 +59,8 @@ final readonly class TaxRegistrationIdentifierRevealService implements TaxRegist
 
             $registration = $this->database->table('tax_registration')
                 ->select(
-                    'id, public_id, scheme_code, issuing_country_code, identifier_ciphertext, ' .
-                    'identifier_nonce, encryption_key_version, identifier_blind_index, blind_index_key_version',
+                    'id, public_id, scheme_code, issuing_country_code, identifier_ciphertext, '
+                    . 'identifier_nonce, encryption_key_version, identifier_blind_index, blind_index_key_version',
                 )
                 ->where('public_id', $publicId->toString())
                 ->fetch();
