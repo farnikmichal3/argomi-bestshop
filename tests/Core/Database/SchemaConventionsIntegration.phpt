@@ -125,6 +125,9 @@ foreach ($foreignKeyRows as $row) {
 $expectedExceptions = [
     'category|parent_id|category|id',
     'product_relation|related_product_id|product|id',
+    'tax_profile_version|published_by|admin_user|id',
+    'tax_registration|supersedes_registration_id|tax_registration|id',
+    'tax_registration_verification_event|correction_of_event_id|tax_registration_verification_event|id',
     'variant_price|currency|currency|code',
     'variant_price_history|currency|currency|code',
     'option_value_price|currency|currency|code',
@@ -223,7 +226,7 @@ foreach ($foreignKeys as $foreignKey) {
     $expectedSourceColumn = $targetTable . '_id';
 
     if ($sourceColumns[0] !== $expectedSourceColumn) {
-        // Dvě pojmenovací výjimky jsou záměrné a jejich úplný seznam se kontroluje níže.
+        // Pojmenovací výjimky jsou záměrné; jejich úplný seznam se kontroluje níže.
         Assert::true(
             in_array($signature, [
                 'category|parent_id|category|id',
