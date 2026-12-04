@@ -43,6 +43,10 @@ services:
   - App\Shared\Infrastructure\Persistence\Locale\DatabaseLocaleProvider
 
 
+  # Daňové klíče se načítají až při vytvoření protector factory; běžný start aplikace je bez nich možný.
+  - App\Modules\Tax\Infrastructure\Security\EnvironmentTaxRegistrationKeyProvider
+
+
 search:
   - in: %appDir%
     classes:
