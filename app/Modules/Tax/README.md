@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.7 · 4. 12. 2026
+**Revize:** 5.8 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -32,7 +32,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/TaxProfilePublicationWriter`, DTO `TaxProfilePublication` a `TaxFacade::publishProfileDraft()` provádějí explicitní publikační příkaz. `TaxProfilePublicationCommandService` uvnitř transakce zamyká koncept a jeho registrace, opakuje validační bránu, ověřuje aktivní účet s rolí `admin` a provede pouze přechod `DRAFT` → `PUBLISHED`. Databázový trigger odmítá následnou změnu/smazání publikované verze a unikátní klíč chrání jedinečné datum účinnosti. Aktivní verze bez katalogu pravidel zůstává blokována; vypnutou verzi lze publikovat bez její aktivace. CI run `47309117583` prošel (85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na uživatele.
 
 - `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
-- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `findProfileOverviews(MarketContext $marketContext)`, `createDraftProfile()`, `createDraftProfileVersion()` a `updateDraftProfileVersion()`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
+- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `findProfileOverviews(MarketContext $marketContext)`, `createDraftProfile()`, `createDraftProfileVersion()` a `updateDraftProfileVersion()`, `validateProfileDraft()`, `publishProfileDraft()`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
 
@@ -43,7 +43,8 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
   přes Nette Database Explorer a mapuje databázové řádky na veřejná DTO.
 - `Infrastructure/Persistence/TaxProfileRegistrationCommandService` transakčně spravuje vazby registrací pouze na konceptech; databázové triggery zůstávají druhou ochrannou vrstvou. `Infrastructure/Persistence/TaxProfileRegistrationQueryService` načítá přiřazení přes Nette Database Explorer a vrací pouze bezpečná metadata; chráněné identifikátory, ciphertext a blind index zůstávají uvnitř persistence/security vrstev.
 - `Infrastructure/Persistence/TaxProfileVersionQueryService` vybírá profil jednoznačně podle trhu a scénáře a z jeho publikovaných verzí určí účinný interval. Interní ID ani `ActiveRow` neopouštějí persistence vrstvu.
-- `Infrastructure/Persistence/TaxProfileDraftCommandService` zapisuje koncepty transakčně přes Nette Database Explorer. Validuje veřejné kódy, název, datum účinnosti a důvod změny; databázová unikátnost chrání jeden profil na trh/scénář a publikované verze jsou mimo editovatelnou cestu.
+- `Infrastructure/Persistence/TaxProfileDraftCommandService` zapisuje koncepty transakčně přes Nette Database Explorer.
+- `Infrastructure/Persistence/TaxProfilePublicationCommandService` publikuje pouze validovaný koncept. Transakční operace zamyká profilovou verzi, přiřazené registrace a administrátorský účet, kontroluje roli `admin` a provede podmíněný přechod. Souběžné publikace chrání unikátní klíč a databázové triggery. Validuje veřejné kódy, název, datum účinnosti a důvod změny; databázová unikátnost chrání jeden profil na trh/scénář a publikované verze jsou mimo editovatelnou cestu.
 - `Infrastructure/Persistence/TaxRateQueryService` vyhledává sazbu podle
   `tax_class_id`, ISO kódu země a dne. Vrací nejvýše jednu sazbu; překrývající
   se platné intervaly považuje za porušení datového invariantu a vyvolá chybu.
