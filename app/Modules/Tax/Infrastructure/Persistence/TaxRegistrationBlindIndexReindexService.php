@@ -123,7 +123,7 @@ final readonly class TaxRegistrationBlindIndexReindexService
                             ->update([
                                 'identifier_blind_index' => $reindexed->blindIndex,
                                 'blind_index_key_version' => $reindexed->blindIndexKeyVersion,
-                                'last_blind_index_reindex_event_id' => $eventId,
+                                'tax_registration_blind_index_reindex_event_id' => $eventId,
                             ]);
                     } catch (UniqueConstraintViolationException) {
                         // Kolize nové verze znamená duplicitní identifikátor.
