@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Tax\\Infrastructure\\Security;
+namespace App\Modules\Tax\Infrastructure\Security;
 
-use App\\Modules\\Tax\\Api\\TaxPermission;
-use Nette\\Security\\User;
+use App\Modules\Tax\Api\TaxPermission;
+use Nette\Security\User;
 
 /** Vyhodnocuje daňová oprávnění výhradně z ověřené identity Nette Security. */
 final readonly class TaxPermissionService implements TaxPermission
