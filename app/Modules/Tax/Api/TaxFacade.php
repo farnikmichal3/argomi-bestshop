@@ -9,6 +9,7 @@ use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
 use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
+use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Money\Money;
 use DateTimeImmutable;
 
@@ -42,9 +43,9 @@ final readonly class TaxFacade
     }
 
     /** @return list<TaxProfileRegistration> */
-    public function findProfileRegistrations(int $profileVersionId): array
+    public function findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo): array
     {
-        return $this->taxProfileRegistrationReader->findForProfileVersion($profileVersionId);
+        return $this->taxProfileRegistrationReader->findForProfileVersion($marketContext, $profileCode, $versionNo);
     }
 
     /** Vypočítá přesnou DPH z částky bez DPH; nezaokrouhluje. */
