@@ -78,6 +78,7 @@ try {
     Assert::false(property_exists($assigned[0], 'blindIndex'));
 
     $assignedAudit = $database->table('tax_profile_audit_event')
+        ->where('tax_profile_id', $profileId)
         ->where('event_type', 'REGISTRATION_ASSIGNED')
         ->fetch();
     Assert::true($assignedAudit !== null);
@@ -97,6 +98,7 @@ try {
     $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat);
     Assert::same([], $reader->findForProfileVersion($marketContext, $profileCode, 1));
     Assert::same(2, $database->table('tax_profile_audit_event')
+        ->where('tax_profile_id', $profileId)
         ->where('event_type', ['REGISTRATION_ASSIGNED', 'REGISTRATION_UNASSIGNED'])
         ->count('*'));
 
