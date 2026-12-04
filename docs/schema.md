@@ -488,7 +488,7 @@ erDiagram
 
 Více profilů jednoho trhu může být účinných současně pro různé scénáře. TaxContext proto musí profil vybírat explicitně. Draft verze se nesmí použít pro výpočet; publikované verze se neupravují. Registrace se nesmí mazat, pokud je použita v historickém snapshotu.
 
-Stávající `tax_rate` zůstává bez změny. Jeho napojení na profil/verzi a režim se rozhodne ve F6-30e. Daňové profily a registrace zůstávají návrhové; `sales_market` a `sales_market_currency` jsou již fyzicky vytvořeny migrací F6-30d-01.
+Stávající `tax_rate` zůstává bez změny; jeho napojení na profil/verzi a režim je navazující aplikační práce F6-30e. Tabulky `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration` a `tax_registration_verification_event` jsou fyzicky vytvořeny migrací F6-30e-04. Autor publikace používá standardní FK sloupec `tax_profile_version.admin_user_id`. Samoodkazující FK pro nástupnickou registraci záměrně používá `supersedes_registration_id`, protože vyjadřuje konkrétní doménovou roli; tato přesná výjimka je kontrolována allowlistem konvencí.
 ## 11. F6-30b – historie a integritní pravidla (cílový návrh)
 
 Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profile; tax_profile 1:N tax_profile_version; tax_profile_version N:M tax_registration přes tax_profile_version_registration; tax_registration 1:N tax_registration_verification.
