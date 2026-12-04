@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 4.6 · 4. 12. 2026  
+**Revize:** 4.7 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -402,7 +402,7 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - Účinná verze je poslední publikovaná verze s `effective_from <= effectiveDate`. Její konec je den před následující publikovanou verzí stejného profilu; bez další publikované verze je konec otevřený.
 - Publikovaná verze s `is_enabled = false` ukončuje použití profilu od svého data účinnosti. Reader vrátí `null` a nesmí se vracet ke starší povolené verzi.
 - `TaxProfileVersion` vrací pouze veřejný kód profilu/scénáře, číslo verze a interval účinnosti. Interní databázová ID a `ActiveRow` zůstávají uvnitř Tax.
-- Integrační test pokrývá začátek a konec intervalu, ignorování draftu, vypnutí bez fallbacku a nejednoznačnost. CI ověření této implementace čeká.
+- Integrační test pokrývá začátek a konec intervalu, ignorování draftu, vypnutí bez fallbacku a nejednoznačnost. CI run `47289846303` na commitu `236c1ca` prošel; ověřil 84 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac. Uživatel potvrdil lokální `check.bat`: `All active checks passed`.
 
 ## 13. Rozhodné datum, limit 10 000 EUR a volba místa zdanění (F6-30e-04)
 
@@ -859,6 +859,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **4.7 · 4. 12. 2026:** F6-30g-02 dokončeno v CI i lokálně. Zahájeno F6-30h-01 – bezpečný read model pro administrační přehled trhů a daňových profilů.
 
 - **4.6 · 4. 12. 2026:** F6-30g-01 potvrzen také lokálně po úspěšném CI `47287288532`; zahájeno F6-30g-02 – čtení účinné publikované verze profilu podle trhu, scénáře a data. Implementace a integrační test čekají na CI.
 
