@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.260 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.261 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,10 +78,11 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.260 (4. 12. 2026)
-- F6-30h-07-01 **HOTOVO**: uživatel potvrdil lokální `check.bat` a bezchybný přístup na `/admin/tax`.
-- F6-30h-07-02 **ROZDĚLÁNO**: doplněno vytváření/editaci konceptů, CS/EN překlady, serverová oprávnění, Nette CSRF ochrana a auditní identita ověřeného administrátora. CI run `47324761027` na commitu `c5503682e361e9c05cd075dc059e474a25f2c962` prošel: 89 SQL migrací na aplikační i migrační DB, 128 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální ověření čeká na uživatele.
-- Inventář: 89 SQL souborů (36 structures, 3 basic-data, 50 dummy-data), 69 aplikačních tabulek, 109 fyzických FK a 128 PHPT.
+### v3.261 (4. 12. 2026)
+- F6-30h-07-03 **HOTOVO**: uživatel potvrdil úspěšné aplikační i testovací migrace, `check.bat`, všech 129 PHPT testů a funkčnost administračního workflow v prohlížeči. Prázdný výběr registrací je očekávaný, protože dosud nejsou založeny skutečné daňové registrace; falešná DIČ se nevytvářejí. CI run `47355800541` na commitu `87dfa0104bf6fafc11f6934b0612d144bbca2e88` prošel včetně PHPStan, CS-Fixer a Deptrac.
+- F6-30h-07-01 až 07-02 zůstávají HOTOVO podle předchozího ověření; 07-03 nyní uzavřeno i lokálně a v prohlížeči.
+- F6-30h-04 zůstává otevřeno: aktivní profil je fail-closed, dokud nebude implementován typovaný katalog pravidel scénářů, jurisdikcí, režimů a povinných registračních rolí. F6-30e-05b zůstává průběžným legislativním watch, nikoliv důvodem k předstírání právního dokončení.
+- Inventář poslední doložené CI: 90 SQL souborů (36 structures, 3 basic-data, 51 dummy-data), 69 aplikačních tabulek, 109 fyzických FK a 129 PHPT.
 
 ### v3.259 (4. 12. 2026)
 - F6-30h-06 **HOTOVO**: append-only auditní stopa zaznamenává vytvoření profilu/konceptu, vytvoření další verze, úpravu konceptu, přiřazení/odebrání registrace i publikaci. Všechny události vznikají atomicky s doménovou změnou; payload obsahuje pouze bezpečná metadata a nikdy plaintext ani šifrovaný daňový identifikátor. Publikace i vytváření/úpravy konceptů nyní zaznamenávají ověřeného administrátora. Přiřazení/odebrání registrací zatím stále používá aktéra SYSTEM; jeho bezpečné předání navazuje v dalším podkroku H07.
