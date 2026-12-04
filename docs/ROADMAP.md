@@ -1408,9 +1408,12 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30h-03** Přiřazení/odebrání registrací ke konceptu přes veřejný ULID a typovaný `TaxRegistrationUsage`; transakční persistence, bezpečná metadata a test duplicit/chybějících vazeb. CI run `47297551791` i lokální `check.bat` uživatelem potvrzeny.
   - `[ROZDĚLÁNO]` **F6-30h-04** Publikační validační brána kontroluje koncept, účinnost, důvod změny, kolizi s již publikovanou verzí a ověření/platnost přiřazených registrací. Aktivní profil je záměrně blokován, dokud nebude doplněn typovaný katalog pravidel scénáře, jurisdikce, režimu a povinných registračních rolí; nic se neodhaduje z názvu scénáře.
   - `[HOTOVO]` **F6-30h-05** Append-only publikace verzí; potvrzení oprávněného správce a ochrana proti souběžné změně.
-  - `[ROZDĚLÁNO]` **F6-30h-06** Auditní stopa změn a publikací bez plaintext identifikátorů.
-  - `[PLÁN]` **F6-30h-07** Admin UI, překlady cs/en, přístupová práva, integrační testy, dokumentace a kontrolní bod „Úklid a zkrášlení“.
-  - Daňové scénáře ČR/DE/EU zůstávají podmíněny odborným právním ověřením; návrhy zákonů nejsou aktivní konfigurací.
+  - `[HOTOVO]` **F6-30h-06** Append-only auditní stopa změn konceptů, přiřazení/odebrání registrací a publikací; bezpečný payload bez plaintextu, ciphertextu, nonce a blind indexu. Události jsou atomické s doménovou změnou, databázové triggery zakazují UPDATE/DELETE. CI i lokální `check.bat` uživatelem potvrzeny.
+  - **F6-30h-07** Administrační workflow, oprávnění, překlady a ověření:
+    - `[HOTOVO]` **07-01** Základ administračního přehledu profilů/verzí, výběr trhu a měny, rozlišení čtení/správy přes `tax_viewer`/`tax_manager`/`admin`; CI a lokální kontroly potvrzeny.
+    - `[HOTOVO]` **07-02** Vytvoření profilu, vytvoření další verze a editace pouze konceptu; oprava inicializace MarketContext při POST formulářích. Uživatel ověřil v prohlížeči vytvoření profilu, zachování v1 při vytvoření v2 a uložení úprav v2 po obnovení stránky. Publikovanou verzi zatím záměrně netestujeme aktivací profilu, protože chybí typovaný katalog pravidel; databázová neměnnost publikovaných verzí je již kryta testy.
+    - `[ROZDĚLÁNO]` **07-03** Správa přiřazení registrací z administračního rozhraní a důvěryhodná identita auditního aktéra. Veřejný writer/fasáda nyní vyžadují ID aktivního administrátora při přiřazení i odebrání; audit ukládá `actor_type=ADMIN` a FK na konkrétní účet. CI run `47342913697` prošel včetně 128 PHPT, PHPStan, CS-Fixer a Deptrac. Zbývá dokončit administrační UI pro výběr/přiřazení/odebrání a ověřit jej v prohlížeči.
+  - Daňové scénáře ČR/DE/EU zůstávají podmíněny finálním porovnáním účinných právních předpisů pro cílová data; návrhy zákonů nejsou aktivní konfigurací.
 ### F7: Cart
 _Košík jako doménový objekt, ceny přes Pricing a Tax._ Hotovo 0 z 16 kroků.
 
