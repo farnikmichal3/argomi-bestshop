@@ -132,7 +132,7 @@ $draftWriter = new class implements TaxProfileDraftWriter {
         return new TaxProfileDraft($profileCode, $scenarioCode, $name, 1, $isEnabled, $effectiveFrom, $changeReason);
     }
 
-    public function createDraftVersion(MarketContext $marketContext, string $profileCode, DateTimeImmutable $effectiveFrom, string $changeReason, bool $isEnabled = true): TaxProfileDraft
+    public function createDraftVersion(MarketContext $marketContext, string $profileCode, DateTimeImmutable $effectiveFrom, string $changeReason, int $adminUserId, bool $isEnabled = true): TaxProfileDraft
     {
         return new TaxProfileDraft($profileCode, 'DOMESTIC_B2C_GOODS', 'Test', 2, $isEnabled, $effectiveFrom, $changeReason);
     }
