@@ -24,7 +24,7 @@ $tableCount = (int) $pdo->query(
        AND TABLE_TYPE = 'BASE TABLE'
        AND TABLE_NAME <> 'migrations'",
 )->fetchColumn();
-Tester\Assert::same(68, $tableCount, 'Tax profile persistence adds five application tables.');
+Tester\Assert::same(69, $tableCount, 'Tax profile persistence adds six application tables.');
 
 $marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
 Tester\Assert::true($marketId > 0);
