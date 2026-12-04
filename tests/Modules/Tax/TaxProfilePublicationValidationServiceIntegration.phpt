@@ -36,12 +36,13 @@ try {
     )->execute([$marketId, $profileCode, 'VALIDATION_TEST_' . $suffix, 'Validation test']);
     $profileId = (int) $pdo->lastInsertId();
 
-    $pdo->prepare(
+    $insertVersion = $pdo->prepare(
         "INSERT INTO tax_profile_version
             (tax_profile_id, version_no, status, effective_from, is_enabled, change_reason)
-         VALUES (?, 1, 'DRAFT', '2027-01-01', 1, 'Enabled test draft'),
-                (?, 2, 'DRAFT', '2027-01-01', 0, 'Disabled test draft')",
-    )->execute([$profileId, $profileId]);
+         VALUES (?, ?, 'DRAFT', '2027-01-01', ?, ?)",
+    );
+    $insertVersion->execute([$profileId, 1, 1, 'Enabled test draft']);
+    $insertVersion->execute([$profileId, 2, 0, 'Disabled test draft']);
 
     $enabled = $service->validateDraft($marketContext, $profileCode, 1);
     Assert::false($enabled->canPublish());
