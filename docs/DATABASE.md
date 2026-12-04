@@ -123,7 +123,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 31 aktuálních strukturálních migracích obsahuje aplikační schéma **63 tabulek** a **96 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). Rozdíl tvoří rozdělení systémových překladů a doplnění Outboxu, katalogu ISO 4217, administrační identity, derivátů obrázků, Media knihovny, databázového vynucení nevratného archivovaného stavu produktu, sdílení obrazových derivátů mezi produktovými vazbami, lokalizovaných ALT textů katalogových obrázků, produktových šablon a šesti složených vazeb obchodních záznamů na povolené měny trhu.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 32 aktuálních strukturálních migracích obsahuje aplikační schéma **68 tabulek** a **105 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). Poslední migrace F6-30e přidává pět tabulek daňových profilů, verzí, registrací, vazeb registrací a historie ověření; jejich devět FK rozšiřuje předchozí inventář 63 tabulek / 96 FK.
 
 | Oblast | Tabulky |
 |---|---|
@@ -288,7 +288,7 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 ## 9. Známé mezery a navazující práce
 
 - ověřit všechny FK, CHECK a mazací strategie,
-- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 63 aplikačních tabulek a 96 fyzických FK podle aktuálních strukturálních migrací,
+- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 68 aplikačních tabulek a 105 fyzických FK podle aktuálních strukturálních migrací,
 - doplnit testy součtů objednávek a snapshotů,
 - dokončit pravidla archivace produktů/variant,
 - doplnit úplné demo snapshoty a další vlny produktů,
@@ -429,10 +429,11 @@ Následující body popisují schválený doménový směr a rozlišují hotovou
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
 - Přesný návrh tabulek, unikátních klíčů, FK, auditních sloupců a snapshotu bude součástí F6-30 a následných implementačních kroků. Historická migrace `2026-11-04-200000-init.sql` se nesmí upravovat.
 
-Po dopředných migracích F6-30d-01/02/04 a F6-30f-02 obsahuje aktuální inventář **63 aplikačních tabulek a 96 fyzických FK** po 31 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
+Po dopředných migracích F6-30d-01/02/04, F6-30f-02 a F6-30e-04 obsahuje aktuální inventář **68 aplikačních tabulek a 105 fyzických FK** po 32 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
 
 ## Historie revizí
 
+- **2.34 · 4. 12. 2026:** F6-30e-04 přidal pět daňových tabulek a devět FK. Inventář: 82 SQL souborů (32 structures, 2 basic-data, 48 dummy-data), 119 PHPT testů, 68 aplikačních tabulek a 105 fyzických FK. CI následně odhalilo a opravilo zastaralé allowlisty a pevné počty ve schématových testech.
 - **2.33 · 4. 12. 2026:** inventář po přidání F6-30e-03c: 81 SQL migračních souborů (31 structures, 2 basic-data, 48 dummy-data), 118 PHPT testů, 63 aplikačních tabulek a 96 fyzických FK. Key provider nemění databázové schéma.
 
 - **2.32 · 3. 12. 2026:** aktuální inventář po F6-30f a F6-30e bezpečnostních testech: 81 SQL migračních souborů (31 structures, 2 basic-data, 48 dummy-data), 118 PHPT testů, 63 aplikačních tabulek a 96 fyzických FK. Kryptografický základ registrací zatím nepřidává DB tabulky ani migrace.
