@@ -145,6 +145,35 @@ final readonly class TaxRegistrationIdentifierProtector
     }
 
     /**
+     * Vypočítá blind index pro všechny dostupné verze HMAC klíče.
+     *
+     * Umožňuje odhalit duplicity uložené před rotací klíče, pokud key ring
+     * stále obsahuje předchozí verze. Výsledné indexy se nikdy nelogují.
+     *
+     * @return array<string, string> Verze klíče => binární HMAC-SHA-256.
+     */
+    public function createBlindIndexes(
+        string $schemeCode,
+        string $issuingCountryCode,
+        string $normalizedIdentifier,
+    ): array {
+        $this->assertContext($schemeCode, $issuingCountryCode);
+        self::assertNormalizedIdentifier($normalizedIdentifier);
+
+        $indexes = [];
+        foreach ($this->blindIndexKeys as $version => $_key) {
+            $indexes[$version] = $this->createBlindIndexForVersion(
+                $version,
+                $schemeCode,
+                $issuingCountryCode,
+                $normalizedIdentifier,
+            );
+        }
+
+        return $indexes;
+    }
+
+    /**
      * @param array<string, string> $keyRing
      */
     private function validateKeyRing(array $keyRing, int $requiredBytes, bool $minimumLength): void
