@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.2 · 4. 12. 2026  
+**Revize:** 5.3 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -364,6 +364,12 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - Jedna registrace může být použita ve více profilech jen přes explicitní N:M vazbu s účelem použití.
 - Změna profilu, registrace, ověření nebo klíče nesmí zpětně změnit daňový snapshot již uzavřeného obchodního případu.
 - Neúplná konfigurace, chybějící klíč, nejednoznačná registrace nebo neplatný interval znamenají blokaci/ruční posouzení; žádný plaintext ani výchozí sazba jako fallback.
+
+#### Implementační stav F6-30h-04 – validační brána konceptu
+
+`TaxFacade::validateProfileDraft()` vrací bezpečný výsledek s veřejným kódem profilu, číslem verze a seznamem stabilních blokujících kódů. Kontrola ověřuje, že profil/verze existují v explicitním `MarketContext`, verze je stále `DRAFT`, má datum účinnosti a důvod změny, její datum nekoliduje s již publikovanou verzí a každá přiřazená registrace je v den účinnosti platná a `VERIFIED`. Výstup neobsahuje interní DB ID ani registrační identifikátory.
+
+**Záměrné omezení:** aktivní profil vrací `SCENARIO_RULES_NOT_CONFIGURED`, protože relační katalog požadavků podle scénáře, jurisdikce a režimu zatím není implementován. Nelze bezpečně určit povinné registrační role ani režim pouhým čtením `scenario_code`. To je blokující podmínka pro aktivní publikaci, nikoliv automatické schválení. Vypnutá verze může projít technickou validací bez daňových pravidel, protože se nesmí použít pro výpočet. Samotná append-only publikace a kontrola oprávnění patří do F6-30h-05.
 
 ### 11.7 Implementační stav kryptografického základu (F6-30e-03b)
 
