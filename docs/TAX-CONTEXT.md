@@ -1,11 +1,15 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.5 · 4. 12. 2026  
+**Revize:** 5.6 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
 Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeho skutečný implementační stav. Databázové základy trhů, profilů/verzí, registrací a objednávkového snapshotu již existují; kryptografická ochrana a environment key provider jsou implementovány. Transakční zápis registrací je implementován; CI run `47282396746` prošel (120 PHPT, migrace, PHPStan, CS-Fixer a Deptrac) a uživatel následně potvrdil lokální `check.bat`: `All active checks passed`. Kompletní daňový resolver, pravidlový katalog a administrační workflow zůstávají rozpracované.
+
+## Auditní stopa profilu F6-30h-06
+
+Migrace `2026-12-04-130000-tax-profile-audit-trail.sql` přidává append-only `tax_profile_audit_event`. Události mají typ, čas, profil, volitelnou verzi a registraci, typ aktéra a volitelného administrátora. JSON payload je omezen na objekt; aplikační kontrakt nesmí do něj ukládat DIČ, plaintext identifikátor, ciphertext, nonce ani blind index. Databázové triggery zakazují UPDATE a DELETE. Publikace zapisuje událost `PUBLISHED` ve stejné transakci jako změnu stavu verze. Ostatní workflow události (`DRAFT_CREATED`, `DRAFT_UPDATED`, `REGISTRATION_ASSIGNED`, `REGISTRATION_UNASSIGNED`) jsou součástí pokračující implementace F6-30h-06. Auditní historie musí být dostupná podle profilu/verze a nesmí umožnit zpětné přepisování.
 
 ## 1. Rozsah první podporované verze
 
@@ -891,6 +895,9 @@ Zápis konceptů probíhá přes veřejný `TaxProfileDraftWriter` a `TaxFacade`
 Koncepty nejsou součástí veřejného výběru účinného profilu. Publikace, validační brány a append-only ochrana zůstávají samostatnými kroky F6-30h-04/05. Základ validační brány má CI i lokální ověření; publikační příkaz má CI run `47309117583` úspěšný a lokální ověření čeká.
 
 ## Historie revizí
+
+- **5.6 · 4. 12. 2026:** zahájen F6-30h-06 – append-only audit profilu a verzí. Přidána auditní tabulka s DB ochranou proti změně/smazání a atomický záznam publikace; ostatní workflow události a lokální/CI ověření čekají.
+
 
 - **5.2 · 4. 12. 2026:** F6-30h-03 ověřeno v CI `47297551791`: transakční přiřazení/odebrání pouze na konceptech, bezpečná metadata, 125 PHPT a statické kontroly prošly. Lokální `check.bat` čeká.
 
