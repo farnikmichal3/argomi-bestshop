@@ -159,7 +159,10 @@ app/
 │   │       │   ├── TaxRegistrationKeyProvider.php
 │   │       │   ├── EnvironmentTaxRegistrationKeyProvider.php
 │   │       │   └── TaxRegistrationIdentifierProtectorFactory.php
+│   │       │   └── TaxPermissionService.php
 │   │       └── Persistence/
+│   │           ├── TaxRegistrationCommandService.php
+│   │           ├── TaxRegistrationIdentifierRevealService.php
 │   │           ├── TaxClassOptionQueryService.php
 │   │           └── TaxRateQueryService.php
 │   └── Translation/
