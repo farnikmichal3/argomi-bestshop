@@ -1,11 +1,11 @@
 # Daňový kontext a rozhodování Tax
 
-**Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.8 · 4. 12. 2026  
+**Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
+**Revize:** 3.9 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
-Tento dokument definuje cílový kontrakt daňového rozhodování. Neznamená, že jsou popsané typy, profily, registrace nebo rozhodovací služby již implementované. Databáze se v této návrhové části nemění.
+Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeho skutečný implementační stav. Databázové základy trhů, profilů/verzí, registrací a objednávkového snapshotu již existují; kryptografická ochrana a environment key provider jsou implementovány. Transakční zápis registrací se právě ověřuje. Kompletní daňový resolver, pravidlový katalog a administrační workflow zůstávají rozpracované.
 
 ## 1. Rozsah první podporované verze
 
@@ -840,6 +840,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.9 · 4. 12. 2026:** aktualizován implementační stav profilů/registrací a doplněna transakční persistence F6-30e-03d včetně kontroly duplicit napříč dostupnými HMAC verzemi; CI/lokální ověření zápisové služby čeká.
 
 - **3.8 · 4. 12. 2026:** opraveno tvrzení o registraci SecretProvideru (environment provider je registrován v DI, ale nejde o přímý cloud secret-manager adaptér) a srovnáno pořadí kapitol 11.7/11.8.
 
