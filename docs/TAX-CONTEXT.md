@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.7 · 4. 12. 2026  
+**Revize:** 3.8 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -338,7 +338,7 @@ Závazný návrhový model je nyní částečně implementován v `Infrastructur
 6. Key ring umožňuje ponechat starší verze pro čtení a aktivní verzi pro nové zápisy. Řízený HMAC reindex a databázová kontrola duplicit při rotaci ještě nejsou implementovány.
 7. Zpřístupnění plného čísla musí být později omezeno na konkrétní permissioned a auditovanou aplikační operaci.
 
-Protector při konstrukci ověřuje dostupnost PHP rozšíření `ext-sodium` a při jeho absenci selže. CI run `47103293295` ověřil provoz XChaCha20-Poly1305. Composer platform requirement a cílový hosting musí být ověřeny/připraveny před zapojením do produkčního DI; zatím není registrován žádný SecretProvider ani persistence. Šifrovací a HMAC klíče budou oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
+Protector při konstrukci ověřuje dostupnost PHP rozšíření `ext-sodium` a při jeho absenci selže. CI run `47103293295` ověřil provoz XChaCha20-Poly1305. Composer platform requirement a cílový hosting musí být ověřeny/připraveny před produkční aktivací. `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory` jsou nyní registrovány v DI; provider čte pouze proměnné prostředí procesu, není to přímý adaptér konkrétního secret manageru. Databázová persistence registrací zatím neexistuje. Šifrovací a HMAC klíče budou oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
 
 Ciphertext ponese verzi klíče. Protector již podporuje čtení starší verze, pokud je její klíč v key ringu, a zápis aktivní verzí. Plánovaná databázová rotace musí provést řízené dešifrování a opětovné zašifrování s auditovaným dokončením. Rotace HMAC klíče vyžaduje řízené přepočítání blind indexů a kontrolu duplicit; samotná kryptografická primitiva jsou hotová, transakční reindex ještě ne. Zálohy databáze a klíčů musí být chráněny a obnovitelné společně; samotná databázová záloha bez klíčů není použitelná.
 
@@ -361,6 +361,13 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - Změna profilu, registrace, ověření nebo klíče nesmí zpětně změnit daňový snapshot již uzavřeného obchodního případu.
 - Neúplná konfigurace, chybějící klíč, nejednoznačná registrace nebo neplatný interval znamenají blokaci/ruční posouzení; žádný plaintext ani výchozí sazba jako fallback.
 
+### 11.7 Implementační stav kryptografického základu (F6-30e-03b)
+
+- `ProtectedTaxIdentifier` validuje ciphertext 17–144 bajtů, nonce 24 bajtů, HMAC 32 bajtů a verze klíčů.
+- `TaxRegistrationIdentifierProtector` používá XChaCha20-Poly1305-IETF s AAD (registration PublicId + scheme + issuing country), náhodným nonce a odděleným HMAC-SHA-256 blind indexem.
+- Test `TaxRegistrationIdentifierProtector.phpt` ověřuje náhodnost nonce, stabilitu indexu, oddělení schématu/země, poškozený ciphertext/index, změnu AAD, starší verze klíčů, rotaci aktivních klíčů a délkové hranice.
+- CI run `47103293295` prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Bez DB migrace; registrace, DI, SecretProvider a produkční oprávněné reveal API nejsou implementovány. Composer ext-sodium requirement musí být doplněn před aktivací produkčního ukládání.
+
 ### 11.8 Key ring a načítání tajemství (F6-30e-03c)
 
 - `TaxRegistrationKeyRing` je immutable value object pro mapy verzí šifrovacích a HMAC klíčů. Ověřuje 32bajtové XChaCha klíče, nejméně 32bajtové HMAC klíče, neprázdné mapy a přítomnost aktivních verzí.
@@ -369,13 +376,6 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - Procesní proměnné jsou transportní rozhraní, nikoliv vlastní secret manager. Produkční deployment musí hodnoty bezpečně injektovat z externí správy tajemství/chráněné konfigurace procesu. Klíče nikdy nepatří do repozitáře, Neon souborů, databáze nebo logů; šifrovací a HMAC klíč jsou nezávislé.
 - Test `EnvironmentTaxRegistrationKeyProvider.phpt` ověřuje dvě verze každého klíče, aktivní verze, factory, chybějící proměnnou, chybný JSON/Base64, chybnou délku a chybějící aktivní verzi.
 - Zbývá Composer `ext-sodium` runtime requirement, případný přímý adaptér konkrétního secret manageru, DB persistence, auditované reveal oprávnění a bezpečná transakční HMAC reindexace.
-
-### 11.7 Implementační stav kryptografického základu (F6-30e-03b)
-
-- `ProtectedTaxIdentifier` validuje ciphertext 17–144 bajtů, nonce 24 bajtů, HMAC 32 bajtů a verze klíčů.
-- `TaxRegistrationIdentifierProtector` používá XChaCha20-Poly1305-IETF s AAD (registration PublicId + scheme + issuing country), náhodným nonce a odděleným HMAC-SHA-256 blind indexem.
-- Test `TaxRegistrationIdentifierProtector.phpt` ověřuje náhodnost nonce, stabilitu indexu, oddělení schématu/země, poškozený ciphertext/index, změnu AAD, starší verze klíčů, rotaci aktivních klíčů a délkové hranice.
-- CI run `47103293295` prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Bez DB migrace; registrace, DI, SecretProvider a produkční oprávněné reveal API nejsou implementovány. Composer ext-sodium requirement musí být doplněn před aktivací produkčního ukládání.
 
 ## 13. Rozhodné datum, limit 10 000 EUR a volba místa zdanění (F6-30e-04)
 
@@ -832,6 +832,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.8 · 4. 12. 2026:** opraveno tvrzení o registraci SecretProvideru (environment provider je registrován v DI, ale nejde o přímý cloud secret-manager adaptér) a srovnáno pořadí kapitol 11.7/11.8.
 
 - **3.7 · 4. 12. 2026:** zdokumentován environment key provider a factory, validace key ringu, lazy DI registrace a bezpečnostní pravidla pro dodání tajemství; DB/DI reveal a Composer ext-sodium requirement zůstávají otevřené.
 
