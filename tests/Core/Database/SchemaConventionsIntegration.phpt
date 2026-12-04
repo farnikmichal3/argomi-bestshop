@@ -227,10 +227,7 @@ foreach ($foreignKeys as $foreignKey) {
     if ($sourceColumns[0] !== $expectedSourceColumn) {
         // Pojmenovací výjimky jsou záměrné; jejich úplný seznam se kontroluje níže.
         Assert::true(
-            in_array($signature, [
-                'category|parent_id|category|id',
-                'product_relation|related_product_id|product|id',
-            ], true),
+            in_array($signature, $expectedExceptions, true),
             sprintf(
                 'První sloupec FK %s → %s musí být pojmenován %s.',
                 $sourceTable,
