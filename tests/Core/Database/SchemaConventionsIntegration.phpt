@@ -126,7 +126,7 @@ $expectedExceptions = [
     'category|parent_id|category|id',
     'product_relation|related_product_id|product|id',
     'tax_registration|supersedes_registration_id|tax_registration|id',
-    'tax_registration_verification_event|correction_of_event_id|tax_registration_verification_event|id',
+    'tax_registration_verification_event|correction_of_event_id,tax_registration_id|tax_registration_verification_event|id,tax_registration_id',
     'variant_price|currency|currency|code',
     'variant_price_history|currency|currency|code',
     'option_value_price|currency|currency|code',
