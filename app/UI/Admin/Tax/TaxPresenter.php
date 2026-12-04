@@ -111,8 +111,8 @@ final class TaxPresenter extends TranslatedPresenter
         $this->currencyCode = $currencyCode === null || trim($currencyCode) === '' ? 'CZK' : strtoupper(trim($currencyCode));
 
         try {
-            $this->marketContext = $this->resolveMarketContext($this->marketCode, $this->currencyCode);
-            $marketContext = $this->marketContext;
+            $marketContext = $this->resolveMarketContext($this->marketCode, $this->currencyCode);
+            $this->marketContext = $marketContext;
         } catch (InvalidArgumentException|MarketNotFoundException|MarketInactiveException|MarketCurrencyNotAllowedException) {
             throw new BadRequestException('Neplatný obchodní kontext.');
         }
@@ -155,11 +155,10 @@ final class TaxPresenter extends TranslatedPresenter
 
     protected function createComponentCreateProfileForm(): Form
     {
-        if (!$this->taxPermission->canManage() || $this->marketContext === null) {
+        $marketContext = $this->marketContext;
+        if (!$this->taxPermission->canManage() || $marketContext === null) {
             throw new ForbiddenRequestException();
         }
-
-        $marketContext = $this->marketContext;
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
         $form = new Form();
         $form->setTranslator($translator);
@@ -234,11 +233,10 @@ final class TaxPresenter extends TranslatedPresenter
 
     protected function createComponentCreateVersionForm(): Form
     {
-        if (!$this->taxPermission->canManage() || $this->marketContext === null || $this->profileOverviews === []) {
+        $marketContext = $this->marketContext;
+        if (!$this->taxPermission->canManage() || $marketContext === null || $this->profileOverviews === []) {
             throw new ForbiddenRequestException();
         }
-
-        $marketContext = $this->marketContext;
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
         $profileOptions = [];
         foreach ($this->profileOverviews as $profile) {
@@ -303,18 +301,17 @@ final class TaxPresenter extends TranslatedPresenter
 
     protected function createComponentEditDraftForm(): Form
     {
-        if (
-            !$this->taxPermission->canManage()
-            || $this->marketContext === null
-            || $this->editProfile === null
-            || $this->editVersion === null
-        ) {
-            throw new ForbiddenRequestException();
-        }
-
         $marketContext = $this->marketContext;
         $editProfile = $this->editProfile;
         $editVersion = $this->editVersion;
+        if (
+            !$this->taxPermission->canManage()
+            || $marketContext === null
+            || $editProfile === null
+            || $editVersion === null
+        ) {
+            throw new ForbiddenRequestException();
+        }
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
         $form = new Form();
         $form->setTranslator($translator);
