@@ -167,6 +167,29 @@ try {
     Assert::same([], $valid->blockingIssues);
     Assert::same(1, $valid->scenarioRuleSetVersionNo);
 
+    $adminRoleId = (int) $pdo->query("SELECT id FROM admin_role WHERE code = 'admin'")->fetchColumn();
+    Assert::true($adminRoleId > 0);
+    $pdo->prepare(
+        'INSERT INTO admin_user_role (admin_user_id, admin_role_id) VALUES (?, ?)',
+    )->execute([$adminId, $adminRoleId]);
+
+    $publisher = new TaxProfilePublicationCommandService(
+        $database,
+        new NetteTransaction($database),
+        $validator,
+    );
+    $publication = $publisher->publishDraft($marketContext, $profileCode, 1, $adminId);
+    Assert::same($profileCode, $publication->profileCode);
+    Assert::same(1, $publication->versionNo);
+
+    $publishedVersion = $pdo->prepare(
+        'SELECT status, tax_scenario_rule_set_id FROM tax_profile_version WHERE id = ?',
+    );
+    $publishedVersion->execute([$versionId]);
+    $publishedRow = $publishedVersion->fetch(PDO::FETCH_ASSOC);
+    Assert::same('PUBLISHED', $publishedRow['status']);
+    Assert::same($ruleSetId, (int) $publishedRow['tax_scenario_rule_set_id']);
+
     Assert::exception(
         static fn () => $pdo->prepare(
             'UPDATE tax_scenario_rule_set SET support_status = ? WHERE id = ?',
