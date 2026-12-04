@@ -152,14 +152,20 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
 
     private function assertAdministratorCanPublish(int $adminUserId): void
     {
-        $this->database->table('admin_user')
-            ->where('id', $adminUserId)
-            ->update(['status' => 'active']);
-
         $administrator = $this->database->table('admin_user')
             ->where('id', $adminUserId)
-            ->where('status', 'active')
             ->fetch();
+
+        if ($administrator !== null) {
+            $this->database->table('admin_user')
+                ->where('id', $adminUserId)
+                ->update(['status' => $administrator->status]);
+
+            $administrator = $this->database->table('admin_user')
+                ->where('id', $adminUserId)
+                ->where('status', 'active')
+                ->fetch();
+        }
 
         $role = $this->database->table('admin_role')
             ->where('code', 'admin')
