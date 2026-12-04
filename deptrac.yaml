@@ -265,7 +265,7 @@ deptrac:
     PricingApi: [PricingInternal, MarketApi, Shared, External]
     SettingsApi: [SettingsInternal, Shared, External]
     ShippingApi: [ShippingInternal, Shared, External]
-    TaxApi: [TaxInternal, Shared, External]
+    TaxApi: [TaxInternal, MarketApi, Shared, External]
     TranslationApi: [Shared, External]
 
     # Interní implementace mohou implementovat vlastní veřejné API;
