@@ -15,6 +15,7 @@ interface TaxProfileRegistrationWriter
         int $versionNo,
         string $registrationPublicId,
         TaxRegistrationUsage $usage,
+        int $adminUserId,
     ): void;
 
     public function unassign(
