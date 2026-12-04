@@ -86,13 +86,17 @@ try {
         $reader->findEffective($context, 'UNCONFIGURED_SCENARIO', new DateTimeImmutable('2026-06-15')),
     );
 
-    $pdo->prepare(
+    $duplicateProfile = $pdo->prepare(
         'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
-    )->execute([$marketId, 'AMBIGUOUS-' . $suffix, $scenarioCode, 'Ambiguous profile test']);
-
+    );
     Assert::exception(
-        static fn() => $reader->findEffective($context, $scenarioCode, new DateTimeImmutable('2026-06-15')),
-        UnexpectedValueException::class,
+        static fn() => $duplicateProfile->execute([
+            $marketId,
+            'DUPLICATE-' . $suffix,
+            $scenarioCode,
+            'Duplicate scenario profile',
+        ]),
+        PDOException::class,
     );
 } finally {
     if ($pdo->inTransaction()) {
