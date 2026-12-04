@@ -537,3 +537,9 @@ Demo objednávky mají adresy v ČR, včetně EUR objednávky. Měna se nepouž�
 ## 15. F6-30d – schválený backfill trhů
 
 Počáteční vazby: CZ = CZK (default) + EUR; DE = EUR (default). ISO katalog již obsahuje CZK/EUR. Migrace F6-30d-02a přidala tržní identitu do šesti obchodních tabulek a složené FK. Migrace F6-30d-02b provedla backfill legacy cen, historie, příplatků, dopravy a košíků na CZ a explicitně zmapovala čtyři známé demo objednávky. Kontrolní procedura odmítne neznámou objednávku bez explicitního trhu a ověřuje, že do DE nebyly zkopírovány žádné ceny. Migrace F6-30d-04 po zavedení Market contextu a auditu zápisů vynutila NOT NULL a tržní unikátní klíče. Německý trh zůstává neaktivní a bez cen.
+
+### Daňové profily a ověřovací historie (F6-30e)
+
+Tabulky `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration` a `tax_registration_verification_event` tvoří základ daňových profilů a evidence registrací. Publikované verze profilu a ověřovací události jsou neměnné; identifikátory registrací se ukládají šifrovaně a pro vyhledání duplicity se používá oddělený HMAC blind index. Technická nedostupnost VIES se eviduje jako `UNAVAILABLE`, nikoli jako zamítnutí registrace.
+
+Administrátorská vazba v `tax_profile_version.admin_user_id` i volitelná vazba aktéra v `tax_registration_verification_event.admin_user_id` dodržují konvenci `admin_user_id`. Druhá vazba byla sjednocena dopřednou migrací `2026-12-04-100000-normalize-tax-verification-admin-fk.sql`; historická migrační definice zůstává beze změny. Doménová self-reference `tax_registration.supersedes_registration_id` a korekční vazba `tax_registration_verification_event.correction_of_event_id` jsou výslovně vedené jako pojmenovací výjimky.
