@@ -24,6 +24,8 @@ $pdo = $database->getConnection()->getPdo();
 $marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
 Assert::true($marketId > 0);
 
+$pdo->beginTransaction();
+
 $countProfiles = $pdo->prepare(
     'SELECT COUNT(*) FROM tax_profile WHERE sales_market_id = ?',
 );
@@ -31,7 +33,6 @@ $countProfiles->execute([$marketId]);
 $profilesBefore = (int) $countProfiles->fetchColumn();
 
 $suffix = strtoupper(bin2hex(random_bytes(6)));
-$pdo->beginTransaction();
 
 try {
     $pdo->prepare(
