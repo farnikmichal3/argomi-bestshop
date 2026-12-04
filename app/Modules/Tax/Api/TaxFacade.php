@@ -142,6 +142,7 @@ final readonly class TaxFacade
         int $versionNo,
         string $registrationPublicId,
         TaxRegistrationUsage $usage,
+        int $adminUserId,
     ): void {
         $this->taxProfileRegistrationWriter->assign(
             $marketContext,
@@ -149,6 +150,7 @@ final readonly class TaxFacade
             $versionNo,
             $registrationPublicId,
             $usage,
+            $adminUserId,
         );
     }
 
@@ -159,6 +161,7 @@ final readonly class TaxFacade
         int $versionNo,
         string $registrationPublicId,
         TaxRegistrationUsage $usage,
+        int $adminUserId,
     ): void {
         $this->taxProfileRegistrationWriter->unassign(
             $marketContext,
@@ -166,6 +169,7 @@ final readonly class TaxFacade
             $versionNo,
             $registrationPublicId,
             $usage,
+            $adminUserId,
         );
     }
 
