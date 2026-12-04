@@ -14,6 +14,7 @@ use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Tax\Api\TaxFacade;
 use App\Modules\Tax\Api\TaxRateReader;
 use App\Modules\Tax\Api\TaxProfileRegistrationReader;
+use App\Modules\Tax\Api\TaxRegistrationCatalogReader;
 use App\Modules\Tax\Api\TaxProfileVersionReader;
 use App\Modules\Tax\Api\TaxProfileOverviewReader;
 use App\Modules\Tax\Api\TaxProfileDraftWriter;
