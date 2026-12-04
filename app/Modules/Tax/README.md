@@ -130,7 +130,7 @@ Návrhové zásady jsou rozepsány v `docs/TAX-CONTEXT.md`, kapitola 11. Profil 
 
 Historie ověřování je append-only; aktuální stav na registraci je pouze projekce poslední relevantní události. `NOT_REQUIRED` patří do typované konfigurace pravidla, nikoliv do záznamu neexistující registrace.
 
-DIČ a registrační identifikátory se nesmějí ukládat ani logovat v plaintextu. Návrh počítá s libsodium XChaCha20-Poly1305, náhodným nonce, verzovaným šifrovacím klíčem a odděleným HMAC-SHA-256 blind indexem. Klíče jsou mimo repozitář a databázi; chybějící klíč znamená fail-closed. Před implementací je nutné rozšířit `SensitiveDataProcessor` o VAT/tax registration klíče a doplnit testy. Aktuální processor tyto názvy výslovně nepokrývá.
+DIČ a registrační identifikátory se nesmějí ukládat ani logovat v plaintextu. Návrh počítá s libsodium XChaCha20-Poly1305, náhodným nonce, verzovaným šifrovacím klíčem a odděleným HMAC-SHA-256 blind indexem. Klíče jsou mimo repozitář a databázi; chybějící klíč znamená fail-closed. `SensitiveDataProcessor` již rediguje VAT/DIČ, tax ID, TIN, registrační čísla a EORI včetně vnořených/camelCase klíčů a explicitních zápisů key=value; chování je pokryto testy.
 
 **Stav:** návrhová specifikace F6-30e-03 je dokončena. Tabulky profilů, verzí, registrací, vazeb registrací a append-only ověřovací historie jsou implementovány migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`. Log redakce, AEAD/HMAC primitiva a environment key provider/factory jsou implementovány. F6-30e-03d doplňuje transakční zápis registrace a kontrolu duplicit napříč dostupnými HMAC verzemi; tento kód nyní čeká na CI a lokální ověření. Composer požadavek `ext-sodium`, auditované oprávněné reveal API a řízený HMAC reindex zůstávají otevřené.
 

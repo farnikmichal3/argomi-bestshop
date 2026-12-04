@@ -78,11 +78,13 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.239 (4. 12. 2026)
+- F6-30e-03d **ROZDĚLÁNO**: přidán `TaxRegistrationWriter`, metadata DTO bez plaintextu a transakční `TaxRegistrationCommandService`. Zápis ukládá ciphertext/nonce/verze klíčů/HMAC index přes Nette Database Explorer; duplicity hledá přes všechny dostupné HMAC verze a unikátní index kryje souběh se stejnou aktivní verzí. Integrační test ověřuje uložení a detekci duplicity při rotaci. CI i lokální ověření čekají. Otevřené zůstávají Composer `ext-sodium`, auditované reveal a řízený HMAC reindex; při rotaci musí zapisující instance sdílet stejnou aktivní HMAC verzi.
+
 ### v3.238 (4. 12. 2026)
 - F6-30e-03c **HOTOVO**: `TaxRegistrationKeyRing`, `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory` jsou implementovány a registrovány v DI. CI run `47279623961` pro commit `dc030643` prošel včetně migrací, 119 PHPT, PHPStan, CS-Fixer a Deptrac; uživatel následně potvrdil lokální migrace i `check.bat`: `All active checks passed`.
 - F6-30f-04 **HOTOVO**: stabilní veřejný kontrakt snapshotu (readonly DTO, validace zdrojů a integerových součtů, bezpečný payload, UTC čas, kanonický JSON a SHA-256) je ověřen. Stejný CI run `47279623961` prošel a uživatel potvrdil lokální `check.bat`. Ukládání snapshotu a orchestrace zůstávají až ve F9, protože Orders zatím nemá implementované use-cases.
 - Aktualizován stav po opravě FK konvencí: korekční self-reference ověřovací události je složená vazba `(correction_of_event_id, tax_registration_id) → (id, tax_registration_id)`; allowlist i `docs/schema.md` nyní popisují přesný kontrakt.
-- F6-30e-03d **ROZDĚLÁNO**: přidán `TaxRegistrationWriter`, metadata DTO bez plaintextu a transakční `TaxRegistrationCommandService`. Zápis ukládá ciphertext/nonce/verze klíčů/HMAC index přes Nette Database Explorer; duplicity hledá přes všechny dostupné HMAC verze a unikátní index kryje souběh se stejnou aktivní verzí. Integrační test ověřuje uložení a detekci duplicity při rotaci. CI i lokální ověření čekají. Otevřené zůstávají Composer `ext-sodium`, auditované reveal a řízený HMAC reindex; při rotaci musí zapisující instance sdílet stejnou aktivní HMAC verzi.
 
 ### v3.237 (4. 12. 2026)
 
