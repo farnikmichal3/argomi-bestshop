@@ -110,6 +110,24 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
                     throw TaxProfilePublicationConflict::concurrentPublication();
                 }
 
+                // Auditní událost je součástí stejné transakce jako publikace.
+                // Do payloadu se ukládají jen stabilní kódy a bezpečná metadata.
+                $this->database->table('tax_profile_audit_event')->insert([
+                    'tax_profile_id' => $this->readPositiveInt($profile->getPrimary(), 'interní identita profilu'),
+                    'tax_profile_version_id' => $versionId,
+                    'tax_registration_id' => null,
+                    'event_type' => 'PUBLISHED',
+                    'actor_type' => 'ADMIN',
+                    'admin_user_id' => $adminUserId,
+                    'event_payload' => json_encode([
+                        'profileCode' => $profileCode,
+                        'versionNo' => $versionNo,
+                        'effectiveFrom' => $effectiveFrom->format('Y-m-d'),
+                        'isEnabled' => (bool) $lockedVersion->is_enabled,
+                    ], JSON_THROW_ON_ERROR),
+                    'occurred_at' => $publishedAt,
+                ]);
+
                 return new TaxProfilePublication(
                     $profileCode,
                     $versionNo,
