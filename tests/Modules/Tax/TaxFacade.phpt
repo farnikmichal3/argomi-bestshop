@@ -15,6 +15,7 @@ use App\Modules\Tax\Api\TaxFacade;
 use App\Modules\Tax\Api\TaxRateReader;
 use App\Modules\Tax\Api\TaxProfileRegistrationReader;
 use App\Modules\Tax\Api\TaxProfileVersionReader;
+use App\Modules\Tax\Api\Dto\TaxProfileVersion;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Percentage\Percentage;
 use Tester\Assert;
@@ -98,7 +99,7 @@ $registrationReader = new class implements TaxProfileRegistrationReader {
 };
 
 $profileVersionReader = new class implements TaxProfileVersionReader {
-    public function findEffective(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate): ?\\App\\Modules\\Tax\\Api\\Dto\\TaxProfileVersion
+    public function findEffective(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate): ?TaxProfileVersion
     {
         Assert::same('CZ', $marketContext->marketCode);
         Assert::same('DOMESTIC_B2C_GOODS', $scenarioCode);
