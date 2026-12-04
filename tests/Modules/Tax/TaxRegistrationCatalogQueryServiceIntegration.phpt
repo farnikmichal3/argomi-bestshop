@@ -3,11 +3,11 @@ Tax registration catalog exposes only safe metadata for admin selection
 --FILE--
 <?php
 
-use App\\Modules\\Tax\\Infrastructure\\Persistence\\TaxRegistrationCatalogQueryService;
-use App\\Modules\\Tax\\Api\\TaxRegistrationVerificationStatus;
-use Nette\\Database\\Explorer;
-use Tests\\Support\\IntegrationTestBootstrap;
-use Tester\\Assert;
+use App\Modules\Tax\Infrastructure\Persistence\TaxRegistrationCatalogQueryService;
+use App\Modules\Tax\Api\TaxRegistrationVerificationStatus;
+use Nette\Database\Explorer;
+use Tests\Support\IntegrationTestBootstrap;
+use Tester\Assert;
 
 $rootDir = dirname(__DIR__, 3);
 
@@ -65,7 +65,7 @@ try {
     }
 }
 
-echo "OK\\n";
+echo "OK\n";
 ?>
 --EXPECT--
 OK
