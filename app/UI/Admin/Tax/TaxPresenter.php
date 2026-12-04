@@ -12,8 +12,8 @@ use App\Modules\Market\Api\MarketNotFoundException;
 use App\Modules\Tax\Api\Dto\TaxProfileOverview;
 use App\Modules\Tax\Api\Dto\TaxProfileVersionOverview;
 use App\Modules\Tax\Api\TaxFacade;
+use App\Modules\Tax\Api\TaxProfileDraftConflictException;
 use App\Modules\Tax\Api\TaxPermission;
-use App\Modules\Tax\Domain\TaxProfileDraftConflict;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\Presentation\TranslatedPresenter;
@@ -218,7 +218,7 @@ final class TaxPresenter extends TranslatedPresenter
                     $this->getAuthenticatedAdminId(),
                     $values->isEnabled,
                 );
-            } catch (TaxProfileDraftConflict|InvalidArgumentException) {
+            } catch (TaxProfileDraftConflictException|InvalidArgumentException) {
                 $form->addError($translator->translate('tax.form.error.conflict'));
                 return;
             }
@@ -285,7 +285,7 @@ final class TaxPresenter extends TranslatedPresenter
                     $this->getAuthenticatedAdminId(),
                     $values->isEnabled,
                 );
-            } catch (TaxProfileDraftConflict|InvalidArgumentException) {
+            } catch (TaxProfileDraftConflictException|InvalidArgumentException) {
                 $form->addError($translator->translate('tax.form.error.conflict'));
                 return;
             }
@@ -354,7 +354,7 @@ final class TaxPresenter extends TranslatedPresenter
                     $this->getAuthenticatedAdminId(),
                     $values->isEnabled,
                 );
-            } catch (TaxProfileDraftConflict|InvalidArgumentException) {
+            } catch (TaxProfileDraftConflictException|InvalidArgumentException) {
                 $form->addError($translator->translate('tax.form.error.conflict'));
                 return;
             }
