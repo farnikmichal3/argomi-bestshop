@@ -135,7 +135,7 @@ try {
     $profileId = (int) $database->table('tax_profile')->where('code', 'DRAFT-' . $suffix)->fetch()->id;
     $pdo->prepare(
         "UPDATE tax_profile_version
-         SET status = 'PUBLISHED', effective_from = ?, published_at = ?, admin_user_id = ?
+         SET status = 'PUBLISHED', effective_from = ?, published_at = ?, admin_user_id = ?, is_enabled = 0
          WHERE tax_profile_id = ? AND version_no = 1",
     )->execute(['2027-01-01', '2026-12-04 08:00:00', $adminId, $profileId]);
 
