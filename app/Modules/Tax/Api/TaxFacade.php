@@ -6,6 +6,7 @@ namespace App\Modules\Tax\Api;
 
 use App\Modules\Tax\Api\Dto\TaxClassOption;
 use App\Modules\Tax\Api\Dto\TaxRate;
+use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
 use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Shared\Domain\Money\Money;
@@ -22,6 +23,7 @@ final readonly class TaxFacade
         private TaxClassOptionReader $taxClassOptionReader,
         private TaxRateReader $taxRateReader,
         private TaxCalculator $taxCalculator,
+        private TaxProfileRegistrationReader $taxProfileRegistrationReader,
     ) {}
 
     /** @return list<TaxClassOption> */
@@ -37,6 +39,12 @@ final readonly class TaxFacade
         DateTimeImmutable $date,
     ): ?TaxRate {
         return $this->taxRateReader->findEffectiveRate($taxClassId, $countryCode, $date);
+    }
+
+    /** @return list<TaxProfileRegistration> */
+    public function findProfileRegistrations(int $profileVersionId): array
+    {
+        return $this->taxProfileRegistrationReader->findForProfileVersion($profileVersionId);
     }
 
     /** Vypočítá přesnou DPH z částky bez DPH; nezaokrouhluje. */
