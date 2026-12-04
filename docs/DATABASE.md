@@ -8,15 +8,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **86 SQL migračních souborů**:
+V aktuálním repozitáři je **88 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
 | `structures` | 36 | Počáteční schéma a všechny dopředné strukturální změny |
-| `basic-data` | 2 | Základní číselníky a referenční data |
-| `dummy-data` | 48 | Demo obsah a verzované systémové překlady pro UI |
+| `basic-data` | 3 | Základní číselníky a referenční data |
+| `dummy-data` | 49 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (35)
+### Structures (36)
 
 ```text
 migrations/structures/
@@ -55,17 +55,19 @@ migrations/structures/
 2026-12-04-090000-normalize-tax-profile-publisher-fk.sql
 2026-12-04-100000-normalize-tax-verification-admin-fk.sql
 2026-12-04-110000-unique-tax-profile-market-scenario.sql
+2026-12-04-130000-tax-profile-audit-trail.sql
 ```
 
-### Basic data (2)
+### Basic data (3)
 
 ```text
 migrations/basic-data/
 2026-11-04-201000-basic-data.sql
 2026-11-22-111000-admin-identity-roles.sql
+2026-12-04-140000-tax-admin-roles.sql
 ```
 
-### Dummy data (48)
+### Dummy data (49)
 
 ```text
 migrations/dummy-data/
@@ -117,6 +119,7 @@ migrations/dummy-data/
 2026-11-30-090000-seed-catalog-image-alt-locale-tabs.sql
 2026-12-01-120000-seed-catalog-customer-option-tax-classes.sql
 2026-12-02-090000-backfill-sales-market-commerce-data.sql
+2026-12-04-150000-seed-tax-admin-ui.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
