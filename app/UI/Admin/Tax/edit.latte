@@ -24,6 +24,7 @@
         <div class="card-body">
             <p class="small text-body-secondary">{_'tax.form.draft_only_notice'}</p>
             {form editDraftForm}
+                <div n:foreach="$form->getErrors() as $error" class="alert alert-danger" role="alert">{$error}</div>
                 <div class="row g-3">
                     <div class="col-md-6">
                         {label $form['effectiveFrom'] /}
