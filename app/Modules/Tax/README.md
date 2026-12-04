@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.2 · 4. 12. 2026
+**Revize:** 5.3 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -25,7 +25,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/TaxProfileVersionReader` a `Api/Dto/TaxProfileVersion` vrací jedinou publikovanou a účinnou verzi podle `MarketContext`, scénáře a explicitního kalendářního data. Nejednoznačný profil se odmítá; koncepty se ignorují a vypnutá nejnovější verze neobnovuje starší konfiguraci.
 - `Api/TaxProfileOverviewReader` a DTO `TaxProfileOverview` / `TaxProfileVersionOverview` poskytují bezpečný administrační přehled všech profilů a verzí vybraného trhu včetně konceptů; interní databázová ID ani chráněné identifikátory registrací nejsou součástí výstupu.
 - `Api/TaxProfileDraftWriter` a DTO `TaxProfileDraft` umožňují vytvořit profil s prvním konceptem, vytvořit další koncept verze a upravit existující koncept. Veřejná identita je `MarketContext + profileCode + versionNo`; publikované verze nelze měnit.
-- `Api/TaxProfileRegistrationWriter` umožňuje přiřadit/odebrat registraci ke konceptu podle `MarketContext`, kódu profilu, čísla verze a veřejného ULID registrace. Účel je typovaný `TaxRegistrationUsage`; plaintext identifikátor ani interní ID nejsou vstupem API. `TaxProfileRegistrationCommandService` používá transakci a odmítá neexistující/publikované verze i duplicitní vazby.
+- `Api/TaxProfileRegistrationWriter` umožňuje přiřadit/odebrat registraci ke konceptu podle `MarketContext`, kódu profilu, čísla verze a veřejného ULID registrace. Účel je typovaný `TaxRegistrationUsage`; plaintext identifikátor ani interní ID nejsou vstupem API. `TaxProfileRegistrationCommandService` používá transakci a odmítá neexistující/publikované verze i duplicitní vazby. CI run `47297551791` prošel (85 migrací, 125 PHPT, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na ověření.
 - `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
 - `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo)`, `findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate)`, `findProfileOverviews(MarketContext $marketContext)`, `createDraftProfile()`, `createDraftProfileVersion()` a `updateDraftProfileVersion()`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
