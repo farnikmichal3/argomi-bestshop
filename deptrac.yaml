@@ -284,5 +284,5 @@ deptrac:
     PricingInternal: [PricingApi, MarketApi, Shared, External]
     SettingsInternal: [Shared, External]
     ShippingInternal: [Shared, External]
-    TaxInternal: [TaxApi, Shared, External]
+    TaxInternal: [TaxApi, MarketApi, Shared, External]
     TranslationInternal: [TranslationApi, Shared, External]
