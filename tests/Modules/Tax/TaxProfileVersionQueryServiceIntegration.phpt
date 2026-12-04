@@ -66,16 +66,16 @@ try {
 
     Assert::type(TaxProfileVersion::class, $effective);
     Assert::same('EFFECTIVE-' . $suffix, $effective->profileCode);
-    Assert::same('DOMESTIC_B2C_GOODS', $effective->scenarioCode);
+    Assert::same($scenarioCode, $effective->scenarioCode);
     Assert::same(1, $effective->versionNo);
     Assert::same('2026-01-01', $effective->effectiveFrom->format('Y-m-d'));
     Assert::same('2026-11-30', $effective->effectiveTo?->format('Y-m-d'));
 
+    Assert::same(null, $reader->findEffective($context, $scenarioCode, new DateTimeImmutable('2025-12-31')));
+    Assert::same(2, $reader->findEffective($context, $scenarioCode, new DateTimeImmutable('2026-12-01'))?->versionNo);
+    Assert::same(2, $reader->findEffective($context, $scenarioCode, new DateTimeImmutable('2027-01-15'))?->versionNo);
     // A published disabled version closes the previous version and must not fall back.
-    Assert::same(
-        null,
-        $reader->findEffective($context, 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-12-04')),
-    );
+    Assert::same(null, $reader->findEffective($context, $scenarioCode, new DateTimeImmutable('2027-02-01')));
 
     Assert::same(
         null,
@@ -87,7 +87,7 @@ try {
     )->execute([$marketId, 'AMBIGUOUS-' . $suffix, $scenarioCode, 'Ambiguous profile test']);
 
     Assert::exception(
-        static fn() => $reader->findEffective($context, 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-06-15')),
+        static fn() => $reader->findEffective($context, $scenarioCode, new DateTimeImmutable('2026-06-15')),
         UnexpectedValueException::class,
     );
 } finally {
