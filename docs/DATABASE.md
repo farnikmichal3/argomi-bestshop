@@ -8,13 +8,13 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **89 SQL migračních souborů**:
+V aktuálním repozitáři je **90 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
 | `structures` | 36 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 3 | Základní číselníky a referenční data |
-| `dummy-data` | 49 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 51 | Demo obsah a verzované systémové překlady pro UI |
 
 ### Structures (36)
 
@@ -67,7 +67,7 @@ migrations/basic-data/
 2026-12-04-140000-tax-admin-roles.sql
 ```
 
-### Dummy data (50)
+### Dummy data (51)
 
 ```text
 migrations/dummy-data/
@@ -120,6 +120,8 @@ migrations/dummy-data/
 2026-12-01-120000-seed-catalog-customer-option-tax-classes.sql
 2026-12-02-090000-backfill-sales-market-commerce-data.sql
 2026-12-04-150000-seed-tax-admin-ui.sql
+2026-12-04-160000-seed-tax-draft-editor.sql
+2026-12-04-170000-seed-tax-registration-assignment-ui.sql
 2026-12-04-160000-seed-tax-draft-editor.sql
 ```
 
@@ -378,7 +380,7 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 
 ## 13. Historie
 
-| 4. 12. 2026 | v2.38: přidán CS/EN seed formulářů konceptů daní; inventář 89 SQL souborů (36 structures, 3 basic-data, 50 dummy-data), schéma zůstává na 69 aplikačních tabulkách a 109 fyzických FK. CI run `47324761027` prošel; lokální ověření čeká. |
+| 4. 12. 2026 | v2.38: přidán CS/EN seed formulářů konceptů daní; inventář 90 SQL souborů (36 structures, 3 basic-data, 51 dummy-data), schéma zůstává na 69 aplikačních tabulkách a 109 fyzických FK. CI run `47324761027` prošel; lokální ověření čeká. |
 | 4. 12. 2026 | v2.37: F6-30h-06 přidává append-only `tax_profile_audit_event` se čtyřmi FK; inventář 86 SQL souborů (36 structures, 2 basic-data, 48 dummy-data), 69 aplikačních tabulek a 109 fyzických FK. CI a lokální ověření čekají. |
 
 | 30. 11. 2026 | v2.12: inventář synchronizován se skutečným stromem repozitáře: 74 SQL souborů (26 structures, 2 basic-data, 46 dummy-data), schéma zůstává na 60 tabulkách a 84 fyzických FK. Doplněny seedy jazykových záložek zákaznických voleb a ALT textů obrázků; schéma se nemění. |
@@ -443,6 +445,7 @@ Následující body shrnují schválený doménový směr a aktuální stav data
 Po dopředných migracích F6-30d-01/02/04, F6-30f-02, F6-30e-04 a F6-30h-06 obsahuje aktuální inventář **69 aplikačních tabulek a 109 fyzických FK** po 36 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
 
 ## Historie revizí
+- **2.39 · 4. 12. 2026:** přidán seed `2026-12-04-170000-seed-tax-registration-assignment-ui.sql`; inventář 90 SQL souborů (36 structures, 3 basic-data, 51 dummy-data). Schéma zůstává na 69 aplikačních tabulkách a 109 fyzických FK. CI run `47344335477` prošel (129 PHPT, PHPStan, CS-Fixer, Deptrac); lokální migrace a `check.bat` čekají na uživatele.
 
 - **2.36 · 4. 12. 2026:** inventář synchronizován se skutečným repozitářem: 85 SQL souborů (35 structures, 2 basic-data, 48 dummy-data), 124 PHPT testů, 68 aplikačních tabulek a 105 fyzických FK. Doplněna migrace F6-30h-02 pro unikátní scénář daňového profilu na trhu a opraveny zastaralé popisy, které uváděly profilové tabulky jako návrh.
 
