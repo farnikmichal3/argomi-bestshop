@@ -16,6 +16,7 @@ use App\Modules\Tax\Api\Dto\TaxCalculation;
 use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Money\Money;
+use App\Modules\Tax\Domain\TaxProfileDraftConflict as DomainTaxProfileDraftConflict;
 use DateTimeImmutable;
 
 /**
@@ -70,16 +71,20 @@ final readonly class TaxFacade
         int $adminUserId,
         bool $isEnabled = true,
     ): TaxProfileDraft {
-        return $this->taxProfileDraftWriter->createDraftProfile(
-            $marketContext,
-            $profileCode,
-            $scenarioCode,
-            $name,
-            $effectiveFrom,
-            $changeReason,
-            $adminUserId,
-            $isEnabled,
-        );
+        try {
+            return $this->taxProfileDraftWriter->createDraftProfile(
+                $marketContext,
+                $profileCode,
+                $scenarioCode,
+                $name,
+                $effectiveFrom,
+                $changeReason,
+                $adminUserId,
+                $isEnabled,
+            );
+        } catch (DomainTaxProfileDraftConflict $exception) {
+            throw new TaxProfileDraftConflictException($exception->getMessage(), previous: $exception);
+        }
     }
 
     /** Vytvoří další koncept verze existujícího profilu. */
@@ -91,14 +96,18 @@ final readonly class TaxFacade
         int $adminUserId,
         bool $isEnabled = true,
     ): TaxProfileDraft {
-        return $this->taxProfileDraftWriter->createDraftVersion(
-            $marketContext,
-            $profileCode,
-            $effectiveFrom,
-            $changeReason,
-            $adminUserId,
-            $isEnabled,
-        );
+        try {
+            return $this->taxProfileDraftWriter->createDraftVersion(
+                $marketContext,
+                $profileCode,
+                $effectiveFrom,
+                $changeReason,
+                $adminUserId,
+                $isEnabled,
+            );
+        } catch (DomainTaxProfileDraftConflict $exception) {
+            throw new TaxProfileDraftConflictException($exception->getMessage(), previous: $exception);
+        }
     }
 
     /** Upraví pouze koncept; publikovanou verzi databázová ochrana odmítne. */
@@ -111,15 +120,19 @@ final readonly class TaxFacade
         int $adminUserId,
         bool $isEnabled,
     ): TaxProfileDraft {
-        return $this->taxProfileDraftWriter->updateDraftVersion(
-            $marketContext,
-            $profileCode,
-            $versionNo,
-            $effectiveFrom,
-            $changeReason,
-            $adminUserId,
-            $isEnabled,
-        );
+        try {
+            return $this->taxProfileDraftWriter->updateDraftVersion(
+                $marketContext,
+                $profileCode,
+                $versionNo,
+                $effectiveFrom,
+                $changeReason,
+                $adminUserId,
+                $isEnabled,
+            );
+        } catch (DomainTaxProfileDraftConflict $exception) {
+            throw new TaxProfileDraftConflictException($exception->getMessage(), previous: $exception);
+        }
     }
 
     /** Přiřadí registraci ke konkrétnímu konceptu profilu. */
