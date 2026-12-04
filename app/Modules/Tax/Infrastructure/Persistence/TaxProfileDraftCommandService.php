@@ -10,6 +10,7 @@ use App\Modules\Tax\Api\TaxProfileDraftWriter;
 use App\Modules\Tax\Domain\TaxProfileDraftConflict;
 use App\Shared\Application\Transaction\Transaction;
 use Nette\Database\Explorer;
+use Nette\Database\Table\ActiveRow;
 use Nette\Database\UniqueConstraintViolationException;
 
 /**
