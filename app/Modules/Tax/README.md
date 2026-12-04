@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 3.8 · 4. 12. 2026
+**Revize:** 3.9 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -185,7 +185,7 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - Api/Dto/TaxOrderSnapshot agreguje verzi kontraktu, trh, měnu, vstupní TaxContext snapshot, výsledek TaxResolution, komponenty a celkovou daň. Ověřuje součet daní komponent, jedinečnost čísla komponenty v rámci zdroje a JSON bezpečnost payloadu.
 - toCanonicalJson() rekurzivně řadí asociativní klíče, zachovává pořadí seznamů a odmítá floaty, objekty a plaintext klíče VAT/TIN/DIČ/registrace/EORI v běžných snake_case i camelCase variantách. hash() vrací binární SHA-256 pro BINARY(32) nad kanonickým snapshotem včetně času vytvoření normalizovaného do UTC; hash je auditní otisk, nikoliv podpis ani náhrada přístupových práv.
 - DTO zůstávají v Tax API a neodkazují na třídy modulu Orders. Transakční persistence a orchestrace se doplní v F9, až bude existovat skutečný Orders modul.
-- Testy TaxOrderSnapshotComponent.phpt a TaxOrderSnapshot.phpt pokrývají vazbu zdroje, kódy, signed částky, přetečení, součty, kanonický hash a odmítnutí citlivých polí. CI run 47101418446 prošel: 116 PHPT, PHPStan, CS-Fixer a Deptrac; lokální check.bat musí potvrdit uživatel po pullu.
+- Testy TaxOrderSnapshotComponent.phpt a TaxOrderSnapshot.phpt pokrývají vazbu zdroje, kódy, signed částky, přetečení, součty, kanonický hash a odmítnutí citlivých polí. CI run `47279623961` prošel včetně migrací, 119 PHPT, PHPStan, CS-Fixer a Deptrac; uživatel následně potvrdil lokální migrace a `check.bat`: `All active checks passed`. Kontrakt je HOTOVO; ukládací orchestrace zůstává až pro F9.
 
 ## F6-30e-03b – kryptografický základ registrací
 
@@ -194,8 +194,8 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - Šifrovací klíč má přesně 32 bajtů; samostatný HMAC klíč má nejméně 32 bajtů. Key ring podporuje více verzí a aktivní verzi pro nové zápisy. Chybějící klíč, chyba AEAD nebo neshoda blind indexu končí chybou bez fallbacku.
 - Blind index je doménově oddělený HMAC nad schématem, zemí vydání a normalizovaným identifikátorem; nezahrnuje PublicId, aby bylo možné porovnávat duplicitní registrace v rámci stejného schématu a země. reveal() ověřuje AEAD i HMAC; starší verze klíčů lze číst, pokud zůstávají v key ringu.
 - Vstup musí být předem normalizovaný scheme/country normalizátorem: uppercase ASCII, bez whitespace, 1–128 bajtů. Třída sama neodstraňuje znaky ani nemění významné nuly.
-- Zatím jde o kryptografický základ: bez DI registrace, externího SecretProvideru, databázové persistence a registračních migrací. ext-sodium je kontrolováno při konstrukci; Composer platform requirement musí být přidán před zapojením do produkčního DI. HMAC reindex/duplicitní kontrola při rotaci vyžaduje samostatnou transakční orchestrace.
-- CI run 47103293295 prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální check.bat čeká na pull.
+- Kryptografický základ je doplněn o `TaxRegistrationKeyRing`, `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory`; provider je explicitně registrován v DI a factory se načítá lazy. Composer runtime požadavek `ext-sodium`, databázová persistence registrací, auditované oprávněné reveal API a transakční HMAC reindex/duplicitní kontrola při rotaci zůstávají otevřené.
+- CI run `47103293295` prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` uživatel potvrdil.
 
 ## F6-30e-03c – načítání klíčů z prostředí
 
@@ -204,11 +204,12 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - `TaxRegistrationIdentifierProtectorFactory` sestaví protector z key ringu. Provider je explicitně registrován v `config/services.neon`; factory se automaticky registruje podle suffixu `Factory`. Klíče se načítají až při vytvoření protector instance, takže běžný start aplikace nevyžaduje aktivní daňové registrace.
 - Produkční tajemství musí být dodávána správcem tajemství/chráněnou konfigurací procesu. Nesmí být v Git repozitáři, Neon konfiguraci, databázi ani logu. Šifrovací a HMAC klíč musí být různé. Lokální testy používají pouze dočasné testovací klíče a obnovují původní prostředí.
 - Příklad formátu (zástupné hodnoty, nikoli skutečné klíče): `ARGOMI_TAX_ENCRYPTION_KEYS={"enc-v1":"<base64-32-byte-key>"}`, `ARGOMI_TAX_ACTIVE_ENCRYPTION_KEY_VERSION=enc-v1`, `ARGOMI_TAX_BLIND_INDEX_KEYS={"index-v1":"<base64-key-at-least-32-bytes>"}`, `ARGOMI_TAX_ACTIVE_BLIND_INDEX_KEY_VERSION=index-v1`.
-- Zůstává otevřeno: přidání `ext-sodium` do Composer runtime požadavků, přímé adaptéry konkrétního secret manageru, databázová persistence registrací, auditované oprávněné reveal API a transakční HMAC reindex při rotaci.
+- Zůstává otevřeno: přidání `ext-sodium` do Composer runtime požadavků, databázová persistence registrací, auditované oprávněné reveal API a transakční HMAC reindex při rotaci. Přímý adaptér konkrétního secret manageru se vybere podle cílového provozního prostředí; současný environment provider je použitelná hranice pro chráněnou konfiguraci procesu.
 
 ## Historie revizí
 
-- **3.8 · 4. 12. 2026:** přidán versioned key ring, environment provider, protector factory a DI registrace; testy ověřují načítání, Base64, chybějící a neplatné klíče. Lokální `check.bat` potvrzen uživatelem; CI pro aktuální commit se ověřuje.
+- **3.9 · 4. 12. 2026:** potvrzeno F6-30e-03c a F6-30f-04: CI run `47279623961` prošel včetně migrací a 119 PHPT; uživatel potvrdil lokální migrace a `check.bat`. Zpřesněn stav otevřených částí registrací a uzavřen snapshot kontrakt.
+- **3.8 · 4. 12. 2026:** přidán versioned key ring, environment provider, protector factory a DI registrace; testy ověřují načítání, Base64, chybějící a neplatné klíče. CI run `47279623961` i lokální `check.bat` potvrzeny.
 
 - **3.7 · 3. 12. 2026:** přidán kryptografický základ F6-30e-03b: XChaCha20-Poly1305, AAD, verzované key ringy, HMAC blind index a testy rotace/tampering; CI 47103293295 prošel (117 PHPT). DB/DI/SecretProvider zatím nejsou implementovány.
 
