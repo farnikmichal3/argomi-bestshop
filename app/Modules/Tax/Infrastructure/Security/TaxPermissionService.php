@@ -5,25 +5,24 @@ declare(strict_types=1);
 namespace App\Modules\Tax\Infrastructure\Security;
 
 use App\Modules\Tax\Api\TaxPermission;
+use App\Modules\Tax\Application\TaxPermissionResolver;
 use Nette\Security\User;
 
-/** Vyhodnocuje daňová oprávnění výhradně z ověřené identity Nette Security. */
+/** Adaptuje ověřené role Nette Security na oprávnění modulu Tax. */
 final readonly class TaxPermissionService implements TaxPermission
 {
-    private const VIEW_ROLES = ['admin', 'tax_viewer', 'tax_manager'];
-    private const MANAGE_ROLES = ['admin', 'tax_manager'];
-
-    public function __construct(private User $user) {}
+    public function __construct(
+        private User $user,
+        private TaxPermissionResolver $resolver,
+    ) {}
 
     public function canView(): bool
     {
-        return $this->user->isLoggedIn()
-            && array_intersect(self::VIEW_ROLES, $this->user->getRoles()) !== [];
+        return $this->resolver->canView($this->user->isLoggedIn(), $this->user->getRoles());
     }
 
     public function canManage(): bool
     {
-        return $this->user->isLoggedIn()
-            && array_intersect(self::MANAGE_ROLES, $this->user->getRoles()) !== [];
+        return $this->resolver->canManage($this->user->isLoggedIn(), $this->user->getRoles());
     }
 }
