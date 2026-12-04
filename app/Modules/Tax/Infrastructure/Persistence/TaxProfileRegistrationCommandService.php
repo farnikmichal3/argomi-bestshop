@@ -182,7 +182,7 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
                 'usageCode' => $usageCode,
                 'registrationPublicId' => $registrationPublicId,
             ], JSON_THROW_ON_ERROR),
-            'occurred_at' => new DateTimeImmutable(),
+            'occurred_at' => new \\DateTimeImmutable(),
         ]);
     }
 
