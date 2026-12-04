@@ -7,6 +7,11 @@ namespace App\Modules\Tax\Infrastructure\Persistence;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Tax\Api\Dto\TaxProfilePublicationValidation;
 use App\Modules\Tax\Api\TaxProfilePublicationValidator;
+use App\Modules\Tax\Api\TaxRegistrationUsage;
+use App\Modules\Tax\Domain\TaxJurisdictionRole;
+use App\Modules\Tax\Domain\TaxRegimeKind;
+use App\Modules\Tax\Domain\TaxScenarioRegistrationPolicy;
+use App\Modules\Tax\Domain\TaxScenarioSupportStatus;
 use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
@@ -14,8 +19,8 @@ use Nette\Database\Explorer;
 use UnexpectedValueException;
 
 /**
- * Fail-closed validační brána konceptu. Neodvozuje právní požadavky ze scénáře:
- * dokud neexistuje typovaný katalog pravidel, aktivní profil nelze publikovat.
+ * Fail-closed publikační brána. Pravidla vybírá podle scénáře a data účinnosti;
+ * neodvozuje právní požadavky z názvů scénářů ani z měny trhu.
  */
 final readonly class TaxProfilePublicationValidationService implements TaxProfilePublicationValidator
 {
@@ -85,7 +90,16 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
             ->where('tax_profile_version_id', $version->id)
             ->fetchAll();
 
+        /** @var array<string, list<string>> $assignedCountriesByUsage */
+        $assignedCountriesByUsage = [];
+
         foreach ($assignments as $assignment) {
+            $usage = TaxRegistrationUsage::tryFrom((string) $assignment->usage_code);
+            if ($usage === null) {
+                $issues[] = 'REGISTRATION_ROLE_UNKNOWN';
+                continue;
+            }
+
             $registration = $this->database->table('tax_registration')
                 ->where('id', $assignment->tax_registration_id)
                 ->fetch();
@@ -94,6 +108,8 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                 $issues[] = 'ASSIGNED_REGISTRATION_NOT_FOUND';
                 continue;
             }
+
+            $assignedCountriesByUsage[$usage->value][] = (string) $registration->issuing_country_code;
 
             if ($effectiveFrom !== null) {
                 $validFrom = $this->readDate($registration->valid_from);
@@ -109,17 +125,186 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
             }
         }
 
-        // Scénář, jurisdikce, režim a povinné role registrací zatím nemají
-        // relační katalog pravidel. Nesmíme jejich požadavky hádat z názvu scénáře.
+        $scenarioRuleSetVersionNo = null;
         if ((bool) $version->is_enabled) {
-            $issues[] = 'SCENARIO_RULES_NOT_CONFIGURED';
+            if ($effectiveFrom === null) {
+                $issues[] = 'SCENARIO_RULES_NOT_CONFIGURED';
+            } else {
+                $ruleSet = $this->database->table('tax_scenario_rule_set')
+                    ->where('scenario_code', (string) $profile->scenario_code)
+                    ->where('effective_from <= ?', $effectiveFrom->format('Y-m-d'))
+                    ->order('effective_from DESC')
+                    ->fetch();
+
+                if ($ruleSet === null) {
+                    $issues[] = 'SCENARIO_RULES_NOT_CONFIGURED';
+                } else {
+                    $scenarioRuleSetVersionNo = $this->readPositiveInt(
+                        $ruleSet->version_no,
+                        'verze scénářových pravidel',
+                    );
+
+                    $supportStatus = TaxScenarioSupportStatus::tryFrom((string) $ruleSet->support_status);
+                    if ($supportStatus !== TaxScenarioSupportStatus::Configurable) {
+                        $issues[] = 'SCENARIO_NOT_AUTOMATICALLY_SUPPORTED';
+                    }
+
+                    $this->validateJurisdictions($ruleSet->getPrimary(), $issues);
+                    $this->validateRegimes($ruleSet->getPrimary(), $issues);
+                    $this->validateRegistrationRequirements(
+                        $ruleSet->getPrimary(),
+                        TaxScenarioRegistrationPolicy::tryFrom((string) $ruleSet->registration_policy),
+                        $assignments,
+                        $assignedCountriesByUsage,
+                        $issues,
+                    );
+                }
+            }
+        }
+
+        $blockingIssues = array_values(array_unique($issues));
+        if ($blockingIssues !== []) {
+            $scenarioRuleSetVersionNo = null;
         }
 
         return new TaxProfilePublicationValidation(
             $profileCode,
             $versionNo,
-            array_values(array_unique($issues)),
+            $blockingIssues,
+            $scenarioRuleSetVersionNo,
         );
+    }
+
+    /** @param list<string> $issues */
+    private function validateJurisdictions(int|string $ruleSetId, array &$issues): void
+    {
+        $rules = $this->database->table('tax_scenario_rule_set_jurisdiction')
+            ->where('tax_scenario_rule_set_id', $ruleSetId)
+            ->fetchAll();
+
+        $hasRequiredTaxingJurisdiction = false;
+        foreach ($rules as $rule) {
+            $role = TaxJurisdictionRole::tryFrom((string) $rule->jurisdiction_role);
+            if ($role === TaxJurisdictionRole::Taxing && (bool) $rule->is_required) {
+                $hasRequiredTaxingJurisdiction = true;
+            }
+        }
+
+        if (!$hasRequiredTaxingJurisdiction) {
+            $issues[] = 'SCENARIO_JURISDICTIONS_NOT_CONFIGURED';
+        }
+    }
+
+    /** @param list<string> $issues */
+    private function validateRegimes(int|string $ruleSetId, array &$issues): void
+    {
+        $rules = $this->database->table('tax_scenario_rule_set_regime')
+            ->where('tax_scenario_rule_set_id', $ruleSetId)
+            ->fetchAll();
+
+        if ($rules === []) {
+            $issues[] = 'SCENARIO_REGIMES_NOT_CONFIGURED';
+            return;
+        }
+
+        foreach ($rules as $rule) {
+            $regime = $this->database->table('tax_regime_catalog')
+                ->where('code', $rule->regime_code)
+                ->fetch();
+
+            if ($regime === null || TaxRegimeKind::tryFrom((string) $regime->regime_kind) === null) {
+                $issues[] = 'SCENARIO_REGIME_INVALID';
+            }
+        }
+    }
+
+    /**
+     * @param array<int, mixed> $assignments
+     * @param array<string, list<string>> $assignedCountriesByUsage
+     * @param list<string> $issues
+     */
+    private function validateRegistrationRequirements(
+        int|string $ruleSetId,
+        ?TaxScenarioRegistrationPolicy $policy,
+        array $assignments,
+        array $assignedCountriesByUsage,
+        array &$issues,
+    ): void {
+        if ($policy === null) {
+            $issues[] = 'SCENARIO_REGISTRATION_RULES_INCOMPLETE';
+            return;
+        }
+
+        $requirements = $this->database->table('tax_scenario_rule_set_registration_requirement')
+            ->where('tax_scenario_rule_set_id', $ruleSetId)
+            ->fetchAll();
+
+        $requiredCount = 0;
+        $allowedByUsage = [];
+        foreach ($requirements as $requirement) {
+            $usage = TaxRegistrationUsage::tryFrom((string) $requirement->usage_code);
+            if ($usage === null) {
+                $issues[] = 'SCENARIO_REGISTRATION_RULE_INVALID';
+                continue;
+            }
+
+            $allowedByUsage[$usage->value][] = $requirement;
+            if ($requirement->requirement_status !== 'REQUIRED') {
+                continue;
+            }
+
+            $requiredCount++;
+            $assignedCountries = $assignedCountriesByUsage[$usage->value] ?? [];
+            $issuingCountry = $requirement->issuing_country_code === null
+                ? null
+                : (string) $requirement->issuing_country_code;
+
+            $matches = $issuingCountry === null
+                ? $assignedCountries
+                : array_values(array_filter(
+                    $assignedCountries,
+                    static fn (string $country): bool => $country === $issuingCountry,
+                ));
+
+            if ($matches === []) {
+                $issues[] = $assignedCountries === []
+                    ? 'REQUIRED_REGISTRATION_MISSING'
+                    : 'REGISTRATION_ISSUING_COUNTRY_MISMATCH';
+            } elseif (count($matches) > 1) {
+                $issues[] = 'REQUIRED_REGISTRATION_AMBIGUOUS';
+            }
+        }
+
+        if (
+            ($policy === TaxScenarioRegistrationPolicy::None && $requirements !== [])
+            || ($policy === TaxScenarioRegistrationPolicy::Optional && $requirements === [])
+            || ($policy === TaxScenarioRegistrationPolicy::Required && $requiredCount === 0)
+        ) {
+            $issues[] = 'SCENARIO_REGISTRATION_RULES_INCOMPLETE';
+        }
+
+        if ($policy === TaxScenarioRegistrationPolicy::None && $assignments !== []) {
+            $issues[] = 'REGISTRATION_NOT_ALLOWED';
+        }
+
+        foreach (array_keys($assignedCountriesByUsage) as $usageCode) {
+            if (!isset($allowedByUsage[$usageCode])) {
+                $issues[] = 'REGISTRATION_ROLE_NOT_ALLOWED';
+            }
+        }
+    }
+
+    private function readPositiveInt(mixed $value, string $field): int
+    {
+        if (is_int($value) && $value > 0) {
+            return $value;
+        }
+
+        if (is_string($value) && ctype_digit($value) && (int) $value > 0) {
+            return (int) $value;
+        }
+
+        throw new UnexpectedValueException(sprintf('Daňová konfigurace obsahuje neplatné pole %s.', $field));
     }
 
     private function readDate(mixed $value): DateTimeImmutable
