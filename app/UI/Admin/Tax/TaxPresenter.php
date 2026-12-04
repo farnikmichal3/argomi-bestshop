@@ -2,20 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\\UI\\Admin\\Tax;
+namespace App\UI\Admin\Tax;
 
-use App\\Modules\\Market\\Api\\MarketFacade;
-use App\\Modules\\Tax\\Api\\Dto\\TaxProfileOverview;
-use App\\Modules\\Tax\\Api\\TaxFacade;
-use App\\Modules\\Tax\\Api\\TaxPermission;
-use App\\Modules\\Translation\\Api\\TranslationDomain;
-use App\\Presentation\\TranslatedPresenter;
-use App\\Shared\\Domain\\Money\\Currency;
-use App\\Shared\\Domain\\Money\\CurrencyProvider;
-use App\\UI\\Admin\\AdminAccessTrait;
-use Nette\\Application\\BadRequestException;
-use Nette\\Application\\ForbiddenRequestException;
-use Throwable;
+use App\Modules\Market\Api\MarketFacade;
+use App\Modules\Market\Api\MarketCurrencyNotAllowedException;
+use App\Modules\Market\Api\MarketInactiveException;
+use App\Modules\Market\Api\MarketNotFoundException;
+use App\Modules\Tax\Api\Dto\TaxProfileOverview;
+use App\Modules\Tax\Api\TaxFacade;
+use App\Modules\Tax\Api\TaxPermission;
+use App\Modules\Translation\Api\TranslationDomain;
+use App\Presentation\TranslatedPresenter;
+use App\Shared\Domain\Money\Currency;
+use App\Shared\Domain\Money\CurrencyProvider;
+use App\UI\Admin\AdminAccessTrait;
+use Nette\Application\BadRequestException;
+use Nette\Application\ForbiddenRequestException;
 
 final class TaxPresenter extends TranslatedPresenter
 {
@@ -70,9 +72,9 @@ final class TaxPresenter extends TranslatedPresenter
                 $this->findCurrency($activeCurrencies, $currencyCode),
             );
             $this->profileOverviews = $this->taxFacade->findProfileOverviews($marketContext);
-        } catch (\\InvalidArgumentException | \\UnexpectedValueException $exception) {
+        } catch (\InvalidArgumentException | \UnexpectedValueException $exception) {
             $this->marketError = 'tax.market.invalid';
-        } catch (Throwable $exception) {
+        } catch (\\RuntimeException) {
             // Známé stavy trhu se uživateli zobrazí bezpečně; technické detaily zůstávají v logu.
             $this->marketError = 'tax.market.unavailable';
         }
