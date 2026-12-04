@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.4 · 4. 12. 2026  
+**Revize:** 5.5 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -370,6 +370,10 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 `TaxFacade::validateProfileDraft()` vrací bezpečný výsledek s veřejným kódem profilu, číslem verze a seznamem stabilních blokujících kódů. Kontrola ověřuje, že profil/verze existují v explicitním `MarketContext`, verze je stále `DRAFT`, má datum účinnosti a důvod změny, její datum nekoliduje s již publikovanou verzí a každá přiřazená registrace je v den účinnosti platná a `VERIFIED`. Výstup neobsahuje interní DB ID ani registrační identifikátory.
 
 **Záměrné omezení:** aktivní profil vrací `SCENARIO_RULES_NOT_CONFIGURED`, protože relační katalog požadavků podle scénáře, jurisdikce a režimu zatím není implementován. Nelze bezpečně určit povinné registrační role ani režim pouhým čtením `scenario_code`. To je blokující podmínka pro aktivní publikaci, nikoliv automatické schválení. Vypnutá verze může projít technickou validací bez daňových pravidel, protože se nesmí použít pro výpočet. Integrační test `TaxProfilePublicationValidationServiceIntegration.phpt` pokrývá blokaci aktivního profilu bez katalogu pravidel, nepřijetí `PENDING` registrace a nenalezené identity. CI run `47301138513` prošel: 85 migrací na aplikační i migrační DB, 126 PHPT, PHPStan, CS-Fixer a Deptrac; lokální kontrola čeká. Samotná append-only publikace a kontrola oprávnění patří do F6-30h-05.
+#### Implementační stav F6-30h-05 – append-only publikace
+
+`TaxFacade::publishProfileDraft()` provádí explicitní publikační příkaz. Transakční služba uzamkne koncept a jeho přiřazené registrace, uzamkne stav administrátorského účtu, ověří aktivní účet s rolí `admin`, znovu spustí validační bránu a provede podmíněný přechod `DRAFT` → `PUBLISHED`. Databázové triggery odmítají změnu/smazání publikované verze a změnu vazeb registrací; unikátní klíč chrání datum účinnosti. Publikace aktivního profilu bez typovaných pravidel zůstává blokována; lze publikovat pouze vypnutý profil, který resolver nepoužije k výpočtu. Publikační doklad neobsahuje interní DB identifikátory. CI run `47309117583` prošel; lokální kontrola čeká.
+
 
 ### 11.7 Implementační stav kryptografického základu (F6-30e-03b)
 
