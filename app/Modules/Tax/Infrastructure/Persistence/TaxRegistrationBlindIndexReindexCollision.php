@@ -11,6 +11,4 @@ use RuntimeException;
  *
  * Neobsahuje původní databázovou výjimku ani binární index.
  */
-final class TaxRegistrationBlindIndexReindexCollision extends RuntimeException
-{
-}
+final class TaxRegistrationBlindIndexReindexCollision extends RuntimeException {}
