@@ -154,7 +154,7 @@ try {
 
     $pdo->prepare(
         "UPDATE tax_profile_version
-         SET status = 'PUBLISHED', effective_from = ?, published_at = ?, published_by = ?
+         SET status = 'PUBLISHED', effective_from = ?, published_at = ?, admin_user_id = ?
          WHERE id = ?",
     )->execute(['2026-01-01', '2026-12-04 10:01:00', $adminId, $versionId]);
 
