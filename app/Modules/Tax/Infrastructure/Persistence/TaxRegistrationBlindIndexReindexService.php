@@ -197,10 +197,3 @@ final readonly class TaxRegistrationBlindIndexReindexService
         return $value;
     }
 }
-
-/**
- * Bezpečná chyba při kolizi unikátního indexu po přepočtu.
- */
-final class TaxRegistrationBlindIndexReindexCollision extends \RuntimeException
-{
-}
