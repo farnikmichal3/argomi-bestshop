@@ -171,14 +171,14 @@ BEFORE INSERT ON tax_profile_version
 FOR EACH ROW
 BEGIN
     SET NEW.published_effective_from = IF(NEW.status = 'PUBLISHED', NEW.effective_from, NULL);
-END$
+END$$
 
 CREATE TRIGGER trg_tax_profile_version_bu_published_date
 BEFORE UPDATE ON tax_profile_version
 FOR EACH ROW
 BEGIN
     SET NEW.published_effective_from = IF(NEW.status = 'PUBLISHED', NEW.effective_from, NULL);
-END$
+END$$
 
 CREATE TRIGGER trg_tax_registration_ai_no_self_supersedes
 AFTER INSERT ON tax_registration
@@ -190,7 +190,7 @@ BEGIN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'A tax registration cannot supersede itself.';
     END IF;
-END$
+END$$
 
 CREATE TRIGGER trg_tax_profile_version_bu_published
 BEFORE UPDATE ON tax_profile_version
