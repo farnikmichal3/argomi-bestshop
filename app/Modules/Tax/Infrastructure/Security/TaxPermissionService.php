@@ -25,4 +25,9 @@ final readonly class TaxPermissionService implements TaxPermission
     {
         return $this->resolver->canManage($this->user->isLoggedIn(), $this->user->getRoles());
     }
+
+    public function canRevealIdentifiers(): bool
+    {
+        return $this->resolver->canRevealIdentifiers($this->user->isLoggedIn(), $this->user->getRoles());
+    }
 }
