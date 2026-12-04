@@ -63,7 +63,7 @@ final readonly class TaxProfileRegistrationQueryService implements TaxProfileReg
 
         usort(
             $registrations,
-            static fn (TaxProfileRegistration $left, TaxProfileRegistration $right): int => [
+            static fn(TaxProfileRegistration $left, TaxProfileRegistration $right): int => [
                 $left->usage->value,
                 $left->registrationPublicId,
             ] <=> [
