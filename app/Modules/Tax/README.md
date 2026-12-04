@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 4.7 · 4. 12. 2026
+**Revize:** 4.8 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -87,6 +87,12 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - Pro trh a scénář musí existovat právě jeden profil; více kandidátů je chyba konfigurace. Výběr verze zohledňuje jen publikované řádky. Koncepty neovlivní interval.
 - Konec účinnosti se odvozuje jako den před následující publikovanou verzí. Vypnutá nejnovější verze vrací `null` a nikdy neobnoví starší verzi.
 - `TaxProfileVersionQueryServiceIntegration.phpt` pokrývá interval, draft, vypnutí bez fallbacku, chybějící profil a nejednoznačnost. CI běží; lokální kontrola zatím neproběhla.
+
+## Stav F6-30g a navazující administrace
+
+- F6-30g-01 a F6-30g-02 jsou dokončené a ověřené v CI i lokálně.
+- F6-30h-01 zahajuje bezpečný read model pro administraci trhů a daňových profilů. UI nebude přistupovat k tabulkám Tax přímo; data budou poskytována přes veřejnou Tax fasádu a úzké DTO.
+- Následující kroky pokryjí koncepty, přiřazení registrací, publikační validaci, append-only publikaci, audit a administrační UI. Publikace musí být fail-closed a nesmí umožnit aktivaci neúplného profilu.
 
 ## Implementace F6-03 – dokončeno
 
