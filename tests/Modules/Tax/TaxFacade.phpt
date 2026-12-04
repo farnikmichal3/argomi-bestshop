@@ -107,6 +107,13 @@ $registrationReader = new class implements TaxProfileRegistrationReader {
     }
 };
 
+$registrationCatalogReader = new class implements TaxRegistrationCatalogReader {
+    public function findAll(): array
+    {
+        return [];
+    }
+};
+
 $profileVersionReader = new class implements TaxProfileVersionReader {
     public function findEffective(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate): ?TaxProfileVersion
     {
@@ -181,7 +188,7 @@ $publicationWriter = new class implements TaxProfilePublicationWriter {
     }
 };
 
-$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader, $profileOverviewReader, $draftWriter, $registrationWriter, $publicationValidator, $publicationWriter);
+$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $registrationCatalogReader, $profileVersionReader, $profileOverviewReader, $draftWriter, $registrationWriter, $publicationValidator, $publicationWriter);
 
 Assert::same($options, $facade->findTaxClassOptions());
 Assert::true($facade->validateProfileDraft(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 1)->canPublish());
