@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 4.3 · 4. 12. 2026  
+**Revize:** 4.4 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -391,7 +391,7 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - `TaxProfileRegistration` vrací pouze veřejné ULID, schéma, vydávající zemi, účel použití, interval platnosti a stav/čas ověření. Používá enumy `TaxRegistrationUsage` a `TaxRegistrationVerificationStatus`.
 - `TaxProfileRegistrationQueryService` nejprve vyhledá profil podle `MarketContext.marketId + profileCode` a jeho verzi podle `versionNo`, poté čte vazbu `tax_profile_version_registration` přes Nette Database Explorer. Interní DB ID zůstávají uvnitř Tax; volající moduly nemají přímý přístup k tabulkám. DTO nikdy neobsahuje DIČ, normalizovaný identifikátor, ciphertext, nonce ani blind index.
 - Výsledek obsahuje i neověřené a pozastavené přiřazené registrace, aby volající mohl bezpečně rozlišit PENDING/REJECTED/SUSPENDED od VERIFIED. Samotné přiřazení ani stav VERIFIED ještě neznamená automatickou použitelnost: resolver musí dále zkontrolovat účel, zemi a interval pro konkrétní scénář.
-- Integrační test `TaxProfileRegistrationQueryServiceIntegration.phpt` ověřuje více účelů, stavy, platnost, metadata a absenci citlivých polí. Předchozí varianta API měla úspěšné CI `47285786793`; po zpřesnění veřejné identity na `MarketContext + profileCode + versionNo` čeká nová varianta na CI a lokální ověření.
+- Integrační test `TaxProfileRegistrationQueryServiceIntegration.phpt` ověřuje více účelů, stavy, platnost, metadata a absenci citlivých polí. Finální varianta API s veřejnou identitou `MarketContext + profileCode + versionNo` má úspěšné CI `47286858231` (121 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na pull.
 
 ## 13. Rozhodné datum, limit 10 000 EUR a volba místa zdanění (F6-30e-04)
 
@@ -848,6 +848,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **4.4 · 4. 12. 2026:** finální F6-30g-01 ověřeno CI `47286858231` (121 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); lokální `check.bat` čeká na pull. F6-30e-03d je potvrzeno také lokálně.
 
 - **4.3 · 4. 12. 2026:** veřejný reader F6-30g-01 přepracován tak, aby přijímal `MarketContext + profileCode + versionNo` a nepropouštěl interní DB ID. Nové CI čeká. F6-30e-03d je potvrzeno také lokálně.
 
