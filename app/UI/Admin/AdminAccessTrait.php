@@ -35,7 +35,6 @@ trait AdminAccessTrait
         CatalogPermission $catalogPermission,
         TranslationPermission $translationPermission,
         MediaPermission $mediaPermission,
-        ?TaxPermission $taxPermission = null,
     ): void {
         $this->adminTranslatorFactory = $translatorFactory;
         $this->adminLocaleProvider = $localeProvider;
