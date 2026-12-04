@@ -1,5 +1,5 @@
 --TEST--
-Tax profile version reader resolves only the unique published effective version
+Tax profile version reader resolves effective versions and database rejects duplicate market scenarios
 --FILE--
 <?php
 
