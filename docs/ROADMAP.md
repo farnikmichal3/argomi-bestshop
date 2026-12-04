@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.249 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.250 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,9 +78,13 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.250 (4. 12. 2026)
+- F6-30h-02: CI run `47295335126` na commitu `d95eabe` prošel; ověřil 85 SQL migrací na aplikační i migrační DB, 124 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` čeká na pull a potvrzení uživatele.
+- Databázová dokumentace synchronizována: 85 SQL souborů (35 structures, 2 basic-data, 48 dummy-data), 68 aplikačních tabulek a 105 fyzických FK; daňové profilové tabulky už nejsou označovány jako návrh.
+
 ### v3.249 (4. 12. 2026)
 - F6-30h-01 HOTOVO: CI run `47291845883` prošel po opravě PHPStan; uživatel následně potvrdil lokální `check.bat`: `All active checks passed`.
-- Zahájen F6-30h-02: přidán bezpečný DTO/Writer kontrakt, `TaxFacade` příkazy pro vytvoření profilu, vytvoření další verze a úpravu pouze konceptu, transakční persistence služba a MySQL integrační test. Nová migrace `2026-12-04-110000-unique-tax-profile-market-scenario.sql` vynucuje jedinečný scénář v rámci trhu. CI čeká.
+- Zahájen F6-30h-02: přidán bezpečný DTO/Writer kontrakt, `TaxFacade` příkazy pro vytvoření profilu, vytvoření další verze a úpravu pouze konceptu, transakční persistence služba a MySQL integrační test. Nová migrace `2026-12-04-110000-unique-tax-profile-market-scenario.sql` vynucuje jedinečný scénář v rámci trhu. CI a lokální kontrola čekají.
 
 ### v3.247 (4. 12. 2026)
 - F6-30g-02 uzavřeno: CI run `47289846303` prošel na commitu `236c1ca`; ověřil 84 migrací na aplikační i migrační DB, plnou sadu PHPT, PHPStan, CS-Fixer a Deptrac. Uživatel následně potvrdil lokální `check.bat`: `All active checks passed`.
@@ -1369,7 +1373,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
 - `[HOTOVO]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi Tax/Pricing/Catalog/Cart/Orders. Cart a Orders orchestrace zůstává odložena do F7/F9.
 - `[ROZDĚLÁNO]` **F6-30h** Administrační konfigurace trhu a daňových profilů. Rozsah rozdělen:
   - `[HOTOVO]` **F6-30h-01** Bezpečný read model profilů a verzí pro zvolený `MarketContext`; `TaxFacade::findProfileOverviews()` vrací pouze veřejné kódy, název, stav, účinnost, důvod a čas publikace. CI run `47291845883` prošel a uživatel potvrdil lokální `check.bat`: `All active checks passed`.
-  - `[ROZDĚLÁNO]` **F6-30h-02** Transakční vytváření prvního konceptu profilu, dalších verzí a editace pouze konceptů přes `TaxFacade`; validace stabilních kódů/scénářů, názvu, data účinnosti a důvodu změny. DB unikátní klíč vynucuje jeden profil na trh/scénář. CI čeká.
+  - `[ROZDĚLÁNO]` **F6-30h-02** Transakční vytváření prvního konceptu profilu, dalších verzí a editace pouze konceptů přes `TaxFacade`; validace stabilních kódů/scénářů, názvu, data účinnosti a důvodu změny. DB unikátní klíč vynucuje jeden profil na trh/scénář. CI run `47295335126` prošel (85 migrací na obou DB, 124 PHPT, PHPStan, CS-Fixer, Deptrac); lokální `check.bat` čeká na uživatele.
   - `[PLÁN]` **F6-30h-03** Přiřazení daňových registrací ke konceptu; bezpečné zobrazení metadat bez odhalení identifikátorů.
   - `[PLÁN]` **F6-30h-04** Doménové validační brány před publikací: úplnost profilu, režim/jurisdikce, požadované registrace a jejich stav, nekolidující intervaly.
   - `[PLÁN]` **F6-30h-05** Append-only publikace verzí; potvrzení oprávněného správce a ochrana proti souběžné změně.
