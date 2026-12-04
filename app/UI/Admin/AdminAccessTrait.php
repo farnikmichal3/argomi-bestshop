@@ -41,7 +41,8 @@ trait AdminAccessTrait
         $this->adminLocaleProvider = $localeProvider;
         $this->adminCatalogPermission = $catalogPermission;
         $this->adminMediaPermission = $mediaPermission;
-        $this->adminTranslationPermission = $translationPermission;\n        $this->adminTaxPermission = $taxPermission;
+        $this->adminTranslationPermission = $translationPermission;
+        $this->adminTaxPermission = $taxPermission;
     }
 
     protected function startup(): void
@@ -66,7 +67,8 @@ trait AdminAccessTrait
         $this->template->adminLocaleCode = $adminLocale->getCode();
         $this->template->canViewCatalog = $this->adminCatalogPermission->canView();
         $this->template->canViewMedia = $this->adminMediaPermission->canView();
-        $this->template->canViewTranslations = $this->adminTranslationPermission->canView();\n        $this->template->canViewTax = $this->adminTaxPermission->canView();
+        $this->template->canViewTranslations = $this->adminTranslationPermission->canView();
+        $this->template->canViewTax = $this->adminTaxPermission->canView();
     }
 
 
