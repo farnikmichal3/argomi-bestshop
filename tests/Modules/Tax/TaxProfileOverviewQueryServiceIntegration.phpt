@@ -1,0 +1,83 @@
+--TEST--
+Tax profile overview reader returns only the selected market with safe profile and version metadata
+--FILE--
+<?php
+
+use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Tax\Api\Dto\TaxProfileOverview;
+use App\Modules\Tax\Infrastructure\Persistence\TaxProfileOverviewQueryService;
+use App\Shared\Domain\Money\Currency;
+use Nette\Database\Explorer;
+use Tests\Support\IntegrationTestBootstrap;
+use Tester\Assert;
+
+$rootDir = dirname(__DIR__, 3);
+
+require $rootDir . '/vendor/autoload.php';
+require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
+
+$integration = IntegrationTestBootstrap::boot($rootDir);
+
+/** @var Explorer $database */
+$database = $integration->database;
+$pdo = $database->getConnection()->getPdo();
+$marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
+Assert::true($marketId > 0);
+
+$suffix = strtoupper(bin2hex(random_bytes(6)));
+$pdo->beginTransaction();
+
+try {
+    $pdo->prepare(
+        'INSERT INTO admin_user (email, password_hash, status) VALUES (?, ?, \'active\')',
+    )->execute(['tax-overview-' . $suffix . '@example.invalid', 'test-placeholder-not-for-login']);
+    $adminId = (int) $pdo->lastInsertId();
+
+    $pdo->prepare(
+        'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
+    )->execute([$marketId, 'OVERVIEW-' . $suffix, 'DOMESTIC_B2C_GOODS', 'Overview test profile']);
+    $profileId = (int) $pdo->lastInsertId();
+
+    $insertVersion = $pdo->prepare(
+        'INSERT INTO tax_profile_version (
+            tax_profile_id, version_no, status, effective_from, is_enabled,
+            change_reason, published_at, admin_user_id
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    );
+    $insertVersion->execute([
+        $profileId, 1, 'PUBLISHED', '2026-01-01', 1,
+        'Published version', '2026-01-01 08:00:00', $adminId,
+    ]);
+    $insertVersion->execute([
+        $profileId, 2, 'DRAFT', null, 1,
+        'Draft version', null, null,
+    ]);
+
+    $reader = new TaxProfileOverviewQueryService($database);
+    $overviews = $reader->findForMarket(
+        new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)),
+    );
+
+    Assert::count(1, $overviews);
+    Assert::type(TaxProfileOverview::class, $overviews[0]);
+    Assert::same('OVERVIEW-' . $suffix, $overviews[0]->profileCode);
+    Assert::same('DOMESTIC_B2C_GOODS', $overviews[0]->scenarioCode);
+    Assert::same('Overview test profile', $overviews[0]->name);
+    Assert::count(2, $overviews[0]->versions);
+    Assert::same(2, $overviews[0]->versions[0]->versionNo);
+    Assert::same('DRAFT', $overviews[0]->versions[0]->status);
+    Assert::same(null, $overviews[0]->versions[0]->publishedAt);
+    Assert::same(1, $overviews[0]->versions[1]->versionNo);
+    Assert::same('PUBLISHED', $overviews[0]->versions[1]->status);
+    Assert::same('2026-01-01', $overviews[0]->versions[1]->effectiveFrom?->format('Y-m-d'));
+    Assert::same('2026-01-01 08:00:00', $overviews[0]->versions[1]->publishedAt?->format('Y-m-d H:i:s'));
+} finally {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+}
+
+echo "OK\n";
+?>
+--EXPECT--
+OK
