@@ -10,4 +10,7 @@ interface TaxPermission
     public function canView(): bool;
 
     public function canManage(): bool;
+
+    /** Výslovné oprávnění k odhalení citlivých identifikátorů registrací. */
+    public function canRevealIdentifiers(): bool;
 }
