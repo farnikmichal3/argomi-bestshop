@@ -154,13 +154,13 @@ try {
 
     Assert::exception(
         static fn () => $pdo->exec(
-            'UPDATE tax_registration_blind_index_reindex_event SET new_key_version = "index-v3" WHERE id = ' . (int) $events[0]->id,
+            'UPDATE tax_registration_blind_index_reindex_event SET new_key_version = "index-v3" WHERE id = ' . (int) $events[0]['id'],
         ),
         PDOException::class,
     );
     Assert::exception(
         static fn () => $pdo->exec(
-            'DELETE FROM tax_registration_blind_index_reindex_event WHERE id = ' . (int) $events[0]->id,
+            'DELETE FROM tax_registration_blind_index_reindex_event WHERE id = ' . (int) $events[0]['id'],
         ),
         PDOException::class,
     );
