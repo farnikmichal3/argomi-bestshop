@@ -8,6 +8,7 @@ use App\Modules\Tax\Api\Dto\TaxClassOption;
 use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
 use App\Modules\Tax\Api\Dto\TaxProfileVersion;
+use App\Modules\Tax\Api\Dto\TaxProfileOverview;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
 use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Modules\Market\Api\Dto\MarketContext;
@@ -27,6 +28,7 @@ final readonly class TaxFacade
         private TaxCalculator $taxCalculator,
         private TaxProfileRegistrationReader $taxProfileRegistrationReader,
         private TaxProfileVersionReader $taxProfileVersionReader,
+        private TaxProfileOverviewReader $taxProfileOverviewReader,
     ) {}
 
     /** @return list<TaxClassOption> */
@@ -54,6 +56,12 @@ final readonly class TaxFacade
     public function findEffectiveProfile(MarketContext $marketContext, string $scenarioCode, DateTimeImmutable $effectiveDate): ?TaxProfileVersion
     {
         return $this->taxProfileVersionReader->findEffective($marketContext, $scenarioCode, $effectiveDate);
+    }
+
+    /** @return list<TaxProfileOverview> */
+    public function findProfileOverviews(MarketContext $marketContext): array
+    {
+        return $this->taxProfileOverviewReader->findForMarket($marketContext);
     }
 
     /** Vypočítá přesnou DPH z částky bez DPH; nezaokrouhluje. */
