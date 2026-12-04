@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 4.1 · 4. 12. 2026
+**Revize:** 4.2 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -21,8 +21,9 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
   sdílený hodnotový objekt `Percentage` v bazických bodech; interval platnosti
   má inkluzivní hranice a `validTo = null` znamená neomezený konec.
 - `Api/TaxCalculator` je veřejný kontrakt pro přesný i zaokrouhlený výpočet DPH z ceny bez DPH i z ceny včetně DPH.
+- `Api/TaxProfileRegistrationReader` a `Api/Dto/TaxProfileRegistration` poskytují bezpečná metadata registrací přiřazených k verzi profilu; stav, účel a interval platnosti jsou typované, identifikátor registrace zůstává skrytý.
 - `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
-- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
+- `Api/TaxFacade` je stabilní vstupní fasáda pro sdílené daňové operace. Poskytuje `findTaxClassOptions()`, `findEffectiveRate()`, `findProfileRegistrations()`, `calculateFromNet()`, `calculateFromGross()`, `calculateRoundedFromNet()` a `calculateRoundedFromGross()`.
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
 
@@ -31,6 +32,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/` obsahuje veřejné kontrakty, fasádu a DTO.
 - `Infrastructure/Persistence/TaxClassOptionQueryService` čte daňové třídy
   přes Nette Database Explorer a mapuje databázové řádky na veřejná DTO.
+- `Infrastructure/Persistence/TaxProfileRegistrationQueryService` načítá přiřazení přes Nette Database Explorer a vrací pouze bezpečná metadata; chráněné identifikátory, ciphertext a blind index zůstávají uvnitř persistence/security vrstev.
 - `Infrastructure/Persistence/TaxRateQueryService` vyhledává sazbu podle
   `tax_class_id`, ISO kódu země a dne. Vrací nejvýše jednu sazbu; překrývající
   se platné intervaly považuje za porušení datového invariantu a vyvolá chybu.
@@ -214,6 +216,7 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 
 ## Historie revizí
 
+- **4.2 · 4. 12. 2026:** lokální `check.bat` uživatelem potvrzen pro F6-30e-03d; krok uzavřen. Přidán bezpečný read kontrakt přiřazení registrací k verzi daňového profilu a jeho integrační test (F6-30g-01).
 - **4.1 · 4. 12. 2026:** CI run `47282396746` ověřil transakční persistenci registrací (120 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); lokální kontrola čeká na pull.
 - **4.0 · 4. 12. 2026:** doplněna persistence registrací, bezpečné metadata DTO a kontrola duplicit napříč dostupnými HMAC verzemi; opraveny rozpory ve stavu F6-30e a duplicitní odkaz na registr právních zdrojů.
 - **3.9 · 4. 12. 2026:** potvrzeno F6-30e-03c a F6-30f-04: CI run `47279623961` prošel včetně migrací a 119 PHPT; uživatel potvrdil lokální migrace a `check.bat`. Zpřesněn stav otevřených částí registrací a uzavřen snapshot kontrakt.
