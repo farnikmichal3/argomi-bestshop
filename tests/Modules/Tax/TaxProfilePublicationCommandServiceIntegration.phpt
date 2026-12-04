@@ -99,6 +99,30 @@ try {
     Assert::true($stored->published_at !== null);
     Assert::same('2027-02-01', $stored->published_effective_from->format('Y-m-d'));
 
+    $auditEvent = $database->table('tax_profile_audit_event')
+        ->where('tax_profile_id', $profileId)
+        ->where('event_type', 'PUBLISHED')
+        ->fetch();
+    Assert::true($auditEvent !== null);
+    Assert::same('ADMIN', $auditEvent->actor_type);
+    Assert::same($adminId, (int) $auditEvent->admin_user_id);
+    Assert::same($profileId, (int) $auditEvent->tax_profile_id);
+    $auditPayload = json_decode((string) $auditEvent->event_payload, true, 512, JSON_THROW_ON_ERROR);
+    Assert::same($profileCode, $auditPayload['profileCode']);
+    Assert::same(2, $auditPayload['versionNo']);
+    Assert::same('2027-02-01', $auditPayload['effectiveFrom']);
+    Assert::false(array_key_exists('taxIdentifier', $auditPayload));
+    Assert::false(array_key_exists('ciphertext', $auditPayload));
+
+    Assert::exception(
+        fn () => $pdo->exec('UPDATE tax_profile_audit_event SET event_type = \'DRAFT_UPDATED\' WHERE id = ' . (int) $auditEvent->id),
+        PDOException::class,
+    );
+    Assert::exception(
+        fn () => $pdo->exec('DELETE FROM tax_profile_audit_event WHERE id = ' . (int) $auditEvent->id),
+        PDOException::class,
+    );
+
     Assert::exception(
         fn () => $service->publishDraft($marketContext, $profileCode, 2, $adminId),
         TaxProfilePublicationConflict::class,
