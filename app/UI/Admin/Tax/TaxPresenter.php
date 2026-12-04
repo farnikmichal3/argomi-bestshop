@@ -155,7 +155,7 @@ final class TaxPresenter extends TranslatedPresenter
 
     protected function createComponentCreateProfileForm(): Form
     {
-        $marketContext = $this->marketContext;
+        $marketContext = $this->initializeMarketContextFromRequest();
         if (!$this->taxPermission->canManage() || $marketContext === null) {
             throw new ForbiddenRequestException();
         }
@@ -232,7 +232,7 @@ final class TaxPresenter extends TranslatedPresenter
 
     protected function createComponentCreateVersionForm(): Form
     {
-        $marketContext = $this->marketContext;
+        $marketContext = $this->initializeMarketContextFromRequest(loadProfileOverviews: true);
         if (!$this->taxPermission->canManage() || $marketContext === null || $this->profileOverviews === []) {
             throw new ForbiddenRequestException();
         }
@@ -364,6 +364,37 @@ final class TaxPresenter extends TranslatedPresenter
         };
 
         return $form;
+    }
+
+    /**
+     * Formuláře se při POST požadavku vytvářejí ještě před renderDefault().
+     * Obchodní kontext proto nesmí záviset pouze na inicializaci v render metodě.
+     */
+    private function initializeMarketContextFromRequest(bool $loadProfileOverviews = false): ?MarketContext
+    {
+        if ($this->marketContext === null) {
+            $marketCode = $this->getParameter('marketCode');
+            $currencyCode = $this->getParameter('currencyCode');
+
+            $this->marketCode = is_string($marketCode) && trim($marketCode) !== ''
+                ? strtoupper(trim($marketCode))
+                : 'CZ';
+            $this->currencyCode = is_string($currencyCode) && trim($currencyCode) !== ''
+                ? strtoupper(trim($currencyCode))
+                : 'CZK';
+
+            try {
+                $this->marketContext = $this->resolveMarketContext($this->marketCode, $this->currencyCode);
+            } catch (InvalidArgumentException|MarketNotFoundException|MarketInactiveException|MarketCurrencyNotAllowedException) {
+                throw new BadRequestException('Neplatný obchodní kontext.');
+            }
+        }
+
+        if ($loadProfileOverviews && $this->profileOverviews === []) {
+            $this->profileOverviews = $this->taxFacade->findProfileOverviews($this->marketContext);
+        }
+
+        return $this->marketContext;
     }
 
     private function resolveMarketContext(string $marketCode, string $currencyCode): MarketContext
