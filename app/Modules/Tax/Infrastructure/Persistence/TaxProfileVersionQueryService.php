@@ -72,12 +72,34 @@ final readonly class TaxProfileVersionQueryService implements TaxProfileVersionR
         $effectiveTo = $nextEffectiveFrom?->modify('-1 day');
 
         return new TaxProfileVersion(
-            (string) $profile->code,
-            (string) $profile->scenario_code,
-            (int) $selected->version_no,
+            $this->readString($profile->code, 'kód profilu'),
+            $this->readString($profile->scenario_code, 'kód scénáře'),
+            $this->readPositiveInt($selected->version_no, 'číslo verze'),
             $effectiveFrom,
             $effectiveTo,
         );
+    }
+
+    private function readString(mixed $value, string $field): string
+    {
+        if (!is_string($value) || $value === '') {
+            throw new UnexpectedValueException(sprintf('Daňový profil obsahuje neplatné pole %s.', $field));
+        }
+
+        return $value;
+    }
+
+    private function readPositiveInt(mixed $value, string $field): int
+    {
+        if (is_int($value) && $value > 0) {
+            return $value;
+        }
+
+        if (is_string($value) && ctype_digit($value) && (int) $value > 0) {
+            return (int) $value;
+        }
+
+        throw new UnexpectedValueException(sprintf('Daňový profil obsahuje neplatné pole %s.', $field));
     }
 
     private function readDate(mixed $value): DateTimeImmutable
