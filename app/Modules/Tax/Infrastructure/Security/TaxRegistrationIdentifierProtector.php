@@ -154,16 +154,23 @@ final readonly class TaxRegistrationIdentifierProtector
             $issuingCountryCode,
         );
 
-        return new ProtectedTaxIdentifier(
-            $protected->ciphertext,
-            $protected->nonce,
-            $protected->encryptionKeyVersion,
-            $this->createBlindIndexForVersion(
+        try {
+            $newBlindIndex = $this->createBlindIndexForVersion(
                 $this->activeBlindIndexKeyVersion,
                 $schemeCode,
                 $issuingCountryCode,
                 $normalizedIdentifier,
-            ),
+            );
+        } finally {
+            // Zkrátíme dobu, po kterou zůstává plaintext v aplikační paměti.
+            sodium_memzero($normalizedIdentifier);
+        }
+
+        return new ProtectedTaxIdentifier(
+            $protected->ciphertext,
+            $protected->nonce,
+            $protected->encryptionKeyVersion,
+            $newBlindIndex,
             $this->activeBlindIndexKeyVersion,
         );
     }
