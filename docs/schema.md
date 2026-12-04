@@ -512,7 +512,7 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složen
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
 - Ceny, košík a objednávka vyžadují `sales_market_id NOT NULL` a odkazují složeným FK na povolenou kombinaci trhu a měny; všech šest tabulek má odpovídající indexový prefix. Čtyři cenové tabulky mají tržně/měnově specifické unikátní klíče.
 
-Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04: `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration` a `tax_registration_verification_event`. Aktuální fyzické aplikační schéma obsahuje **68 tabulek / 105 FK**. Daňový katalog pravidel a aplikační TaxContext zůstávají navazující prací.
+Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04: `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration` a `tax_registration_verification_event`. Aktuální fyzické aplikační schéma obsahuje **68 tabulek / 105 FK**. Daňový katalog pravidel a aplikační TaxContext zůstávají navazující prací. Autor publikace verze profilu je uložen ve sloupci `tax_profile_version.admin_user_id`, který používá standardní pojmenování FK na `admin_user(id)`; dopředná migrace `2026-12-04-090000-normalize-tax-profile-publisher-fk.sql` zachovává dosavadní hodnoty.
 
 
 ## 13. F6-30c – cílové cenové klíče (návrh)
