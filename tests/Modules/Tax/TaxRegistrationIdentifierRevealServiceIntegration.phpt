@@ -13,7 +13,10 @@ use App\Modules\Tax\Infrastructure\Security\TaxRegistrationKeyProvider;
 use App\Modules\Tax\Infrastructure\Security\TaxRegistrationKeyRing;
 use App\Shared\Infrastructure\PublicId\SymfonyUlidGenerator;
 use App\Shared\Infrastructure\Transaction\NetteTransaction;
+use Nette\Security\IIdentity;
+use Nette\Security\SimpleIdentity;
 use Nette\Security\User;
+use Nette\Security\UserStorage;
 use Tests\Support\IntegrationTestBootstrap;
 use Tester\Assert;
 
@@ -79,26 +82,38 @@ try {
         new DateTimeImmutable('2026-01-01'),
     );
 
-    // Test double avoids starting PHP's native session after PHPT output began.
-    // The production adapter remains the real Nette User implementation.
-    $user = new class ($adminId) extends User {
-        public function __construct(private readonly int $adminId) {}
+    // In-memory UserStorage keeps the real Nette User API without starting
+    // PHP's native session after PHPT output began.
+    $storage = new class implements UserStorage {
+        private bool $authenticated = false;
 
-        public function isLoggedIn(): bool
+        private ?IIdentity $identity = null;
+
+        public function saveAuthentication(IIdentity $identity): void
         {
-            return true;
+            $this->authenticated = true;
+            $this->identity = $identity;
         }
 
-        public function getId(): int
+        public function clearAuthentication(bool $clearIdentity): void
         {
-            return $this->adminId;
+            $this->authenticated = false;
+            if ($clearIdentity) {
+                $this->identity = null;
+            }
         }
 
-        public function getRoles(): array
+        public function getState(): array
         {
-            return ['tax_identifier_revealer'];
+            return [$this->authenticated, $this->identity, null];
+        }
+
+        public function setExpiration(?string $expire, bool $clearIdentity): void
+        {
         }
     };
+    $user = new User($storage);
+    $user->login(new SimpleIdentity($adminId, ['tax_identifier_revealer'], []));
     $permission = new TaxPermissionService($user, new TaxPermissionResolver());
     $service = new TaxRegistrationIdentifierRevealService(
         $database,
