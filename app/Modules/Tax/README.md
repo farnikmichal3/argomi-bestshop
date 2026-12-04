@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 4.5 · 4. 12. 2026
+**Revize:** 4.6 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -216,7 +216,8 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 
 ## Historie revizí
 
-- **4.5 · 4. 12. 2026:** F6-30g-01 má úspěšné CI `47286858231` (121 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); lokální `check.bat` čeká na pull. API používá stabilní identitu `MarketContext + profileCode + versionNo`, nikoliv interní DB ID.
+- **4.6 · 4. 12. 2026:** F6-30g-01 má úspěšné CI `47287288532` (121 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); integrační test potvrzuje nezávislost profilu na měně trhu. Lokální `check.bat` čeká na pull.
+- **4.5 · 4. 12. 2026:** API používá stabilní identitu `MarketContext + profileCode + versionNo`, nikoliv interní DB ID; předchozí CI `47286858231` ověřilo základní variantu.
 - **4.4 · 4. 12. 2026:** veřejné čtení registrací přepracováno na stabilní identitu `MarketContext + profileCode + versionNo`; interní databázová ID nepřekračují hranici Tax. Nový CI běh čeká.
 - **4.3 · 4. 12. 2026:** první verze F6-30g-01 měla úspěšné CI `47285786793` (121 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); následně bylo API zpřesněno tak, aby nevyžadovalo interní DB ID.
 - **4.2 · 4. 12. 2026:** lokální `check.bat` uživatelem potvrzen pro F6-30e-03d; krok uzavřen. Přidán bezpečný read kontrakt přiřazení registrací k verzi daňového profilu a jeho integrační test (F6-30g-01).
