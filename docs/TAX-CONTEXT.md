@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace F6-30e · rozpracováno  
-**Revize:** 3.6 · 3. 12. 2026  
+**Revize:** 3.7 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -360,6 +360,15 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - Jedna registrace může být použita ve více profilech jen přes explicitní N:M vazbu s účelem použití.
 - Změna profilu, registrace, ověření nebo klíče nesmí zpětně změnit daňový snapshot již uzavřeného obchodního případu.
 - Neúplná konfigurace, chybějící klíč, nejednoznačná registrace nebo neplatný interval znamenají blokaci/ruční posouzení; žádný plaintext ani výchozí sazba jako fallback.
+
+### 11.8 Key ring a načítání tajemství (F6-30e-03c)
+
+- `TaxRegistrationKeyRing` je immutable value object pro mapy verzí šifrovacích a HMAC klíčů. Ověřuje 32bajtové XChaCha klíče, nejméně 32bajtové HMAC klíče, neprázdné mapy a přítomnost aktivních verzí.
+- `EnvironmentTaxRegistrationKeyProvider` načítá čtyři proměnné procesu: `ARGOMI_TAX_ENCRYPTION_KEYS`, `ARGOMI_TAX_ACTIVE_ENCRYPTION_KEY_VERSION`, `ARGOMI_TAX_BLIND_INDEX_KEYS` a `ARGOMI_TAX_ACTIVE_BLIND_INDEX_KEY_VERSION`. Mapy jsou JSON objekty verze → Base64 klíč; Base64 musí být kanonické. Jakákoliv chybějící nebo chybná hodnota znamená fail-closed.
+- `TaxRegistrationIdentifierProtectorFactory` načte provider a vytvoří protector. Provider je registrován explicitně v DI; factory se vyhledá konvencí `*Factory`. Načítání je lazy – běžné sestavení kontejneru nevyžaduje daňové klíče, ale samotné použití ochrany bez všech čtyř proměnných selže.
+- Procesní proměnné jsou transportní rozhraní, nikoliv vlastní secret manager. Produkční deployment musí hodnoty bezpečně injektovat z externí správy tajemství/chráněné konfigurace procesu. Klíče nikdy nepatří do repozitáře, Neon souborů, databáze nebo logů; šifrovací a HMAC klíč jsou nezávislé.
+- Test `EnvironmentTaxRegistrationKeyProvider.phpt` ověřuje dvě verze každého klíče, aktivní verze, factory, chybějící proměnnou, chybný JSON/Base64, chybnou délku a chybějící aktivní verzi.
+- Zbývá Composer `ext-sodium` runtime requirement, případný přímý adaptér konkrétního secret manageru, DB persistence, auditované reveal oprávnění a bezpečná transakční HMAC reindexace.
 
 ### 11.7 Implementační stav kryptografického základu (F6-30e-03b)
 
@@ -823,6 +832,8 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
 ## Historie revizí
+
+- **3.7 · 4. 12. 2026:** zdokumentován environment key provider a factory, validace key ringu, lazy DI registrace a bezpečnostní pravidla pro dodání tajemství; DB/DI reveal a Composer ext-sodium requirement zůstávají otevřené.
 
 - **3.6 · 3. 12. 2026:** opraveno pořadí kapitol 11.6/11.7; kryptografický základ F6-30e-03b je popsán po obecných bezpečnostních invariantách.
 
