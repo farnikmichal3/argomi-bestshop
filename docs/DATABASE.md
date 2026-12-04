@@ -134,7 +134,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Jazyk a jednotky | `language`, `unit`, `unit_translation` |
 | Systémové překlady | `catalog_message_translation`, `cart_message_translation`, `checkout_message_translation`, `admin_message_translation` (každá doména vlastní svou tabulku) |
 | Trhy | `sales_market`, `sales_market_currency` |
-| Daně | `tax_class`, `tax_rate` |
+| Daně | `tax_class`, `tax_rate`, `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration`, `tax_registration_verification_event` |
 | Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií), `product_template` (označení konceptu jako opakovaně použitelné šablony) |
 | Média | `media_asset`, `media_asset_derivative` |
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
@@ -426,12 +426,12 @@ Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schém
 Následující body shrnují schválený doménový směr a aktuální stav databázové implementace. Tabulky `sales_market` a `sales_market_currency` již fyzicky existují; tržní identita je doplněna také do cen, košíků a objednávek. Tabulky `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration` a `tax_registration_verification_event` jsou fyzicky implementované; aplikační zápis konceptů a bezpečné čtení metadat se doplňují ve F6-30h.
 
 - Země/prodejní trh a měna musí být oddělené. Vazba trhu na povolené měny bude mnoho-na-mnoho: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích.
-- Ceník variant bude identifikován kombinací `product_variant_id`, prodejního trhu a měny. Současný unikát `uq_variant_price(product_variant_id, currency)` neumožňuje odlišné ceny stejné varianty ve stejné měně na různých trzích a musí být v dopředné migraci nahrazen. Globální `currency.is_default` bude nahrazeno výchozí měnou v rámci konkrétního trhu. Přesná migrační strategie musí zachovat dosavadní ceny a výchozí měnu při přechodu.
+- Ceník variant je identifikován kombinací `product_variant_id`, prodejního trhu a měny. Globální výchozí měna byla nahrazena výchozí měnou v rámci konkrétního trhu; historické ceny a identity byly zachovány.
 - Daňová konfigurace se váže k trhu prostřednictvím verzovatelného daňového profilu, nikoliv přímo ke kódu měny. Český trh tak může přijímat EUR a nadále používat český výchozí daňový profil.
 - Samostatný daňový kontext transakce musí zaznamenat skutečné místo plnění, typ transakce, relevantní status zákazníka/registrace a právně rozhodné datum. Tyto údaje nelze spolehlivě odvodit pouze z měny ani z výchozí země trhu.
 - Konfigurační formulář/průvodce bude ukládat daňové třídy, sazby, jejich účinnost a další povinné údaje v podobě vhodné pro ověření a audit. Neúplný nebo nekonzistentní profil nebude možné aktivovat.
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
-- Přesný návrh tabulek, unikátních klíčů, FK, auditních sloupců a snapshotu bude součástí F6-30 a následných implementačních kroků. Historická migrace `2026-11-04-200000-init.sql` se nesmí upravovat.
+- Relační základ profilů, registrací a objednávkového snapshotu je implementován dopřednými migracemi F6-30. Zbývají validační brány, publikace a úplné administrační workflow; historická migrace `2026-11-04-200000-init.sql` se neupravuje.
 
 Po dopředných migracích F6-30d-01/02/04, F6-30f-02 a F6-30e-04 obsahuje aktuální inventář **68 aplikačních tabulek a 105 fyzických FK** po 35 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
 
@@ -471,20 +471,20 @@ Následující body jsou cílové požadavky, nikoliv aktuálně migrované tabu
 Cenové tabulky `variant_price`, `variant_price_history`, `option_value_price` a `shipping_method_price` mají povinný `sales_market_id NOT NULL` a složený FK na povolenou měnu trhu. Stejnou povinnou tržní identitu mají `cart` a `shop_order`. Legacy řádky byly explicitně přiřazeny k CZ. Unikátní klíče cenových tabulek rozlišují položku × trh × měnu (u historie také `effective_at`). Objednávkové daňové snapshoty a rozpad daně budou řešeny samostatně v F6-30f. Historická data se nesmí přepočítat a historické migrace se nesmí upravovat.
 
 
-## 10. F6-30b – audit tržního a cenového modelu (návrh)
+## 10. F6-30b – audit tržního a cenového modelu (historický návrh, implementováno)
 
 F6-30b potvrzuje pravidlo jeden trh = jedna země pro první verzi; country_code ale není globálně unikátní. Jeden trh může mít více povolených měn a právě jednu výchozí měnu z nich. Výchozí měna je vlastností vazby trhu a měny, nikoliv globálního katalogu currency.
 
-`sales_market` a `sales_market_currency` jsou fyzicky implementované. Návrhovými entitami zůstávají `tax_profile`, `tax_profile_version`, `tax_registration` a `tax_profile_version_registration`. Aktivní trh musí mít právě jednu výchozí měnu; databázový generated UNIQUE key již zajišťuje nejvýše jednu, alespoň jednu ověří transakční aplikační služba při aktivaci. Verze daňového profilu budou po publikaci neměnné a překryvy účinnosti se budou kontrolovat transakčně.
+`sales_market` a `sales_market_currency` jsou fyzicky implementované. Daňové profilové a registrační entity jsou implementované a jejich aktuální stav je popsán v oddílu 11 a 13. Aktivní trh musí mít právě jednu výchozí měnu; databázový generated UNIQUE key již zajišťuje nejvýše jednu, alespoň jednu ověří transakční aplikační služba při aktivaci. Verze daňového profilu budou po publikaci neměnné a překryvy účinnosti se budou kontrolovat transakčně.
 
 Audit cenových tabulek doplnil do rozsahu také shipping_method_price (vlastník Shipping), vedle variant_price, variant_price_history a option_value_price (vlastník Pricing). Cílové unikátní klíče všech těchto cenových záznamů budou jednoznačné pro trh × měnu; jejich složené FK a tržní sloupce již existují, zatímco tržní unikátní klíče budou vynuceny po zavedení Market contextu. Historie zachová původní trh. Současné schéma nemá samostatnou tabulku cen platebních metod ani kupónů/promocí; poplatky a slevy se promítají do shop_order_adjustment.
 
-tax_rate zůstává otevřeným bodem F6-30e: dnešní klíč země × daňová třída nemusí sám o sobě vystihnout profil, registraci a zvláštní režim. Stejně tak se nesmí odhadovat země existujících dat podle měny. Tržní tabulky a legacy backfill jsou implementovány dopřednými migracemi F6-30d-01/02; daňové profilové migrace zatím nevznikly. Historické migrace se neupravují.
+tax_rate zůstává otevřeným bodem F6-30e: dnešní klíč země × daňová třída nemusí sám o sobě vystihnout profil, registraci a zvláštní režim. Stejně tak se nesmí odhadovat země existujících dat podle měny. Tržní tabulky, legacy backfill i daňové profilové migrace jsou implementovány dopřednými migracemi F6-30d a F6-30e. Historické migrace se neupravují.
 
 
 ## 11. F6-30b – registrace a verzování daňových profilů (implementační stav)
 
-Implementovaný model používá `tax_profile` jako logickou konfiguraci trhu a `tax_profile_version` jako verzovanou revizi. Verze má `version_no`, stav, `is_enabled` a `effective_from`; konec účinnosti se neukládá, ale odvozuje se od začátku následující publikované verze stejného profilu. Tím se nemění historické verze při plánování dalšího období. Draft není použitelný pro výpočet. Různé profily stejného trhu mohou mít souběžnou účinnost, ale TaxContext musí vybrat konkrétní profil explicitně.
+Implementovaný model používá `tax_profile` jako logickou konfiguraci trhu a `tax_profile_version` jako verzovanou revizi. Verze má `version_no`, stav, `is_enabled` a `effective_from`; konec účinnosti se neukládá, ale odvozuje se od začátku následující publikované verze stejného profilu. Tím se nemění historické verze při plánování dalšího období. Draft není použitelný pro výpočet. Různé scénáře stejného trhu mohou mít souběžnou účinnost; pro jeden scénář existuje na trhu právě jeden profil. TaxContext musí scénář vybrat explicitně.
 
 `tax_registration` odděluje schéma registrace, zemi vydání, identifikátor, vlastní interval platnosti a stav ověření. Země vydání nemusí být zemí trhu; například profil cílového francouzského trhu může odkazovat na OSS registraci vydanou Německem. Vazební `tax_profile_version_registration` dovolí N:M vztah a eviduje účel použití registrace. TaxContext musí konkrétní registraci vybrat jednoznačně a ověřit její platnost a požadovaný stav. Samotná vazba není právním potvrzením použitelnosti registrace.
 
@@ -497,23 +497,23 @@ Uživatel potvrdil dlouhodobé uchování kompletní historie. Cílové kardinal
 - Nejvýše jedna výchozí měna na trh vynutí UNIQUE generated key; právě jednu pro aktivní trh ověří transakční aplikační služba.
 - Profil má UNIQUE (sales_market_id, code); verze UNIQUE (tax_profile_id, version_no) a (tax_profile_id, effective_from).
 - Publikovaná verze a její registrační vazby jsou neměnné; další změna se zapisuje novou verzí. Konec starší účinnosti se odvodí od začátku následující publikované verze.
-- Ověřovací stav registrace je append-only historie v samostatné entitě, nikoliv přepisovaný sloupec.
+- Ověřovací historie v `tax_registration_verification_event` je append-only; aktuální stav registrace je projekce v `tax_registration`.
 - Historické vazby a snapshoty používají ON DELETE RESTRICT; žádné kaskádové mazání daňové historie.
 - Objednávkový snapshot uchová kopii rozhodných vstupů, registrace a ověřovací události, sazby a rozpad základu/DPH/brutto. Samotný FK na profilovou verzi nestačí.
 
 Profilové a registrační entity jsou implementované. `tax_profile` má UNIQUE `(sales_market_id, code)` i `(sales_market_id, scenario_code)`; druhý klíč zajišťuje jediný profil daného scénáře na trhu. `tax_profile_version` má UNIQUE `(tax_profile_id, version_no)` a generovaný `published_effective_from` s unikátností v rámci profilu. Ověřovací historie je v append-only tabulce `tax_registration_verification_event`. `tax_rate` zůstává otevřené pro další propojení s režimem a pravidly. Podrobnosti jsou v ADR-0002.
 
 
-## F6-30b – přesné cílové integritní invarianty (návrh)
+## F6-30b – přesné integritní invarianty (aktuální schéma)
 
-Následující body popisují cílové schéma, nikoliv aktuálně aplikované SQL:
+Následující body shrnují fyzicky aplikované databázové ochrany:
 
 - `sales_market_currency` má složený PK `(sales_market_id, currency_code)`, FK na `sales_market` a `currency` s RESTRICT a CHECK pro `is_default`. STORED generated `default_market_id` + UNIQUE vynucuje nejvýše jednu výchozí měnu na trh; právě jednu pro aktivní trh ověří transakční služba.
 - `tax_profile` má UNIQUE `(sales_market_id, code)` a `(sales_market_id, scenario_code)`; `tax_profile_version` má UNIQUE `(tax_profile_id, version_no)` a `(tax_profile_id, published_effective_from)`. Draft může mít NULL účinnost; publikace vyžaduje datum, auditní čas a autora.
-- Publikované verze a jejich registrační/konfigurační vazby budou neměnné. Databázové triggery odmítnou UPDATE/DELETE publikované verze a změny podřízených vazeb po publikaci. Ověřovací události registrací budou append-only.
+- Publikované verze a jejich registrační vazby jsou neměnné. Databázové triggery odmítají UPDATE/DELETE publikované verze a změny podřízených vazeb po publikaci. Ověřovací události registrací jsou append-only.
 - `tax_registration_verification_event` má FK na registraci s RESTRICT a časový index `(tax_registration_id, recorded_at, id)`. Historie je append-only; aktuální projekce stavu zůstává na `tax_registration`.
 - Cenové tabulky, košík a objednávka používají povinný `sales_market_id NOT NULL` a složený FK `(sales_market_id, currency)` na povolenou měnu trhu. Všech šest tabulek má odpovídající levý indexový prefix.
-- Historické vazby a snapshoty nepoužijí ON DELETE CASCADE. Administrátorské identity použité jako auditní autor budou deaktivovány/anonymizovány, nikoliv fyzicky smazány.
+- Historické vazby a snapshoty nepoužijí ON DELETE CASCADE. Administrátorské identity použité jako auditní autor jsou chráněny vazbou RESTRICT; účty se deaktivují/anonymizují, nikoliv fyzicky mažou.
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
 
