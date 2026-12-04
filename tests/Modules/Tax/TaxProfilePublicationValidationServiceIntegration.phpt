@@ -33,6 +33,10 @@ $registrationPublicId = '01J' . substr($suffix . str_repeat('A', 23), 0, 23);
 $pdo->beginTransaction();
 
 try {
+    $pdo->prepare("INSERT INTO admin_user (email, password_hash, status) VALUES (?, ?, 'active')")
+        ->execute(['tax-validation-assignment-' . $suffix . '@example.invalid', 'test-placeholder-not-for-login']);
+    $adminId = (int) $pdo->lastInsertId();
+
     $pdo->prepare(
         'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
     )->execute([$marketId, $profileCode, 'VALIDATION_TEST_' . $suffix, 'Validation test']);
@@ -81,6 +85,7 @@ try {
         2,
         $registrationPublicId,
         TaxRegistrationUsage::SellerVat,
+        $adminId,
     );
 
     $withPending = $service->validateDraft($marketContext, $profileCode, 2);
