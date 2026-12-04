@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tax\Infrastructure\Persistence;
 
+use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
 use App\Modules\Tax\Api\TaxProfileRegistrationReader;
 use App\Modules\Tax\Api\TaxRegistrationUsage;
@@ -19,14 +20,49 @@ final readonly class TaxProfileRegistrationQueryService implements TaxProfileReg
 {
     public function __construct(private Explorer $database) {}
 
-    public function findForProfileVersion(int $profileVersionId): array
-    {
-        if ($profileVersionId < 1) {
-            throw new InvalidArgumentException('ID verze daňového profilu musí být kladné.');
+    public function findForProfileVersion(
+        MarketContext $marketContext,
+        string $profileCode,
+        int $versionNo,
+    ): array {
+        if (preg_match('/\\A[A-Z0-9][A-Z0-9_.-]{0,63}\\z/', $profileCode) !== 1) {
+            throw new InvalidArgumentException('Kód daňového profilu nemá platný formát.');
         }
 
+        if ($versionNo < 1) {
+            throw new InvalidArgumentException('Číslo verze daňového profilu musí být kladné.');
+        }
+
+        $profiles = $this->database->table('tax_profile')
+            ->where('sales_market_id', $marketContext->marketId)
+            ->where('code', $profileCode)
+            ->fetchAll();
+
+        if (count($profiles) > 1) {
+            throw new UnexpectedValueException('Kód daňového profilu není v rámci trhu jednoznačný.');
+        }
+
+        if ($profiles === []) {
+            return [];
+        }
+
+        $profile = array_values($profiles)[0];
+        $versions = $this->database->table('tax_profile_version')
+            ->where('tax_profile_id', $profile->id)
+            ->where('version_no', $versionNo)
+            ->fetchAll();
+
+        if (count($versions) > 1) {
+            throw new UnexpectedValueException('Číslo verze daňového profilu není jednoznačné.');
+        }
+
+        if ($versions === []) {
+            return [];
+        }
+
+        $version = array_values($versions)[0];
         $assignments = $this->database->table('tax_profile_version_registration')
-            ->where('tax_profile_version_id', $profileVersionId)
+            ->where('tax_profile_version_id', $version->id)
             ->order('usage_code ASC, tax_registration_id ASC')
             ->fetchAll();
 
