@@ -60,6 +60,7 @@ $naturalPrimaryKeyExceptions = [
     'iso4217_currency' => ['code'],
     'product_image_alt_translation' => ['product_image_id', 'locale'],
     'sales_market_currency' => ['sales_market_id', 'currency_code'],
+    'tax_profile_version_registration' => ['tax_profile_version_id', 'tax_registration_id', 'usage_code'],
 ];
 
 Assert::true($tables !== [], 'Testovací databáze musí obsahovat tabulky.');
@@ -89,6 +90,10 @@ Assert::false(
 Assert::false(
     isset($columnsByTable['product_image_alt_translation']['id']),
     'Překladová tabulka obrázků používá složený přirozený klíč obrázek + jazyk.',
+);
+Assert::false(
+    isset($columnsByTable['tax_profile_version_registration']['id']),
+    'Vazební tabulka daňových registrací používá složený přirozený klíč verze + registrace + účel.',
 );
 
 // FK seskupujeme podle tabulky a názvu constraintu. Tím zachováme pořadí
