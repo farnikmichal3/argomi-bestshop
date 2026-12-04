@@ -162,7 +162,6 @@ final class TaxPresenter extends TranslatedPresenter
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
         $form = new Form();
         $form->setTranslator($translator);
-        $form->addProtection('tax.form.error.csrf');
         $form->addText('profileCode', 'tax.form.profile_code')
             ->setHtmlAttribute('class', 'form-control')
             ->setRequired('tax.form.error.required')
@@ -245,7 +244,6 @@ final class TaxPresenter extends TranslatedPresenter
 
         $form = new Form();
         $form->setTranslator($translator);
-        $form->addProtection('tax.form.error.csrf');
         $form->addSelect('profileCode', 'tax.form.profile_code', $profileOptions)
             ->setHtmlAttribute('class', 'form-select')
             ->setRequired('tax.form.error.required');
@@ -315,7 +313,6 @@ final class TaxPresenter extends TranslatedPresenter
         $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
         $form = new Form();
         $form->setTranslator($translator);
-        $form->addProtection('tax.form.error.csrf');
         $form->addText('effectiveFrom', 'tax.form.effective_from')
             ->setHtmlAttribute('class', 'form-control')
             ->setHtmlAttribute('type', 'date')
