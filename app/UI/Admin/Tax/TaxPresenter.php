@@ -4,20 +4,28 @@ declare(strict_types=1);
 
 namespace App\UI\Admin\Tax;
 
-use App\Modules\Market\Api\MarketFacade;
+use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Market\Api\MarketCurrencyNotAllowedException;
+use App\Modules\Market\Api\MarketFacade;
 use App\Modules\Market\Api\MarketInactiveException;
 use App\Modules\Market\Api\MarketNotFoundException;
 use App\Modules\Tax\Api\Dto\TaxProfileOverview;
+use App\Modules\Tax\Api\Dto\TaxProfileVersionOverview;
 use App\Modules\Tax\Api\TaxFacade;
 use App\Modules\Tax\Api\TaxPermission;
+use App\Modules\Tax\Domain\TaxProfileDraftConflict;
 use App\Modules\Translation\Api\TranslationDomain;
+use App\Modules\Translation\Api\TranslatorFactory;
 use App\Presentation\TranslatedPresenter;
 use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Money\CurrencyProvider;
 use App\UI\Admin\AdminAccessTrait;
+use DateTimeImmutable;
+use InvalidArgumentException;
 use Nette\Application\BadRequestException;
 use Nette\Application\ForbiddenRequestException;
+use Nette\Application\UI\Form;
+use stdClass;
 
 final class TaxPresenter extends TranslatedPresenter
 {
@@ -28,11 +36,22 @@ final class TaxPresenter extends TranslatedPresenter
 
     private ?string $marketError = null;
 
+    private ?MarketContext $marketContext = null;
+
+    private string $marketCode = 'CZ';
+
+    private string $currencyCode = 'CZK';
+
+    private ?TaxProfileOverview $editProfile = null;
+
+    private ?TaxProfileVersionOverview $editVersion = null;
+
     public function __construct(
         private readonly TaxFacade $taxFacade,
         private readonly MarketFacade $marketFacade,
         private readonly CurrencyProvider $currencyProvider,
         private readonly TaxPermission $taxPermission,
+        private readonly TranslatorFactory $translatorFactory,
     ) {
         parent::__construct();
     }
@@ -48,8 +67,8 @@ final class TaxPresenter extends TranslatedPresenter
             throw new ForbiddenRequestException();
         }
 
-        $marketCode = $marketCode === null || trim($marketCode) === '' ? 'CZ' : strtoupper(trim($marketCode));
-        $currencyCode = $currencyCode === null || trim($currencyCode) === '' ? 'CZK' : strtoupper(trim($currencyCode));
+        $this->marketCode = $marketCode === null || trim($marketCode) === '' ? 'CZ' : strtoupper(trim($marketCode));
+        $this->currencyCode = $currencyCode === null || trim($currencyCode) === '' ? 'CZK' : strtoupper(trim($currencyCode));
 
         $activeCurrencies = $this->currencyProvider->getActive();
         $currencyOptions = [];
@@ -57,29 +76,301 @@ final class TaxPresenter extends TranslatedPresenter
             $currencyOptions[$currency->code] = $currency->code;
         }
 
-        if (!isset($currencyOptions[$currencyCode])) {
+        if (!isset($currencyOptions[$this->currencyCode])) {
             throw new BadRequestException('Neplatná nebo neaktivní měna.');
         }
 
-        $this->template->marketCode = $marketCode;
-        $this->template->currencyCode = $currencyCode;
+        $this->template->marketCode = $this->marketCode;
+        $this->template->currencyCode = $this->currencyCode;
         $this->template->currencyOptions = $currencyOptions;
         $this->template->canManage = $this->taxPermission->canManage();
 
         try {
-            $marketContext = $this->marketFacade->resolveContext(
-                $marketCode,
-                $this->findCurrency($activeCurrencies, $currencyCode),
-            );
-            $this->profileOverviews = $this->taxFacade->findProfileOverviews($marketContext);
-        } catch (\InvalidArgumentException|\UnexpectedValueException) {
-            $this->marketError = 'tax.market.invalid';
-        } catch (MarketNotFoundException|MarketInactiveException|MarketCurrencyNotAllowedException) {
+            $this->marketContext = $this->resolveMarketContext($this->marketCode, $this->currencyCode);
+            $this->profileOverviews = $this->taxFacade->findProfileOverviews($this->marketContext);
+        } catch (InvalidArgumentException|\UnexpectedValueException|MarketNotFoundException|MarketInactiveException|MarketCurrencyNotAllowedException) {
             $this->marketError = 'tax.market.invalid';
         }
 
         $this->template->profileOverviews = $this->profileOverviews;
         $this->template->marketError = $this->marketError;
+    }
+
+    public function actionEdit(
+        string $profileCode,
+        int $versionNo,
+        ?string $marketCode = null,
+        ?string $currencyCode = null,
+    ): void {
+        if (!$this->taxPermission->canManage()) {
+            throw new ForbiddenRequestException();
+        }
+
+        $this->marketCode = $marketCode === null || trim($marketCode) === '' ? 'CZ' : strtoupper(trim($marketCode));
+        $this->currencyCode = $currencyCode === null || trim($currencyCode) === '' ? 'CZK' : strtoupper(trim($currencyCode));
+
+        try {
+            $this->marketContext = $this->resolveMarketContext($this->marketCode, $this->currencyCode);
+        } catch (InvalidArgumentException|MarketNotFoundException|MarketInactiveException|MarketCurrencyNotAllowedException) {
+            throw new BadRequestException('Neplatný obchodní kontext.');
+        }
+
+        foreach ($this->taxFacade->findProfileOverviews($this->marketContext) as $profile) {
+            if ($profile->profileCode !== $profileCode) {
+                continue;
+            }
+
+            foreach ($profile->versions as $version) {
+                if ($version->versionNo === $versionNo && $version->status === 'DRAFT') {
+                    $this->editProfile = $profile;
+                    $this->editVersion = $version;
+                    break 2;
+                }
+            }
+        }
+
+        if ($this->editProfile === null || $this->editVersion === null) {
+            $this->flashMessage(
+                $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale())
+                    ->translate('tax.form.error.draft_not_found'),
+                'warning',
+            );
+            $this->redirect('default', $this->contextParameters());
+        }
+    }
+
+    public function renderEdit(): void
+    {
+        if ($this->editProfile === null || $this->editVersion === null) {
+            throw new ForbiddenRequestException();
+        }
+
+        $this->template->marketCode = $this->marketCode;
+        $this->template->currencyCode = $this->currencyCode;
+        $this->template->profile = $this->editProfile;
+        $this->template->version = $this->editVersion;
+    }
+
+    protected function createComponentCreateProfileForm(): Form
+    {
+        if (!$this->taxPermission->canManage() || $this->marketContext === null) {
+            throw new ForbiddenRequestException();
+        }
+
+        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
+        $form = new Form();
+        $form->setTranslator($translator);
+        $form->addProtection('tax.form.error.csrf');
+        $form->addText('profileCode', 'tax.form.profile_code')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setRequired('tax.form.error.required')
+            ->setMaxLength(64)
+            ->addRule(Form::Pattern, 'tax.form.error.profile_code', '[A-Za-z0-9][A-Za-z0-9_.-]{0,63}');
+        $form->addText('scenarioCode', 'tax.form.scenario_code')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setRequired('tax.form.error.required')
+            ->setMaxLength(64)
+            ->addRule(Form::Pattern, 'tax.form.error.scenario_code', '[A-Z][A-Z0-9_]{0,63}');
+        $form->addText('name', 'tax.form.name')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setRequired('tax.form.error.required')
+            ->setMaxLength(120);
+        $form->addText('effectiveFrom', 'tax.form.effective_from')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setHtmlAttribute('type', 'date')
+            ->setRequired('tax.form.error.required')
+            ->addRule(Form::Pattern, 'tax.form.error.date', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
+        $form->addTextArea('changeReason', 'tax.form.change_reason')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setHtmlAttribute('rows', 2)
+            ->setRequired('tax.form.error.required')
+            ->setMaxLength(500);
+        $form->addCheckbox('isEnabled', 'tax.form.enabled')->setDefaultValue(true);
+        $form->addSubmit('submit', 'tax.form.create_profile')
+            ->setHtmlAttribute('class', 'btn btn-primary');
+
+        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator): void {
+            if (!$this->taxPermission->canManage() || $this->marketContext === null) {
+                throw new ForbiddenRequestException();
+            }
+
+            if (
+                !is_string($values->profileCode)
+                || !is_string($values->scenarioCode)
+                || !is_string($values->name)
+                || !is_string($values->effectiveFrom)
+                || !is_string($values->changeReason)
+                || !is_bool($values->isEnabled)
+            ) {
+                $form->addError($translator->translate('tax.form.error.invalid'));
+                return;
+            }
+
+            try {
+                $this->taxFacade->createDraftProfile(
+                    $this->marketContext,
+                    trim($values->profileCode),
+                    trim($values->scenarioCode),
+                    trim($values->name),
+                    $this->parseDate($values->effectiveFrom),
+                    trim($values->changeReason),
+                    $this->getAuthenticatedAdminId(),
+                    $values->isEnabled,
+                );
+            } catch (TaxProfileDraftConflict|InvalidArgumentException) {
+                $form->addError($translator->translate('tax.form.error.conflict'));
+                return;
+            }
+
+            $this->flashMessage($translator->translate('tax.form.created'), 'success');
+            $this->redirect('default', $this->contextParameters());
+        };
+
+        return $form;
+    }
+
+    protected function createComponentCreateVersionForm(): Form
+    {
+        if (!$this->taxPermission->canManage() || $this->marketContext === null || $this->profileOverviews === []) {
+            throw new ForbiddenRequestException();
+        }
+
+        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
+        $profileOptions = [];
+        foreach ($this->profileOverviews as $profile) {
+            $profileOptions[$profile->profileCode] = $profile->profileCode . ' — ' . $profile->name;
+        }
+
+        $form = new Form();
+        $form->setTranslator($translator);
+        $form->addProtection('tax.form.error.csrf');
+        $form->addSelect('profileCode', 'tax.form.profile', $profileOptions)
+            ->setHtmlAttribute('class', 'form-select')
+            ->setRequired('tax.form.error.required');
+        $form->addText('effectiveFrom', 'tax.form.effective_from')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setHtmlAttribute('type', 'date')
+            ->setRequired('tax.form.error.required')
+            ->addRule(Form::Pattern, 'tax.form.error.date', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
+        $form->addTextArea('changeReason', 'tax.form.change_reason')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setHtmlAttribute('rows', 2)
+            ->setRequired('tax.form.error.required')
+            ->setMaxLength(500);
+        $form->addCheckbox('isEnabled', 'tax.form.enabled')->setDefaultValue(true);
+        $form->addSubmit('submit', 'tax.form.create_version')
+            ->setHtmlAttribute('class', 'btn btn-primary');
+
+        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator): void {
+            if (!$this->taxPermission->canManage() || $this->marketContext === null) {
+                throw new ForbiddenRequestException();
+            }
+
+            if (
+                !is_string($values->profileCode)
+                || !is_string($values->effectiveFrom)
+                || !is_string($values->changeReason)
+                || !is_bool($values->isEnabled)
+            ) {
+                $form->addError($translator->translate('tax.form.error.invalid'));
+                return;
+            }
+
+            try {
+                $this->taxFacade->createDraftProfileVersion(
+                    $this->marketContext,
+                    $values->profileCode,
+                    $this->parseDate($values->effectiveFrom),
+                    trim($values->changeReason),
+                    $this->getAuthenticatedAdminId(),
+                    $values->isEnabled,
+                );
+            } catch (TaxProfileDraftConflict|InvalidArgumentException) {
+                $form->addError($translator->translate('tax.form.error.conflict'));
+                return;
+            }
+
+            $this->flashMessage($translator->translate('tax.form.version_created'), 'success');
+            $this->redirect('default', $this->contextParameters());
+        };
+
+        return $form;
+    }
+
+    protected function createComponentEditDraftForm(): Form
+    {
+        if (
+            !$this->taxPermission->canManage()
+            || $this->marketContext === null
+            || $this->editProfile === null
+            || $this->editVersion === null
+        ) {
+            throw new ForbiddenRequestException();
+        }
+
+        $translator = $this->translatorFactory->createTranslator(TranslationDomain::Admin, $this->getAdminLocale());
+        $form = new Form();
+        $form->setTranslator($translator);
+        $form->addProtection('tax.form.error.csrf');
+        $form->addText('effectiveFrom', 'tax.form.effective_from')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setHtmlAttribute('type', 'date')
+            ->setRequired('tax.form.error.required')
+            ->addRule(Form::Pattern, 'tax.form.error.date', '[0-9]{4}-[0-9]{2}-[0-9]{2}');
+        $form->addTextArea('changeReason', 'tax.form.change_reason')
+            ->setHtmlAttribute('class', 'form-control')
+            ->setHtmlAttribute('rows', 3)
+            ->setRequired('tax.form.error.required')
+            ->setMaxLength(500);
+        $form->addCheckbox('isEnabled', 'tax.form.enabled');
+        $form->addSubmit('submit', 'tax.form.save')
+            ->setHtmlAttribute('class', 'btn btn-primary');
+        $form->setDefaults([
+            'effectiveFrom' => $this->editVersion->effectiveFrom?->format('Y-m-d') ?? '',
+            'changeReason' => $this->editVersion->changeReason ?? '',
+            'isEnabled' => $this->editVersion->isEnabled,
+        ]);
+
+        $profileCode = $this->editProfile->profileCode;
+        $versionNo = $this->editVersion->versionNo;
+        $form->onSuccess[] = function (Form $form, stdClass $values) use ($translator, $profileCode, $versionNo): void {
+            if (!$this->taxPermission->canManage() || $this->marketContext === null) {
+                throw new ForbiddenRequestException();
+            }
+
+            if (!is_string($values->effectiveFrom) || !is_string($values->changeReason) || !is_bool($values->isEnabled)) {
+                $form->addError($translator->translate('tax.form.error.invalid'));
+                return;
+            }
+
+            try {
+                $this->taxFacade->updateDraftProfileVersion(
+                    $this->marketContext,
+                    $profileCode,
+                    $versionNo,
+                    $this->parseDate($values->effectiveFrom),
+                    trim($values->changeReason),
+                    $this->getAuthenticatedAdminId(),
+                    $values->isEnabled,
+                );
+            } catch (TaxProfileDraftConflict|InvalidArgumentException) {
+                $form->addError($translator->translate('tax.form.error.conflict'));
+                return;
+            }
+
+            $this->flashMessage($translator->translate('tax.form.updated'), 'success');
+            $this->redirect('default', $this->contextParameters());
+        };
+
+        return $form;
+    }
+
+    private function resolveMarketContext(string $marketCode, string $currencyCode): MarketContext
+    {
+        $activeCurrencies = $this->currencyProvider->getActive();
+        $currency = $this->findCurrency($activeCurrencies, $currencyCode);
+
+        return $this->marketFacade->resolveContext($marketCode, $currency);
     }
 
     /**
@@ -94,5 +385,42 @@ final class TaxPresenter extends TranslatedPresenter
         }
 
         throw new BadRequestException('Měna není aktivní.');
+    }
+
+    private function parseDate(string $value): DateTimeImmutable
+    {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new InvalidArgumentException('Datum účinnosti není platné.');
+        }
+
+        return $date;
+    }
+
+    private function getAuthenticatedAdminId(): int
+    {
+        if (!$this->getUser()->isLoggedIn()) {
+            throw new ForbiddenRequestException();
+        }
+
+        $id = $this->getUser()->getId();
+        if (is_int($id) && $id > 0) {
+            return $id;
+        }
+
+        if (is_string($id) && ctype_digit($id) && (int) $id > 0) {
+            return (int) $id;
+        }
+
+        throw new ForbiddenRequestException();
+    }
+
+    /** @return array{marketCode: string, currencyCode: string} */
+    private function contextParameters(): array
+    {
+        return [
+            'marketCode' => $this->marketCode,
+            'currencyCode' => $this->currencyCode,
+        ];
     }
 }
