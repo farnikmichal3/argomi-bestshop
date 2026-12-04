@@ -18,6 +18,7 @@ interface TaxProfileDraftWriter
         string $name,
         DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled = true,
     ): TaxProfileDraft;
 
@@ -26,6 +27,7 @@ interface TaxProfileDraftWriter
         string $profileCode,
         DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled = true,
     ): TaxProfileDraft;
 
@@ -35,6 +37,7 @@ interface TaxProfileDraftWriter
         int $versionNo,
         DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled,
     ): TaxProfileDraft;
 }
