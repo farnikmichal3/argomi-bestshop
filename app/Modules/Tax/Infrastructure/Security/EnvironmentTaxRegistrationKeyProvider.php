@@ -43,6 +43,7 @@ final class EnvironmentTaxRegistrationKeyProvider implements TaxRegistrationKeyP
             throw new RuntimeException(sprintf('Proměnná %s musí obsahovat neprázdný JSON objekt verzí klíčů.', $environmentVariable));
         }
 
+        /** @var array<string, string> $keys */
         $keys = [];
         foreach (get_object_vars($decoded) as $version => $encodedKey) {
             if (!is_string($encodedKey) || $encodedKey === '') {
@@ -54,7 +55,7 @@ final class EnvironmentTaxRegistrationKeyProvider implements TaxRegistrationKeyP
                 throw new RuntimeException(sprintf('Proměnná %s obsahuje klíč, který není kanonické Base64.', $environmentVariable));
             }
 
-            $keys[$version] = $key;
+            $keys[(string) $version] = $key;
         }
 
         return $keys;
