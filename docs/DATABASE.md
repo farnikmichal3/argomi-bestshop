@@ -380,7 +380,7 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 
 ## 13. Historie
 
-| 4. 12. 2026 | v2.38: přidán CS/EN seed formulářů konceptů daní; inventář 90 SQL souborů (36 structures, 3 basic-data, 51 dummy-data), schéma zůstává na 69 aplikačních tabulkách a 109 fyzických FK. CI run `47324761027` prošel; lokální ověření čeká. |
+| 4. 12. 2026 | v2.38: přidán CS/EN seed formulářů konceptů daní; inventář 89 SQL souborů (36 structures, 3 basic-data, 50 dummy-data), schéma zůstává na 69 aplikačních tabulkách a 109 fyzických FK. CI run `47324761027` prošel; lokální ověření čeká. |
 | 4. 12. 2026 | v2.37: F6-30h-06 přidává append-only `tax_profile_audit_event` se čtyřmi FK; inventář 86 SQL souborů (36 structures, 2 basic-data, 48 dummy-data), 69 aplikačních tabulek a 109 fyzických FK. CI a lokální ověření čekají. |
 
 | 30. 11. 2026 | v2.12: inventář synchronizován se skutečným stromem repozitáře: 74 SQL souborů (26 structures, 2 basic-data, 46 dummy-data), schéma zůstává na 60 tabulkách a 84 fyzických FK. Doplněny seedy jazykových záložek zákaznických voleb a ALT textů obrázků; schéma se nemění. |
