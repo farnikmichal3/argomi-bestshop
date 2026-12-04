@@ -21,6 +21,8 @@ use App\Modules\Tax\Api\TaxProfileRegistrationWriter;
 use App\Modules\Tax\Api\TaxRegistrationUsage;
 use App\Modules\Tax\Api\Dto\TaxProfileDraft;
 use App\Modules\Tax\Api\Dto\TaxProfilePublicationValidation;
+use App\Modules\Tax\Api\Dto\TaxProfilePublication;
+use App\Modules\Tax\Api\TaxProfilePublicationWriter;
 use App\Modules\Tax\Api\TaxProfilePublicationValidator;
 use App\Modules\Tax\Api\Dto\TaxProfileVersion;
 use App\Modules\Market\Api\Dto\MarketContext;
@@ -167,10 +169,22 @@ $publicationValidator = new class implements TaxProfilePublicationValidator {
     }
 };
 
-$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader, $profileOverviewReader, $draftWriter, $registrationWriter, $publicationValidator);
+$publicationWriter = new class implements TaxProfilePublicationWriter {
+    public function publishDraft(MarketContext $marketContext, string $profileCode, int $versionNo, int $adminUserId): TaxProfilePublication
+    {
+        Assert::same('CZ', $marketContext->marketCode);
+        Assert::same('TEST_PROFILE', $profileCode);
+        Assert::same(1, $versionNo);
+        Assert::same(7, $adminUserId);
+        return new TaxProfilePublication($profileCode, $versionNo, new DateTimeImmutable('2027-01-01'), new DateTimeImmutable('2026-12-04 10:00:00'), false);
+    }
+};
+
+$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader, $profileOverviewReader, $draftWriter, $registrationWriter, $publicationValidator, $publicationWriter);
 
 Assert::same($options, $facade->findTaxClassOptions());
 Assert::true($facade->validateProfileDraft(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 1)->canPublish());
+Assert::same('2027-01-01', $facade->publishProfileDraft(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 1, 7)->effectiveFrom->format('Y-m-d'));
 Assert::same([], $facade->findProfileRegistrations(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 2));
 $facade->assignRegistrationToDraft(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 1, '01J00000000000000000000000', TaxRegistrationUsage::SellerVat);
 $facade->unassignRegistrationFromDraft(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 1, '01J00000000000000000000000', TaxRegistrationUsage::SellerVat);
