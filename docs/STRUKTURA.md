@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.67 · 3. 12. 2026  
+**Revize:** 4.68 · 4. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 3. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -579,6 +579,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 4. 12. 2026 | v4.68: doplněn TaxRegistrationKeyRing, provider rozhraní, environment provider a protector factory. |
 | 3. 12. 2026 | v4.67: opraven strom Tax/Infrastructure – Security je samostatný adresář vedle Persistence a DI. |
 | 3. 12. 2026 | v4.66: doplněn TaxRegistrationIdentifierProtector a ProtectedTaxIdentifier – AEAD, AAD, verzované klíče a HMAC blind index; CI run 47103293295 prošel. |
 | 3. 12. 2026 | v4.65: SensitiveDataProcessor rozšířen o redakci daňových identifikátorů v klíčích, vnořených datech a key=value textu; CI run 47102127709 prošel. |
