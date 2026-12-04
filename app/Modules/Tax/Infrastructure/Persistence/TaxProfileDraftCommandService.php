@@ -32,8 +32,10 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         string $name,
         \DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled = true,
     ): TaxProfileDraft {
+        $this->assertActiveAdmin($adminUserId);
         $this->assertProfileInput($profileCode, $scenarioCode, $name);
         $this->assertVersionInput($changeReason);
 
@@ -45,6 +47,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                 $name,
                 $effectiveFrom,
                 $changeReason,
+                $adminUserId,
                 $isEnabled,
             ): TaxProfileDraft {
                 $existing = $this->database->table('tax_profile')
@@ -94,6 +97,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                     $this->readProfileId($profile),
                     $this->readPositiveInt($version->getPrimary(), 'interní identita verze'),
                     'DRAFT_CREATED',
+                    $adminUserId,
                     [
                         'profileCode' => $profileCode,
                         'versionNo' => 1,
@@ -123,8 +127,10 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         string $profileCode,
         \DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled = true,
     ): TaxProfileDraft {
+        $this->assertActiveAdmin($adminUserId);
         $this->assertProfileCode($profileCode);
         $this->assertVersionInput($changeReason);
 
@@ -134,6 +140,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                 $profileCode,
                 $effectiveFrom,
                 $changeReason,
+                $adminUserId,
                 $isEnabled,
             ): TaxProfileDraft {
                 $profile = $this->findProfile($marketContext, $profileCode);
@@ -165,6 +172,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                     $this->readProfileId($profile),
                     $this->readPositiveInt($version->getPrimary(), 'interní identita verze'),
                     'DRAFT_CREATED',
+                    $adminUserId,
                     [
                         'profileCode' => $profileCode,
                         'versionNo' => $versionNo,
@@ -186,8 +194,10 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         int $versionNo,
         \DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled,
     ): TaxProfileDraft {
+        $this->assertActiveAdmin($adminUserId);
         $this->assertProfileCode($profileCode);
         $this->assertVersionInput($changeReason);
         if ($versionNo < 1) {
@@ -200,6 +210,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
             $versionNo,
             $effectiveFrom,
             $changeReason,
+            $adminUserId,
             $isEnabled,
         ): TaxProfileDraft {
             $profile = $this->findProfile($marketContext, $profileCode);
@@ -226,6 +237,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                 $this->readProfileId($profile),
                 $this->readPositiveInt($version->getPrimary(), 'interní identita verze'),
                 'DRAFT_UPDATED',
+                $adminUserId,
                 [
                     'profileCode' => $profileCode,
                     'versionNo' => $versionNo,
@@ -247,18 +259,25 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
     }
 
     /** @param array<string, bool|int|string> $payload */
-    private function recordAuditEvent(int $profileId, int $versionId, string $eventType, array $payload): void
+    private function recordAuditEvent(int $profileId, int $versionId, string $eventType, int $adminUserId, array $payload): void
     {
         $this->database->table('tax_profile_audit_event')->insert([
             'tax_profile_id' => $profileId,
             'tax_profile_version_id' => $versionId,
             'tax_registration_id' => null,
             'event_type' => $eventType,
-            'actor_type' => 'SYSTEM',
-            'admin_user_id' => null,
+            'actor_type' => 'ADMIN',
+            'admin_user_id' => $adminUserId,
             'event_payload' => json_encode($payload, JSON_THROW_ON_ERROR),
             'occurred_at' => new \DateTimeImmutable(),
         ]);
+    }
+
+    private function assertActiveAdmin(int $adminUserId): void
+    {
+        if ($adminUserId < 1 || $this->database->table('admin_user')->where('id', $adminUserId)->where('status', 'active')->fetch() === null) {
+            throw new \\InvalidArgumentException('Aktivní administrátor nebyl ověřen.');
+        }
     }
 
     private function findProfile(MarketContext $marketContext, string $profileCode): ?ActiveRow
