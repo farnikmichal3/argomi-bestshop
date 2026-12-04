@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 4.5 · 4. 12. 2026  
+**Revize:** 4.6 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -391,7 +391,7 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - `TaxProfileRegistration` vrací pouze veřejné ULID, schéma, vydávající zemi, účel použití, interval platnosti a stav/čas ověření. Používá enumy `TaxRegistrationUsage` a `TaxRegistrationVerificationStatus`.
 - `TaxProfileRegistrationQueryService` nejprve vyhledá profil podle `MarketContext.marketId + profileCode` a jeho verzi podle `versionNo`, poté čte vazbu `tax_profile_version_registration` přes Nette Database Explorer. Interní DB ID zůstávají uvnitř Tax; volající moduly nemají přímý přístup k tabulkám. DTO nikdy neobsahuje DIČ, normalizovaný identifikátor, ciphertext, nonce ani blind index.
 - Výsledek obsahuje i neověřené a pozastavené přiřazené registrace, aby volající mohl bezpečně rozlišit PENDING/REJECTED/SUSPENDED od VERIFIED. Samotné přiřazení ani stav VERIFIED ještě neznamená automatickou použitelnost: resolver musí dále zkontrolovat účel, zemi a interval pro konkrétní scénář.
-- Integrační test `TaxProfileRegistrationQueryServiceIntegration.phpt` ověřuje více účelů, stavy, platnost, metadata, absenci citlivých polí a shodný výsledek pro CZK/EUR na stejném trhu. Finální varianta API s veřejnou identitou `MarketContext + profileCode + versionNo` má úspěšné CI `47287288532` (121 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na pull.
+- Integrační test `TaxProfileRegistrationQueryServiceIntegration.phpt` ověřuje více účelů, stavy, platnost, metadata, absenci citlivých polí a shodný výsledek pro CZK/EUR na stejném trhu. Finální varianta API s veřejnou identitou `MarketContext + profileCode + versionNo` má úspěšné CI `47287288532` (121 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); uživatel následně potvrdil lokální migrace i `check.bat`: `All active checks passed`.
 
 ### 11.11 Veřejné čtení účinné verze profilu (F6-30g-02)
 
