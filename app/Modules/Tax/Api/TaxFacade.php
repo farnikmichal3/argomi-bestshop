@@ -30,7 +30,7 @@ final readonly class TaxFacade
         private TaxClassOptionReader $taxClassOptionReader,
         private TaxRateReader $taxRateReader,
         private TaxCalculator $taxCalculator,
-        private TaxProfileRegistrationReader $taxProfileRegistrationReader,
+        private TaxProfileRegistrationReader $taxProfileRegistrationReader,\n        private TaxRegistrationCatalogReader $taxRegistrationCatalogReader,
         private TaxProfileVersionReader $taxProfileVersionReader,
         private TaxProfileOverviewReader $taxProfileOverviewReader,
         private TaxProfileDraftWriter $taxProfileDraftWriter,
@@ -60,7 +60,7 @@ final readonly class TaxFacade
         return $this->taxProfileRegistrationReader->findForProfileVersion($marketContext, $profileCode, $versionNo);
     }
 
-    /** Vytvoří nový profil a jeho první koncept pro explicitní trh. */
+    /** @return list<TaxRegistrationOverview> */\n    public function findRegistrations(): array\n    {\n        return $this->taxRegistrationCatalogReader->findAll();\n    }\n\n    /** Vytvoří nový profil a jeho první koncept pro explicitní trh. */
     public function createDraftProfile(
         MarketContext $marketContext,
         string $profileCode,
