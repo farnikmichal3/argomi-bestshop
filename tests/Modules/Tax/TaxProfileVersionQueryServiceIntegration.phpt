@@ -28,12 +28,13 @@ Assert::true($adminId !== false);
 
 $context = new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('CZK', 2));
 $suffix = strtoupper(bin2hex(random_bytes(6)));
+$scenarioCode = 'TEST_SCENARIO_' . $suffix;
 $pdo->beginTransaction();
 
 try {
     $pdo->prepare(
         'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
-    )->execute([$marketId, 'EFFECTIVE-' . $suffix, 'DOMESTIC_B2C_GOODS', 'Effective profile test']);
+    )->execute([$marketId, 'EFFECTIVE-' . $suffix, $scenarioCode, 'Effective profile test']);
     $profileId = (int) $pdo->lastInsertId();
 
     $insertVersion = $pdo->prepare(
@@ -48,16 +49,20 @@ try {
         'Initial effective version', '2026-01-01 08:00:00', $adminId,
     ]);
     $insertVersion->execute([
-        $profileId, 2, 'PUBLISHED', '2026-12-01', 0,
-        'Disable profile', '2026-11-20 08:00:00', $adminId,
+        $profileId, 2, 'PUBLISHED', '2026-12-01', 1,
+        'Next enabled version', '2026-11-20 08:00:00', $adminId,
     ]);
     $insertVersion->execute([
         $profileId, 3, 'DRAFT', '2027-01-01', 1,
         'Unpublished future draft', null, null,
     ]);
+    $insertVersion->execute([
+        $profileId, 4, 'PUBLISHED', '2027-02-01', 0,
+        'Disable profile', '2027-01-20 08:00:00', $adminId,
+    ]);
 
     $reader = new TaxProfileVersionQueryService($database);
-    $effective = $reader->findEffective($context, 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-06-15'));
+    $effective = $reader->findEffective($context, $scenarioCode, new DateTimeImmutable('2026-06-15'));
 
     Assert::type(TaxProfileVersion::class, $effective);
     Assert::same('EFFECTIVE-' . $suffix, $effective->profileCode);
@@ -79,7 +84,7 @@ try {
 
     $pdo->prepare(
         'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
-    )->execute([$marketId, 'AMBIGUOUS-' . $suffix, 'DOMESTIC_B2C_GOODS', 'Ambiguous profile test']);
+    )->execute([$marketId, 'AMBIGUOUS-' . $suffix, $scenarioCode, 'Ambiguous profile test']);
 
     Assert::exception(
         static fn() => $reader->findEffective($context, 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-06-15')),
