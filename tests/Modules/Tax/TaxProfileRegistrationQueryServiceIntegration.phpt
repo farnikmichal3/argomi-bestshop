@@ -4,6 +4,8 @@ Tax profile registration reader exposes only safe metadata and typed assignment 
 <?php
 
 use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
+use App\Modules\Market\Api\Dto\MarketContext;
+use App\Shared\Domain\Money\Currency;
 use App\Modules\Tax\Api\TaxRegistrationUsage;
 use App\Modules\Tax\Api\TaxRegistrationVerificationStatus;
 use App\Modules\Tax\Infrastructure\Persistence\TaxProfileRegistrationQueryService;
@@ -23,6 +25,7 @@ $database = $integration->database;
 $pdo = $database->getConnection()->getPdo();
 $marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
 Assert::true($marketId > 0);
+$marketContext = new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('CZK', 2));
 
 $suffix = strtoupper(bin2hex(random_bytes(6)));
 $pdo->beginTransaction();
@@ -73,7 +76,7 @@ try {
     ]);
 
     $reader = new TaxProfileRegistrationQueryService($database);
-    $registrations = $reader->findForProfileVersion($versionId);
+    $registrations = $reader->findForProfileVersion($marketContext, 'READER-' . $suffix, 1);
 
     Assert::count(2, $registrations);
     $byUsage = [];
@@ -100,9 +103,9 @@ try {
         Assert::false(property_exists($registration, 'blindIndex'));
     }
 
-    Assert::same([], $reader->findForProfileVersion($versionId + 999));
+    Assert::same([], $reader->findForProfileVersion($marketContext, 'MISSING-' . $suffix, 1));
     Assert::exception(
-        static fn () => $reader->findForProfileVersion(0),
+        static fn () => $reader->findForProfileVersion($marketContext, 'READER-' . $suffix, 0),
         InvalidArgumentException::class,
     );
 } finally {
