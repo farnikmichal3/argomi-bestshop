@@ -24,7 +24,7 @@ $tableCount = (int) $pdo->query(
        AND TABLE_TYPE = 'BASE TABLE'
        AND TABLE_NAME <> 'migrations'",
 )->fetchColumn();
-Tester\Assert::same(71, $tableCount, 'Tax profile persistence and sensitive-access audit add seven application tables.');
+Tester\Assert::same(77, $tableCount, 'The typed scenario catalog adds six application tables to the existing tax profile schema.');
 
 $marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
 Tester\Assert::true($marketId > 0);
