@@ -158,7 +158,7 @@ app/
 │   │       │   ├── TaxRegistrationKeyRing.php
 │   │       │   ├── TaxRegistrationKeyProvider.php
 │   │       │   ├── EnvironmentTaxRegistrationKeyProvider.php
-│   │       │   └── TaxRegistrationIdentifierProtectorFactory.php
+│   │       │   ├── TaxRegistrationIdentifierProtectorFactory.php
 │   │       │   └── TaxPermissionService.php
 │   │       └── Persistence/
 │   │           ├── TaxRegistrationCommandService.php
