@@ -74,9 +74,8 @@ final class TaxPresenter extends TranslatedPresenter
             $this->profileOverviews = $this->taxFacade->findProfileOverviews($marketContext);
         } catch (\InvalidArgumentException | \UnexpectedValueException $exception) {
             $this->marketError = 'tax.market.invalid';
-        } catch (\\RuntimeException) {
-            // Známé stavy trhu se uživateli zobrazí bezpečně; technické detaily zůstávají v logu.
-            $this->marketError = 'tax.market.unavailable';
+        } catch (MarketNotFoundException | MarketInactiveException | MarketCurrencyNotAllowedException | \\InvalidArgumentException | \\UnexpectedValueException) {
+            $this->marketError = 'tax.market.invalid';
         }
 
         $this->template->profileOverviews = $this->profileOverviews;
