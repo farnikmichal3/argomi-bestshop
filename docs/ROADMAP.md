@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.246 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.247 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.247 (4. 12. 2026)
+- F6-30g-02 uzavřeno: CI run `47289846303` prošel na commitu `236c1ca`; ověřil 84 migrací na aplikační i migrační DB, plnou sadu PHPT, PHPStan, CS-Fixer a Deptrac. Uživatel následně potvrdil lokální `check.bat`: `All active checks passed`.
+- F6-30g jako celek HOTOVO. F6-30h rozděleno na konkrétní kroky: bezpečný read model pro administrační přehled trhů/profilů, koncepty, přiřazení registrací, validační brány a publikace verzí, auditní stopa a admin UI/překlady.
 
 ### v3.246 (4. 12. 2026)
 - F6-30g-01 uzavřeno po potvrzení uživatelem: CI run `47287288532` na commitu `68ea299` prošel a lokální `check.bat` včetně migrací skončilo `All active checks passed`.
@@ -1357,8 +1361,17 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30f-04** Stabilní kontrakt Tax snapshotu pro budoucí Orders orchestrace. DTO komponenty a agregátu, obecný typ zdroje, ULID skupiny plnění, SQL délkové limity, integerové invarianty, bezpečný payload, povinný UTC čas vytvoření, kanonický JSON a SHA-256 jsou implementovány; CI run `47279623961` i lokální `check.bat` uživatelem potvrzeny. Orders je zatím prázdná modulová kostra; transakční ukládání snapshotu a Orders README se doplní v etapě F9, až vznikne skutečná objednávková orchestrace.
 - `[ROZDĚLÁNO]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi `Tax`, `Pricing`, `Catalog`, `Cart` a `Orders`; respektovat Deptrac a vlastnictví modulů. `Cart` a `Orders` jsou zatím prázdné kostry, proto se jejich orchestrace odloží do F7/F9; nyní se připravují bezpečné Tax kontrakty pro dostupné moduly.
   - `[HOTOVO]` **F6-30g-01** Bezpečné read API přiřazených registrací: `TaxProfileRegistrationReader`, `TaxProfileRegistration` DTO, enumy účelu a stavu, napojení do `TaxFacade::findProfileRegistrations(MarketContext, profileCode, versionNo)`. Interní databázová ID zůstávají uvnitř Tax. Integrační test ověřuje metadata a zákaz úniku plaintextu; CI run `47287288532` prošel (121 PHPT, migrace, PHPStan, CS-Fixer, Deptrac) a uživatel následně potvrdil lokální migrace i `check.bat`: `All active checks passed`.
-  - `[ROZDĚLÁNO]` **F6-30g-02** Bezpečné čtení jediné účinné publikované verze profilu podle `MarketContext + scenarioCode + effectiveDate`. Čte pouze publikované verze, konec intervalu odvozuje od následující publikované verze; vypnutá novější verze nesmí způsobit návrat ke starší aktivní verzi. Více profilů pro stejný trh/scénář je chyba konfigurace. Integrační testy pokrývají hranici intervalu, draft, vypnutí a nejednoznačnost; CI čeká.
-- `[PLÁN]` **F6-30h** Administrační průvodce konfigurací trhu, měn a daňového profilu; audit změn, potvrzení správce, blokace neúplné konfigurace, překlady, integrační testy, dokumentace a odborné daňové ověření scénářů ČR/DE/EU.
+  - `[HOTOVO]` **F6-30g-02** Bezpečné čtení jediné účinné publikované verze profilu podle `MarketContext + scenarioCode + effectiveDate`. Čte pouze publikované verze, konec intervalu odvozuje od následující publikované verze; vypnutá novější verze nesmí způsobit návrat ke starší aktivní verzi. Více profilů pro stejný trh/scénář je chyba konfigurace. Integrační testy pokrývají hranici intervalu, draft, vypnutí a nejednoznačnost; CI `47289846303` i lokální `check.bat` prošly.
+- `[HOTOVO]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi Tax/Pricing/Catalog/Cart/Orders. Cart a Orders orchestrace zůstává odložena do F7/F9.
+- `[ROZDĚLÁNO]` **F6-30h** Administrační konfigurace trhu a daňových profilů. Rozsah rozdělen:
+  - `[ROZDĚLÁNO]` **F6-30h-01** Bezpečný read model pro administrační přehled trhů, povolených měn a daňových profilů/verzí; UI nesmí číst Tax tabulky přímo.
+  - `[PLÁN]` **F6-30h-02** Vytvoření a editace konceptu profilu/verze; validace stabilních kódů, scénáře, data účinnosti a důvodu změny.
+  - `[PLÁN]` **F6-30h-03** Přiřazení daňových registrací ke konceptu; bezpečné zobrazení metadat bez odhalení identifikátorů.
+  - `[PLÁN]` **F6-30h-04** Doménové validační brány před publikací: úplnost profilu, režim/jurisdikce, požadované registrace a jejich stav, nekolidující intervaly.
+  - `[PLÁN]` **F6-30h-05** Append-only publikace verzí; potvrzení oprávněného správce a ochrana proti souběžné změně.
+  - `[PLÁN]` **F6-30h-06** Auditní stopa změn a publikací bez plaintext identifikátorů.
+  - `[PLÁN]` **F6-30h-07** Admin UI, překlady cs/en, přístupová práva, integrační testy, dokumentace a kontrolní bod „Úklid a zkrášlení“.
+  - Daňové scénáře ČR/DE/EU zůstávají podmíněny odborným právním ověřením; návrhy zákonů nejsou aktivní konfigurací.
 ### F7: Cart
 _Košík jako doménový objekt, ceny přes Pricing a Tax._ Hotovo 0 z 16 kroků.
 
