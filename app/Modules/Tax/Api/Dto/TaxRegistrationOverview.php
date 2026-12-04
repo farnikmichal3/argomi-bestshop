@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Tax\\Api\\Dto;
+namespace App\Modules\Tax\Api\Dto;
 
-use App\\Modules\\Tax\\Api\\TaxRegistrationVerificationStatus;
+use App\Modules\Tax\Api\TaxRegistrationVerificationStatus;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
@@ -20,12 +20,12 @@ final readonly class TaxRegistrationOverview
         public TaxRegistrationVerificationStatus $verificationStatus,
         public ?DateTimeImmutable $verifiedAt,
     ) {
-        if (preg_match('/\\A[0-7][0-9A-HJKMNP-TV-Z]{25}\\z/', $publicId) !== 1) {
+        if (preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $publicId) !== 1) {
             throw new InvalidArgumentException('Veřejné ID daňové registrace musí být kanonický ULID.');
         }
 
-        if (preg_match('/\\A[A-Z0-9][A-Z0-9_.-]{0,31}\\z/', $schemeCode) !== 1
-            || preg_match('/\\A[A-Z]{2}\\z/', $issuingCountryCode) !== 1) {
+        if (preg_match('/\A[A-Z0-9][A-Z0-9_.-]{0,31}\z/', $schemeCode) !== 1
+            || preg_match('/\A[A-Z]{2}\z/', $issuingCountryCode) !== 1) {
             throw new InvalidArgumentException('Daňová registrace obsahuje neplatné schéma nebo zemi.');
         }
 
