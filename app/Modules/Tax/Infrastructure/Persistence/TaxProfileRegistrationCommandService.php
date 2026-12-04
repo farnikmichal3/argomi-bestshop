@@ -28,8 +28,10 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
         int $versionNo,
         string $registrationPublicId,
         TaxRegistrationUsage $usage,
+        int $adminUserId,
     ): void {
         $this->assertInput($profileCode, $versionNo, $registrationPublicId);
+        $this->assertActiveAdmin($adminUserId);
 
         try {
             $this->transaction->run(function () use (
@@ -38,6 +40,7 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
                 $versionNo,
                 $registrationPublicId,
                 $usage,
+                $adminUserId,
             ): void {
                 $version = $this->findVersion($marketContext, $profileCode, $versionNo);
                 if ($version === null) {
@@ -68,6 +71,7 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
                         'REGISTRATION_ASSIGNED',
                         $usage->value,
                         $registrationPublicId,
+                        $adminUserId,
                     );
                 } catch (UniqueConstraintViolationException) {
                     throw TaxProfileRegistrationAssignmentConflict::assignmentAlreadyExists();
@@ -84,8 +88,10 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
         int $versionNo,
         string $registrationPublicId,
         TaxRegistrationUsage $usage,
+        int $adminUserId,
     ): void {
         $this->assertInput($profileCode, $versionNo, $registrationPublicId);
+        $this->assertActiveAdmin($adminUserId);
 
         $this->transaction->run(function () use (
             $marketContext,
@@ -93,6 +99,7 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
             $versionNo,
             $registrationPublicId,
             $usage,
+            $adminUserId,
         ): void {
             $version = $this->findVersion($marketContext, $profileCode, $versionNo);
             if ($version === null || $version->status !== 'DRAFT') {
@@ -124,6 +131,7 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
                 'REGISTRATION_UNASSIGNED',
                 $usage->value,
                 $registrationPublicId,
+                $adminUserId,
             );
         });
     }
@@ -170,20 +178,28 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
         string $eventType,
         string $usageCode,
         string $registrationPublicId,
+        int $adminUserId,
     ): void {
         $this->database->table('tax_profile_audit_event')->insert([
             'tax_profile_id' => $profileId,
             'tax_profile_version_id' => $versionId,
             'tax_registration_id' => $registrationId,
             'event_type' => $eventType,
-            'actor_type' => 'SYSTEM',
-            'admin_user_id' => null,
+            'actor_type' => 'ADMIN',
+            'admin_user_id' => $adminUserId,
             'event_payload' => json_encode([
                 'usageCode' => $usageCode,
                 'registrationPublicId' => $registrationPublicId,
             ], JSON_THROW_ON_ERROR),
             'occurred_at' => new \DateTimeImmutable(),
         ]);
+    }
+
+    private function assertActiveAdmin(int $adminUserId): void
+    {
+        if ($adminUserId < 1 || $this->database->table('admin_user')->where('id', $adminUserId)->where('status', 'active')->fetch() === null) {
+            throw new \\InvalidArgumentException('Aktivní administrátor nebyl ověřen.');
+        }
     }
 
     private function readIdFromValue(mixed $value): int
