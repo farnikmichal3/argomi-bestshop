@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Tax\\Infrastructure\\Persistence;
+namespace App\Modules\Tax\Infrastructure\Persistence;
 
-use App\\Modules\\Tax\\Api\\Dto\\TaxRegistrationOverview;
-use App\\Modules\\Tax\\Api\\TaxRegistrationCatalogReader;
-use App\\Modules\\Tax\\Api\\TaxRegistrationVerificationStatus;
+use App\Modules\Tax\Api\Dto\TaxRegistrationOverview;
+use App\Modules\Tax\Api\TaxRegistrationCatalogReader;
+use App\Modules\Tax\Api\TaxRegistrationVerificationStatus;
 use DateTimeImmutable;
 use DateTimeInterface;
-use Nette\\Database\\Explorer;
+use Nette\Database\Explorer;
 use UnexpectedValueException;
 
 /** Čte pouze veřejná metadata; chráněné identifikační sloupce se do dotazu nezařazují. */
