@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.253 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.254 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,9 +78,9 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.253 (4. 12. 2026)
+### v3.254 (4. 12. 2026)
+- F6-30h-04 **ROZDĚLÁNO**: validační brána přes `TaxFacade::validateProfileDraft()` ověřuje existenci profilu/verze, stav `DRAFT`, datum účinnosti, důvod změny, kolizi s publikovaným datem a platnost/ověření přiřazených registrací. Aktivní profil zůstává fail-closed do zavedení typovaného katalogu pravidel scénáře/jurisdikce/režimu. CI run `47301138513` prošel: 85 migrací na aplikační i migrační DB, 126 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` čeká na uživatele.
 - F6-30h-03 **HOTOVO**: CI run `47297551791` na commitu `c3e1e3a` prošel (85 migrací na aplikační i migrační DB, 125 PHPT, PHPStan, CS-Fixer, Deptrac); uživatel následně potvrdil lokální `check.bat`: `All active checks passed`.
-- F6-30h-04 **ROZDĚLÁNO**: přidána publikační validační brána přes `TaxFacade::validateProfileDraft()`. Kontroluje existenci konceptu, datum účinnosti, důvod změny, kolizi s již publikovaným datem a platnost/ověření přiřazených registrací. Aktivní profil zůstává blokován, dokud nebude existovat typovaný katalog pravidel scénáře/jurisdikce/režimu; systém nesmí požadavky registrací odhadovat podle názvu scénáře. Integrační test pokrývá fail-closed chování; CI čeká.
 
 ### v3.251 (4. 12. 2026)
 - F6-30h-02 uzavřeno: uživatel potvrdil lokální `check.bat`: `All active checks passed`.
