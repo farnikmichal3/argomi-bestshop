@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.264 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.265 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,9 +78,12 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.265 (4. 12. 2026)
+- F6-30e-03f **HOTOVO** po potvrzení uživatelem: aplikační i testovací migrace a `check.bat` skončily `All active checks passed`; CI run `47375040991` ověřil 94 SQL souborů, obě databázové migrace, 131 PHPT, PHPStan, CS-Fixer a Deptrac. Reindex nebyl spuštěn bez skutečných registračních dat.
+
 ### v3.264 (4. 12. 2026)
 - F6-30e-03e **HOTOVO**: uživatel potvrdil lokální `All active checks passed`; CI run `47364884572` ověřil obě databázové migrace, 130 PHPT, PHPStan, CS-Fixer a Deptrac. Auditované odhalení DIČ používá samostatnou roli `tax_identifier_revealer`, opětovně ověřuje aktivní účet a oprávnění a vrací plaintext až po úspěšném commitu append-only auditu. Audit neobsahuje žádnou podobu identifikátoru.
-- F6-30e-03f – řízený HMAC reindex je implementován a CI run `47375040991` na commitu `776cb8d879de4ab54e20c74ce7b67c7ee4ef678a` prošel: 94 SQL souborů (39 structures, 4 basic-data, 51 dummy-data), obě databázové migrace, 131 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální migrace a `check.bat` uživatele zatím čekají; krok zůstává ROZDĚLÁNO.
+- F6-30e-03f **HOTOVO**: uživatel potvrdil úspěšné lokální migrace aplikační i testovací databáze a `check.bat` s výsledkem `All active checks passed`. CI run `47375040991` na commitu `776cb8d879de4ab54e20c74ce7b67c7ee4ef678a` prošel: 94 SQL souborů (39 structures, 4 basic-data, 51 dummy-data), obě databázové migrace, 131 PHPT, PHPStan, CS-Fixer a Deptrac. Řízený dávkový HMAC reindex je připraven pro skutečnou rotaci klíče; příkaz se nespouštěl a nebyla vytvářena žádná falešná daňová registrace.
 - Inventář potvrzený CI: 71 aplikačních tabulek, 113 fyzických FK a 131 PHPT. Nová reindex auditní tabulka eviduje pouze registraci, předchozí a novou HMAC verzi a čas; žádný plaintext, ciphertext, nonce ani blind index.
  
 ### v3.262 (4. 12. 2026)
