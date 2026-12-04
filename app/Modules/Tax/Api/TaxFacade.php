@@ -63,7 +63,7 @@ final readonly class TaxFacade
         return $this->taxProfileRegistrationReader->findForProfileVersion($marketContext, $profileCode, $versionNo);
     }
 
-    /** @return list<TaxRegistrationOverview> */\n    public function findRegistrations(): array\n    {\n        return $this->taxRegistrationCatalogReader->findAll();\n    }\n\n    /** @return list<TaxRegistrationOverview> */
+
     public function findRegistrations(): array
     {
         return $this->taxRegistrationCatalogReader->findAll();
