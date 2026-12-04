@@ -78,6 +78,9 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.248 (4. 12. 2026)
+- Zahájena implementace F6-30h-01: bezpečné administrační čtení profilů a jejich verzí pro explicitní `MarketContext`; přidány DTO, reader, persistence query service, fasáda a MySQL integrační test. Bez nové migrace. CI čeká.
+
 ### v3.247 (4. 12. 2026)
 - F6-30g-02 uzavřeno: CI run `47289846303` prošel na commitu `236c1ca`; ověřil 84 migrací na aplikační i migrační DB, plnou sadu PHPT, PHPStan, CS-Fixer a Deptrac. Uživatel následně potvrdil lokální `check.bat`: `All active checks passed`.
 - F6-30g jako celek HOTOVO. F6-30h rozděleno na konkrétní kroky: bezpečný read model pro administrační přehled trhů/profilů, koncepty, přiřazení registrací, validační brány a publikace verzí, auditní stopa a admin UI/překlady.
@@ -1364,7 +1367,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 8 z 30 kroků; 2 kr
   - `[HOTOVO]` **F6-30g-02** Bezpečné čtení jediné účinné publikované verze profilu podle `MarketContext + scenarioCode + effectiveDate`. Čte pouze publikované verze, konec intervalu odvozuje od následující publikované verze; vypnutá novější verze nesmí způsobit návrat ke starší aktivní verzi. Více profilů pro stejný trh/scénář je chyba konfigurace. Integrační testy pokrývají hranici intervalu, draft, vypnutí a nejednoznačnost; CI `47289846303` i lokální `check.bat` prošly.
 - `[HOTOVO]` **F6-30g** Veřejná API, fasády, persistence a validační pravidla mezi Tax/Pricing/Catalog/Cart/Orders. Cart a Orders orchestrace zůstává odložena do F7/F9.
 - `[ROZDĚLÁNO]` **F6-30h** Administrační konfigurace trhu a daňových profilů. Rozsah rozdělen:
-  - `[ROZDĚLÁNO]` **F6-30h-01** Bezpečný read model pro administrační přehled trhů, povolených měn a daňových profilů/verzí; UI nesmí číst Tax tabulky přímo.
+  - `[ROZDĚLÁNO]` **F6-30h-01** Bezpečný read model profilů a verzí pro zvolený `MarketContext`; `TaxFacade::findProfileOverviews()` vrací pouze veřejné kódy, název, stav, účinnost, důvod a čas publikace. UI nesmí číst Tax tabulky přímo. Implementace a integrační test čekají na CI.
   - `[PLÁN]` **F6-30h-02** Vytvoření a editace konceptu profilu/verze; validace stabilních kódů, scénáře, data účinnosti a důvodu změny.
   - `[PLÁN]` **F6-30h-03** Přiřazení daňových registrací ke konceptu; bezpečné zobrazení metadat bez odhalení identifikátorů.
   - `[PLÁN]` **F6-30h-04** Doménové validační brány před publikací: úplnost profilu, režim/jurisdikce, požadované registrace a jejich stav, nekolidující intervaly.
