@@ -14,6 +14,7 @@ use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Tax\Api\TaxFacade;
 use App\Modules\Tax\Api\TaxRateReader;
 use App\Modules\Tax\Api\TaxProfileRegistrationReader;
+use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Percentage\Percentage;
 use Tester\Assert;
 
@@ -86,9 +87,11 @@ $calculator = new class($roundedCalculation) implements TaxCalculator {
 };
 
 $registrationReader = new class implements TaxProfileRegistrationReader {
-    public function findForProfileVersion(int $profileVersionId): array
+    public function findForProfileVersion(MarketContext $marketContext, string $profileCode, int $versionNo): array
     {
-        Assert::same(7, $profileVersionId);
+        Assert::same('CZ', $marketContext->marketCode);
+        Assert::same('TEST_PROFILE', $profileCode);
+        Assert::same(2, $versionNo);
         return [];
     }
 };
@@ -96,7 +99,7 @@ $registrationReader = new class implements TaxProfileRegistrationReader {
 $facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader);
 
 Assert::same($options, $facade->findTaxClassOptions());
-Assert::same([], $facade->findProfileRegistrations(7));
+Assert::same([], $facade->findProfileRegistrations(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 2));
 Assert::same($rate, $facade->findEffectiveRate(1, 'CZ', $date));
 Assert::same($roundedCalculation, $facade->calculateRoundedFromNet(new Money(100, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
 Assert::same($roundedCalculation, $facade->calculateRoundedFromGross(new Money(121, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
