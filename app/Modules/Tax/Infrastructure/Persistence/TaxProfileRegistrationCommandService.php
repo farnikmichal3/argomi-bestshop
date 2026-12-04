@@ -198,7 +198,7 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
     private function assertActiveAdmin(int $adminUserId): void
     {
         if ($adminUserId < 1 || $this->database->table('admin_user')->where('id', $adminUserId)->where('status', 'active')->fetch() === null) {
-            throw new \\InvalidArgumentException('Aktivní administrátor nebyl ověřen.');
+            throw new \InvalidArgumentException('Aktivní administrátor nebyl ověřen.');
         }
     }
 
