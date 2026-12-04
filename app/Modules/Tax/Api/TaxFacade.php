@@ -7,6 +7,7 @@ namespace App\Modules\Tax\Api;
 use App\Modules\Tax\Api\Dto\TaxClassOption;
 use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
+use App\Modules\Tax\Api\Dto\TaxRegistrationOverview;
 use App\Modules\Tax\Api\Dto\TaxProfileVersion;
 use App\Modules\Tax\Api\Dto\TaxProfileOverview;
 use App\Modules\Tax\Api\Dto\TaxProfileDraft;
@@ -17,6 +18,7 @@ use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Money\Money;
 use App\Modules\Tax\Domain\TaxProfileDraftConflict as DomainTaxProfileDraftConflict;
+use App\Modules\Tax\Domain\TaxProfileRegistrationAssignmentConflict as DomainTaxProfileRegistrationAssignmentConflict;
 use DateTimeImmutable;
 
 /**
@@ -30,7 +32,8 @@ final readonly class TaxFacade
         private TaxClassOptionReader $taxClassOptionReader,
         private TaxRateReader $taxRateReader,
         private TaxCalculator $taxCalculator,
-        private TaxProfileRegistrationReader $taxProfileRegistrationReader,\n        private TaxRegistrationCatalogReader $taxRegistrationCatalogReader,
+        private TaxProfileRegistrationReader $taxProfileRegistrationReader,
+        private TaxRegistrationCatalogReader $taxRegistrationCatalogReader,
         private TaxProfileVersionReader $taxProfileVersionReader,
         private TaxProfileOverviewReader $taxProfileOverviewReader,
         private TaxProfileDraftWriter $taxProfileDraftWriter,
@@ -60,7 +63,13 @@ final readonly class TaxFacade
         return $this->taxProfileRegistrationReader->findForProfileVersion($marketContext, $profileCode, $versionNo);
     }
 
-    /** @return list<TaxRegistrationOverview> */\n    public function findRegistrations(): array\n    {\n        return $this->taxRegistrationCatalogReader->findAll();\n    }\n\n    /** Vytvoří nový profil a jeho první koncept pro explicitní trh. */
+    /** @return list<TaxRegistrationOverview> */\n    public function findRegistrations(): array\n    {\n        return $this->taxRegistrationCatalogReader->findAll();\n    }\n\n    /** @return list<TaxRegistrationOverview> */
+    public function findRegistrations(): array
+    {
+        return $this->taxRegistrationCatalogReader->findAll();
+    }
+
+    /** Vytvoří nový profil a jeho první koncept pro explicitní trh. */
     public function createDraftProfile(
         MarketContext $marketContext,
         string $profileCode,
@@ -144,14 +153,18 @@ final readonly class TaxFacade
         TaxRegistrationUsage $usage,
         int $adminUserId,
     ): void {
-        $this->taxProfileRegistrationWriter->assign(
-            $marketContext,
-            $profileCode,
-            $versionNo,
-            $registrationPublicId,
-            $usage,
-            $adminUserId,
-        );
+        try {
+            $this->taxProfileRegistrationWriter->assign(
+                $marketContext,
+                $profileCode,
+                $versionNo,
+                $registrationPublicId,
+                $usage,
+                $adminUserId,
+            );
+        } catch (DomainTaxProfileRegistrationAssignmentConflict $exception) {
+            throw new TaxProfileRegistrationAssignmentConflictException($exception->getMessage(), previous: $exception);
+        }
     }
 
     /** Odebere registraci z konceptu profilu; publikované vazby zůstávají neměnné. */
@@ -163,14 +176,18 @@ final readonly class TaxFacade
         TaxRegistrationUsage $usage,
         int $adminUserId,
     ): void {
-        $this->taxProfileRegistrationWriter->unassign(
-            $marketContext,
-            $profileCode,
-            $versionNo,
-            $registrationPublicId,
-            $usage,
-            $adminUserId,
-        );
+        try {
+            $this->taxProfileRegistrationWriter->unassign(
+                $marketContext,
+                $profileCode,
+                $versionNo,
+                $registrationPublicId,
+                $usage,
+                $adminUserId,
+            );
+        } catch (DomainTaxProfileRegistrationAssignmentConflict $exception) {
+            throw new TaxProfileRegistrationAssignmentConflictException($exception->getMessage(), previous: $exception);
+        }
     }
 
     /** Ověří, zda lze koncept bezpečně publikovat; samotnou publikaci neprovádí. */
