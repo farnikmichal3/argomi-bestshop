@@ -64,6 +64,7 @@ final readonly class TaxFacade
     }
 
 
+    /** @return list<TaxRegistrationOverview> */
     public function findRegistrations(): array
     {
         return $this->taxRegistrationCatalogReader->findAll();
