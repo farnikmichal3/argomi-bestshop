@@ -1,11 +1,11 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.8 · 4. 12. 2026  
+**Revize:** 5.9 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
-Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeho skutečný implementační stav. Databázové základy trhů, profilů/verzí, registrací a objednávkového snapshotu existují. Kryptografická ochrana, environment key provider, transakční zápis, auditované reveal API a řízený HMAC reindex jsou implementovány. CI run `47375040991` ověřil 94 SQL souborů, obě databázové migrace, 131 PHPT, PHPStan, CS-Fixer a Deptrac; lokální migrace a `check.bat` pro poslední reindex čekají na uživatele. Kompletní daňový resolver a typovaný katalog pravidel zůstávají rozpracované.
+Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeho skutečný implementační stav. Databázové základy trhů, profilů/verzí, registrací a objednávkového snapshotu existují. Kryptografická ochrana, environment key provider, transakční zápis, auditované reveal API a řízený HMAC reindex jsou implementovány a lokálně ověřeny. CI run `47375040991` ověřil 94 SQL souborů, obě databázové migrace, 131 PHPT, PHPStan, CS-Fixer a Deptrac; uživatel následně potvrdil aplikační i testovací migrace a `check.bat`: `All active checks passed`. Reindex nebyl spuštěn bez skutečných registračních dat. Kompletní daňový resolver a typovaný katalog pravidel zůstávají rozpracované.
 
 ## Auditní stopa profilu F6-30h-06
 
