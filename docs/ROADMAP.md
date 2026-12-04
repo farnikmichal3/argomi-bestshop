@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.258 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.259 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.259 (4. 12. 2026)
+- F6-30h-06 **HOTOVO**: append-only auditní stopa zaznamenává vytvoření profilu/konceptu, vytvoření další verze, úpravu konceptu, přiřazení/odebrání registrace i publikaci. Všechny události vznikají atomicky s doménovou změnou; payload obsahuje pouze bezpečná metadata a nikdy plaintext ani šifrovaný daňový identifikátor. Publikace zaznamenává ověřeného administrátora. Konceptové a registrační příkazy zatím zaznamenávají aktéra SYSTEM; předání důvěryhodné identity je výslovně přesunuto do F6-30h-07.
+- F6-30h-07-01 **ROZDĚLÁNO**: první administrační stránka `Admin:Tax` zobrazuje bezpečný přehled profilů a verzí přes `TaxFacade`, explicitní `MarketContext` a veřejná DTO. Přidána oprávnění `tax_viewer` / `tax_manager`, navigace a CS/EN systémové překlady. Zatím jde pouze o čtení; koncepty, registrace a publikace budou následovat. CI run `47319267785` na commitu `842d857825824b8c75a13aed163183da26a06dc5` prošel: 88 SQL migrací na aplikační i migrační DB, 128 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` a ověření v prohlížeči čekají na uživatele.
+- Aktuální inventář: 88 SQL souborů (36 structures, 3 basic-data, 49 dummy-data), 69 aplikačních tabulek a 109 fyzických FK; 128 PHPT testů. Interní tabulka Nextras `migrations` není započítána do aplikačních tabulek/FK.
 
 ### v3.258 (4. 12. 2026)
 - F6-30h-06 **ROZDĚLÁNO**: auditní události jsou nyní zapisovány při vytvoření konceptu, vytvoření další verze, úpravě konceptu, přiřazení/odebrání registrace a publikaci. Všechny zápisy probíhají ve stejné transakci jako doménová změna. Publikaci identifikuje ověřený administrátor; ostatní příkazy zatím zaznamenávají aktéra `SYSTEM`, protože jejich veřejné command kontrakty dosud nepřijímají autentizovanou identitu. Payload neobsahuje volný důvod změny ani daňový identifikátor; registrační vazby používají jen veřejné ULID a účel. CI první běh odhalil zastaralé pevné počty tabulek a chybnou absolutní referenci na DateTimeImmutable; opravy jsou v posledním commitu a CI běží znovu. Lokální ověření čeká.
