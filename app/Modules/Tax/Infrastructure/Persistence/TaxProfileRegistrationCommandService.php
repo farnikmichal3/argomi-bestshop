@@ -61,6 +61,14 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
                         'tax_registration_id' => $this->readId($registration),
                         'usage_code' => $usage->value,
                     ]);
+                    $this->recordAuditEvent(
+                        $this->readId($version),
+                        $this->readId($registration),
+                        $this->readIdFromValue($version->tax_profile_id),
+                        'REGISTRATION_ASSIGNED',
+                        $usage->value,
+                        $registrationPublicId,
+                    );
                 } catch (UniqueConstraintViolationException) {
                     throw TaxProfileRegistrationAssignmentConflict::assignmentAlreadyExists();
                 }
@@ -109,6 +117,14 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
             }
 
             $assignment->delete();
+            $this->recordAuditEvent(
+                $this->readId($version),
+                $this->readId($registration),
+                $this->readIdFromValue($version->tax_profile_id),
+                'REGISTRATION_UNASSIGNED',
+                $usage->value,
+                $registrationPublicId,
+            );
         });
     }
 
@@ -145,6 +161,42 @@ final readonly class TaxProfileRegistrationCommandService implements TaxProfileR
         if (preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $registrationPublicId) !== 1) {
             throw new \InvalidArgumentException('Veřejné ID daňové registrace musí být kanonický ULID.');
         }
+    }
+
+    private function recordAuditEvent(
+        int $versionId,
+        int $registrationId,
+        int $profileId,
+        string $eventType,
+        string $usageCode,
+        string $registrationPublicId,
+    ): void {
+        $this->database->table('tax_profile_audit_event')->insert([
+            'tax_profile_id' => $profileId,
+            'tax_profile_version_id' => $versionId,
+            'tax_registration_id' => $registrationId,
+            'event_type' => $eventType,
+            'actor_type' => 'SYSTEM',
+            'admin_user_id' => null,
+            'event_payload' => json_encode([
+                'usageCode' => $usageCode,
+                'registrationPublicId' => $registrationPublicId,
+            ], JSON_THROW_ON_ERROR),
+            'occurred_at' => new DateTimeImmutable(),
+        ]);
+    }
+
+    private function readIdFromValue(mixed $value): int
+    {
+        if (is_int($value) && $value > 0) {
+            return $value;
+        }
+
+        if (is_string($value) && ctype_digit($value) && (int) $value > 0) {
+            return (int) $value;
+        }
+
+        throw new \UnexpectedValueException('Daňový záznam má neplatnou interní identitu.');
     }
 
     private function readId(ActiveRow $row): int
