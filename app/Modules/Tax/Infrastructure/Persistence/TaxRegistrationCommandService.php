@@ -13,7 +13,6 @@ use App\Shared\Domain\PublicId\PublicIdGenerator;
 use DateTimeImmutable;
 use Nette\Database\Explorer;
 use Nette\Database\UniqueConstraintViolationException;
-use RuntimeException;
 
 /**
  * Transakční zápis registrace. Citlivý identifikátor se nikdy neukládá
@@ -42,85 +41,62 @@ final readonly class TaxRegistrationCommandService implements TaxRegistrationWri
             $normalizedIdentifier,
             $validFrom,
         ): TaxRegistration {
-            // Advisory lock serializuje zápisy i při souběžné rotaci HMAC klíče.
-            // Název zámku neobsahuje identifikátor ani jiné osobní údaje.
-            $lockName = 'argomi-tax-reg-' . substr(
-                hash('sha256', $schemeCode . "\0" . $issuingCountryCode),
-                0,
-                40,
+            $publicId = $this->publicIdGenerator->generate();
+            $protector = $this->protectorFactory->create();
+            $protected = $protector->protect(
+                $publicId,
+                $schemeCode,
+                $issuingCountryCode,
+                $normalizedIdentifier,
             );
-            $lock = $this->database->query('SELECT GET_LOCK(?, 10) AS acquired', $lockName)->fetch();
 
-            if ($lock === null || (int) $lock->acquired !== 1) {
-                throw new RuntimeException('Nepodařilo se bezpečně zamknout identitu daňové registrace.');
+            // Kontrola všech klíčových verzí v aktuálním key ringu zachytí
+            // duplicitu i tehdy, když starší záznam používá předchozí HMAC klíč.
+            foreach ($protector->createBlindIndexes(
+                $schemeCode,
+                $issuingCountryCode,
+                $normalizedIdentifier,
+            ) as $keyVersion => $blindIndex) {
+                $duplicate = $this->database->table('tax_registration')
+                    ->where('scheme_code', $schemeCode)
+                    ->where('issuing_country_code', $issuingCountryCode)
+                    ->where('blind_index_key_version', $keyVersion)
+                    ->where('identifier_blind_index', $blindIndex)
+                    ->fetch();
+
+                if ($duplicate !== null) {
+                    throw new TaxRegistrationAlreadyExists();
+                }
             }
 
             try {
-                $publicId = $this->publicIdGenerator->generate();
-                $protector = $this->protectorFactory->create();
-                $protected = $protector->protect(
-                    $publicId,
-                    $schemeCode,
-                    $issuingCountryCode,
-                    $normalizedIdentifier,
-                );
-
-                // Kontrola všech klíčových verzí v aktuálním key ringu zachytí
-                // duplicitu i tehdy, když starší záznam používá předchozí HMAC klíč.
-                foreach ($protector->createBlindIndexes(
-                    $schemeCode,
-                    $issuingCountryCode,
-                    $normalizedIdentifier,
-                ) as $keyVersion => $blindIndex) {
-                    $duplicate = $this->database->table('tax_registration')
-                        ->where('scheme_code', $schemeCode)
-                        ->where('issuing_country_code', $issuingCountryCode)
-                        ->where('blind_index_key_version', $keyVersion)
-                        ->where('identifier_blind_index', $blindIndex)
-                        ->fetch();
-
-                    if ($duplicate !== null) {
-                        throw new TaxRegistrationAlreadyExists();
-                    }
-                }
-
-                try {
-                    $this->database->table('tax_registration')->insert([
-                        'public_id' => $publicId->toString(),
-                        'scheme_code' => $schemeCode,
-                        'issuing_country_code' => $issuingCountryCode,
-                        'identifier_ciphertext' => $protected->ciphertext,
-                        'identifier_nonce' => $protected->nonce,
-                        'encryption_key_version' => $protected->encryptionKeyVersion,
-                        'identifier_blind_index' => $protected->blindIndex,
-                        'blind_index_key_version' => $protected->blindIndexKeyVersion,
-                        'valid_from' => $validFrom->format('Y-m-d'),
-                        'verification_status' => 'PENDING',
-                    ]);
-                } catch (UniqueConstraintViolationException) {
-                    // Kryje i souběh s jinou cestou zápisu. Chybová zpráva je bezpečná.
-                    throw new TaxRegistrationAlreadyExists();
-                }
-
-                return new TaxRegistration(
-                    $publicId->toString(),
-                    $schemeCode,
-                    $issuingCountryCode,
-                    $validFrom->setTime(0, 0),
-                    'PENDING',
-                    $protected->encryptionKeyVersion,
-                    $protected->blindIndexKeyVersion,
-                );
-            } finally {
-                $released = $this->database->query(
-                    'SELECT RELEASE_LOCK(?) AS released',
-                    $lockName,
-                )->fetch();
-
-                if ($released === null || (int) $released->released !== 1) {
-                    throw new RuntimeException('Nepodařilo se uvolnit zámek identity daňové registrace.');
-                }
+                $this->database->table('tax_registration')->insert([
+                    'public_id' => $publicId->toString(),
+                    'scheme_code' => $schemeCode,
+                    'issuing_country_code' => $issuingCountryCode,
+                    'identifier_ciphertext' => $protected->ciphertext,
+                    'identifier_nonce' => $protected->nonce,
+                    'encryption_key_version' => $protected->encryptionKeyVersion,
+                    'identifier_blind_index' => $protected->blindIndex,
+                    'blind_index_key_version' => $protected->blindIndexKeyVersion,
+                    'valid_from' => $validFrom->format('Y-m-d'),
+                    'verification_status' => 'PENDING',
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                // Unikátní index je poslední ochranou proti souběžnému zápisu.
+                // Zpráva neobsahuje identifikátor ani databázové detaily.
+                throw new TaxRegistrationAlreadyExists();
             }
+
+            return new TaxRegistration(
+                $publicId->toString(),
+                $schemeCode,
+                $issuingCountryCode,
+                $validFrom->setTime(0, 0),
+                'PENDING',
+                $protected->encryptionKeyVersion,
+                $protected->blindIndexKeyVersion,
+            );
         });
     }
 
