@@ -9,6 +9,4 @@ use RuntimeException;
 /**
  * Veřejná API reprezentace konfliktu při vytváření nebo úpravě daňového konceptu.
  */
-final class TaxProfileDraftConflictException extends RuntimeException
-{
-}
+final class TaxProfileDraftConflictException extends RuntimeException {}
