@@ -433,7 +433,7 @@ Po dopředných migracích F6-30d-01/02/04, F6-30f-02 a F6-30e-04 obsahuje aktu�
 
 ## Historie revizí
 
-- **2.34 · 4. 12. 2026:** F6-30e-04 přidal pět daňových tabulek a devět FK. Inventář: 82 SQL souborů (32 structures, 2 basic-data, 48 dummy-data), 119 PHPT testů, 68 aplikačních tabulek a 105 fyzických FK. CI následně odhalilo a opravilo zastaralé allowlisty a pevné počty ve schématových testech.
+- **2.34 · 4. 12. 2026:** F6-30e-04 přidal pět daňových tabulek a devět FK. Inventář: 82 SQL souborů (32 structures, 2 basic-data, 48 dummy-data), 119 PHPT testů, 68 aplikačních tabulek a 105 fyzických FK. CI následně odhalilo a opravilo zastaralé allowlisty a pevné počty ve schématových testech.\n- **2.35 · 4. 12. 2026:** dopředná migrace sjednotila autora publikace daňového profilu na `tax_profile_version.admin_user_id` podle konvence FK; původní hodnoty zůstávají zachovány. Schématový test nyní ověřuje standardní pojmenování bez výjimky.
 - **2.33 · 4. 12. 2026:** inventář po přidání F6-30e-03c: 81 SQL migračních souborů (31 structures, 2 basic-data, 48 dummy-data), 118 PHPT testů, 63 aplikačních tabulek a 96 fyzických FK. Key provider nemění databázové schéma.
 
 - **2.32 · 3. 12. 2026:** aktuální inventář po F6-30f a F6-30e bezpečnostních testech: 81 SQL migračních souborů (31 structures, 2 basic-data, 48 dummy-data), 118 PHPT testů, 63 aplikačních tabulek a 96 fyzických FK. Kryptografický základ registrací zatím nepřidává DB tabulky ani migrace.
