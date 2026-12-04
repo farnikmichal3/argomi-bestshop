@@ -27,7 +27,7 @@ trait AdminAccessTrait
     private CatalogPermission $adminCatalogPermission;
     private MediaPermission $adminMediaPermission;
     private TranslationPermission $adminTranslationPermission;
-    private TaxPermission $adminTaxPermission;
+    private ?TaxPermission $adminTaxPermission = null;
 
     public function injectAdminAccess(
         TranslatorFactory $translatorFactory,
@@ -35,7 +35,7 @@ trait AdminAccessTrait
         CatalogPermission $catalogPermission,
         TranslationPermission $translationPermission,
         MediaPermission $mediaPermission,
-        TaxPermission $taxPermission,
+        ?TaxPermission $taxPermission = null,
     ): void {
         $this->adminTranslatorFactory = $translatorFactory;
         $this->adminLocaleProvider = $localeProvider;
@@ -68,7 +68,7 @@ trait AdminAccessTrait
         $this->template->canViewCatalog = $this->adminCatalogPermission->canView();
         $this->template->canViewMedia = $this->adminMediaPermission->canView();
         $this->template->canViewTranslations = $this->adminTranslationPermission->canView();
-        $this->template->canViewTax = $this->adminTaxPermission->canView();
+        $this->template->canViewTax = $this->adminTaxPermission?->canView() ?? false;
     }
 
 
