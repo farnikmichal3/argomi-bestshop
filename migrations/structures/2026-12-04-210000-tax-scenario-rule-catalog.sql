@@ -117,7 +117,39 @@ ALTER TABLE tax_profile_version
         FOREIGN KEY (tax_scenario_rule_set_id)
         REFERENCES tax_scenario_rule_set (id) ON DELETE RESTRICT;
 
-DELIMITER $$
+DELIMITER $
+
+CREATE TRIGGER trg_tax_jurisdiction_catalog_bu_immutable
+BEFORE UPDATE ON tax_jurisdiction_catalog
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Tax jurisdiction catalog entries are immutable.';
+END$
+
+CREATE TRIGGER trg_tax_jurisdiction_catalog_bd_immutable
+BEFORE DELETE ON tax_jurisdiction_catalog
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Tax jurisdiction catalog entries cannot be deleted.';
+END$
+
+CREATE TRIGGER trg_tax_regime_catalog_bu_immutable
+BEFORE UPDATE ON tax_regime_catalog
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Tax regime catalog entries are immutable.';
+END$
+
+CREATE TRIGGER trg_tax_regime_catalog_bd_immutable
+BEFORE DELETE ON tax_regime_catalog
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Tax regime catalog entries cannot be deleted.';
+END$
 
 CREATE TRIGGER trg_tax_scenario_rule_set_bu_immutable
 BEFORE UPDATE ON tax_scenario_rule_set
