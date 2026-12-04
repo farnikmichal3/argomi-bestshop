@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "80f357b29b84e506bc8ee74ef2fe1bfd",
+    "content-hash": "07aaba9e51310c5b94912fb99c616f60",
     "packages": [
         {
             "name": "contributte/console",
@@ -6546,7 +6546,8 @@
         "ext-exif": "*",
         "ext-gd": "*",
         "ext-intl": "*",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "ext-sodium": "*"
     },
     "platform-dev": {},
     "platform-overrides": {
