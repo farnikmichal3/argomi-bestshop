@@ -158,6 +158,14 @@ final readonly class TaxRegistrationIdentifierRevealService implements TaxRegist
             ->where('admin_user_id', $adminUserId)
             ->where('admin_role_id', $roleId)
             ->update(['admin_role_id' => $roleId]);
+
+        // Znovunačtení po získání zámku zachytí souběžné odebrání role.
+        if ($this->database->table('admin_user_role')
+            ->where('admin_user_id', $adminUserId)
+            ->where('admin_role_id', $roleId)
+            ->fetch() === null) {
+            throw self::unavailable();
+        }
     }
 
     private function readPositiveInt(mixed $value, string $field): int
