@@ -24,6 +24,12 @@ $pdo = $database->getConnection()->getPdo();
 $marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
 Assert::true($marketId > 0);
 
+$countProfiles = $pdo->prepare(
+    'SELECT COUNT(*) FROM tax_profile WHERE sales_market_id = ?',
+);
+$countProfiles->execute([$marketId]);
+$profilesBefore = (int) $countProfiles->fetchColumn();
+
 $suffix = strtoupper(bin2hex(random_bytes(6)));
 $pdo->beginTransaction();
 
@@ -58,19 +64,24 @@ try {
         new MarketContext($marketId, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)),
     );
 
-    Assert::count(1, $overviews);
-    Assert::type(TaxProfileOverview::class, $overviews[0]);
-    Assert::same('OVERVIEW-' . $suffix, $overviews[0]->profileCode);
-    Assert::same('DOMESTIC_B2C_GOODS', $overviews[0]->scenarioCode);
-    Assert::same('Overview test profile', $overviews[0]->name);
-    Assert::count(2, $overviews[0]->versions);
-    Assert::same(2, $overviews[0]->versions[0]->versionNo);
-    Assert::same('DRAFT', $overviews[0]->versions[0]->status);
-    Assert::same(null, $overviews[0]->versions[0]->publishedAt);
-    Assert::same(1, $overviews[0]->versions[1]->versionNo);
-    Assert::same('PUBLISHED', $overviews[0]->versions[1]->status);
-    Assert::same('2026-01-01', $overviews[0]->versions[1]->effectiveFrom?->format('Y-m-d'));
-    Assert::same('2026-01-01 08:00:00', $overviews[0]->versions[1]->publishedAt?->format('Y-m-d H:i:s'));
+    Assert::count($profilesBefore + 1, $overviews);
+    $matches = array_values(array_filter(
+        $overviews,
+        static fn (TaxProfileOverview $overview): bool => $overview->profileCode === 'OVERVIEW-' . $suffix,
+    ));
+    Assert::count(1, $matches);
+    $overview = $matches[0];
+    Assert::type(TaxProfileOverview::class, $overview);
+    Assert::same('DOMESTIC_B2C_GOODS', $overview->scenarioCode);
+    Assert::same('Overview test profile', $overview->name);
+    Assert::count(2, $overview->versions);
+    Assert::same(2, $overview->versions[0]->versionNo);
+    Assert::same('DRAFT', $overview->versions[0]->status);
+    Assert::same(null, $overview->versions[0]->publishedAt);
+    Assert::same(1, $overview->versions[1]->versionNo);
+    Assert::same('PUBLISHED', $overview->versions[1]->status);
+    Assert::same('2026-01-01', $overview->versions[1]->effectiveFrom?->format('Y-m-d'));
+    Assert::same('2026-01-01 08:00:00', $overview->versions[1]->publishedAt?->format('Y-m-d H:i:s'));
 } finally {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
