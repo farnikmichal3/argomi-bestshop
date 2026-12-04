@@ -12,6 +12,7 @@ use App\Modules\Tax\Infrastructure\Security\TaxRegistrationKeyRing;
 use App\Shared\Infrastructure\PublicId\SymfonyUlidGenerator;
 use App\Shared\Infrastructure\Transaction\NetteTransaction;
 use Tests\Support\IntegrationTestBootstrap;
+use Tester\Assert;
 
 $rootDir = dirname(__DIR__, 3);
 
