@@ -62,7 +62,7 @@ CREATE TABLE tax_scenario_rule_set (
 CREATE TABLE tax_scenario_rule_set_jurisdiction (
     id                      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     tax_scenario_rule_set_id BIGINT UNSIGNED NOT NULL,
-    jurisdiction_code       VARCHAR(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    tax_jurisdiction_catalog_id BIGINT UNSIGNED NOT NULL,
     jurisdiction_role       ENUM(
                                 'TAXING',
                                 'DISPATCH',
@@ -72,26 +72,26 @@ CREATE TABLE tax_scenario_rule_set_jurisdiction (
                             ) NOT NULL,
     is_required             TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_tax_scenario_jurisdiction_rule (tax_scenario_rule_set_id, jurisdiction_code, jurisdiction_role),
-    KEY idx_tax_scenario_jurisdiction_catalog (jurisdiction_code),
+    UNIQUE KEY uq_tax_scenario_jurisdiction_rule (tax_scenario_rule_set_id, tax_jurisdiction_catalog_id, jurisdiction_role),
+    KEY idx_tax_scenario_jurisdiction_catalog (tax_jurisdiction_catalog_id),
     CONSTRAINT fk_tax_scenario_jurisdiction_rule_set
         FOREIGN KEY (tax_scenario_rule_set_id) REFERENCES tax_scenario_rule_set (id) ON DELETE RESTRICT,
     CONSTRAINT fk_tax_scenario_jurisdiction_catalog
-        FOREIGN KEY (jurisdiction_code) REFERENCES tax_jurisdiction_catalog (code) ON DELETE RESTRICT,
+        FOREIGN KEY (tax_jurisdiction_catalog_id) REFERENCES tax_jurisdiction_catalog (id) ON DELETE RESTRICT,
     CONSTRAINT ck_tax_scenario_jurisdiction_required CHECK (is_required IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE tax_scenario_rule_set_regime (
     id                       BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     tax_scenario_rule_set_id BIGINT UNSIGNED NOT NULL,
-    regime_code              VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    tax_regime_catalog_id    BIGINT UNSIGNED NOT NULL,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_tax_scenario_regime_rule (tax_scenario_rule_set_id, regime_code),
-    KEY idx_tax_scenario_regime_catalog (regime_code),
+    UNIQUE KEY uq_tax_scenario_regime_rule (tax_scenario_rule_set_id, tax_regime_catalog_id),
+    KEY idx_tax_scenario_regime_catalog (tax_regime_catalog_id),
     CONSTRAINT fk_tax_scenario_regime_rule_set
         FOREIGN KEY (tax_scenario_rule_set_id) REFERENCES tax_scenario_rule_set (id) ON DELETE RESTRICT,
     CONSTRAINT fk_tax_scenario_regime_catalog
-        FOREIGN KEY (regime_code) REFERENCES tax_regime_catalog (code) ON DELETE RESTRICT
+        FOREIGN KEY (tax_regime_catalog_id) REFERENCES tax_regime_catalog (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE tax_scenario_rule_set_registration_requirement (
@@ -366,7 +366,7 @@ BEGIN
         SELECT COUNT(*) INTO v_regime_count
           FROM tax_scenario_rule_set_regime scenario_regime
           JOIN tax_regime_catalog regime
-            ON regime.code = scenario_regime.regime_code
+            ON regime.id = scenario_regime.tax_regime_catalog_id
          WHERE scenario_regime.tax_scenario_rule_set_id = NEW.tax_scenario_rule_set_id
            AND regime.regime_kind <> 'OTHER';
 
