@@ -222,14 +222,25 @@ BEGIN
     DECLARE v_scenario_code VARCHAR(64);
     DECLARE v_rule_scenario_code VARCHAR(64);
     DECLARE v_rule_effective_from DATE;
+    DECLARE v_rule_support_status VARCHAR(20);
+    DECLARE v_registration_policy VARCHAR(16);
+    DECLARE v_required_taxing_count INT DEFAULT 0;
+    DECLARE v_regime_count INT DEFAULT 0;
+    DECLARE v_requirement_count INT DEFAULT 0;
+    DECLARE v_required_requirement_count INT DEFAULT 0;
+    DECLARE v_missing_required_count INT DEFAULT 0;
+    DECLARE v_ambiguous_required_count INT DEFAULT 0;
+    DECLARE v_invalid_assignment_count INT DEFAULT 0;
+    DECLARE v_unallowed_assignment_count INT DEFAULT 0;
+
     IF NEW.status = 'PUBLISHED' AND NEW.is_enabled = 1 THEN
         IF NEW.tax_scenario_rule_set_id IS NULL THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'Enabled tax profile publication requires a scenario rule set.';
         END IF;
 
-        SELECT scenario_code, effective_from
-          INTO v_rule_scenario_code, v_rule_effective_from
+        SELECT scenario_code, effective_from, support_status, registration_policy
+          INTO v_rule_scenario_code, v_rule_effective_from, v_rule_support_status, v_registration_policy
           FROM tax_scenario_rule_set
          WHERE id = NEW.tax_scenario_rule_set_id;
 
@@ -240,9 +251,115 @@ BEGIN
 
         IF v_rule_scenario_code <> v_scenario_code
             OR v_rule_effective_from > NEW.effective_from
+            OR v_rule_support_status <> 'CONFIGURABLE'
         THEN
             SIGNAL SQLSTATE '45000'
-                SET MESSAGE_TEXT = 'Tax scenario rule set does not match the profile or effective date.';
+                SET MESSAGE_TEXT = 'Tax scenario rule set does not match the profile, date or support status.';
+        END IF;
+
+        SELECT COUNT(*) INTO v_required_taxing_count
+          FROM tax_scenario_rule_set_jurisdiction
+         WHERE tax_scenario_rule_set_id = NEW.tax_scenario_rule_set_id
+           AND jurisdiction_role = 'TAXING'
+           AND is_required = 1;
+
+        SELECT COUNT(*) INTO v_regime_count
+          FROM tax_scenario_rule_set_regime
+         WHERE tax_scenario_rule_set_id = NEW.tax_scenario_rule_set_id;
+
+        SELECT COUNT(*), SUM(requirement_status = 'REQUIRED')
+          INTO v_requirement_count, v_required_requirement_count
+          FROM tax_scenario_rule_set_registration_requirement
+         WHERE tax_scenario_rule_set_id = NEW.tax_scenario_rule_set_id;
+
+        SET v_required_requirement_count = COALESCE(v_required_requirement_count, 0);
+
+        IF v_required_taxing_count = 0 OR v_regime_count = 0
+            OR (v_registration_policy = 'NONE' AND v_requirement_count <> 0)
+            OR (v_registration_policy = 'OPTIONAL' AND (v_requirement_count = 0 OR v_required_requirement_count <> 0))
+            OR (v_registration_policy = 'REQUIRED' AND v_required_requirement_count = 0)
+        THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Tax scenario rule set is incomplete.';
+        END IF;
+
+        SELECT COUNT(*) INTO v_invalid_assignment_count
+          FROM tax_profile_version_registration assignment
+          JOIN tax_registration registration
+            ON registration.id = assignment.tax_registration_id
+         WHERE assignment.tax_profile_version_id = OLD.id
+           AND (
+                registration.verification_status <> 'VERIFIED'
+                OR registration.verified_at IS NULL
+                OR registration.valid_from > NEW.effective_from
+                OR (registration.valid_to IS NOT NULL AND registration.valid_to < NEW.effective_from)
+           );
+
+        SELECT COUNT(*) INTO v_unallowed_assignment_count
+          FROM tax_profile_version_registration assignment
+          JOIN tax_registration registration
+            ON registration.id = assignment.tax_registration_id
+         WHERE assignment.tax_profile_version_id = OLD.id
+           AND NOT EXISTS (
+                SELECT 1
+                  FROM tax_scenario_rule_set_registration_requirement requirement
+                 WHERE requirement.tax_scenario_rule_set_id = NEW.tax_scenario_rule_set_id
+                   AND requirement.usage_code = assignment.usage_code
+                   AND (
+                        requirement.issuing_country_code IS NULL
+                        OR requirement.issuing_country_code = registration.issuing_country_code
+                   )
+           );
+
+        SELECT COUNT(*) INTO v_missing_required_count
+          FROM tax_scenario_rule_set_registration_requirement requirement
+         WHERE requirement.tax_scenario_rule_set_id = NEW.tax_scenario_rule_set_id
+           AND requirement.requirement_status = 'REQUIRED'
+           AND (
+                SELECT COUNT(*)
+                  FROM tax_profile_version_registration assignment
+                  JOIN tax_registration registration
+                    ON registration.id = assignment.tax_registration_id
+                 WHERE assignment.tax_profile_version_id = OLD.id
+                   AND assignment.usage_code = requirement.usage_code
+                   AND (
+                        requirement.issuing_country_code IS NULL
+                        OR requirement.issuing_country_code = registration.issuing_country_code
+                   )
+                   AND registration.verification_status = 'VERIFIED'
+                   AND registration.verified_at IS NOT NULL
+                   AND registration.valid_from <= NEW.effective_from
+                   AND (registration.valid_to IS NULL OR registration.valid_to >= NEW.effective_from)
+           ) = 0;
+
+        SELECT COUNT(*) INTO v_ambiguous_required_count
+          FROM tax_scenario_rule_set_registration_requirement requirement
+         WHERE requirement.tax_scenario_rule_set_id = NEW.tax_scenario_rule_set_id
+           AND requirement.requirement_status = 'REQUIRED'
+           AND (
+                SELECT COUNT(*)
+                  FROM tax_profile_version_registration assignment
+                  JOIN tax_registration registration
+                    ON registration.id = assignment.tax_registration_id
+                 WHERE assignment.tax_profile_version_id = OLD.id
+                   AND assignment.usage_code = requirement.usage_code
+                   AND (
+                        requirement.issuing_country_code IS NULL
+                        OR requirement.issuing_country_code = registration.issuing_country_code
+                   )
+                   AND registration.verification_status = 'VERIFIED'
+                   AND registration.verified_at IS NOT NULL
+                   AND registration.valid_from <= NEW.effective_from
+                   AND (registration.valid_to IS NULL OR registration.valid_to >= NEW.effective_from)
+           ) > 1;
+
+        IF v_invalid_assignment_count <> 0
+            OR v_unallowed_assignment_count <> 0
+            OR v_missing_required_count <> 0
+            OR v_ambiguous_required_count <> 0
+        THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Tax scenario registration requirements are not satisfied.';
         END IF;
     END IF;
 END$$
