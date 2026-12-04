@@ -64,6 +64,11 @@
                                 <span class="text-muted small" n:if="$version->effectiveFrom !== null">
                                     {$version->effectiveFrom|date:'d.m.Y'}
                                 </span>
+                                <a
+                                    n:if="$canManage && $version->status === 'DRAFT'"
+                                    n:href="edit, profileCode => $profile->profileCode, versionNo => $version->versionNo, marketCode => $marketCode, currencyCode => $currencyCode"
+                                    class="btn btn-outline-secondary btn-sm"
+                                >{_'tax.form.edit'}</a>
                             </div>
                         </td>
                     </tr>
@@ -72,6 +77,96 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <div class="row g-3 mt-2" n:if="$canManage">
+            <div class="col-12 col-xl-6">
+                <section class="card h-100">
+                    <div class="card-header">
+                        <h3 class="h5 mb-0">{_'tax.form.create_profile_title'}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-body-secondary">{_'tax.form.draft_only_notice'}</p>
+                        {form createProfileForm}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {label profileCode /}
+                                    {input profileCode}
+                                    {inputError profileCode}
+                                </div>
+                                <div class="col-md-6">
+                                    {label scenarioCode /}
+                                    {input scenarioCode}
+                                    {inputError scenarioCode}
+                                </div>
+                                <div class="col-12">
+                                    {label name /}
+                                    {input name}
+                                    {inputError name}
+                                </div>
+                                <div class="col-md-6">
+                                    {label effectiveFrom /}
+                                    {input effectiveFrom}
+                                    {inputError effectiveFrom}
+                                </div>
+                                <div class="col-12">
+                                    {label changeReason /}
+                                    {input changeReason}
+                                    {inputError changeReason}
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        {input isEnabled}
+                                        {label isEnabled /}
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    {input submit}
+                                </div>
+                            </div>
+                        {/form}
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12 col-xl-6" n:if="$profileOverviews !== []">
+                <section class="card h-100">
+                    <div class="card-header">
+                        <h3 class="h5 mb-0">{_'tax.form.create_version_title'}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-body-secondary">{_'tax.form.draft_only_notice'}</p>
+                        {form createVersionForm}
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    {label profileCode /}
+                                    {input profileCode}
+                                    {inputError profileCode}
+                                </div>
+                                <div class="col-md-6">
+                                    {label effectiveFrom /}
+                                    {input effectiveFrom}
+                                    {inputError effectiveFrom}
+                                </div>
+                                <div class="col-12">
+                                    {label changeReason /}
+                                    {input changeReason}
+                                    {inputError changeReason}
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        {input isEnabled}
+                                        {label isEnabled /}
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    {input submit}
+                                </div>
+                            </div>
+                        {/form}
+                    </div>
+                </section>
+            </div>
         </div>
     </section>
 </div>
