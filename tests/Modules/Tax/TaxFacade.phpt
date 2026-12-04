@@ -16,6 +16,8 @@ use App\Modules\Tax\Api\TaxRateReader;
 use App\Modules\Tax\Api\TaxProfileRegistrationReader;
 use App\Modules\Tax\Api\TaxProfileVersionReader;
 use App\Modules\Tax\Api\TaxProfileOverviewReader;
+use App\Modules\Tax\Api\TaxProfileDraftWriter;
+use App\Modules\Tax\Api\Dto\TaxProfileDraft;
 use App\Modules\Tax\Api\Dto\TaxProfileVersion;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Percentage\Percentage;
@@ -117,12 +119,35 @@ $profileOverviewReader = new class implements TaxProfileOverviewReader {
     }
 };
 
-$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader, $profileOverviewReader);
+$draftWriter = new class implements TaxProfileDraftWriter {
+    public function createDraftProfile(MarketContext $marketContext, string $profileCode, string $scenarioCode, string $name, DateTimeImmutable $effectiveFrom, string $changeReason, bool $isEnabled = true): TaxProfileDraft
+    {
+        Assert::same('CZ', $marketContext->marketCode);
+        return new TaxProfileDraft($profileCode, $scenarioCode, $name, 1, $isEnabled, $effectiveFrom, $changeReason);
+    }
+
+    public function createDraftVersion(MarketContext $marketContext, string $profileCode, DateTimeImmutable $effectiveFrom, string $changeReason, bool $isEnabled = true): TaxProfileDraft
+    {
+        return new TaxProfileDraft($profileCode, 'DOMESTIC_B2C_GOODS', 'Test', 2, $isEnabled, $effectiveFrom, $changeReason);
+    }
+
+    public function updateDraftVersion(MarketContext $marketContext, string $profileCode, int $versionNo, DateTimeImmutable $effectiveFrom, string $changeReason, bool $isEnabled): TaxProfileDraft
+    {
+        return new TaxProfileDraft($profileCode, 'DOMESTIC_B2C_GOODS', 'Test', $versionNo, $isEnabled, $effectiveFrom, $changeReason);
+    }
+};
+
+$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader, $profileVersionReader, $profileOverviewReader, $draftWriter);
 
 Assert::same($options, $facade->findTaxClassOptions());
 Assert::same([], $facade->findProfileRegistrations(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'TEST_PROFILE', 2));
 Assert::same(null, $facade->findEffectiveProfile(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'DOMESTIC_B2C_GOODS', new DateTimeImmutable('2026-12-04')));
 Assert::same([], $facade->findProfileOverviews(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2))));
+$draft = $facade->createDraftProfile(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'NEW_PROFILE', 'DOMESTIC_B2C_GOODS', 'Test profile', new DateTimeImmutable('2027-01-01'), 'Initial configuration');
+Assert::same(1, $draft->versionNo);
+Assert::same('NEW_PROFILE', $draft->profileCode);
+Assert::same(2, $facade->createDraftProfileVersion(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'NEW_PROFILE', new DateTimeImmutable('2027-02-01'), 'Next version')->versionNo);
+Assert::same('2027-03-01', $facade->updateDraftProfileVersion(new MarketContext(1, 'CZ', 'CZ', 'cs', new Currency('CZK', 2)), 'NEW_PROFILE', 1, new DateTimeImmutable('2027-03-01'), 'Corrected draft', false)->effectiveFrom->format('Y-m-d'));
 Assert::same($rate, $facade->findEffectiveRate(1, 'CZ', $date));
 Assert::same($roundedCalculation, $facade->calculateRoundedFromNet(new Money(100, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
 Assert::same($roundedCalculation, $facade->calculateRoundedFromGross(new Money(121, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
