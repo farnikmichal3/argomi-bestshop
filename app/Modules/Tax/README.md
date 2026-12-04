@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.15 · 4. 12. 2026
+**Revize:** 5.16 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -217,7 +217,7 @@ Historie ověřování je append-only; aktuální stav na registraci je pouze pr
 
 DIČ a registrační identifikátory se nesmějí ukládat ani logovat v plaintextu. Návrh počítá s libsodium XChaCha20-Poly1305, náhodným nonce, verzovaným šifrovacím klíčem a odděleným HMAC-SHA-256 blind indexem. Klíče jsou mimo repozitář a databázi; chybějící klíč znamená fail-closed. `SensitiveDataProcessor` již rediguje VAT/DIČ, tax ID, TIN, registrační čísla a EORI včetně vnořených/camelCase klíčů a explicitních zápisů key=value; chování je pokryto testy.
 
-**Stav:** návrhová specifikace F6-30e-03 je dokončena. Tabulky profilů, verzí, registrací, vazeb registrací a append-only ověřovací historie jsou implementovány migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`. Log redakce, AEAD/HMAC primitiva, environment key provider/factory, Composer požadavek `ext-sodium` a transakční persistence registrací jsou implementovány a ověřeny. F6-30e-03e nyní zavádí zvláštní oprávnění, auditovaný přístup k plaintextu a append-only evidenci; CI run `47364884572` prošel (130 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální migrace a `check.bat` čekají na uživatele. Řízený HMAC reindex zůstává otevřený.
+**Stav:** návrhová specifikace F6-30e-03 je dokončena. Tabulky profilů, verzí, registrací, vazeb registrací a append-only ověřovací historie jsou implementovány migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`. Log redakce, AEAD/HMAC primitiva, environment key provider/factory, Composer požadavek `ext-sodium` a transakční persistence registrací jsou implementovány a ověřeny. F6-30e-03e je dokončeno: zvláštní role `tax_identifier_revealer`, typovaný účel, opětovná kontrola aktivního účtu/oprávnění a transakční append-only audit jsou ověřeny CI runem `47364884572` i uživatelovým lokálním `check.bat` (`All active checks passed`). F6-30e-03f přidává řízený HMAC reindex přes `tax:registration:reindex-blind-index --limit=100`; CI run `47375040991` prošel (131 PHPT, migrace, PHPStan, CS-Fixer a Deptrac), lokální migrace a `check.bat` čekají. Reindex mění pouze HMAC blind index a jeho verzi; ciphertext, nonce a verze šifrovacího klíče zůstávají zachovány. Staré HMAC klíče se ponechávají, dokud nezbývá žádná registrace se starou verzí. Administrační UI pro odhalení DIČ zatím není součástí.
 
 ## F6-30e-04 – limit 10 000 EUR a volba místa zdanění
 
@@ -299,7 +299,7 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 
 ## Historie revizí
 
-- **5.15 · 4. 12. 2026:** zahájeno F6-30e-03e – samostatná role `tax_identifier_revealer`, typované účely přístupu, transakční auditované odhalení identifikátoru a append-only auditní tabulka. Přidán integrační test; CI a lokální ověření čekají.
+- **5.16 · 4. 12. 2026:** F6-30e-03e dokončeno po CI a lokálním ověření; F6-30e-03f implementuje obnovitelný dávkový HMAC reindex, append-only audit a databázovou bránu pro změnu indexu. CI run `47375040991` prošel (131 PHPT, migrace, PHPStan, CS-Fixer, Deptrac); lokální ověření čeká.
 
 - **5.12 · 4. 12. 2026:** F6-30h-07-02 přidává vytváření/editaci konceptů přes `Admin:Tax`, CS/EN překlady, serverová oprávnění, Nette CSRF ochranu a auditní identitu ADMIN; interní konflikt domény je mapován na veřejnou API výjimku. CI run `47324761027` prošel (89 migrací, 128 PHPT, PHPStan, CS-Fixer, Deptrac); lokální ověření čeká.
 - **5.11 · 4. 12. 2026:** F6-30h-06 uzavřeno po ověření append-only auditních událostí; doplněn první read-only administrační přehled `Admin:Tax`, oddělená oprávnění a databázové překlady CS/EN (F6-30h-07-01). CI run `47319267785` prošel včetně 128 PHPT a všech statických kontrol; lokální ověření čeká.

@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.22 · 4. 12. 2026  
+**Revize:** 2.23 · 4. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,14 +8,14 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **70 aplikačních tabulek** a **111 cizích klíčů** po započtení všech 37 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **71 aplikačních tabulek** a **113 cizích klíčů** po započtení všech 39 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
 | Market | 2 | Prodejní trhy a povolené měny. |
 | Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
-| Tax | 9 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, vazby registrací, historie ověření a audit citlivého zobrazení. |
+| Tax | 10 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, vazby registrací, historie ověření a audit citlivého zobrazení. |
 | Inventory | 2 | Skladové položky a pohyby. |
 | Customer | 2 | Zákazníci a jejich adresy. |
 | Shipping | 3 | Způsoby dopravy, překlady a ceny dopravy. |
@@ -50,7 +50,7 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `shop_order_item` / `shop_order_item_option` | Historický nákupní snapshot. Hrubá částka řádku musí být součtem čisté částky a daně; po uzavření objednávky jsou položky i jejich volby neměnné. Snapshot nesmí být závislý na aktuálním názvu, ceně ani konfiguraci katalogu. |
 | `shop_order_adjustment` | Historická úprava objednávky (např. doprava nebo sleva); hrubá částka je součtem čisté částky a daně. Souhrn čistých úprav je uložen v `shop_order.adjustments_net_minor`. Po uzavření objednávky nelze úpravy měnit. |
 | `tax_profile` / `tax_profile_version` | Daňový profil je jedinečný v rámci kombinace trh × scénář (`uq_tax_profile_market_scenario`). Verze jsou číslované v rámci profilu; koncepty lze upravovat, publikované verze jsou neměnné a jejich účinnost se odvozuje od následující publikované verze. Interní ID zůstávají uvnitř Tax. |
-| `tax_registration` / `tax_profile_version_registration` / `tax_registration_verification_event` / `tax_profile_audit_event` / `tax_registration_identifier_access_event` | Registrační identifikátory jsou uloženy pouze jako šifrovaný ciphertext s verzovaným nonce/key metadata a HMAC blind indexem. Vazby registrací jsou povoleny jen pro konceptové verze; publikované vazby jsou neměnné. Historie ověřování je append-only a technická nedostupnost ověřovací služby se nesmí převést na REJECTED. `tax_registration_identifier_access_event` navíc eviduje pouze registraci, administrátora, pevně typovaný účel a čas úspěšného odhalení; nikdy neukládá plaintext, ciphertext, nonce ani blind index a databázové triggery zakazují UPDATE/DELETE. |
+| `tax_registration` / `tax_profile_version_registration` / `tax_registration_verification_event` / `tax_profile_audit_event` / `tax_registration_identifier_access_event` / `tax_registration_blind_index_reindex_event` | Registrační identifikátory jsou uloženy pouze jako šifrovaný ciphertext s verzovaným nonce/key metadata a HMAC blind indexem. Vazby registrací jsou povoleny jen pro konceptové verze; publikované vazby jsou neměnné. Historie ověřování je append-only a technická nedostupnost ověřovací služby se nesmí převést na REJECTED. `tax_registration_identifier_access_event` eviduje pouze registraci, administrátora, pevně typovaný účel a čas úspěšného odhalení. `tax_registration_blind_index_reindex_event` eviduje registraci, předchozí/novou HMAC verzi a čas reindexu; žádná z auditních tabulek neukládá plaintext, ciphertext, nonce ani blind index. Obě jsou append-only a databázové triggery zakazují UPDATE/DELETE. Změna blind indexu je povolena pouze s odpovídající novou událostí. |
 | `sales_market` / `sales_market_currency` | Prodejní trh a jeho povolené měny. Šest obchodních tabulek (`variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart`, `shop_order`) vyžaduje `sales_market_id NOT NULL` a používá složený FK `(sales_market_id, currency)` na tuto vazební tabulku. Čtyři cenové tabulky mají unikátní klíče v rozsahu položka × trh × měna; historie navíc rozlišuje `effective_at`. `default_market_id` je STORED generated sloupec s UNIQUE indexem; vynucuje nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu při aktivaci ověřuje transakční služba. DE je založen, ale neaktivní a bez `default_locale`, dokud není připravena německá lokalizace. |
 | `currency` / `iso4217_currency` | Obchodní měna je navázána na verzovaný katalog ISO 4217; složený FK vynucuje současnou shodu kódu a počtu minor units. |
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
@@ -501,7 +501,7 @@ Více profilů jednoho trhu může být účinných současně pro různé scén
 Stávající `tax_rate` zůstává bez změny; jeho napojení na profil/verzi a režim je navazující aplikační práce F6-30e. Tabulky `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration` a `tax_registration_verification_event` jsou fyzicky vytvořeny migrací F6-30e-04; `tax_profile_audit_event` přidává migrace F6-30h-06 a `tax_registration_identifier_access_event` migrace F6-30e-03e. Autor publikace používá standardní FK sloupec `tax_profile_version.admin_user_id`. Samoodkazující FK pro nástupnickou registraci záměrně používá `supersedes_registration_id`, protože vyjadřuje konkrétní doménovou roli; tato přesná výjimka je kontrolována allowlistem konvencí.
 ## 11. F6-30b – historie a integritní pravidla (cílový návrh)
 
-Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profile; tax_profile 1:N tax_profile_version; tax_profile_version N:M tax_registration přes tax_profile_version_registration; tax_registration 1:N tax_registration_verification_event; tax_profile/version/registration mají navíc vazby na append-only tax_profile_audit_event; registrace a administrátor mají vazby na append-only tax_registration_identifier_access_event.
+Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profile; tax_profile 1:N tax_profile_version; tax_profile_version N:M tax_registration přes tax_profile_version_registration; tax_registration 1:N tax_registration_verification_event a tax_registration_blind_index_reindex_event; tax_profile/version/registration mají navíc vazby na append-only tax_profile_audit_event; registrace a administrátor mají vazby na append-only tax_registration_identifier_access_event.
 
 - sales_market_currency má složený klíč (sales_market_id, currency_code); generated UNIQUE klíč vynutí nejvýše jednu výchozí měnu na trh, transakční služba zajistí právě jednu při aktivaci.
 - tax_profile má unikát (sales_market_id, code); tax_profile_version má unikát (tax_profile_id, version_no) a (tax_profile_id, effective_from).
@@ -519,10 +519,11 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složen
 - `sales_market` 1:N `tax_profile` s UNIQUE `(sales_market_id, code)`; `tax_profile` 1:N `tax_profile_version` s UNIQUE `(tax_profile_id, version_no)` a `(tax_profile_id, effective_from)`.
 - `tax_profile_version` N:M `tax_registration` přes `tax_profile_version_registration`; unikátní kombinace je `(tax_profile_version_id, tax_registration_id, usage_code)`.
 - `tax_registration` 1:N `tax_registration_verification_event`; ověřovací události jsou append-only a rozlišují čas požadavku `requested_at`, odpovědi `responded_at` a záznamu `recorded_at`. Korekční událost používá složenou self-reference `(correction_of_event_id, tax_registration_id) → (id, tax_registration_id)`, takže nemůže odkazovat na událost jiné registrace; název `correction_of_event_id` je záměrná doménová výjimka z konvence názvů FK.
+- `tax_registration` 1:N `tax_registration_blind_index_reindex_event`; audit reindexu uchovává pouze přechod HMAC verzí a čas. Volitelný FK `tax_registration.tax_registration_blind_index_reindex_event_id` spolu s `id` odkazuje na `(id, tax_registration_id)` události, takže poslední reindex událost musí patřit stejné registraci.
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
 - Ceny, košík a objednávka vyžadují `sales_market_id NOT NULL` a odkazují složeným FK na povolenou kombinaci trhu a měny; všech šest tabulek má odpovídající indexový prefix. Čtyři cenové tabulky mají tržně/měnově specifické unikátní klíče.
 
-Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04 a navazujícími migracemi: `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration`, `tax_registration_verification_event`, `tax_profile_audit_event` a `tax_registration_identifier_access_event`. Aktuální fyzické aplikační schéma obsahuje **70 tabulek / 111 FK**. Daňový katalog pravidel a aplikační TaxContext zůstávají navazující prací. Autor publikace verze profilu je uložen ve sloupci `tax_profile_version.admin_user_id`, který používá standardní pojmenování FK na `admin_user(id)`; dopředná migrace `2026-12-04-090000-normalize-tax-profile-publisher-fk.sql` zachovává dosavadní hodnoty.
+Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04 a navazujícími migracemi: `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration`, `tax_registration_verification_event`, `tax_profile_audit_event`, `tax_registration_identifier_access_event` a `tax_registration_blind_index_reindex_event`. Aktuální fyzické aplikační schéma obsahuje **71 tabulek / 113 FK** po 39 strukturálních migracích. Daňový katalog pravidel a aplikační TaxContext zůstávají navazující prací. Autor publikace verze profilu je uložen ve sloupci `tax_profile_version.admin_user_id`, který používá standardní pojmenování FK na `admin_user(id)`; dopředná migrace `2026-12-04-090000-normalize-tax-profile-publisher-fk.sql` zachovává dosavadní hodnoty.
 
 
 ## 13. F6-30c – cílové cenové klíče (návrh)

@@ -8,15 +8,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **92 SQL migračních souborů**:
+V aktuálním repozitáři je **94 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 37 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 39 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 4 | Základní číselníky a referenční data |
 | `dummy-data` | 51 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (37)
+### Structures (39)
 
 ```text
 migrations/structures/
@@ -57,6 +57,8 @@ migrations/structures/
 2026-12-04-110000-unique-tax-profile-market-scenario.sql
 2026-12-04-130000-tax-profile-audit-trail.sql
 2026-12-04-180000-tax-registration-identifier-access-audit.sql
+2026-12-04-190000-tax-registration-blind-index-reindex.sql
+2026-12-04-200000-tax-registration-reindex-fk-naming.sql
 ```
 
 ### Basic data (4)
@@ -135,7 +137,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 37 aktuálních strukturálních migracích obsahuje aplikační schéma **70 tabulek** a **111 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 39 aktuálních strukturálních migracích obsahuje aplikační schéma **71 tabulek** a **113 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event`, `tax_registration_blind_index_reindex_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK.
 
 | Oblast | Tabulky |
 |---|---|
@@ -429,7 +431,7 @@ Plánovaný F3-35 doplní u všech čtyř sloupců FK na `admin_user(id)` s akc�
 
 Před aplikací migrace se musí ověřit, že žádná existující nenulová hodnota `updated_by` neodkazuje na neexistujícího administrátora. Případná nekonzistence se musí vyřešit explicitně, nikoliv skrytě odstranit při migraci. Integrační test ověří odmítnutí neexistujícího ID a nastavení `updated_by = NULL` po smazání administrátora při zachování překladu.
 
-Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **63 aplikačních tabulek a 96 fyzických FK**. Po dokončení F3-35 se počet tabulek nezmění a počet FK vzroste na 100. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
+Jde o plánovanou změnu, nikoliv o aktuální stav databáze: současné schéma má **71 aplikačních tabulek a 113 fyzických FK**. Po dokončení F3-35 se počet tabulek nezmění a počet FK vzroste na 117. Již aplikované historické migrace se neupravují; změna bude provedena novou dopřednou migrací.
 
 
 ## Doménový model prodejních trhů a daňové konfigurace (F6-30)
@@ -444,9 +446,10 @@ Následující body shrnují schválený doménový směr a aktuální stav data
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
 - Relační základ profilů, registrací a objednávkového snapshotu je implementován dopřednými migracemi F6-30. Zbývají validační brány, publikace a úplné administrační workflow; historická migrace `2026-11-04-200000-init.sql` se neupravuje.
 
-Po dopředných migracích F6-30d-01/02/04, F6-30f-02, F6-30e-04, F6-30h-06 a F6-30e-03e obsahuje aktuální inventář **70 aplikačních tabulek a 111 fyzických FK** po 37 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
+Po dopředných migracích F6-30d-01/02/04, F6-30f-02, F6-30e-04, F6-30h-06, F6-30e-03e a F6-30e-03f obsahuje aktuální inventář **71 aplikačních tabulek a 113 fyzických FK** po 39 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
 
 ## Historie revizí
+- **2.41 · 4. 12. 2026:** F6-30e-03f přidává auditovaný dávkový HMAC reindex, FK vazbu poslední reindex události a ochranu triggerem; inventář 94 SQL souborů (39 structures, 4 basic-data, 51 dummy-data), 71 aplikačních tabulek, 113 FK a 131 PHPT. CI run `47375040991` prošel migracemi, testy, PHPStan, CS-Fixer a Deptrac; lokální ověření čeká.
 - **2.40 · 4. 12. 2026:** přidána migrace `2026-12-04-180000-tax-registration-identifier-access-audit.sql` a systémová role `tax_identifier_revealer`; inventář 92 SQL souborů (37 structures, 4 basic-data, 51 dummy-data), 70 aplikačních tabulek a 111 fyzických FK. CI run `47364884572` prošel (130 PHPT, migrace, PHPStan, CS-Fixer, Deptrac).
 - **2.39 · 4. 12. 2026:** přidán seed `2026-12-04-170000-seed-tax-registration-assignment-ui.sql`; inventář 90 SQL souborů (36 structures, 3 basic-data, 51 dummy-data). Schéma zůstává na 69 aplikačních tabulkách a 109 fyzických FK. CI run `47344335477` prošel (129 PHPT, PHPStan, CS-Fixer, Deptrac); lokální migrace a `check.bat` čekají na uživatele.
 

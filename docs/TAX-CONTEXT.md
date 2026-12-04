@@ -1,11 +1,11 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.7 · 4. 12. 2026  
+**Revize:** 5.8 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
-Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeho skutečný implementační stav. Databázové základy trhů, profilů/verzí, registrací a objednávkového snapshotu již existují; kryptografická ochrana a environment key provider jsou implementovány. Transakční zápis registrací je implementován; CI run `47282396746` prošel (120 PHPT, migrace, PHPStan, CS-Fixer a Deptrac) a uživatel následně potvrdil lokální `check.bat`: `All active checks passed`. Kompletní daňový resolver, pravidlový katalog a administrační workflow zůstávají rozpracované.
+Tento dokument definuje cílový kontrakt daňového rozhodování a eviduje jeho skutečný implementační stav. Databázové základy trhů, profilů/verzí, registrací a objednávkového snapshotu existují. Kryptografická ochrana, environment key provider, transakční zápis, auditované reveal API a řízený HMAC reindex jsou implementovány. CI run `47375040991` ověřil 94 SQL souborů, obě databázové migrace, 131 PHPT, PHPStan, CS-Fixer a Deptrac; lokální migrace a `check.bat` pro poslední reindex čekají na uživatele. Kompletní daňový resolver a typovaný katalog pravidel zůstávají rozpracované.
 
 ## Auditní stopa profilu F6-30h-06
 
@@ -343,12 +343,12 @@ Závazný návrhový model je nyní částečně implementován v `Infrastructur
 3. Associated data vážou ciphertext na PublicId (ULID) registrace, scheme_code a issuing_country_code.
 4. Samostatný verzovaný HMAC-SHA-256 klíč vytváří 32bajtový blind index nad schématem, zemí vydání a normalizovaným identifikátorem. PublicId z indexu záměrně vynecháváme, aby bylo možné kontrolovat duplicity v rámci stejného schématu a země.
 5. ProtectedTaxIdentifier nese ciphertext, nonce, verzi šifrovacího klíče, blind index a verzi HMAC klíče; neobsahuje plaintext. reveal() ověřuje AEAD i blind index a při chybě fail-closed.
-6. Key ring umožňuje ponechat starší verze pro čtení a aktivní verzi pro nové zápisy. Řízený HMAC reindex a databázová kontrola duplicit při rotaci ještě nejsou implementovány.
-7. Zpřístupnění plného čísla musí být později omezeno na konkrétní permissioned a auditovanou aplikační operaci.
+6. Key ring umožňuje ponechat starší verze pro čtení a aktivní verzi pro nové zápisy. Řízený HMAC reindex je implementován jako samostatná dávková operace; před vyřazením starého HMAC klíče musí být ověřeno, že jej nepoužívá žádná registrace.
+7. Plné číslo je dostupné pouze přes úzký auditovaný reveal kontrakt, chráněný samostatnou rolí `tax_identifier_revealer` a typovaným účelem. Administrační UI zůstává mimo tento podkrok.
 
-Protector při konstrukci ověřuje dostupnost PHP rozšíření `ext-sodium` a při jeho absenci selže. CI run `47103293295` ověřil provoz XChaCha20-Poly1305. Composer platform requirement a cílový hosting musí být ověřeny/připraveny před produkční aktivací. `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory` jsou registrovány v DI; provider čte pouze proměnné prostředí procesu, není to přímý adaptér konkrétního secret manageru. Databázové tabulky registrací jsou vytvořeny migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`; transakční aplikační zápis F6-30e-03d má potvrzené CI i lokální ověření. Šifrovací a HMAC klíče musí být oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
+Protector při konstrukci ověřuje dostupnost PHP rozšíření `ext-sodium` a při jeho absenci selže; Composer runtime requirement je již povinný. `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory` jsou registrovány v DI; provider čte pouze proměnné prostředí procesu, není to přímý adaptér konkrétního secret manageru. Databázové tabulky registrací jsou vytvořeny migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`; transakční zápis, auditované reveal a HMAC reindex jsou implementovány. Přímý adaptér konkrétního secret manageru zůstává odložen do volby cílového provozního prostředí. Šifrovací a HMAC klíče musí být oddělené, náhodné, mimo repozitář a databázi, dodané přes provozní správu tajemství. Chybějící nebo neplatný klíč znamená fail-closed; nikdy se nesmí přejít na plaintext.
 
-Ciphertext ponese verzi klíče. Protector již podporuje čtení starší verze, pokud je její klíč v key ringu, a zápis aktivní verzí. Plánovaná databázová rotace musí provést řízené dešifrování a opětovné zašifrování s auditovaným dokončením. Rotace HMAC klíče vyžaduje řízené přepočítání blind indexů a kontrolu duplicit; samotná kryptografická primitiva jsou hotová, transakční reindex ještě ne. Zálohy databáze a klíčů musí být chráněny a obnovitelné společně; samotná databázová záloha bez klíčů není použitelná.
+Ciphertext nese verzi šifrovacího klíče a protector podporuje čtení starších verzí, pokud jsou jejich klíče v key ringu. F6-30e-03f mění pouze HMAC blind index; opětovné zašifrování ciphertextu je samostatná budoucí operace. Zálohy databáze a klíčů musí být chráněny a obnovitelné společně; samotná databázová záloha bez klíčů není použitelná.
 
 ### 11.5 Logování, oprávnění a auditní přístup
 
@@ -384,7 +384,7 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - `ProtectedTaxIdentifier` validuje ciphertext 17–144 bajtů, nonce 24 bajtů, HMAC 32 bajtů a verze klíčů.
 - `TaxRegistrationIdentifierProtector` používá XChaCha20-Poly1305-IETF s AAD (registration PublicId + scheme + issuing country), náhodným nonce a odděleným HMAC-SHA-256 blind indexem.
 - Test `TaxRegistrationIdentifierProtector.phpt` ověřuje náhodnost nonce, stabilitu indexu, oddělení schématu/země, poškozený ciphertext/index, změnu AAD, starší verze klíčů, rotaci aktivních klíčů a délkové hranice.
-- CI run `47103293295` ověřil kryptografická primitiva: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Databázové tabulky a DI key provider/factory jsou již implementovány v navazujících podkrocích; aplikační persistence je popsána v 11.9. Composer `ext-sodium` requirement musí být doplněn před produkční aktivací. Auditované oprávněné reveal API zůstává samostatně otevřené.
+- CI run `47103293295` ověřil kryptografická primitiva: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Databázové tabulky, DI key provider/factory, runtime požadavek `ext-sodium`, auditované reveal API a řízený HMAC reindex jsou implementovány v navazujících podkrocích.
 
 ### 11.8 Key ring a načítání tajemství (F6-30e-03c)
 
@@ -393,15 +393,24 @@ Doba uchování registračních údajů a důkazů se nastaví podle konkrétní
 - `TaxRegistrationIdentifierProtectorFactory` načte provider a vytvoří protector. Provider je registrován explicitně v DI; factory se vyhledá konvencí `*Factory`. Načítání je lazy – běžné sestavení kontejneru nevyžaduje daňové klíče, ale samotné použití ochrany bez všech čtyř proměnných selže.
 - Procesní proměnné jsou transportní rozhraní, nikoliv vlastní secret manager. Produkční deployment musí hodnoty bezpečně injektovat z externí správy tajemství/chráněné konfigurace procesu. Klíče nikdy nepatří do repozitáře, Neon souborů, databáze nebo logů; šifrovací a HMAC klíč jsou nezávislé.
 - Test `EnvironmentTaxRegistrationKeyProvider.phpt` ověřuje dvě verze každého klíče, aktivní verze, factory, chybějící proměnnou, chybný JSON/Base64, chybnou délku a chybějící aktivní verzi.
-- Zbývá Composer `ext-sodium` runtime requirement, případný přímý adaptér konkrétního secret manageru, auditované reveal oprávnění a bezpečná transakční HMAC reindexace.
+- Zbývá pouze případný přímý adaptér konkrétního secret manageru podle cílového provozního prostředí; žádný klíč nesmí být uložen v repozitáři, Neon konfiguraci ani databázi.
 
 ### 11.9 Transakční persistence registrací (F6-30e-03d)
 
 - Veřejný kontrakt `TaxRegistrationWriter` přijímá normalizovaný identifikátor pouze pro zápis a vrací metadata DTO `TaxRegistration`; DTO neobsahuje plaintext, ciphertext ani blind index.
 - `TaxRegistrationCommandService` používá Nette Database Explorer, sdílený aplikační kontrakt `Transaction`, generátor ULID a `TaxRegistrationIdentifierProtectorFactory`. Zápis je transakční a ukládá ciphertext, nonce, verze šifrovacího/HMAC klíče a blind index.
 - Před vložením se kontrolují indexy vypočtené všemi dostupnými HMAC verzemi v key ringu. To zachytí identitu uloženou pod předchozí verzí, pokud je její klíč stále dostupný. Unikátní index databáze chrání souběžné vložení při stejné aktivní HMAC verzi.
-- Pro bezpečný přechod klíčů musí všechny zapisující instance během nasazení používat stejnou aktivní HMAC verzi a současně držet předchozí klíče. Plný reindex je samostatný řízený krok; bez něj se stará HMAC verze nesmí z key ringu odstranit.
+- Pro bezpečný přechod klíčů musí všechny zapisující instance během nasazení používat stejnou aktivní HMAC verzi a současně držet předchozí klíče. Starý HMAC klíč se nesmí z key ringu odstranit, dokud reindex neprojde všemi registracemi a počet řádků mimo aktivní verzi nebude nulový.
 - Test `TaxRegistrationCommandServiceIntegration.phpt` ověřuje uložení ciphertextu, absenci identifikátoru v návratovém DTO a odmítnutí duplicity po změně aktivní HMAC verze. CI run `47282396746` úspěšně ověřil migrace, 120 PHPT, PHPStan, CS-Fixer a Deptrac; uživatel potvrdil lokální `check.bat`: `All active checks passed`.
+
+### 11.9.1 Řízený HMAC blind-index reindex (F6-30e-03f)
+
+- Příkaz `tax:registration:reindex-blind-index --limit=100` zpracuje jednu dávku (limit 1–500); opakované spuštění pokračuje automaticky podle řádků, které ještě nepoužívají aktivní HMAC verzi. Není potřeba ukládat kurzor a přerušenou dávku lze bezpečně spustit znovu.
+- Každá registrace se zpracovává samostatnou transakcí. Před změnou se ověří AEAD ciphertext i původní HMAC index; nová hodnota se vypočítá aktivním HMAC klíčem. Ciphertext, nonce a verze šifrovacího klíče se nemění a krátce držený plaintext se po výpočtu v kryptografické vrstvě vynuluje.
+- Databázový trigger dovolí změnit pouze HMAC index a jeho verzi, a to pouze společně s novou append-only událostí `tax_registration_blind_index_reindex_event` navázanou na stejnou registraci a přesný přechod verzí. Událost ukládá jen ID registrace, předchozí/novou verzi a čas; neukládá plaintext, ciphertext, nonce ani hodnotu blind indexu. Auditní tabulka má triggery zakazující UPDATE/DELETE.
+- Řádkový zámek před vložením auditu a podmíněná aktualizace chrání před souběžným workerem. Kolize unikátního indexu po přepočtu dávku bezpečně zastaví; konfliktní registrace se automaticky nepřepisuje a vyžaduje samostatné vyřešení duplicit.
+- Bezpečné pořadí rotace: nejprve nasadit nový aktivní HMAC klíč na všechny zapisující instance a současně ponechat starý klíč; poté opakovat dávkový příkaz, dokud zbývající počet registrací mimo aktivní verzi nebude 0; až následně lze starý HMAC klíč odstranit z key ringu. Staré šifrovací klíče se řídí odděleně podle ciphertextů, které stále používají jejich verzi.
+- CI run `47375040991` ověřil migrace, 131 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální migrace a `check.bat` pro F6-30e-03f čekají na potvrzení uživatele.
 
 ### 11.10 Veřejné čtení přiřazených registrací (F6-30g-01)
 
