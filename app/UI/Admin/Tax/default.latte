@@ -55,7 +55,7 @@
                         <td>
                             <div n:foreach="$profile->versions as $version" class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                 <span class="fw-semibold">v{$version->versionNo}</span>
-                                <span class="badge" n:class="$version->status === 'PUBLISHED' ? 'text-bg-success' : 'text-bg-secondary'">
+                                <span n:class="$version->status === 'PUBLISHED' ? 'badge text-bg-success' : 'badge text-bg-secondary'">
                                     {if $version->status === 'PUBLISHED'}{_'tax.version.published'}{else}{_'tax.version.draft'}{/if}
                                 </span>
                                 <span class="badge text-bg-light border">
