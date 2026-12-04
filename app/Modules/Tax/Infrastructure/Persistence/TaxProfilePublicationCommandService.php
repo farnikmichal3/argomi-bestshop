@@ -86,6 +86,7 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
                     throw TaxProfilePublicationConflict::concurrentPublication();
                 }
 
+                $this->lockAssignedRegistrations($versionId);
                 $this->assertAdministratorCanPublish($adminUserId);
 
                 $validation = $this->validator->validateDraft($marketContext, $profileCode, $versionNo);
@@ -122,8 +123,39 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
         }
     }
 
+    private function lockAssignedRegistrations(int $versionId): void
+    {
+        $assignments = $this->database->table('tax_profile_version_registration')
+            ->where('tax_profile_version_id', $versionId)
+            ->fetchAll();
+
+        foreach ($assignments as $assignment) {
+            $registrationId = $this->readPositiveInt(
+                $assignment->tax_registration_id,
+                'interní identita registrace',
+            );
+            $registration = $this->database->table('tax_registration')
+                ->where('id', $registrationId)
+                ->fetch();
+
+            if ($registration === null) {
+                continue;
+            }
+
+            // Stejná hodnota v UPDATE získá zámek řádku registrace.
+            // Stav ověření tak nemůže být změněn mezi validací a publikací.
+            $this->database->table('tax_registration')
+                ->where('id', $registrationId)
+                ->update(['verification_status' => $registration->verification_status]);
+        }
+    }
+
     private function assertAdministratorCanPublish(int $adminUserId): void
     {
+        $this->database->table('admin_user')
+            ->where('id', $adminUserId)
+            ->update(['status' => 'active']);
+
         $administrator = $this->database->table('admin_user')
             ->where('id', $adminUserId)
             ->where('status', 'active')
