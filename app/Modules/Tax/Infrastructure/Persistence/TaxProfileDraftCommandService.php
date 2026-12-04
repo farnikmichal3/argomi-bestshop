@@ -280,6 +280,13 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         }
     }
 
+    private function assertActiveAdmin(int $adminUserId): void
+    {
+        if ($adminUserId < 1 || $this->database->table('admin_user')->where('id', $adminUserId)->where('status', 'active')->fetch() === null) {
+            throw new \\InvalidArgumentException('Aktivní administrátor nebyl ověřen.');
+        }
+    }
+
     private function findProfile(MarketContext $marketContext, string $profileCode): ?ActiveRow
     {
         return $this->database->table('tax_profile')
@@ -293,6 +300,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         int $versionNo,
         \DateTimeImmutable $effectiveFrom,
         string $changeReason,
+        int $adminUserId,
         bool $isEnabled,
     ): TaxProfileDraft {
         return new TaxProfileDraft(
