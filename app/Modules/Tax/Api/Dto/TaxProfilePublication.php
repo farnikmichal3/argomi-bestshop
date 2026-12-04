@@ -25,6 +25,5 @@ final readonly class TaxProfilePublication
             throw new InvalidArgumentException('Číslo verze daňového profilu musí být kladné.');
         }
 
-        $this->effectiveFrom = $this->effectiveFrom->setTime(0, 0);
     }
 }
