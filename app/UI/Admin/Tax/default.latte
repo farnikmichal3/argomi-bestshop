@@ -13,7 +13,7 @@
                 <div class="col-md-4">
                     <label class="form-label" for="tax-currency-code">{_'tax.market.currency'}</label>
                     <select class="form-select" id="tax-currency-code" name="currencyCode">
-                        <option n:foreach="$currencyOptions as $code => $label" value="{$code}" selected="{$code === $currencyCode}">{$label}</option>
+                        <option n:foreach="$currencyOptions as $code => $label" value="{$code}" n:attr="selected => $code === $currencyCode">{$label}</option>
                     </select>
                 </div>
                 <div class="col-md-4">
