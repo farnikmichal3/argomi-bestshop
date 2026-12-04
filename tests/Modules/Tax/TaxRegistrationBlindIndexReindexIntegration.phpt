@@ -130,15 +130,19 @@ try {
     );
     Assert::same('DE123456701', $revealed);
 
-    $events = $database->table('tax_registration_blind_index_reindex_event')
-        ->where('tax_registration_id', (int) $updated->id)
-        ->order('id ASC')
-        ->fetchAll();
+    $eventQuery = $pdo->prepare(
+        'SELECT id, previous_key_version, new_key_version
+         FROM tax_registration_blind_index_reindex_event
+         WHERE tax_registration_id = ?
+         ORDER BY id ASC',
+    );
+    $eventQuery->execute([(int) $updated->id]);
+    $events = $eventQuery->fetchAll(PDO::FETCH_ASSOC);
     Assert::same(1, count($events));
-    Assert::same('index-v1', $events[0]->previous_key_version);
-    Assert::same('index-v2', $events[0]->new_key_version);
-    Assert::false(array_key_exists('identifier_blind_index', $events[0]->toArray()));
-    Assert::false(array_key_exists('identifier_ciphertext', $events[0]->toArray()));
+    Assert::same('index-v1', $events[0]['previous_key_version']);
+    Assert::same('index-v2', $events[0]['new_key_version']);
+    Assert::false(array_key_exists('identifier_blind_index', $events[0]));
+    Assert::false(array_key_exists('identifier_ciphertext', $events[0]));
 
     // Přímá změna indexu bez auditní události je blokována databázovým triggerem.
     Assert::exception(
@@ -162,7 +166,7 @@ try {
     );
 
     // Simulace duplicitních registrací vzniklých mimo koordinovanou rotaci.
-    // Reindex na unikátní index narazí a musí vrátit zpět i auditní INSERT.
+    // Reindex narazí na unikátní index; konfliktní registrace zůstane beze změny.
     $collisionIdentifier = 'DE987654321';
     $oldRegistration = $register($oldKeyRing, $collisionIdentifier);
     $newVersionDuplicate = $register($newOnlyKeyRing, $collisionIdentifier);
@@ -180,10 +184,13 @@ try {
         TaxRegistrationBlindIndexReindexCollision::class,
     );
 
-    $oldRowAfterCollision = $database->table('tax_registration')
-        ->where('id', (int) $oldRow->id)
-        ->fetch();
-    Assert::same('index-v1', $oldRowAfterCollision->blind_index_key_version);
+    $collisionStateQuery = $pdo->prepare(
+        'SELECT blind_index_key_version
+         FROM tax_registration
+         WHERE id = ?',
+    );
+    $collisionStateQuery->execute([(int) $oldRow->id]);
+    Assert::same('index-v1', $collisionStateQuery->fetchColumn());
 } finally {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
