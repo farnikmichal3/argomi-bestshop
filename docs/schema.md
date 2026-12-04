@@ -491,12 +491,12 @@ Více profilů jednoho trhu může být účinných současně pro různé scén
 Stávající `tax_rate` zůstává bez změny; jeho napojení na profil/verzi a režim je navazující aplikační práce F6-30e. Tabulky `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration` a `tax_registration_verification_event` jsou fyzicky vytvořeny migrací F6-30e-04. Autor publikace používá standardní FK sloupec `tax_profile_version.admin_user_id`. Samoodkazující FK pro nástupnickou registraci záměrně používá `supersedes_registration_id`, protože vyjadřuje konkrétní doménovou roli; tato přesná výjimka je kontrolována allowlistem konvencí.
 ## 11. F6-30b – historie a integritní pravidla (cílový návrh)
 
-Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profile; tax_profile 1:N tax_profile_version; tax_profile_version N:M tax_registration přes tax_profile_version_registration; tax_registration 1:N tax_registration_verification.
+Kardinality: sales_market 1:N sales_market_currency; sales_market 1:N tax_profile; tax_profile 1:N tax_profile_version; tax_profile_version N:M tax_registration přes tax_profile_version_registration; tax_registration 1:N tax_registration_verification_event.
 
 - sales_market_currency má složený klíč (sales_market_id, currency_code); generated UNIQUE klíč vynutí nejvýše jednu výchozí měnu na trh, transakční služba zajistí právě jednu při aktivaci.
 - tax_profile má unikát (sales_market_id, code); tax_profile_version má unikát (tax_profile_id, version_no) a (tax_profile_id, effective_from).
 - Publikované verze a jejich registrační vazby jsou append-only. Konec účinnosti verze se odvodí od začátku další publikované verze stejného profilu.
-- tax_registration_verification uchovává historii všech ověřovacích událostí; stav registrace se nepřepisuje tak, aby zanikl dřívější stav.
+- `tax_registration_verification_event` uchovává historii všech ověřovacích událostí; stav registrace se nepřepisuje tak, aby zanikl dřívější stav.
 - Historické vazby používají ON DELETE RESTRICT; žádná daňová historie se nemaže kaskádou.
 - Objednávkový snapshot uchovává profilovou verzi, TaxContext, použité registrační a ověřovací údaje, sazby a rozpad základu/DPH/brutto.
 
@@ -508,7 +508,7 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složen
 - `sales_market` 1:N `sales_market_currency`; `currency` 1:N `sales_market_currency`. Vazební tabulka má složený PK `(sales_market_id, currency_code)`; generated STORED sloupec s UNIQUE indexem vynutí nejvýše jednu výchozí měnu na trh.
 - `sales_market` 1:N `tax_profile` s UNIQUE `(sales_market_id, code)`; `tax_profile` 1:N `tax_profile_version` s UNIQUE `(tax_profile_id, version_no)` a `(tax_profile_id, effective_from)`.
 - `tax_profile_version` N:M `tax_registration` přes `tax_profile_version_registration`; unikátní kombinace je `(tax_profile_version_id, tax_registration_id, usage_code)`.
-- `tax_registration` 1:N `tax_registration_verification`; ověřovací události jsou append-only a časově rozlišují `effective_at` a `recorded_at`.
+- `tax_registration` 1:N `tax_registration_verification_event`; ověřovací události jsou append-only a rozlišují čas požadavku `requested_at`, odpovědi `responded_at` a záznamu `recorded_at`. Korekční událost používá složenou self-reference `(correction_of_event_id, tax_registration_id) → (id, tax_registration_id)`, takže nemůže odkazovat na událost jiné registrace; název `correction_of_event_id` je záměrná doménová výjimka z konvence názvů FK.
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
 - Ceny, košík a objednávka vyžadují `sales_market_id NOT NULL` a odkazují složeným FK na povolenou kombinaci trhu a měny; všech šest tabulek má odpovídající indexový prefix. Čtyři cenové tabulky mají tržně/měnově specifické unikátní klíče.
 
