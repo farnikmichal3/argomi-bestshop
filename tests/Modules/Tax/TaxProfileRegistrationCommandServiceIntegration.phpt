@@ -37,6 +37,10 @@ $registrationPublicId = '01J' . substr($suffix . str_repeat('A', 23), 0, 23);
 $pdo->beginTransaction();
 
 try {
+    $pdo->prepare("INSERT INTO admin_user (email, password_hash, status) VALUES (?, ?, 'active')")
+        ->execute(['tax-registration-assignment-' . $suffix . '@example.invalid', 'test-placeholder-not-for-login']);
+    $adminId = (int) $pdo->lastInsertId();
+
     $pdo->prepare(
         'INSERT INTO tax_profile (sales_market_id, code, scenario_code, name) VALUES (?, ?, ?, ?)',
     )->execute([$marketId, $profileCode, 'DOMESTIC_B2C_GOODS', 'Assignment test']);
@@ -67,7 +71,7 @@ try {
         'PENDING',
     ]);
 
-    $service->assign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat);
+    $service->assign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat, $adminId);
     $assigned = $reader->findForProfileVersion($marketContext, $profileCode, 1);
     Assert::count(1, $assigned);
     Assert::same($registrationPublicId, $assigned[0]->registrationPublicId);
@@ -82,7 +86,8 @@ try {
         ->where('event_type', 'REGISTRATION_ASSIGNED')
         ->fetch();
     Assert::true($assignedAudit !== null);
-    Assert::same('SYSTEM', $assignedAudit->actor_type);
+    Assert::same('ADMIN', $assignedAudit->actor_type);
+    Assert::same($adminId, (int) $assignedAudit->admin_user_id);
     Assert::same($profileCode, $database->table('tax_profile')->where('code', $profileCode)->fetch()->code);
     $assignedPayload = json_decode((string) $assignedAudit->event_payload, true, 512, JSON_THROW_ON_ERROR);
     Assert::same('SELLER_VAT', $assignedPayload['usageCode']);
@@ -91,11 +96,11 @@ try {
     Assert::false(array_key_exists('identifier', $assignedPayload));
 
     Assert::exception(
-        static fn () => $service->assign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat),
+        static fn () => $service->assign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat, $adminId),
         TaxProfileRegistrationAssignmentConflict::class,
     );
 
-    $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat);
+    $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat, $adminId);
     Assert::same([], $reader->findForProfileVersion($marketContext, $profileCode, 1));
     Assert::same(2, $database->table('tax_profile_audit_event')
         ->where('tax_profile_id', $profileId)
@@ -103,12 +108,12 @@ try {
         ->count('*'));
 
     Assert::exception(
-        static fn () => $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat),
+        static fn () => $service->unassign($marketContext, $profileCode, 1, $registrationPublicId, TaxRegistrationUsage::SellerVat, $adminId),
         TaxProfileRegistrationAssignmentConflict::class,
     );
 
     Assert::exception(
-        static fn () => $service->assign($marketContext, $profileCode, 2, $registrationPublicId, TaxRegistrationUsage::SellerVat),
+        static fn () => $service->assign($marketContext, $profileCode, 2, $registrationPublicId, TaxRegistrationUsage::SellerVat, $adminId),
         TaxProfileRegistrationAssignmentConflict::class,
     );
 } finally {
