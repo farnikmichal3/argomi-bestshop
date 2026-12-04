@@ -444,7 +444,7 @@ Následující body shrnují schválený doménový směr a aktuální stav data
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
 - Relační základ profilů, registrací a objednávkového snapshotu je implementován dopřednými migracemi F6-30. Zbývají validační brány, publikace a úplné administrační workflow; historická migrace `2026-11-04-200000-init.sql` se neupravuje.
 
-Po dopředných migracích F6-30d-01/02/04, F6-30f-02, F6-30e-04 a F6-30h-06 obsahuje aktuální inventář **70 aplikačních tabulek a 111 fyzických FK** po 37 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
+Po dopředných migracích F6-30d-01/02/04, F6-30f-02, F6-30e-04, F6-30h-06 a F6-30e-03e obsahuje aktuální inventář **70 aplikačních tabulek a 111 fyzických FK** po 37 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
 
 ## Historie revizí
 - **2.40 · 4. 12. 2026:** přidána migrace `2026-12-04-180000-tax-registration-identifier-access-audit.sql` a systémová role `tax_identifier_revealer`; inventář 92 SQL souborů (37 structures, 4 basic-data, 51 dummy-data), 70 aplikačních tabulek a 111 fyzických FK. CI run `47364312698` prošel (130 PHPT, migrace, PHPStan, CS-Fixer, Deptrac).
