@@ -24,7 +24,7 @@ final readonly class TaxProfilePublicationValidation
         }
 
         foreach ($this->blockingIssues as $issue) {
-            if (!is_string($issue) || preg_match('/\A[A-Z][A-Z0-9_]{0,63}\z/', $issue) !== 1) {
+            if (preg_match('/\A[A-Z][A-Z0-9_]{0,63}\z/', $issue) !== 1) {
                 throw new InvalidArgumentException('Kód validační překážky nemá platný formát.');
             }
         }
