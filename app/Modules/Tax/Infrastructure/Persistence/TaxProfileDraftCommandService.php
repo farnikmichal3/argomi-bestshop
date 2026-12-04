@@ -86,6 +86,23 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                     'change_reason' => trim($changeReason),
                 ]);
 
+                $version = $this->findVersionByNumber($this->readProfileId($profile), 1);
+                if ($version === null) {
+                    throw new UnexpectedValueException('Vytvořenou verzi daňového profilu se nepodařilo znovu načíst.');
+                }
+                $this->recordAuditEvent(
+                    $this->readProfileId($profile),
+                    $this->readPositiveInt($version->getPrimary(), 'interní identita verze'),
+                    'DRAFT_CREATED',
+                    [
+                        'profileCode' => $profileCode,
+                        'versionNo' => 1,
+                        'scenarioCode' => $scenarioCode,
+                        'effectiveFrom' => $effectiveFrom->format('Y-m-d'),
+                        'isEnabled' => $isEnabled,
+                    ],
+                );
+
                 return new TaxProfileDraft(
                     $profileCode,
                     $scenarioCode,
@@ -140,6 +157,22 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                     'change_reason' => trim($changeReason),
                 ]);
 
+                $version = $this->findVersionByNumber($this->readProfileId($profile), $versionNo);
+                if ($version === null) {
+                    throw new UnexpectedValueException('Vytvořenou verzi daňového profilu se nepodařilo znovu načíst.');
+                }
+                $this->recordAuditEvent(
+                    $this->readProfileId($profile),
+                    $this->readPositiveInt($version->getPrimary(), 'interní identita verze'),
+                    'DRAFT_CREATED',
+                    [
+                        'profileCode' => $profileCode,
+                        'versionNo' => $versionNo,
+                        'effectiveFrom' => $effectiveFrom->format('Y-m-d'),
+                        'isEnabled' => $isEnabled,
+                    ],
+                );
+
                 return $this->toDraft($profile, $versionNo, $effectiveFrom, $changeReason, $isEnabled);
             });
         } catch (UniqueConstraintViolationException) {
@@ -189,8 +222,43 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
                 'change_reason' => trim($changeReason),
             ]);
 
+            $this->recordAuditEvent(
+                $this->readProfileId($profile),
+                $this->readPositiveInt($version->getPrimary(), 'interní identita verze'),
+                'DRAFT_UPDATED',
+                [
+                    'profileCode' => $profileCode,
+                    'versionNo' => $versionNo,
+                    'effectiveFrom' => $effectiveFrom->format('Y-m-d'),
+                    'isEnabled' => $isEnabled,
+                ],
+            );
+
             return $this->toDraft($profile, $versionNo, $effectiveFrom, $changeReason, $isEnabled);
         });
+    }
+
+    private function findVersionByNumber(int $profileId, int $versionNo): ?ActiveRow
+    {
+        return $this->database->table('tax_profile_version')
+            ->where('tax_profile_id', $profileId)
+            ->where('version_no', $versionNo)
+            ->fetch();
+    }
+
+    /** @param array<string, bool|int|string> $payload */
+    private function recordAuditEvent(int $profileId, int $versionId, string $eventType, array $payload): void
+    {
+        $this->database->table('tax_profile_audit_event')->insert([
+            'tax_profile_id' => $profileId,
+            'tax_profile_version_id' => $versionId,
+            'tax_registration_id' => null,
+            'event_type' => $eventType,
+            'actor_type' => 'SYSTEM',
+            'admin_user_id' => null,
+            'event_payload' => json_encode($payload, JSON_THROW_ON_ERROR),
+            'occurred_at' => new DateTimeImmutable(),
+        ]);
     }
 
     private function findProfile(MarketContext $marketContext, string $profileCode): ?ActiveRow
