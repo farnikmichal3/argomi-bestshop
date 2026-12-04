@@ -94,7 +94,7 @@ Administrace atributů je dostupná přes `Admin:Catalog:Attributes` a použív�
 
 Presenter `Admin:Tax` zobrazuje profily a jejich verze přes veřejnou `TaxFacade`; UI nepřistupuje přímo k daňovým tabulkám a nezná interní ID. Kontext se určuje explicitně kódem trhu a měnou. Měny se nabízejí z aktivního katalogu a `MarketFacade` znovu ověřuje, že trh je aktivní a měna pro něj povolená. Výchozí aktuálně připravený kontext je CZ/CZK; neaktivní DE se odmítne.
 
-Oprávnění `TaxPermission` kontroluje přístup na serveru. `tax_viewer` smí pouze číst, `tax_manager` může spravovat a `admin` má plný přístup. Navigační odkaz je jen prezentační pomůcka; samotný presenter kontroluje oprávnění znovu. První podkrok F6-30h-07-01 je read-only. Vytváření a editace konceptů, přiřazení registrací, validace a publikace budou přidány v dalších podkrocích.
+Oprávnění `TaxPermission` kontroluje přístup na serveru. `tax_viewer` smí pouze číst, `tax_manager` může spravovat a `admin` má plný přístup. Navigační odkaz je jen prezentační pomůcka; samotný presenter i POST handlery kontrolují oprávnění znovu. F6-30h-07-02 přidává formuláře pro vytvoření profilu s prvním konceptem, vytvoření další verze a editaci pouze konceptu. Nette Forms používá výchozí CSRF ochranu. Identita aktéra se odvozuje ze serverové autentizace; formuláře nepřijímají ID administrátora a zapisovací služba ověřuje aktivní účet před uložením. Auditní události konceptů tak nesou `actor_type=ADMIN`. Správa přiřazení registrací, publikační validace a publikace zůstávají v dalších podkrocích.
 
 ## JavaScript a CSS
 

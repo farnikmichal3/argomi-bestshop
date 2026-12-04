@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.11 · 4. 12. 2026
+**Revize:** 5.12 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -25,7 +25,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/TaxProfileVersionReader` a `Api/Dto/TaxProfileVersion` vrací jedinou publikovanou a účinnou verzi podle `MarketContext`, scénáře a explicitního kalendářního data. Nejednoznačný profil se odmítá; koncepty se ignorují a vypnutá nejnovější verze neobnovuje starší konfiguraci.
 - `Api/TaxProfileOverviewReader` a DTO `TaxProfileOverview` / `TaxProfileVersionOverview` poskytují bezpečný administrační přehled všech profilů a verzí vybraného trhu včetně konceptů; interní databázová ID ani chráněné identifikátory registrací nejsou součástí výstupu.
 - `Api/TaxPermission` odděluje oprávnění pro čtení a správu daňové administrace. `TaxPermissionResolver` rozlišuje role `tax_viewer` (čtení), `tax_manager` (čtení i správa) a `admin` (plný přístup); `TaxPermissionService` adaptuje ověřené role Nette Security.
-- `Api/TaxProfileDraftWriter` a DTO `TaxProfileDraft` umožňují vytvořit profil s prvním konceptem, vytvořit další koncept verze a upravit existující koncept. Veřejná identita je `MarketContext + profileCode + versionNo`; publikované verze nelze měnit.
+- `Api/TaxProfileDraftWriter` a DTO `TaxProfileDraft` umožňují vytvořit profil s prvním konceptem, vytvořit další koncept verze a upravit existující koncept. Veřejná identita je `MarketContext + profileCode + versionNo`; publikované verze nelze měnit. Každý zapisovací příkaz vyžaduje ID administrátora získané důvěryhodnou serverovou autentizací; persistence ověřuje aktivní účet v `admin_user` a audit zaznamená `actor_type=ADMIN`. Interní `Domain/TaxProfileDraftConflict` převádí `TaxFacade` na veřejnou `Api/TaxProfileDraftConflictException`.
 - `Api/TaxProfileRegistrationWriter` umožňuje přiřadit/odebrat registraci ke konceptu podle `MarketContext`, kódu profilu, čísla verze a veřejného ULID registrace. Účel je typovaný `TaxRegistrationUsage`; plaintext identifikátor ani interní ID nejsou vstupem API. `TaxProfileRegistrationCommandService` používá transakci a odmítá neexistující/publikované verze i duplicitní vazby. CI run `47297551791` i lokální `check.bat` uživatelem potvrzeny.
 - `Api/TaxProfilePublicationValidator`, DTO `TaxProfilePublicationValidation` a `TaxFacade::validateProfileDraft()` poskytují pouze validační bránu; publikaci neprovádějí. `TaxProfilePublicationValidationService` kontroluje koncept, datum účinnosti, důvod změny, kolizi s publikovaným datem a platnost/ověření všech přiřazených registrací. Každý připojený záznam musí být v den účinnosti platný a ve stavu `VERIFIED`.
 - Aktivní koncept zatím vrací blokaci `SCENARIO_RULES_NOT_CONFIGURED`: schéma nemá relační typovaný katalog jurisdikcí, režimů a požadovaných registračních rolí. Systém proto nesmí automaticky odvozovat povinné `SELLER_VAT`/OSS apod. z názvu scénáře. Vypnutou verzi lze technicky připravit bez pravidel, protože se nemá použít k daňovému výpočtu. Integrační test `TaxProfilePublicationValidationServiceIntegration.phpt` ověřuje blokaci aktivního profilu bez pravidel, odmítnutí `PENDING` registrace a bezpečné chování při chybějícím profilu/verzi. CI run `47301138513` prošel (85 migrací na obou DB, 126 PHPT, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na uživatele. Samotná publikační operace zůstává F6-30h-05.
@@ -124,11 +124,26 @@ Navigace je chráněna `TaxPermission`. Role `tax_viewer` může pouze číst, `
 
 CI run `47319267785` na commitu `842d857825824b8c75a13aed163183da26a06dc5` prošel (88 SQL migrací na aplikační i migrační DB, 128 PHPT, PHPStan, CS-Fixer a Deptrac). Lokální `check.bat` a kontrola v prohlížeči čekají na uživatele.
 
+## Implementace F6-30h-07-02 – vytváření a editace konceptů
+
+Presenter `Admin:Tax` nyní nabízí:
+- vytvoření profilu včetně prvního konceptu;
+- vytvoření dalšího konceptu verze existujícího profilu;
+- samostatnou editaci pouze verze ve stavu `DRAFT`; publikované verze nelze přes UI upravit;
+- serverovou kontrolu `TaxPermission::canManage()` a výchozí CSRF ochranu formulářů Nette;
+- výhradně serverové určení aktéra z autentizované identity Nette. Žádné ID administrátora se nepřijímá z formuláře ani query stringu. `TaxProfileDraftCommandService` ověřuje aktivní účet a ukládá auditní události konceptů jako `ADMIN`.
+
+`TaxFacade` mapuje interní konflikt domény na veřejnou API výjimku `TaxProfileDraftConflictException`, takže UI nezná interní třídy domény Tax. Tržní kontext se při každém zápisu znovu ověřuje přes `MarketFacade`.
+
+Tento krok zatím neobsahuje správu přiřazení registrací, publikační validační přehled ani publikaci. Typed katalog scénářů/jurisdikcí/režimů a požadovaných rolí registrací z F6-30h-04 stále chybí; nové koncepty proto nejsou důvodem k aktivaci daňových pravidel.
+
+CI run `47324761027` na commitu `c5503682e361e9c05cd075dc059e474a25f2c962` prošel (89 SQL migrací na aplikační i migrační DB, 128 PHPT, PHPStan, CS-Fixer a Deptrac). Lokální migrace, `check.bat` a webové ověření čekají na uživatele.
+
 ## Stav F6-30g a navazující administrace
 
 - F6-30g-01 a F6-30g-02 jsou dokončené a ověřené v CI i lokálně.
 - F6-30h-01 až F6-30h-06 jsou implementovány a ověřeny; auditní mechanismus zaznamenává všechny aktuální typy událostí.
-- F6-30h-07-01 přidává read-only administrační přehled a oprávnění. Následující části doplní vytváření/editaci konceptů, přiřazení registrací, publikační validační přehled, bezpečné předání identity do command kontraktů a potvrzení publikace. Publikace musí zůstat fail-closed a nesmí umožnit aktivaci neúplného profilu.
+- F6-30h-07-01 přidává bezpečný administrační přehled a oprávnění; F6-30h-07-02 doplňuje vytváření/editaci konceptů a důvěryhodnou auditní identitu pro tyto operace. Další části doplní správu přiřazení registrací, publikační validační přehled a potvrzení publikace. Publikace musí zůstat fail-closed a nesmí umožnit aktivaci neúplného profilu.
 
 ## Implementace F6-03 – dokončeno
 
@@ -268,6 +283,7 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 
 ## Historie revizí
 
+- **5.12 · 4. 12. 2026:** F6-30h-07-02 přidává vytváření/editaci konceptů přes `Admin:Tax`, CS/EN překlady, serverová oprávnění, Nette CSRF ochranu a auditní identitu ADMIN; interní konflikt domény je mapován na veřejnou API výjimku. CI run `47324761027` prošel (89 migrací, 128 PHPT, PHPStan, CS-Fixer, Deptrac); lokální ověření čeká.
 - **5.11 · 4. 12. 2026:** F6-30h-06 uzavřeno po ověření append-only auditních událostí; doplněn první read-only administrační přehled `Admin:Tax`, oddělená oprávnění a databázové překlady CS/EN (F6-30h-07-01). CI run `47319267785` prošel včetně 128 PHPT a všech statických kontrol; lokální ověření čeká.
 
 - **4.7 · 4. 12. 2026:** zahájeno F6-30g-02 – veřejné čtení účinné publikované verze profilu podle trhu, scénáře a data; doplněna query služba, DTO, fasáda a integrační test. CI čeká.
