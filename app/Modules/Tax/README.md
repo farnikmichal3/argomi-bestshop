@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 3.9 · 4. 12. 2026
+**Revize:** 4.0 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -110,7 +110,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 
 Tax bude vlastnit konfigurovatelné daňové profily, sazby a vyhodnocení explicitního `TaxContext`. Výchozí daňový profil se váže k prodejnímu trhu, nikoliv k měně. Jeden trh může povolit více měn; měna sama neurčuje zemi ani daňový režim. `TaxContext` musí nést skutečné místo plnění, typ transakce, relevantní status zákazníka/registrace a právně rozhodné datum. Tax nesmí tyto údaje odhadovat ze systémových hodin nebo měny.
 
-Konfigurace bude mít validační brány a audit změn; neúplný profil nebude možné aktivovat. Potvrzení administrátora je auditní stopa, nikoliv právní zproštění odpovědnosti za chybu aplikace. Konkrétní API, persistence a administrační workflow zatím nejsou implementovány; jejich návrh patří do F6-30.
+Konfigurace má validační brány a audit změn; neúplný profil nebude možné aktivovat. Potvrzení administrátora je auditní stopa, nikoliv právní zproštění odpovědnosti za chybu aplikace. V F6-30 jsou již implementovány prodejní trhy, měnové vazby, tax profily/verze, registrace, ochrana identifikátorů a typovaný kontrakt objednávkového snapshotu. Resolver, kompletní pravidlový model a administrační workflow se dokončují v navazujících krocích.
 
 Daňová třída zákaznické volby není automatickým pokynem k samostatnému zdanění. Tax musí respektovat výsledek klasifikace samostatného versus vedlejšího/složeného plnění.
 
@@ -118,13 +118,11 @@ Daňová třída zákaznické volby není automatickým pokynem k samostatnému 
 
 Centrální seznam oficiálních právních a správních pramenů a jejich aktuální legislativní stav je veden v [`docs/TAX-SOURCE-REGISTER.md`](../../../docs/TAX-SOURCE-REGISTER.md).
 
-Centrální seznam oficiálních právních a správních pramenů a jejich aktuální legislativní stav je veden v [`docs/TAX-SOURCE-REGISTER.md`](../../../docs/TAX-SOURCE-REGISTER.md).
-
 Návrhová specifikace je vedena v [`docs/TAX-CONTEXT.md`](../../../docs/TAX-CONTEXT.md). Definuje hranice mezi `MarketContext`, fakty o prodávajícím, pohybem zboží, zákaznickým statusem, rozhodným datem, klasifikací plnění a důkazy. Navrhuje neměnný `TaxContext` a typované výsledky `TaxDecision`, `TaxReviewRequired` a `TaxScenarioUnsupported`.
 
 První automaticky podporovaný rozsah je domácí B2C zboží v ČR/DE, přeshraniční B2C zboží v EU včetně řádně nakonfigurovaného OSS a podmíněné B2B dodání zboží v EU. Import/IOSS, služby a další neověřené výjimky se nesmějí automaticky dopočítat. Nedostupnost VIES není neplatné DIČ. Rozhodovací matice rozlišuje místo zdanění od OSS reportingu. Limit 10 000 EUR se vyhodnocuje na úrovni daňové identity prodávajícího z přeshraničních B2C TBE služeb a relevantních intrakomunitárních prodejů zboží odeslaných ze státu jeho usazení; nezapočítává se zboží odeslané ze skladu v jiném členském státě. Chybějící údaje z jiných prodejních kanálů znamenají ruční posouzení. Od 1. 1. 2027 se registrace do Union OSS považuje za uplatnění volby cílového zdanění podle změněného článku 59c.
 
-**Stav:** specifikace F6-30e je rozpracována. Typy, profily, registrace, resolver ani daňový snapshot popsané v návrhu nejsou implementovány. Databáze a aplikační kód se v tomto kroku nemění. Interní rešeršní část F6-30e-05a je dokončena; samostatný legislativní watch F6-30e-05b ověří finální českou a německou transpozici po vyhlášení. Dotčené scénáře se do té doby neaktivují. TaxPoint musí zohlednit daňovou metodu prodávajícího v příslušné jurisdikci; německá Istversteuerung vyžaduje doložené povolení podle § 20 UStG. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
+**Stav:** návrh F6-30e je převeden do databázových základů, bezpečnostních primitiv a typovaných kontraktů. Profilové/verzovací a registrační tabulky jsou vytvořeny; XChaCha20-Poly1305, HMAC blind index a environment key provider jsou implementovány. Zápis registrací přes aplikační službu se právě dokončuje a čeká na CI a lokální ověření. Resolver, úplný relační katalog pravidel a administrační workflow zůstávají další prací. Interní rešeršní část F6-30e-05a je dokončena; legislativní watch F6-30e-05b ověří finální českou a německou transpozici po vyhlášení. Dotčené scénáře se do té doby neaktivují. TaxPoint musí zohlednit daňovou metodu prodávajícího; německá Istversteuerung vyžaduje doložené povolení podle § 20 UStG. F6-08 zůstává otevřeno do dokončení daňového základu; hotové části F6-08a–F6-08c se zachovávají.
 
 ## F6-30e-03 – profily, registrace a ochrana identifikátorů
 
@@ -134,7 +132,7 @@ Historie ověřování je append-only; aktuální stav na registraci je pouze pr
 
 DIČ a registrační identifikátory se nesmějí ukládat ani logovat v plaintextu. Návrh počítá s libsodium XChaCha20-Poly1305, náhodným nonce, verzovaným šifrovacím klíčem a odděleným HMAC-SHA-256 blind indexem. Klíče jsou mimo repozitář a databázi; chybějící klíč znamená fail-closed. Před implementací je nutné rozšířit `SensitiveDataProcessor` o VAT/tax registration klíče a doplnit testy. Aktuální processor tyto názvy výslovně nepokrývá.
 
-**Stav:** F6-30e-03 je dokončeno jako návrhová specifikace. Žádné registrační/profilové tabulky, šifrovací služby ani změny `composer.json` zatím nevznikly. `ext-sodium` bude ověřena a přidána jako runtime požadavek při implementaci.
+**Stav:** návrhová specifikace F6-30e-03 je dokončena. Tabulky profilů, verzí, registrací, vazeb registrací a append-only ověřovací historie jsou implementovány migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`. Log redakce, AEAD/HMAC primitiva a environment key provider/factory jsou implementovány. F6-30e-03d doplňuje transakční zápis registrace a kontrolu duplicit napříč dostupnými HMAC verzemi; tento kód nyní čeká na CI a lokální ověření. Composer požadavek `ext-sodium`, auditované oprávněné reveal API a řízený HMAC reindex zůstávají otevřené.
 
 ## F6-30e-04 – limit 10 000 EUR a volba místa zdanění
 
@@ -194,7 +192,7 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - Šifrovací klíč má přesně 32 bajtů; samostatný HMAC klíč má nejméně 32 bajtů. Key ring podporuje více verzí a aktivní verzi pro nové zápisy. Chybějící klíč, chyba AEAD nebo neshoda blind indexu končí chybou bez fallbacku.
 - Blind index je doménově oddělený HMAC nad schématem, zemí vydání a normalizovaným identifikátorem; nezahrnuje PublicId, aby bylo možné porovnávat duplicitní registrace v rámci stejného schématu a země. reveal() ověřuje AEAD i HMAC; starší verze klíčů lze číst, pokud zůstávají v key ringu.
 - Vstup musí být předem normalizovaný scheme/country normalizátorem: uppercase ASCII, bez whitespace, 1–128 bajtů. Třída sama neodstraňuje znaky ani nemění významné nuly.
-- Kryptografický základ je doplněn o `TaxRegistrationKeyRing`, `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory`; provider je explicitně registrován v DI a factory se načítá lazy. Composer runtime požadavek `ext-sodium`, databázová persistence registrací, auditované oprávněné reveal API a transakční HMAC reindex/duplicitní kontrola při rotaci zůstávají otevřené.
+- Kryptografický základ je doplněn o `TaxRegistrationKeyRing`, `EnvironmentTaxRegistrationKeyProvider` a `TaxRegistrationIdentifierProtectorFactory`; provider je explicitně registrován v DI a factory se načítá lazy. Composer runtime požadavek `ext-sodium`, auditované oprávněné reveal API a řízený HMAC reindex zůstávají otevřené.
 - CI run `47103293295` prošel: 117 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` uživatel potvrdil.
 
 ## F6-30e-03c – načítání klíčů z prostředí
@@ -204,10 +202,19 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - `TaxRegistrationIdentifierProtectorFactory` sestaví protector z key ringu. Provider je explicitně registrován v `config/services.neon`; factory se automaticky registruje podle suffixu `Factory`. Klíče se načítají až při vytvoření protector instance, takže běžný start aplikace nevyžaduje aktivní daňové registrace.
 - Produkční tajemství musí být dodávána správcem tajemství/chráněnou konfigurací procesu. Nesmí být v Git repozitáři, Neon konfiguraci, databázi ani logu. Šifrovací a HMAC klíč musí být různé. Lokální testy používají pouze dočasné testovací klíče a obnovují původní prostředí.
 - Příklad formátu (zástupné hodnoty, nikoli skutečné klíče): `ARGOMI_TAX_ENCRYPTION_KEYS={"enc-v1":"<base64-32-byte-key>"}`, `ARGOMI_TAX_ACTIVE_ENCRYPTION_KEY_VERSION=enc-v1`, `ARGOMI_TAX_BLIND_INDEX_KEYS={"index-v1":"<base64-key-at-least-32-bytes>"}`, `ARGOMI_TAX_ACTIVE_BLIND_INDEX_KEY_VERSION=index-v1`.
-- Zůstává otevřeno: přidání `ext-sodium` do Composer runtime požadavků, databázová persistence registrací, auditované oprávněné reveal API a transakční HMAC reindex při rotaci. Přímý adaptér konkrétního secret manageru se vybere podle cílového provozního prostředí; současný environment provider je použitelná hranice pro chráněnou konfiguraci procesu.
+- Zůstává otevřeno: přidání `ext-sodium` do Composer runtime požadavků, auditované oprávněné reveal API a řízený HMAC reindex při rotaci. Přímý adaptér konkrétního secret manageru se vybere podle cílového provozního prostředí; současný environment provider je použitelná hranice pro chráněnou konfiguraci procesu.
+
+## F6-30e-03d – transakční persistence registrací
+
+- Veřejné API tvoří `TaxRegistrationWriter` a metadata DTO `TaxRegistration`. DTO neobsahuje DIČ ani normalizovaný identifikátor; plaintext vstup přijímá pouze zapisovací operace a předá jej přímo kryptografické ochraně.
+- `TaxRegistrationCommandService` zapisuje přes Nette Database Explorer a sdílený `Transaction`. Ukládá pouze ciphertext, nonce a verze klíčů spolu s HMAC blind indexem; počáteční stav je `PENDING`.
+- Kontrola duplicit počítá blind index pro každou dostupnou verzi HMAC klíče, takže zachytí starší záznamy, pokud je jejich klíč stále v key ringu. Unikátní databázový index zůstává poslední ochranou proti souběžnému zápisu se stejnou aktivní verzí.
+- Při rotaci musí všechny zapisující instance používat stejnou aktivní HMAC verzi a zachovat předchozí klíče po dobu přechodu. Samotný řízený reindex starých záznamů je samostatný otevřený krok; smí se provést až s koordinovaným provozním postupem.
+- Integrační test `TaxRegistrationCommandServiceIntegration.phpt` ověřuje šifrované uložení, metadata bez plaintextu a odmítnutí duplicity při přechodu z HMAC `index-v1` na `index-v2`. CI a lokální ověření zatím čekají.
 
 ## Historie revizí
 
+- **4.0 · 4. 12. 2026:** doplněna persistence registrací, bezpečné metadata DTO a kontrola duplicit napříč dostupnými HMAC verzemi; stav je zatím před CI/lokálním ověřením. Opraveny rozpory ve stavu F6-30e a duplicitní odkaz na registr právních zdrojů.
 - **3.9 · 4. 12. 2026:** potvrzeno F6-30e-03c a F6-30f-04: CI run `47279623961` prošel včetně migrací a 119 PHPT; uživatel potvrdil lokální migrace a `check.bat`. Zpřesněn stav otevřených částí registrací a uzavřen snapshot kontrakt.
 - **3.8 · 4. 12. 2026:** přidán versioned key ring, environment provider, protector factory a DI registrace; testy ověřují načítání, Base64, chybějící a neplatné klíče. CI run `47279623961` i lokální `check.bat` potvrzeny.
 
