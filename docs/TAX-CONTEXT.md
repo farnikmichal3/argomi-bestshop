@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.0 · 4. 12. 2026  
+**Revize:** 5.1 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -122,7 +122,11 @@ Registrace je samostatná identita; země jejího vydání nemusí být zemí c�
 
 Tax vybírá registraci podle profilu, režimu, účelu použití, země vydání a intervalu platnosti. Samotné přiřazení registrace k profilu nedokazuje její použitelnost pro konkrétní plnění. Nejednoznačná, neplatná nebo nedostatečně ověřená registrace blokuje automatické rozhodnutí.
 
-### 4.3 Důkaz přepravy
+### 4.3 Přiřazení registrace ke konceptu profilu
+
+F6-30h-03 zavádí transakční správu vazeb `tax_profile_version_registration`. Veřejné API přijímá pouze `MarketContext`, stabilní kód profilu, číslo verze, veřejný ULID registrace a typovaný účel (`SELLER_VAT`, `OSS_IDENTIFICATION`, `INTERMEDIARY`, `FISCAL_REPRESENTATIVE`). Interní ID se řeší pouze v persistence vrstvě. Přiřazení i odebrání je dovoleno pouze pro `DRAFT`; databázové triggery zůstávají nezávislou ochranou publikovaných vazeb. Čtení vrací pouze bezpečná metadata a nikdy ciphertext, nonce, blind index ani plaintext identifikátoru. Stav `PENDING` lze přiřadit, ale sám o sobě nesplňuje budoucí validační bránu pro publikaci/automatické daňové rozhodnutí.
+
+## 4.4 Důkaz přepravy
 
 Důkazy o odeslání/doručení a jejich zdroj se uchovají jako reference na auditovatelný záznam. B2B režim, který vyžaduje důkaz přeshraniční přepravy, se nesmí povolit pouze na základě adresy zákazníka.
 
@@ -877,6 +881,8 @@ Zápis konceptů probíhá přes veřejný `TaxProfileDraftWriter` a `TaxFacade`
 Koncepty nejsou součástí veřejného výběru účinného profilu. Publikace, validační brány a append-only ochrana zůstávají samostatnými kroky F6-30h-04/05. CI a lokální ověření této implementace čekají.
 
 ## Historie revizí
+
+- **5.1 · 4. 12. 2026:** F6-30h-03: transakční přiřazení a odebrání registrací pouze na konceptech, veřejná identita ULID + účel, integrační test bezpečných metadat; CI čeká.
 
 - **5.0 · 4. 12. 2026:** F6-30h-02 ověřeno v CI `47295335126`; transakční zápis konceptů, jedinečnost profilu na trh/scénář a integrační testy prošly. Lokální `check.bat` čeká na pull.
 
