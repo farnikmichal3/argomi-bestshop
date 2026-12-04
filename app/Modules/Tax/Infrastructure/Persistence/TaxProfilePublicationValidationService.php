@@ -143,16 +143,20 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                         $ruleSet->version_no,
                         'verze scénářových pravidel',
                     );
+                    $ruleSetId = $this->readPositiveInt(
+                        $ruleSet->getPrimary(),
+                        'interní identita scénářových pravidel',
+                    );
 
                     $supportStatus = TaxScenarioSupportStatus::tryFrom((string) $ruleSet->support_status);
                     if ($supportStatus !== TaxScenarioSupportStatus::Configurable) {
                         $issues[] = 'SCENARIO_NOT_AUTOMATICALLY_SUPPORTED';
                     }
 
-                    $this->validateJurisdictions($ruleSet->getPrimary(), $issues);
-                    $this->validateRegimes($ruleSet->getPrimary(), $issues);
+                    $this->validateJurisdictions($ruleSetId, $issues);
+                    $this->validateRegimes($ruleSetId, $issues);
                     $this->validateRegistrationRequirements(
-                        $ruleSet->getPrimary(),
+                        $ruleSetId,
                         TaxScenarioRegistrationPolicy::tryFrom((string) $ruleSet->registration_policy),
                         $assignments,
                         $assignedCountriesByUsage,
@@ -287,9 +291,26 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
             $issues[] = 'REGISTRATION_NOT_ALLOWED';
         }
 
-        foreach (array_keys($assignedCountriesByUsage) as $usageCode) {
-            if (!isset($allowedByUsage[$usageCode])) {
+        foreach ($assignedCountriesByUsage as $usageCode => $assignedCountries) {
+            $allowedRequirements = $allowedByUsage[$usageCode] ?? [];
+            if ($allowedRequirements === []) {
                 $issues[] = 'REGISTRATION_ROLE_NOT_ALLOWED';
+                continue;
+            }
+
+            foreach ($assignedCountries as $countryCode) {
+                $countryAllowed = false;
+                foreach ($allowedRequirements as $allowedRequirement) {
+                    $requiredCountry = $allowedRequirement->issuing_country_code;
+                    if ($requiredCountry === null || (string) $requiredCountry === $countryCode) {
+                        $countryAllowed = true;
+                        break;
+                    }
+                }
+
+                if (!$countryAllowed) {
+                    $issues[] = 'REGISTRATION_ISSUING_COUNTRY_MISMATCH';
+                }
             }
         }
     }
