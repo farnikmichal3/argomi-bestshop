@@ -13,6 +13,7 @@ use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Tax\Api\TaxFacade;
 use App\Modules\Tax\Api\TaxRateReader;
+use App\Modules\Tax\Api\TaxProfileRegistrationReader;
 use App\Shared\Domain\Percentage\Percentage;
 use Tester\Assert;
 
@@ -84,9 +85,18 @@ $calculator = new class($roundedCalculation) implements TaxCalculator {
     }
 };
 
-$facade = new TaxFacade($classReader, $rateReader, $calculator);
+$registrationReader = new class implements TaxProfileRegistrationReader {
+    public function findForProfileVersion(int $profileVersionId): array
+    {
+        Assert::same(7, $profileVersionId);
+        return [];
+    }
+};
+
+$facade = new TaxFacade($classReader, $rateReader, $calculator, $registrationReader);
 
 Assert::same($options, $facade->findTaxClassOptions());
+Assert::same([], $facade->findProfileRegistrations(7));
 Assert::same($rate, $facade->findEffectiveRate(1, 'CZ', $date));
 Assert::same($roundedCalculation, $facade->calculateRoundedFromNet(new Money(100, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
 Assert::same($roundedCalculation, $facade->calculateRoundedFromGross(new Money(121, new \App\Shared\Domain\Money\Currency('CZK', 2)), $rate));
