@@ -29,7 +29,11 @@ final class AdminAuthenticator implements Authenticator
         $account = $this->repository->findByEmail($email);
 
         if ($account === null || $account->status !== 'active') {
-            password_verify($password, self::DUMMY_PASSWORD_HASH);
+            // Výsledek se záměrně nevyužívá k autentizaci; ověření pouze vyrovnává časování.
+            if (password_verify($password, self::DUMMY_PASSWORD_HASH)) {
+                throw new AuthenticationException(self::INVALID_CREDENTIALS_MESSAGE, Authenticator::IdentityNotFound);
+            }
+
             throw new AuthenticationException(self::INVALID_CREDENTIALS_MESSAGE, Authenticator::IdentityNotFound);
         }
 
