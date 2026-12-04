@@ -860,9 +860,25 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 
 ### 11.12 Administrační přehled profilů (F6-30h-01)
 
-`TaxProfileOverviewReader` a `TaxFacade::findProfileOverviews()` poskytují read model pro administrační přehled v explicitním `MarketContext`. Vrací všechny profily daného trhu v deterministickém pořadí a u každého verze od nejnovější; zahrnuty jsou koncepty i publikované verze. Veřejné DTO obsahují pouze kód profilu, kód scénáře, název a bezpečná metadata verzí (číslo, stav, povolení, účinnost, důvod změny a čas publikace). Interní databázová ID, `ActiveRow` a chráněné identifikátory registrací zůstávají uvnitř Tax. Integrační test ověřuje izolaci trhu a bezpečný výstup; CI čeká.
+`TaxProfileOverviewReader` a `TaxFacade::findProfileOverviews()` poskytují read model pro administrační přehled v explicitním `MarketContext`. Vrací všechny profily daného trhu v deterministickém pořadí a u každého verze od nejnovější; zahrnuty jsou koncepty i publikované verze. Veřejné DTO obsahují pouze kód profilu, kód scénáře, název a bezpečná metadata verzí (číslo, stav, povolení, účinnost, důvod změny a čas publikace). Interní databázová ID, `ActiveRow` a chráněné identifikátory registrací zůstávají uvnitř Tax. Integrační test ověřuje izolaci trhu a bezpečný výstup. CI run `47291845883` i lokální `check.bat` uživatele prošly.
+
+## 11.13 Vytváření a editace konceptů (F6-30h-02)
+
+Zápis konceptů probíhá přes veřejný `TaxProfileDraftWriter` a `TaxFacade`; administrační UI nesmí zapisovat do tabulek Tax přímo. Veřejná identita je explicitní `MarketContext + profileCode + versionNo`, interní databázová ID zůstávají v persistence vrstvě.
+
+- Vytvoření profilu současně založí jeho první verzi ve stavu `DRAFT`.
+- Další verze dostane další pořadové číslo v rámci profilu a začíná jako `DRAFT`.
+- Upravit lze pouze verzi `DRAFT`; pokus o úpravu publikované nebo neexistující verze skončí doménovým konfliktem.
+- Kód profilu používá stabilní omezený formát, kód scénáře je velkými písmeny a podtržítky, název má 1–120 znaků a důvod změny 1–500 znaků.
+- Datum účinnosti je explicitní vstup. Služba nepoužívá systémové datum a neodvozuje jej z měny ani trhu.
+- `is_enabled` lze nastavit i u konceptu; jeho hodnota sama o sobě nic nepublikuje ani neaktivuje.
+- Migrace `2026-12-04-110000-unique-tax-profile-market-scenario.sql` vynucuje právě jeden profil pro kombinaci trhu a scénáře. Před vytvořením indexu kontroluje existující duplicity a bezpečně zastaví migraci, pokud by identita nebyla jednoznačná.
+
+Koncepty nejsou součástí veřejného výběru účinného profilu. Publikace, validační brány a append-only ochrana zůstávají samostatnými kroky F6-30h-04/05. CI a lokální ověření této implementace čekají.
 
 ## Historie revizí
+
+- **4.9 · 4. 12. 2026:** F6-30h-01 potvrzeno v CI i lokálně; zahájeno F6-30h-02 – transakční tvorba a editace konceptů, jedinečnost profilu pro trh/scénář a integrační test.
 
 - **4.8 · 4. 12. 2026:** zahájeno F6-30h-01 – bezpečný read model administračního přehledu daňových profilů a verzí; doplněna fasáda, DTO, persistence a MySQL integrační test.
 
