@@ -90,38 +90,38 @@
                         {form createProfileForm}
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    {label profileCode /}
-                                    {input profileCode}
-                                    {inputError profileCode}
+                                    {label $form['profileCode'] /}
+                                    {input $form['profileCode']}
+                                    {inputError $form['profileCode']}
                                 </div>
                                 <div class="col-md-6">
-                                    {label scenarioCode /}
-                                    {input scenarioCode}
-                                    {inputError scenarioCode}
+                                    {label $form['scenarioCode'] /}
+                                    {input $form['scenarioCode']}
+                                    {inputError $form['scenarioCode']}
                                 </div>
                                 <div class="col-12">
-                                    {label name /}
-                                    {input name}
-                                    {inputError name}
+                                    {label $form['name'] /}
+                                    {input $form['name']}
+                                    {inputError $form['name']}
                                 </div>
                                 <div class="col-md-6">
-                                    {label effectiveFrom /}
-                                    {input effectiveFrom}
-                                    {inputError effectiveFrom}
+                                    {label $form['effectiveFrom'] /}
+                                    {input $form['effectiveFrom']}
+                                    {inputError $form['effectiveFrom']}
                                 </div>
                                 <div class="col-12">
-                                    {label changeReason /}
-                                    {input changeReason}
-                                    {inputError changeReason}
+                                    {label $form['changeReason'] /}
+                                    {input $form['changeReason']}
+                                    {inputError $form['changeReason']}
                                 </div>
                                 <div class="col-12">
                                     <div class="form-check">
-                                        {input isEnabled}
-                                        {label isEnabled /}
+                                        {input $form['isEnabled']}
+                                        {label $form['isEnabled'] /}
                                     </div>
                                 </div>
                                 <div class="col-12">
-                                    {input submit}
+                                    {input $form['submit']}
                                 </div>
                             </div>
                         {/form}
@@ -139,28 +139,28 @@
                         {form createVersionForm}
                             <div class="row g-3">
                                 <div class="col-12">
-                                    {label profileCode /}
-                                    {input profileCode}
-                                    {inputError profileCode}
+                                    {label $form['profileCode'] /}
+                                    {input $form['profileCode']}
+                                    {inputError $form['profileCode']}
                                 </div>
                                 <div class="col-md-6">
-                                    {label effectiveFrom /}
-                                    {input effectiveFrom}
-                                    {inputError effectiveFrom}
+                                    {label $form['effectiveFrom'] /}
+                                    {input $form['effectiveFrom']}
+                                    {inputError $form['effectiveFrom']}
                                 </div>
                                 <div class="col-12">
-                                    {label changeReason /}
-                                    {input changeReason}
-                                    {inputError changeReason}
+                                    {label $form['changeReason'] /}
+                                    {input $form['changeReason']}
+                                    {inputError $form['changeReason']}
                                 </div>
                                 <div class="col-12">
                                     <div class="form-check">
-                                        {input isEnabled}
-                                        {label isEnabled /}
+                                        {input $form['isEnabled']}
+                                        {label $form['isEnabled'] /}
                                     </div>
                                 </div>
                                 <div class="col-12">
-                                    {input submit}
+                                    {input $form['submit']}
                                 </div>
                             </div>
                         {/form}
