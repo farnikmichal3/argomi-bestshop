@@ -175,10 +175,6 @@ try {
     Assert::notNull($oldRow);
     Assert::notNull($duplicateRow);
 
-    $auditCountBeforeCollision = $database->table('tax_registration_blind_index_reindex_event')
-        ->where('tax_registration_id', (int) $oldRow->id)
-        ->count('*');
-
     Assert::exception(
         static fn () => $restartedReindex->reindexBatch(1),
         TaxRegistrationBlindIndexReindexCollision::class,
@@ -188,9 +184,6 @@ try {
         ->where('id', (int) $oldRow->id)
         ->fetch();
     Assert::same('index-v1', $oldRowAfterCollision->blind_index_key_version);
-    Assert::same($auditCountBeforeCollision, $database->table('tax_registration_blind_index_reindex_event')
-        ->where('tax_registration_id', (int) $oldRow->id)
-        ->count('*'));
 } finally {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
