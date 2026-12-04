@@ -8,7 +8,7 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **63 aplikačních tabulek** a **96 cizích klíčů** po započtení všech 31 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **68 aplikačních tabulek** a **105 cizích klíčů** po započtení všech 32 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
@@ -412,12 +412,12 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 
 ## Plánovaná změna mimo aktuální diagram
 
-Aktuální diagram zobrazuje skutečný stav po 31 strukturálních migracích: 63 aplikačních tabulek a 96 fyzických FK (bez interní tabulky Nextras `migrations`). F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 100 fyzických FK; počet tabulek zůstane 63.
+Aktuální diagram zobrazuje skutečný stav po 32 strukturálních migracích: 68 aplikačních tabulek a 105 fyzických FK (bez interní tabulky Nextras `migrations`). F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 100 fyzických FK; počet tabulek zůstane 63.
 
 
 ## 5. Další model prodejních trhů a daní (F6-30)
 
-Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek již patří do aktuálního diagramu. Aktuální schéma obsahuje 63 aplikačních tabulek a 96 fyzických FK. Daňové profily a registrace zůstávají návrhové; objednávkový daňový snapshot a jeho komponentní rozpad jsou fyzicky implementovány migrací F6-30f-02.
+Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek patří do aktuálního diagramu. Daňové profily, jejich verze, registrace, vazby registrací a historie ověření jsou fyzicky implementovány migrací F6-30e-04; objednávkový daňový snapshot a jeho komponentní rozpad migrací F6-30f-02. Aktuální inventář činí 68 aplikačních tabulek a 105 fyzických FK.
 
 Návrh musí oddělit:
 - prodejní trh a jeho zemi,
@@ -512,7 +512,7 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složen
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
 - Ceny, košík a objednávka vyžadují `sales_market_id NOT NULL` a odkazují složeným FK na povolenou kombinaci trhu a měny; všech šest tabulek má odpovídající indexový prefix. Čtyři cenové tabulky mají tržně/měnově specifické unikátní klíče.
 
-Daňové tabulky popsané v této části zůstávají návrhové. Základní tržní tabulky `sales_market` a `sales_market_currency` již existují; aktuální fyzické aplikační schéma obsahuje **63 tabulek / 96 FK**.
+Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04: `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration` a `tax_registration_verification_event`. Aktuální fyzické aplikační schéma obsahuje **68 tabulek / 105 FK**. Daňový katalog pravidel a aplikační TaxContext zůstávají navazující prací.
 
 
 ## 13. F6-30c – cílové cenové klíče (návrh)
