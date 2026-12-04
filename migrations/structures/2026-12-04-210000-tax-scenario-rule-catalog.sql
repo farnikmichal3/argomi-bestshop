@@ -8,11 +8,13 @@
 -- =============================================================================
 
 CREATE TABLE tax_jurisdiction_catalog (
+    id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code              VARCHAR(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     jurisdiction_kind ENUM('COUNTRY', 'UNION') NOT NULL,
     country_code      CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NULL,
     created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (code),
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_tax_jurisdiction_code (code),
     UNIQUE KEY uq_tax_jurisdiction_country (country_code),
     CONSTRAINT ck_tax_jurisdiction_country CHECK (
         (jurisdiction_kind = 'COUNTRY'
@@ -25,6 +27,7 @@ CREATE TABLE tax_jurisdiction_catalog (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE tax_regime_catalog (
+    id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code         VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     regime_kind  ENUM(
                      'DOMESTIC_STANDARD',
@@ -34,7 +37,8 @@ CREATE TABLE tax_regime_catalog (
                      'OTHER'
                  ) NOT NULL,
     created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (code),
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_tax_regime_catalog_code (code),
     CONSTRAINT ck_tax_regime_catalog_code CHECK (CHAR_LENGTH(code) BETWEEN 1 AND 64)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
