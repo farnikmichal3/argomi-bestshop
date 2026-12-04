@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.71 · 4. 12. 2026  
+**Revize:** 4.72 · 4. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 3. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -142,9 +142,13 @@ app/
 │   │   │   │   ├── TaxOrderSnapshot.php
 │   │   │   │   └── TaxOrderSnapshotComponent.php
 │   │   │   ├── TaxFacade.php
+│   │   │   ├── TaxIdentifierAccessPurpose.php
+│   │   │   ├── TaxRegistrationIdentifierReader.php
+│   │   │   ├── TaxPermission.php
 │   │   │   ├── TaxCalculator.php
 │   │   │   ├── TaxClassOptionReader.php
 │   │   │   └── TaxRateReader.php
+│   │   ├── Application/TaxPermissionResolver.php
 │   │   └── Infrastructure/
 │   │       ├── Calculation/TaxCalculatorService.php
 │   │       ├── DI/TaxExtension.php

@@ -38,8 +38,11 @@ Obě cookies mají `HttpOnly`; atribut `Secure` se zapíná podle HTTPS požadav
 | `catalog_viewer` | čtení katalogu |
 | `catalog_manager` | správa katalogu |
 | `translation_manager` | správa překladů |
+| `tax_viewer` | čtení daňové administrace |
+| `tax_manager` | správa daňové administrace |
+| `tax_identifier_revealer` | výjimečné auditované zobrazení DIČ; role se nepřiděluje automaticky ani účtu `admin` |
 
-Role `admin` je nyní minimální provozní role, nikoliv obecná ACL matice. Moduly nadále kontrolují svá oprávnění přes vlastní permission/resolver kontrakty.
+Role `admin` je nyní minimální provozní role, nikoliv obecná ACL matice. Daňové role spravuje modul Tax; zvláštní `tax_identifier_revealer` je oddělené oprávnění a běžný administrátor je automaticky nezískává. Moduly nadále kontrolují svá oprávnění přes vlastní permission/resolver kontrakty.
 
 ## Záměrně mimo aktuální rozsah
 
