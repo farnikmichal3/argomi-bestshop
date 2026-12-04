@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.254 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.255 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,7 +78,9 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.254 (4. 12. 2026)
+### v3.255 (4. 12. 2026)
+- F6-30h-04 **HOTOVO**: po CI runu `47301138513` uživatel potvrdil lokální `check.bat`: `All active checks passed`. Validační brána zůstává záměrně fail-closed pro aktivní scénáře bez typovaného katalogu pravidel.
+- F6-30h-05 **ROZDĚLÁNO**: přidána publikační fasáda a transakční command service. Publikace znovu validuje koncept uvnitř transakce, uzamyká verzi a přiřazené registrace, vyžaduje aktivní účet s rolí `admin`, ukládá `published_at` a `admin_user_id`; databázový trigger a unikátní klíč chrání neměnnost a kolizi účinnosti. Test pokrývá odmítnutí neoprávněného účtu, blokaci aktivního scénáře bez pravidel, publikaci vypnuté verze a opakovanou publikaci. CI běží.
 - F6-30h-04 **ROZDĚLÁNO**: validační brána přes `TaxFacade::validateProfileDraft()` ověřuje existenci profilu/verze, stav `DRAFT`, datum účinnosti, důvod změny, kolizi s publikovaným datem a platnost/ověření přiřazených registrací. Aktivní profil zůstává fail-closed do zavedení typovaného katalogu pravidel scénáře/jurisdikce/režimu. CI run `47301138513` prošel: 85 migrací na aplikační i migrační DB, 126 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální `check.bat` čeká na uživatele.
 - F6-30h-03 **HOTOVO**: CI run `47297551791` na commitu `c3e1e3a` prošel (85 migrací na aplikační i migrační DB, 125 PHPT, PHPStan, CS-Fixer, Deptrac); uživatel následně potvrdil lokální `check.bat`: `All active checks passed`.
 
