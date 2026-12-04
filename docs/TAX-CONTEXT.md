@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 4.7 · 4. 12. 2026  
+**Revize:** 4.8 · 4. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -858,7 +858,13 @@ Kanonická serializace rekurzivně řadí asociativní klíče a zachovává po�
 
 [`docs/TAX-ADVISOR-REVIEW.md`](TAX-ADVISOR-REVIEW.md) zůstává připraveným podkladem pro případ, že bude později dostupný daňový poradce nebo jiné odborné posouzení. Není to aktivní závislost ani podmínka pokračování vývoje. Aktuální pracovní metodou je vlastní průběžná rešerše oficiálních zdrojů, evidence legislativního stavu a bezpečné odmítání nejednoznačných případů.
 
+### 11.12 Administrační přehled profilů (F6-30h-01)
+
+`TaxProfileOverviewReader` a `TaxFacade::findProfileOverviews()` poskytují read model pro administrační přehled v explicitním `MarketContext`. Vrací všechny profily daného trhu v deterministickém pořadí a u každého verze od nejnovější; zahrnuty jsou koncepty i publikované verze. Veřejné DTO obsahují pouze kód profilu, kód scénáře, název a bezpečná metadata verzí (číslo, stav, povolení, účinnost, důvod změny a čas publikace). Interní databázová ID, `ActiveRow` a chráněné identifikátory registrací zůstávají uvnitř Tax. Integrační test ověřuje izolaci trhu a bezpečný výstup; CI čeká.
+
 ## Historie revizí
+
+- **4.8 · 4. 12. 2026:** zahájeno F6-30h-01 – bezpečný read model administračního přehledu daňových profilů a verzí; doplněna fasáda, DTO, persistence a MySQL integrační test.
 
 - **4.7 · 4. 12. 2026:** F6-30g-02 dokončeno v CI i lokálně. Zahájeno F6-30h-01 – bezpečný read model pro administrační přehled trhů a daňových profilů.
 
