@@ -114,6 +114,7 @@ try {
             'Duplicate profile',
             new DateTimeImmutable('2027-01-01'),
             'Duplicate code',
+            $adminId,
         ),
         TaxProfileDraftConflict::class,
     );
@@ -126,6 +127,7 @@ try {
             'Duplicate scenario',
             new DateTimeImmutable('2027-01-01'),
             'Duplicate scenario',
+            $adminId,
         ),
         TaxProfileDraftConflict::class,
     );
