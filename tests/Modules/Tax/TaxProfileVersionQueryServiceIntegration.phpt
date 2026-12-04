@@ -44,7 +44,7 @@ try {
     $insertVersion = $pdo->prepare(
         'INSERT INTO tax_profile_version (
             tax_profile_id, version_no, status, effective_from, is_enabled,
-            change_reason, published_at, published_by
+            change_reason, published_at, admin_user_id
          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     );
 
