@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.257 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.258 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.258 (4. 12. 2026)
+- F6-30h-06 **ROZDĚLÁNO**: auditní události jsou nyní zapisovány při vytvoření konceptu, vytvoření další verze, úpravě konceptu, přiřazení/odebrání registrace a publikaci. Všechny zápisy probíhají ve stejné transakci jako doménová změna. Publikaci identifikuje ověřený administrátor; ostatní příkazy zatím zaznamenávají aktéra `SYSTEM`, protože jejich veřejné command kontrakty dosud nepřijímají autentizovanou identitu. Payload neobsahuje volný důvod změny ani daňový identifikátor; registrační vazby používají jen veřejné ULID a účel. CI první běh odhalil zastaralé pevné počty tabulek a chybnou absolutní referenci na DateTimeImmutable; opravy jsou v posledním commitu a CI běží znovu. Lokální ověření čeká.
+- Inventář po nové auditní migraci: 86 SQL souborů (36 structures, 2 basic-data, 48 dummy-data), 69 aplikačních tabulek a 109 fyzických FK; počet PHPT zůstává 127.
+- F6-30h-05 **HOTOVO**: uživatel potvrdil lokální `check.bat`: `All active checks passed`; předchozí CI run `47309117583` prošel (85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac).
 
 ### v3.257 (4. 12. 2026)
 - F6-30h-05 **HOTOVO**: uživatel potvrdil lokální `check.bat`: `All active checks passed`; předchozí CI run `47309117583` prošel (85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac).
