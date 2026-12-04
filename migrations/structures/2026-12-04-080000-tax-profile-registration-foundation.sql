@@ -93,9 +93,6 @@ CREATE TABLE tax_registration (
         OR
         (verification_status <> 'VERIFIED' AND verified_at IS NULL)
     ),
-    CONSTRAINT ck_tax_registration_supersedes CHECK (
-        supersedes_registration_id IS NULL OR supersedes_registration_id <> id
-    )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 CREATE TABLE tax_profile_version_registration (
@@ -169,6 +166,18 @@ CREATE TABLE tax_registration_verification_event (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DELIMITER $$
+
+CREATE TRIGGER trg_tax_registration_ai_no_self_supersedes
+AFTER INSERT ON tax_registration
+FOR EACH ROW
+BEGIN
+    IF NEW.supersedes_registration_id IS NOT NULL
+        AND NEW.supersedes_registration_id = NEW.id
+    THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'A tax registration cannot supersede itself.';
+    END IF;
+END$
 
 CREATE TRIGGER trg_tax_profile_version_bu_published
 BEFORE UPDATE ON tax_profile_version
