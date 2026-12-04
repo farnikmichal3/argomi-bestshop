@@ -52,7 +52,7 @@ Assert::same(70, $tableCount, 'The application schema has 70 tables, excluding t
 $foreignKeyCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()',
 )->fetchColumn();
-Assert::same(109, $foreignKeyCount, 'The schema inventory includes all tax-profile and order-snapshot foreign keys.');
+Assert::same(111, $foreignKeyCount, 'The schema inventory includes tax-profile, order-snapshot and identifier-audit foreign keys.');
 
 $marketId = (int) $pdo->query(
     "SELECT id FROM sales_market WHERE code = 'CZ'",
