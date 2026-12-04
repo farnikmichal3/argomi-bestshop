@@ -9,8 +9,17 @@
 DROP TRIGGER trg_tax_registration_bu_identity;
 
 ALTER TABLE tax_registration
+    DROP FOREIGN KEY fk_tax_registration_last_reindex_event;
+
+ALTER TABLE tax_registration
     CHANGE COLUMN last_blind_index_reindex_event_id
         tax_registration_blind_index_reindex_event_id BIGINT UNSIGNED NULL;
+
+ALTER TABLE tax_registration
+    ADD CONSTRAINT fk_tax_registration_reindex_event
+        FOREIGN KEY (tax_registration_blind_index_reindex_event_id, id)
+        REFERENCES tax_registration_blind_index_reindex_event (id, tax_registration_id)
+        ON DELETE RESTRICT;
 
 DELIMITER $$
 
