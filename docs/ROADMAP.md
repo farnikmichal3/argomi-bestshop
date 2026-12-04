@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.262 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.263 · 4. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,8 +78,12 @@ Celkem **563 očíslovaných kroků**: hotovo 221, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.263 (4. 12. 2026)
+- F6-30e-03e implementace prošla CI run `47364884572` na commitu `289219cb9e3a1d1e7aac59517303360ee44eae9c`: 92 SQL souborů (37 structures, 4 basic-data, 51 dummy-data), obě databázové migrace, 130 PHPT, PHPStan, CS-Fixer a Deptrac. Uživatelovo lokální `git pull`, aplikační/testovací migrace a `check.bat` zatím čekají; krok proto zůstává ROZDĚLÁNO.
+- Potvrzený inventář po F6-30e-03e: 70 aplikačních tabulek, 111 fyzických FK a 130 PHPT. Auditní tabulka obsahuje pouze aktéra, registraci, pevný účel a čas; žádná forma identifikátoru se do ní neukládá.
+ 
 ### v3.262 (4. 12. 2026)
-- Zahájeno F6-30e-03e – auditované odhalení DIČ. Přidán samostatný systémový přístup `tax_identifier_revealer` (bez automatického přidělení i roli `admin`), typovaný účel přístupu, veřejný úzký reader kontrakt, transakční reveal služba a append-only auditní tabulka s DB triggery zakazujícími UPDATE/DELETE. Aktér se odvozuje z Nette identity; aktivní účet a aktuální přiřazení role se znovu ověřují v DB. Identifikátor se vrací až po úspěšném commitu auditu; při neoprávněném přístupu a neexistujícím záznamu je stejná obecná chyba. Integrační test pokrývá úspěšný přístup, odebrání role po přihlášení a neměnnost auditu. CI ani lokální migrace/`check.bat` zatím nebyly spuštěny; krok zůstává ROZDĚLÁNO.
+- Zahájeno F6-30e-03e – auditované odhalení DIČ. Přidán samostatný systémový přístup `tax_identifier_revealer` (bez automatického přidělení i roli `admin`), typovaný účel přístupu, veřejný úzký reader kontrakt, transakční reveal služba a append-only auditní tabulka s DB triggery zakazujícími UPDATE/DELETE. Aktér se odvozuje z Nette identity; aktivní účet a aktuální přiřazení role se znovu ověřují v DB. Identifikátor se vrací až po úspěšném commitu auditu; při neoprávněném přístupu a neexistujícím záznamu je stejná obecná chyba. Integrační test pokrývá úspěšný přístup, odebrání role po přihlášení a neměnnost auditu. CI run `47364884572` prošel: 92 SQL souborů, obě databázové migrace, 130 PHPT, PHPStan, CS-Fixer a Deptrac. Lokální migrace/`check.bat` zatím čekají; krok zůstává ROZDĚLÁNO.
 - Přidány dvě SQL migrace (struktura auditu a systémová role) a jeden PHPT integrační test. Pracovní inventář zdrojů po změně: 92 SQL souborů (37 structures, 4 basic-data, 51 dummy-data), 70 aplikačních tabulek, 111 fyzických FK a 130 PHPT; tyto počty čekají na potvrzení CI.
 - Composer požadavek `ext-sodium` je již součástí runtime požadavků. Řízený HMAC reindex zůstává otevřený.
  
