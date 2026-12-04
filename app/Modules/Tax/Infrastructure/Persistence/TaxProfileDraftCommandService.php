@@ -186,7 +186,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
         });
     }
 
-    private function findProfile(MarketContext $marketContext, string $profileCode): mixed
+    private function findProfile(MarketContext $marketContext, string $profileCode): ?ActiveRow
     {
         return $this->database->table('tax_profile')
             ->where('sales_market_id', $marketContext->marketId)
@@ -195,7 +195,7 @@ final readonly class TaxProfileDraftCommandService implements TaxProfileDraftWri
     }
 
     private function toDraft(
-        mixed $profile,
+        ActiveRow $profile,
         int $versionNo,
         \DateTimeImmutable $effectiveFrom,
         string $changeReason,
