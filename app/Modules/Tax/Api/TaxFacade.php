@@ -31,6 +31,7 @@ final readonly class TaxFacade
         private TaxProfileVersionReader $taxProfileVersionReader,
         private TaxProfileOverviewReader $taxProfileOverviewReader,
         private TaxProfileDraftWriter $taxProfileDraftWriter,
+        private TaxProfileRegistrationWriter $taxProfileRegistrationWriter,
     ) {}
 
     /** @return list<TaxClassOption> */
@@ -108,6 +109,40 @@ final readonly class TaxFacade
             $effectiveFrom,
             $changeReason,
             $isEnabled,
+        );
+    }
+
+    /** Přiřadí registraci ke konkrétnímu konceptu profilu. */
+    public function assignRegistrationToDraft(
+        MarketContext $marketContext,
+        string $profileCode,
+        int $versionNo,
+        string $registrationPublicId,
+        TaxRegistrationUsage $usage,
+    ): void {
+        $this->taxProfileRegistrationWriter->assign(
+            $marketContext,
+            $profileCode,
+            $versionNo,
+            $registrationPublicId,
+            $usage,
+        );
+    }
+
+    /** Odebere registraci z konceptu profilu; publikované vazby zůstávají neměnné. */
+    public function unassignRegistrationFromDraft(
+        MarketContext $marketContext,
+        string $profileCode,
+        int $versionNo,
+        string $registrationPublicId,
+        TaxRegistrationUsage $usage,
+    ): void {
+        $this->taxProfileRegistrationWriter->unassign(
+            $marketContext,
+            $profileCode,
+            $versionNo,
+            $registrationPublicId,
+            $usage,
         );
     }
 
