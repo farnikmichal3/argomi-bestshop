@@ -58,7 +58,7 @@ Role `tax_identifier_revealer` se seeduje jako systémová role, ale žádnému 
 
 Při chybě oprávnění nebo neexistující registraci se vrací stejná obecná chyba, aby nebylo možné snadno zjišťovat existenci identifikátorů. Pokud selže auditní zápis, transakce se vrátí zpět a plaintext není vrácen. Účely jsou omezené na `COMPLIANCE_REVIEW`, `REGISTRATION_VERIFICATION`, `AUTHORITY_REQUEST` a `DATA_CORRECTION`.
 
-**Stav ověření:** implementace a integrační testy jsou připravené; CI a lokální migrace/`check.bat` zatím čekají na běh. Funkce není zpřístupněna administračním UI. Řízený HMAC reindex zůstává samostatným otevřeným krokem.
+**Stav ověření:** CI run `47364884572` prošel (130 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); lokální migrace a `check.bat` čekají na uživatele. Funkce není zpřístupněna administračním UI. Řízený HMAC reindex zůstává samostatným otevřeným krokem.
 
 ## Vrstvy a DI
 
