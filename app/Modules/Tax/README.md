@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.9 · 4. 12. 2026
+**Revize:** 5.10 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -31,7 +31,7 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 
 - `Api/TaxProfilePublicationWriter`, DTO `TaxProfilePublication` a `TaxFacade::publishProfileDraft()` provádějí explicitní publikační příkaz. `TaxProfilePublicationCommandService` uvnitř transakce zamyká koncept a jeho registrace, opakuje validační bránu, ověřuje aktivní účet s rolí `admin` a provede pouze přechod `DRAFT` → `PUBLISHED`. Databázový trigger odmítá následnou změnu/smazání publikované verze a unikátní klíč chrání jedinečné datum účinnosti. Aktivní verze bez katalogu pravidel zůstává blokována; vypnutou verzi lze publikovat bez její aktivace. CI run `47309117583` prošel (85 migrací na aplikační i migrační DB, PHPT, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na uživatele.
 
-- Migrace `2026-12-04-130000-tax-profile-audit-trail.sql` zavádí append-only tabulku `tax_profile_audit_event` pro tvorbu/úpravy konceptů, přiřazení/odebrání registrací a publikaci. Událost je svázána s profilem a verzí, u vazeb také s registrací; administrátorský aktér je evidován přes FK. Databázové triggery zakazují UPDATE/DELETE a JSON payload musí být objekt. Payload je určen pouze pro bezpečná metadata; plaintext DIČ, ciphertext, nonce a blind index do něj nepatří. Aktuálně je z aplikačních operací zapojen zápis události `PUBLISHED` atomicky s publikací; pokrytí ostatních příkazů pokračuje ve F6-30h-06.
+- Migrace `2026-12-04-130000-tax-profile-audit-trail.sql` zavádí append-only tabulku `tax_profile_audit_event` pro tvorbu/úpravy konceptů, přiřazení/odebrání registrací a publikaci. Událost je svázána s profilem a verzí, u vazeb také s registrací; administrátorský aktér je evidován přes FK. Databázové triggery zakazují UPDATE/DELETE a JSON payload musí být objekt. Payload je určen pouze pro bezpečná metadata; plaintext DIČ, ciphertext, nonce a blind index do něj nepatří. Aplikační příkazy zapisují události `DRAFT_CREATED`, `DRAFT_UPDATED`, `REGISTRATION_ASSIGNED`, `REGISTRATION_UNASSIGNED` a `PUBLISHED` atomicky s příslušnou změnou. Publikace nese ověřeného administrátora; tvorba/editace konceptu a přiřazení registrací zatím nesou aktéra `SYSTEM`, protože veřejné command kontrakty ještě nepředávají autentizovanou identitu. Tato atribuce se doplní při napojení administračního UI. Payload neobsahuje volný důvod změny ani plaintext identifikátory.
 - Integrační test publikace kontroluje auditního aktéra, bezpečný payload a odmítnutí UPDATE/DELETE. CI a lokální ověření nové migrace zatím čekají.
 
 - `Api/Dto/TaxAmount` uchovává přesnou částku jako zkrácený zlomek minor units a měnu; `toMoneyRounded()` provádí explicitní komerční zaokrouhlení od nuly na celé minor units. `TaxCalculation` sdružuje přesný základ, daň a celkovou částku; `RoundedTaxCalculation` obsahuje peněžní hodnoty `Money` po zaokrouhlení.
