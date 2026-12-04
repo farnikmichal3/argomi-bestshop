@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.14 · 4. 12. 2026
+**Revize:** 5.15 · 4. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -24,9 +24,10 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - `Api/TaxProfileRegistrationReader` a `Api/Dto/TaxProfileRegistration` poskytují bezpečná metadata registrací přiřazených k verzi profilu. `Api/TaxRegistrationCatalogReader`, `Api/Dto/TaxRegistrationOverview` a `TaxRegistrationCatalogQueryService` poskytují bezpečný výběr všech registrací pro administrační editor; SQL dotaz explicitně vybírá pouze veřejné metadata sloupce a nikdy nenačítá ciphertext, nonce ani blind index. Identita se zadává přes veřejný `MarketContext`, kód profilu a číslo verze, nikdy přes interní DB ID; stav, účel a interval platnosti jsou typované, identifikátor registrace zůstává skrytý.
 - `Api/TaxProfileVersionReader` a `Api/Dto/TaxProfileVersion` vrací jedinou publikovanou a účinnou verzi podle `MarketContext`, scénáře a explicitního kalendářního data. Nejednoznačný profil se odmítá; koncepty se ignorují a vypnutá nejnovější verze neobnovuje starší konfiguraci.
 - `Api/TaxProfileOverviewReader` a DTO `TaxProfileOverview` / `TaxProfileVersionOverview` poskytují bezpečný administrační přehled všech profilů a verzí vybraného trhu včetně konceptů; interní databázová ID ani chráněné identifikátory registrací nejsou součástí výstupu.
-- `Api/TaxPermission` odděluje oprávnění pro čtení a správu daňové administrace. `TaxPermissionResolver` rozlišuje role `tax_viewer` (čtení), `tax_manager` (čtení i správa) a `admin` (plný přístup); `TaxPermissionService` adaptuje ověřené role Nette Security.
+- `Api/TaxPermission` odděluje oprávnění pro čtení, správu a citlivé zobrazení DIČ. `tax_viewer` smí číst, `tax_manager` číst a spravovat, `admin` má běžnou správu Tax; pouze samostatná role `tax_identifier_revealer` dovoluje odhalit otevřený identifikátor. Ani `admin`, ani `tax_manager` toto oprávnění automaticky nezískávají. `TaxPermissionService` adaptuje ověřené role Nette Security.
 - `Api/TaxProfileDraftWriter` a DTO `TaxProfileDraft` umožňují vytvořit profil s prvním konceptem, vytvořit další koncept verze a upravit existující koncept. Veřejná identita je `MarketContext + profileCode + versionNo`; publikované verze nelze měnit. Každý zapisovací příkaz vyžaduje ID administrátora získané důvěryhodnou serverovou autentizací; persistence ověřuje aktivní účet v `admin_user` a audit zaznamená `actor_type=ADMIN`. Interní `Domain/TaxProfileDraftConflict` převádí `TaxFacade` na veřejnou `Api/TaxProfileDraftConflictException`.
 - `Api/TaxProfileRegistrationWriter` umožňuje přiřadit/odebrat registraci ke konceptu podle `MarketContext`, kódu profilu, čísla verze a veřejného ULID registrace. Účel je typovaný `TaxRegistrationUsage`; plaintext identifikátor ani interní ID nejsou vstupem API. `TaxProfileRegistrationCommandService` používá transakci a odmítá neexistující/publikované verze i duplicitní vazby. Každé přiřazení/odebrání vyžaduje ID aktivního administrátora ověřené v `admin_user`; audit zapisuje `actor_type=ADMIN` a konkrétní `admin_user_id`. Administrační editor konceptu umožňuje vybrat registraci, zvolit typovaný účel a odebrat existující vazbu. Konflikty writeru se mapují na veřejnou `TaxProfileRegistrationAssignmentConflictException`. CI run `47355800541` na commitu `87dfa0104bf6fafc11f6934b0612d144bbca2e88` prošel (129 PHPT, PHPStan, CS-Fixer, Deptrac); uživatel potvrdil aplikační i testovací migrace, `check.bat` i funkčnost administračního workflow v prohlížeči. Prázdný katalog registrací je očekávaný, protože zatím nejsou založeny skutečné daňové registrace.
+- `Api/TaxRegistrationIdentifierReader` poskytuje oddělený, úzce vymezený kontrakt pro výjimečné odhalení identifikátoru; není součástí běžné `TaxFacade`. Volání vyžaduje `TaxIdentifierAccessPurpose` (pevně definovaný účel, nikoliv volný text), odvozuje aktéra z aktuální identity Nette a ověřuje aktivní účet i aktuální DB přiřazení role. `TaxRegistrationIdentifierRevealService` dešifruje pouze po těchto kontrolách a vrátí plaintext až po úspěšném commitu auditní události.
 - `Api/TaxProfilePublicationValidator`, DTO `TaxProfilePublicationValidation` a `TaxFacade::validateProfileDraft()` poskytují pouze validační bránu; publikaci neprovádějí. `TaxProfilePublicationValidationService` kontroluje koncept, datum účinnosti, důvod změny, kolizi s publikovaným datem a platnost/ověření všech přiřazených registrací. Každý připojený záznam musí být v den účinnosti platný a ve stavu `VERIFIED`.
 - Aktivní koncept zatím vrací blokaci `SCENARIO_RULES_NOT_CONFIGURED`: schéma nemá relační typovaný katalog jurisdikcí, režimů a požadovaných registračních rolí. Systém proto nesmí automaticky odvozovat povinné `SELLER_VAT`/OSS apod. z názvu scénáře. Vypnutou verzi lze technicky připravit bez pravidel, protože se nemá použít k daňovému výpočtu. Integrační test `TaxProfilePublicationValidationServiceIntegration.phpt` ověřuje blokaci aktivního profilu bez pravidel, odmítnutí `PENDING` registrace a bezpečné chování při chybějícím profilu/verzi. CI run `47301138513` prošel (85 migrací na obou DB, 126 PHPT, PHPStan, CS-Fixer a Deptrac); lokální `check.bat` čeká na uživatele. Samotná publikační operace zůstává F6-30h-05.
 
@@ -43,6 +44,21 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 ## Auditní stopa F6-30h-06
 
 Auditní události profilu jsou append-only. Tabulka uchovává typ události, čas provedení, aktéra a bezpečný kontext vazby na profil/verzi/registraci. Audit není úložištěm daňových identifikátorů ani kopií chráněných registračních údajů. Všechny příkazy workflow zapisují událost atomicky s doménovou změnou. Publikace, vytvoření/úprava konceptu i přiřazení/odebrání registrace zaznamenávají konkrétního ověřeného administrátora. Veřejné writer kontrakty pro registrace vyžadují `adminUserId`; persistence ověřuje aktivní účet. F6-30h-06 i F6-30h-07-03 jsou HOTOVO. Uživatel potvrdil migrace, `check.bat` i browserové ověření; prázdný výběr registrací odpovídá absenci skutečných registračních záznamů.
+
+## Auditovaný přístup k otevřenému DIČ
+
+Migrace `2026-12-04-180000-tax-registration-identifier-access-audit.sql` vytváří samostatnou tabulku `tax_registration_identifier_access_event`. Záznam obsahuje pouze interní vazbu na registraci, ověřeného administrátora, jeden z povolených účelů a čas. Neobsahuje plaintext, ciphertext, nonce, blind index, kryptografické klíče ani volný text. Databázové triggery zakazují UPDATE a DELETE.
+
+Role `tax_identifier_revealer` se seeduje jako systémová role, ale žádnému existujícímu účtu se automaticky nepřiřazuje. Před každým odhalením se ověřuje:
+- aktuální přihlášení a zvláštní oprávnění v aplikační vrstvě;
+- identita účtu odvozená ze session, nikoliv z parametru volajícího;
+- aktivní stav administrátorského účtu a aktuální přiřazení role v databázi;
+- platný ULID, AEAD autentizace a shoda HMAC blind indexu;
+- úspěšný auditní INSERT ve stejné transakci.
+
+Při chybě oprávnění nebo neexistující registraci se vrací stejná obecná chyba, aby nebylo možné snadno zjišťovat existenci identifikátorů. Pokud selže auditní zápis, transakce se vrátí zpět a plaintext není vrácen. Účely jsou omezené na `COMPLIANCE_REVIEW`, `REGISTRATION_VERIFICATION`, `AUTHORITY_REQUEST` a `DATA_CORRECTION`.
+
+**Stav ověření:** implementace a integrační testy jsou připravené; CI a lokální migrace/`check.bat` zatím čekají na běh. Funkce není zpřístupněna administračním UI. Řízený HMAC reindex zůstává samostatným otevřeným krokem.
 
 ## Vrstvy a DI
 
@@ -201,7 +217,7 @@ Historie ověřování je append-only; aktuální stav na registraci je pouze pr
 
 DIČ a registrační identifikátory se nesmějí ukládat ani logovat v plaintextu. Návrh počítá s libsodium XChaCha20-Poly1305, náhodným nonce, verzovaným šifrovacím klíčem a odděleným HMAC-SHA-256 blind indexem. Klíče jsou mimo repozitář a databázi; chybějící klíč znamená fail-closed. `SensitiveDataProcessor` již rediguje VAT/DIČ, tax ID, TIN, registrační čísla a EORI včetně vnořených/camelCase klíčů a explicitních zápisů key=value; chování je pokryto testy.
 
-**Stav:** návrhová specifikace F6-30e-03 je dokončena. Tabulky profilů, verzí, registrací, vazeb registrací a append-only ověřovací historie jsou implementovány migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`. Log redakce, AEAD/HMAC primitiva a environment key provider/factory jsou implementovány. F6-30e-03d doplňuje transakční zápis registrace a kontrolu duplicit napříč dostupnými HMAC verzemi; CI i lokální `check.bat` jsou potvrzeny. Composer požadavek `ext-sodium`, auditované oprávněné reveal API a řízený HMAC reindex zůstávají otevřené.
+**Stav:** návrhová specifikace F6-30e-03 je dokončena. Tabulky profilů, verzí, registrací, vazeb registrací a append-only ověřovací historie jsou implementovány migrací `2026-12-04-080000-tax-profile-registration-foundation.sql`. Log redakce, AEAD/HMAC primitiva, environment key provider/factory, Composer požadavek `ext-sodium` a transakční persistence registrací jsou implementovány a ověřeny. F6-30e-03e nyní zavádí zvláštní oprávnění, auditovaný přístup k plaintextu a append-only evidenci; CI a lokální ověření této nové části čekají. Řízený HMAC reindex zůstává otevřený.
 
 ## F6-30e-04 – limit 10 000 EUR a volba místa zdanění
 
@@ -282,6 +298,8 @@ K 3. 12. 2026 není německé JStG 2026 dokončeno (Bundesrat má jednat 18. 12.
 - Integrační test `TaxRegistrationCommandServiceIntegration.phpt` ověřuje šifrované uložení, metadata bez plaintextu a odmítnutí duplicity při přechodu z HMAC `index-v1` na `index-v2`. CI run `47282396746` prošel (120 PHPT, migrace, PHPStan, CS-Fixer a Deptrac); uživatel potvrdil lokální `All active checks passed`.
 
 ## Historie revizí
+
+- **5.15 · 4. 12. 2026:** zahájeno F6-30e-03e – samostatná role `tax_identifier_revealer`, typované účely přístupu, transakční auditované odhalení identifikátoru a append-only auditní tabulka. Přidán integrační test; CI a lokální ověření čekají.
 
 - **5.12 · 4. 12. 2026:** F6-30h-07-02 přidává vytváření/editaci konceptů přes `Admin:Tax`, CS/EN překlady, serverová oprávnění, Nette CSRF ochranu a auditní identitu ADMIN; interní konflikt domény je mapován na veřejnou API výjimku. CI run `47324761027` prošel (89 migrací, 128 PHPT, PHPStan, CS-Fixer, Deptrac); lokální ověření čeká.
 - **5.11 · 4. 12. 2026:** F6-30h-06 uzavřeno po ověření append-only auditních událostí; doplněn první read-only administrační přehled `Admin:Tax`, oddělená oprávnění a databázové překlady CS/EN (F6-30h-07-01). CI run `47319267785` prošel včetně 128 PHPT a všech statických kontrol; lokální ověření čeká.
