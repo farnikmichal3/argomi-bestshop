@@ -9,6 +9,7 @@ use App\Modules\Tax\Api\Dto\TaxRate;
 use App\Modules\Tax\Api\Dto\TaxProfileRegistration;
 use App\Modules\Tax\Api\Dto\TaxProfileVersion;
 use App\Modules\Tax\Api\Dto\TaxProfileOverview;
+use App\Modules\Tax\Api\Dto\TaxProfileDraft;
 use App\Modules\Tax\Api\Dto\TaxCalculation;
 use App\Modules\Tax\Api\Dto\RoundedTaxCalculation;
 use App\Modules\Market\Api\Dto\MarketContext;
@@ -29,6 +30,7 @@ final readonly class TaxFacade
         private TaxProfileRegistrationReader $taxProfileRegistrationReader,
         private TaxProfileVersionReader $taxProfileVersionReader,
         private TaxProfileOverviewReader $taxProfileOverviewReader,
+        private TaxProfileDraftWriter $taxProfileDraftWriter,
     ) {}
 
     /** @return list<TaxClassOption> */
@@ -50,6 +52,48 @@ final readonly class TaxFacade
     public function findProfileRegistrations(MarketContext $marketContext, string $profileCode, int $versionNo): array
     {
         return $this->taxProfileRegistrationReader->findForProfileVersion($marketContext, $profileCode, $versionNo);
+    }
+
+    /** Vytvoří nový profil a jeho první koncept pro explicitní trh. */
+    public function createDraftProfile(
+        MarketContext $marketContext,
+        string $profileCode,
+        string $scenarioCode,
+        string $name,
+        DateTimeImmutable $effectiveFrom,
+        string $changeReason,
+        bool $isEnabled = true,
+    ): TaxProfileDraft {
+        return $this->taxProfileDraftWriter->createDraftProfile(
+            $marketContext, $profileCode, $scenarioCode, $name, $effectiveFrom, $changeReason, $isEnabled,
+        );
+    }
+
+    /** Vytvoří další koncept verze existujícího profilu. */
+    public function createDraftProfileVersion(
+        MarketContext $marketContext,
+        string $profileCode,
+        DateTimeImmutable $effectiveFrom,
+        string $changeReason,
+        bool $isEnabled = true,
+    ): TaxProfileDraft {
+        return $this->taxProfileDraftWriter->createDraftVersion(
+            $marketContext, $profileCode, $effectiveFrom, $changeReason, $isEnabled,
+        );
+    }
+
+    /** Upraví pouze koncept; publikovanou verzi databázová ochrana odmítne. */
+    public function updateDraftProfileVersion(
+        MarketContext $marketContext,
+        string $profileCode,
+        int $versionNo,
+        DateTimeImmutable $effectiveFrom,
+        string $changeReason,
+        bool $isEnabled,
+    ): TaxProfileDraft {
+        return $this->taxProfileDraftWriter->updateDraftVersion(
+            $marketContext, $profileCode, $versionNo, $effectiveFrom, $changeReason, $isEnabled,
+        );
     }
 
     /** Vrátí jedinou publikovanou verzi profilu účinnou pro trh, scénář a den. */
