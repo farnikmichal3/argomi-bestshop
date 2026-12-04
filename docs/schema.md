@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.19 · 3. 12. 2026  
+**Revize:** 2.20 · 4. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,14 +8,14 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **68 aplikačních tabulek** a **105 cizích klíčů** po započtení všech 32 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **68 aplikačních tabulek** a **105 cizích klíčů** po započtení všech 35 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
 | Market | 2 | Prodejní trhy a povolené měny. |
 | Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
-| Tax | 2 | Daňové třídy a sazby. |
+| Tax | 7 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, vazby registrací a historie ověření. |
 | Inventory | 2 | Skladové položky a pohyby. |
 | Customer | 2 | Zákazníci a jejich adresy. |
 | Shipping | 3 | Způsoby dopravy, překlady a ceny dopravy. |
@@ -49,6 +49,8 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `shop_order` | Objednávka vyžaduje `sales_market_id NOT NULL` a uchovává identitu trhu i účetní souhrny v minor units. `adjustments_net_minor` je čistý součet úprav; `grand_total_minor` musí odpovídat součtu mezisoučtu, čistých úprav a daně. `placed_at IS NOT NULL` uzavírá finanční snapshot. Daňová hlavička uchovává stav, verzi, JSON TaxContext/TaxResolution, SHA-256 hash a čas vytvoření; nové objednávky se bez COMPLETE snapshotu neuzavřou. Historické uzavřené objednávky jsou LEGACY_UNAVAILABLE bez domýšlení vstupů. `is_demo = 1` označuje demonstrační objednávku; její klasifikace je po založení neměnná a databáze nedovolí zařadit ji do provozního Outboxu. |
 | `shop_order_item` / `shop_order_item_option` | Historický nákupní snapshot. Hrubá částka řádku musí být součtem čisté částky a daně; po uzavření objednávky jsou položky i jejich volby neměnné. Snapshot nesmí být závislý na aktuálním názvu, ceně ani konfiguraci katalogu. |
 | `shop_order_adjustment` | Historická úprava objednávky (např. doprava nebo sleva); hrubá částka je součtem čisté částky a daně. Souhrn čistých úprav je uložen v `shop_order.adjustments_net_minor`. Po uzavření objednávky nelze úpravy měnit. |
+| `tax_profile` / `tax_profile_version` | Daňový profil je jedinečný v rámci kombinace trh × scénář (`uq_tax_profile_market_scenario`). Verze jsou číslované v rámci profilu; koncepty lze upravovat, publikované verze jsou neměnné a jejich účinnost se odvozuje od následující publikované verze. Interní ID zůstávají uvnitř Tax. |
+| `tax_registration` / `tax_profile_version_registration` / `tax_registration_verification_event` | Registrační identifikátory jsou uloženy pouze jako šifrovaný ciphertext s verzovaným nonce/key metadata a HMAC blind indexem. Vazby registrací jsou povoleny jen pro konceptové verze; publikované vazby jsou neměnné. Historie ověřování je append-only a technická nedostupnost ověřovací služby se nesmí převést na REJECTED. |
 | `sales_market` / `sales_market_currency` | Prodejní trh a jeho povolené měny. Šest obchodních tabulek (`variant_price`, `variant_price_history`, `option_value_price`, `shipping_method_price`, `cart`, `shop_order`) vyžaduje `sales_market_id NOT NULL` a používá složený FK `(sales_market_id, currency)` na tuto vazební tabulku. Čtyři cenové tabulky mají unikátní klíče v rozsahu položka × trh × měna; historie navíc rozlišuje `effective_at`. `default_market_id` je STORED generated sloupec s UNIQUE indexem; vynucuje nejvýše jednu výchozí měnu na trh. Právě jednu výchozí měnu při aktivaci ověřuje transakční služba. DE je založen, ale neaktivní a bez `default_locale`, dokud není připravena německá lokalizace. |
 | `currency` / `iso4217_currency` | Obchodní měna je navázána na verzovaný katalog ISO 4217; složený FK vynucuje současnou shodu kódu a počtu minor units. |
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
