@@ -1,0 +1,78 @@
+{block title}{_'tax.title'}{/block}
+
+{block content}
+<div class="py-3">
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">{_'tax.market.title'}</h2>
+            <form method="get" action="{link this}" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label" for="tax-market-code">{_'tax.market.code'}</label>
+                    <input class="form-control" id="tax-market-code" name="marketCode" value="{$marketCode}" maxlength="32" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="tax-currency-code">{_'tax.market.currency'}</label>
+                    <select class="form-select" id="tax-currency-code" name="currencyCode">
+                        <option n:foreach="$currencyOptions as $code => $label" value="{$code}" selected="{$code === $currencyCode}">{$label}</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary" type="submit">{_'tax.market.apply'}</button>
+                </div>
+            </form>
+            <p class="form-text mb-0 mt-2">{_'tax.market.help'}</p>
+        </div>
+    </section>
+
+    <div n:if="$marketError !== null" class="alert alert-warning" role="alert">
+        {_'tax.market.invalid'}
+    </div>
+
+    <section n:if="$marketError === null">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h4 mb-1">{_'tax.profiles.title'}</h2>
+                <p class="text-muted mb-0">{_'tax.profiles.description'}</p>
+            </div>
+            <span class="badge text-bg-light border">{$marketCode} · {$currencyCode}</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">{_'tax.profiles.code'}</th>
+                        <th scope="col">{_'tax.profiles.name'}</th>
+                        <th scope="col">{_'tax.profiles.scenario'}</th>
+                        <th scope="col">{_'tax.profiles.versions'}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr n:foreach="$profileOverviews as $profile">
+                        <td><code>{$profile->profileCode}</code></td>
+                        <td>{$profile->name}</td>
+                        <td><code>{$profile->scenarioCode}</code></td>
+                        <td>
+                            <div n:foreach="$profile->versions as $version" class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="fw-semibold">v{$version->versionNo}</span>
+                                <span class="badge" n:class="$version->status === 'PUBLISHED' ? 'text-bg-success' : 'text-bg-secondary'">
+                                    {if $version->status === 'PUBLISHED'}{_'tax.version.published'}{else}{_'tax.version.draft'}{/if}
+                                </span>
+                                <span class="badge text-bg-light border">
+                                    {if $version->isEnabled}{_'tax.version.enabled'}{else}{_'tax.version.disabled'}{/if}
+                                </span>
+                                <span class="text-muted small" n:if="$version->effectiveFrom !== null">
+                                    {$version->effectiveFrom|date:'d.m.Y'}
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr n:if="$profileOverviews === []">
+                        <td colspan="4" class="text-center text-muted py-4">{_'tax.profiles.empty'}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{/block}
