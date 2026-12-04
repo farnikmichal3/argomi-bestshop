@@ -45,7 +45,7 @@ final readonly class TaxRegistrationKeyRing
 
         foreach ($keys as $version => $key) {
             if (
-                || preg_match('/\A[A-Za-z][A-Za-z0-9_.-]{0,31}\z/', $version) !== 1
+preg_match('/\\A[A-Za-z][A-Za-z0-9_.-]{0,31}\\z/', (string) $version) !== 1
                 || strlen($key) < $minimumLength
                 || (!$allowLonger && strlen($key) !== $minimumLength)
             ) {
