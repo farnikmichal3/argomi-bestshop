@@ -63,8 +63,14 @@ final readonly class TaxRegistrationBlindIndexReindexService
                     $protector,
                     $activeKeyVersion,
                 ): bool {
-                    // Optimistická podmínka brání přepsání řádku, který mezitím
-                    // zpracovala jiná instance workeru.
+                    // No-op UPDATE získá InnoDB výhradní zámek ještě před
+                    // vložením auditního záznamu. Zamezí souběžnému lock-upgrade
+                    // deadlocku dvou workerů nad stejnou registrací.
+                    $this->database->table('tax_registration')
+                        ->where('id', $registrationId)
+                        ->update(['id' => $registrationId]);
+
+                    // Podmíněné načtení stále chrání proti zastaralému kandidátovi.
                     $registration = $this->database->table('tax_registration')
                         ->where('id', $registrationId)
                         ->where('blind_index_key_version', $expectedKeyVersion)
