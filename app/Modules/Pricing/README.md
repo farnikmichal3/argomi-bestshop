@@ -55,7 +55,7 @@ a `option_value_price`. Variantní ceny i zákaznické příplatky již mají ve
 
 ## Daňová role zákaznické volby (F6-08)
 
-F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, trh, cenový rozdíl a `taxIncluded`. Pricing persistence čte pouze `option_value_price` a katalogové atributy nečte z `product_option_value`. Daňovou třídu a `taxSupplyRole` poskytuje Catalog přes `ProductCustomerOptionReader` a `ProductCustomerOptionConfigurationData`; Tax je spotřebuje ve své aplikační orchestraci. Cenové DTO tak zůstává bez daňového rozhodování.
+F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, trh, cenový rozdíl a `taxIncluded`. Pricing persistence čte pouze `option_value_price` a katalogové atributy nečte z `product_option_value`. Daňovou třídu a `taxSupplyRole` poskytuje Catalog přes `ProductCustomerOptionReader` a `ProductCustomerOptionConfigurationData`; kompoziční adaptér v Bootstrapu je mapuje do typovaného Tax kontraktu `TaxableSupplyGroupInput`. Toto posouzení zatím není součástí výpočtu cenové konfigurace ani objednávky. Cenové DTO tak zůstává bez daňového rozhodování.
 
 
 
@@ -64,7 +64,7 @@ F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, 
 - `ANCILLARY_TO_MAIN` znamená, že volba není pro zákazníka samostatným cílem a slouží lepšímu užití hlavního plnění; její daňové zacházení sleduje hlavní plnění, pokud to potvrdí konkrétní účinné pravidlo.
 - `COMPOSITE_COMPONENT` je komponenta jediného ekonomicky nedělitelného plnění; Tax vyhodnotí skupinu jako celek a nesmí automaticky aplikovat samostatnou sazbu na každou komponentu.
 - `INDEPENDENT_SUPPLY` je samostatné plnění a vyžaduje vlastní daňovou klasifikaci a vyhodnocení.
-- `UNCLASSIFIED` je bezpečný výchozí stav legacy i nových hodnot, dokud administrátor nedoloží správnou klasifikaci. Tax resolver zatím tuto roli nevyhodnocuje; do jeho napojení nesmí být prezentována jako již vynucená runtime blokace.
+- `UNCLASSIFIED` je bezpečný výchozí stav legacy i nových hodnot, dokud administrátor nedoloží správnou klasifikaci. Tax assessment vrstva jej již blokuje při posouzení skupiny; tato blokace však zatím není napojena do cenového/objednávkového výpočtového toku.
 - Catalog vlastní roli i daňovou třídu produktu/volby; Pricing vlastní pouze cenový rozdíl a informaci `tax_included`; Tax vlastní právní výsledek. Veřejné kontrakty respektují tyto hranice.
 
 ## Prodejní trhy a daňové hranice (F6-30)
