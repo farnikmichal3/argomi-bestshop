@@ -16,6 +16,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 use Nette\Database\Explorer;
+use Nette\Database\Table\ActiveRow;
 use UnexpectedValueException;
 
 /**
@@ -227,7 +228,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
     }
 
     /**
-     * @param list<ActiveRow> $assignments
+     * @param array<int|string, ActiveRow> $assignments
      * @param array<string, list<string>> $assignedCountriesByUsage
      * @param list<string> $issues
      */
