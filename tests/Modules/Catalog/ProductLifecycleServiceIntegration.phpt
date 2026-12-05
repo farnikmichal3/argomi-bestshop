@@ -122,6 +122,7 @@ $sourceOptionValue = $database->table('product_option_value')->insert([
     'product_option_id' => $sourceOption->id,
     'code' => 'gift_box',
     'tax_class_id' => $taxClass->id,
+    'tax_supply_role' => 'INDEPENDENT_SUPPLY',
 ]);
 $database->table('option_value_price')->insert([
     'product_option_value_id' => $sourceOptionValue->id,
@@ -267,6 +268,7 @@ $copyOption = $database->table('product_option')->where('product_id', $copyId)->
 Assert::notNull($copyOption);
 $copyOptionValue = $database->table('product_option_value')->where('product_option_id', $copyOption->id)->fetch();
 Assert::notNull($copyOptionValue);
+Assert::same('INDEPENDENT_SUPPLY', $copyOptionValue->tax_supply_role);
 $copyOptionPrice = $database->table('option_value_price')->where('product_option_value_id', $copyOptionValue->id)->fetch();
 Assert::notNull($copyOptionPrice);
 Assert::same($marketContext->marketId, (int) $copyOptionPrice->sales_market_id);
