@@ -8,8 +8,6 @@ use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\ConfiguredUnitPriceCalculator;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
 use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
-use App\Modules\Pricing\Api\PriceSubjectType;
-use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use InvalidArgumentException;
 use UnexpectedValueException;
@@ -39,14 +37,6 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
         $productOptionValueIds = $this->validateOptionValueIds($productOptionValueIds);
 
         $basePrice = $this->variantPriceReader->findPrice($productVariantId, $marketContext);
-        if ($basePrice === null) {
-            throw new PriceUnavailableException(
-                PriceSubjectType::VARIANT,
-                $productVariantId,
-                $marketContext,
-            );
-        }
-
         if (
             $basePrice->productVariantId !== $productVariantId
             || $basePrice->salesMarketId !== $marketContext->marketId
@@ -60,14 +50,6 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
 
         foreach ($productOptionValueIds as $optionValueId) {
             $optionPrice = $this->customerOptionPriceReader->findPrice($optionValueId, $marketContext);
-            if ($optionPrice === null) {
-                throw new PriceUnavailableException(
-                    PriceSubjectType::CUSTOMER_OPTION_VALUE,
-                    $optionValueId,
-                    $marketContext,
-                );
-            }
-
             if (
                 $optionPrice->productOptionValueId !== $optionValueId
                 || $optionPrice->salesMarketId !== $marketContext->marketId
