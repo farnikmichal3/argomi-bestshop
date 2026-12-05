@@ -34,22 +34,7 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
             throw new InvalidArgumentException('ID varianty musí být kladné.');
         }
 
-        if (!array_is_list($productOptionValueIds)) {
-            throw new InvalidArgumentException('Vybrané hodnoty zákaznických voleb musí být předány jako seznam ID.');
-        }
-
-        $seenIds = [];
-        foreach ($productOptionValueIds as $optionValueId) {
-            if (!is_int($optionValueId) || $optionValueId < 1) {
-                throw new InvalidArgumentException('ID vybrané hodnoty zákaznické volby musí být kladné.');
-            }
-
-            if (isset($seenIds[$optionValueId])) {
-                throw new InvalidArgumentException('Stejná hodnota zákaznické volby nesmí být vybrána vícekrát.');
-            }
-
-            $seenIds[$optionValueId] = true;
-        }
+        $productOptionValueIds = $this->validateOptionValueIds($productOptionValueIds);
 
         $basePrice = $this->variantPriceReader->findPrice($productVariantId, $marketContext);
         if ($basePrice === null) {
@@ -90,5 +75,33 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
         }
 
         return new ConfiguredUnitPrice($basePrice, $optionPrices, $total);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function validateOptionValueIds(array $ids): array
+    {
+        if (!array_is_list($ids)) {
+            throw new InvalidArgumentException('Vybrané hodnoty zákaznických voleb musí být předány jako seznam ID.');
+        }
+
+        $validatedIds = [];
+        $seenIds = [];
+
+        foreach ($ids as $id) {
+            if (!is_int($id) || $id < 1) {
+                throw new InvalidArgumentException('ID vybrané hodnoty zákaznické volby musí být kladné celé číslo.');
+            }
+
+            if (isset($seenIds[$id])) {
+                throw new InvalidArgumentException('Stejná hodnota zákaznické volby nesmí být vybrána vícekrát.');
+            }
+
+            $seenIds[$id] = true;
+            $validatedIds[] = $id;
+        }
+
+        return $validatedIds;
     }
 }
