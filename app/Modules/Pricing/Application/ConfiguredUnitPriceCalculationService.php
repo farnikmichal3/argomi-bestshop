@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Pricing\Application;
+
+use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Pricing\Api\ConfiguredUnitPriceCalculator;
+use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
+use App\Modules\Pricing\Api\VariantPriceReader;
+use InvalidArgumentException;
+use UnexpectedValueException;
+
+/**
+ * Sestavuje jednotkovou cenu z uložené ceny varianty a vybraných příplatků.
+ */
+final readonly class ConfiguredUnitPriceCalculationService implements ConfiguredUnitPriceCalculator
+{
+    public function __construct(
+        private VariantPriceReader $variantPriceReader,
+        private CustomerOptionPriceReader $customerOptionPriceReader,
+    ) {}
+
+    public function calculate(
+        int $productVariantId,
+        array $productOptionValueIds,
+        MarketContext $marketContext,
+    ): ?ConfiguredUnitPrice {
+        if ($productVariantId < 1) {
+            throw new InvalidArgumentException('ID varianty musí být kladné.');
+        }
+
+        $seenIds = [];
+        foreach ($productOptionValueIds as $optionValueId) {
+            if ($optionValueId < 1) {
+                throw new InvalidArgumentException('ID vybrané hodnoty zákaznické volby musí být kladné.');
+            }
+
+            if (isset($seenIds[$optionValueId])) {
+                throw new InvalidArgumentException('Stejná hodnota zákaznické volby nesmí být vybrána vícekrát.');
+            }
+
+            $seenIds[$optionValueId] = true;
+        }
+
+        $basePrice = $this->variantPriceReader->findPrice($productVariantId, $marketContext);
+        if ($basePrice === null) {
+            return null;
+        }
+
+        if (
+            $basePrice->productVariantId !== $productVariantId
+            || $basePrice->salesMarketId !== $marketContext->marketId
+            || !$basePrice->amount->currency->equals($marketContext->currency)
+        ) {
+            throw new UnexpectedValueException('Read API vrátilo základní cenu mimo požadovanou konfiguraci trhu a měny.');
+        }
+
+        $optionPrices = [];
+        $total = $basePrice->amount;
+
+        foreach ($productOptionValueIds as $optionValueId) {
+            $optionPrice = $this->customerOptionPriceReader->findPrice($optionValueId, $marketContext);
+            if ($optionPrice === null) {
+                return null;
+            }
+
+            if (
+                $optionPrice->productOptionValueId !== $optionValueId
+                || $optionPrice->salesMarketId !== $marketContext->marketId
+                || !$optionPrice->delta->currency->equals($marketContext->currency)
+            ) {
+                throw new UnexpectedValueException('Read API vrátilo příplatek mimo požadovanou konfiguraci trhu a měny.');
+            }
+
+            $optionPrices[] = $optionPrice;
+            $total = $total->add($optionPrice->delta);
+        }
+
+        if ($total->minorAmount < 0) {
+            throw new UnexpectedValueException('Vybrané slevy převyšují základní cenu konfigurace.');
+        }
+
+        return new ConfiguredUnitPrice($basePrice, $optionPrices, $total);
+    }
+}
