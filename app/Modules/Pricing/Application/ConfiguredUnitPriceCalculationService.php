@@ -7,6 +7,8 @@ namespace App\Modules\Pricing\Application;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\ConfiguredUnitPriceCalculator;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use InvalidArgumentException;
@@ -29,7 +31,7 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
         int $productVariantId,
         array $productOptionValueIds,
         MarketContext $marketContext,
-    ): ?ConfiguredUnitPrice {
+    ): ConfiguredUnitPrice {
         if ($productVariantId < 1) {
             throw new InvalidArgumentException('ID varianty musí být kladné.');
         }
@@ -38,7 +40,11 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
 
         $basePrice = $this->variantPriceReader->findPrice($productVariantId, $marketContext);
         if ($basePrice === null) {
-            return null;
+            throw new PriceUnavailableException(
+                PriceSubjectType::VARIANT,
+                $productVariantId,
+                $marketContext,
+            );
         }
 
         if (
@@ -55,7 +61,11 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
         foreach ($productOptionValueIds as $optionValueId) {
             $optionPrice = $this->customerOptionPriceReader->findPrice($optionValueId, $marketContext);
             if ($optionPrice === null) {
-                return null;
+                throw new PriceUnavailableException(
+                    PriceSubjectType::CUSTOMER_OPTION_VALUE,
+                    $optionValueId,
+                    $marketContext,
+                );
             }
 
             if (
