@@ -363,7 +363,7 @@ Každá hodnota volby má vedle `tax_class_id` také `tax_supply_role`. Daňová
 
 - Základní produkt je hlavní plnění; hodnoty volby se klasifikují pouze jako vedlejší, součást složeného plnění, samostatné plnění nebo neurčené.
 - Nové i historické hodnoty mají bezpečný výchozí stav `UNCLASSIFIED`. Role se nikdy neodvozuje z ceny, výše příplatku, názvu, povinnosti volby ani daňové třídy.
-- `UNCLASSIFIED` blokuje automatické daňové rozhodnutí. Katalogový administrátor nastaví jinou roli pouze podle skutečné obchodní povahy konkrétního produktu a volby.
+- `UNCLASSIFIED` je bezpečný výchozí stav. Kód Catalog nyní ukládá a zpřístupňuje klasifikaci, ale její vynucení v Tax resolveru ještě není zapojeno; navazuje ve F6-08f/g. Katalogový administrátor nastaví jinou roli pouze podle skutečné obchodní povahy konkrétního produktu a volby.
 - Katalogový read DTO vrací typovanou roli; writer ji validuje a ukládá transakčně. Kopie archivovaného produktu zachovává klasifikaci.
 - Catalog vlastní vztah produktu a volby. Pricing vlastní cenový rozdíl a `tax_included`; Tax rozhoduje o právním zacházení podle kontextu a účinných pravidel.
 
