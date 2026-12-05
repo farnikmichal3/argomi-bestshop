@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.73 · 4. 12. 2026  
-**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 4. 12. 2026
+**Revize:** 4.74 · 5. 12. 2026  
+**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 5. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
 
@@ -763,7 +763,7 @@ Jde o cílové hranice; konkrétní umístění SalesMarket modulu a veřejné k
 - Shipping: shipping_method_price – také musí být klíčována trhem × měnou; vlastnictví zůstává v Shipping.
 - Cart a Orders: uchovávají identitu trhu; objednávka také neměnný daňový snapshot.
 
-Vlastnictví Market, Pricing, Shipping, Cart a Orders je promítnuto do fyzického schématu. F6-30d-02 přidal tržní sloupce a složené FK; F6-30d-04 po auditu zápisových cest vynutil `sales_market_id NOT NULL` ve všech šesti obchodních tabulkách a tržní/měnové unikátní klíče ve čtyřech cenových tabulkách. Tax entity a daňový snapshot zůstávají návrhové.
+Vlastnictví Market, Pricing, Shipping, Cart, Orders a Tax je promítnuto do fyzického schématu. F6-30d-02 přidal tržní sloupce a složené FK; F6-30d-04 po auditu zápisových cest vynutil `sales_market_id NOT NULL` ve všech šesti obchodních tabulkách a tržní/měnové unikátní klíče ve čtyřech cenových tabulkách. Tax má implementované profily/verze, chráněné registrace, ověřovací a append-only auditní události, objednávkový daňový snapshot a typovaný katalog jurisdikcí, režimů a pravidel scénářů. Právně schválené konfigurace zůstávají samostatným otevřeným úkolem.
 
 
 ### F6-30b – Tax: verze a registrace
@@ -774,7 +774,7 @@ Vlastnictví Market, Pricing, Shipping, Cart a Orders je promítnuto do fyzické
 - `tax_profile_version_registration`: N:M vazba s účelem použití.
 - `TaxContext`: explicitně volí profil a registraci podle skutečného scénáře a rozhodného data.
 
-Země vydání registrace nemusí být zemí cílového trhu (OSS). Stávající `tax_rate` zůstává zatím beze změny; napojení na profil a režim je otevřeno pro F6-30e. Všechny entity jsou návrhové, bez fyzické migrace.
+Země vydání registrace nemusí být zemí cílového trhu (OSS). Stávající `tax_rate` zůstává samostatnou součástí výpočtu. Relační entity jsou implementované dopřednými migracemi; publikované verze jsou neměnné a odkazují na přesnou verzi pravidel. Samotné právní konfigurace scénářů, jurisdikcí a režimů se do katalogu vkládají až po odborném ověření.
 
 
 ## 8. Market – aktuální implementační stav
