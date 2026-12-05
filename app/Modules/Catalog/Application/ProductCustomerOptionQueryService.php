@@ -9,6 +9,7 @@ use App\Modules\Catalog\Api\Dto\ProductCustomerOptionConfigurationData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionValueData;
 use App\Modules\Catalog\Api\ProductCustomerOptionReader;
+use UnexpectedValueException;
 
 final readonly class ProductCustomerOptionQueryService implements ProductCustomerOptionReader
 {
@@ -30,7 +31,7 @@ final readonly class ProductCustomerOptionQueryService implements ProductCustome
                     $value['sortOrder'],
                     $value['taxClassId'],
                     CustomerOptionTaxSupplyRole::tryFrom($value['taxSupplyRole'])
-                        ?? throw new \\UnexpectedValueException('Hodnota zákaznické volby obsahuje neplatnou daňovou roli.'),
+                        ?? throw new UnexpectedValueException('Hodnota zákaznické volby obsahuje neplatnou daňovou roli.'),
                     $value['translations'],
                 );
             }
