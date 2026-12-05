@@ -58,6 +58,7 @@ Assert::notNull($withoutOptions);
 Assert::same(10000, $withoutOptions->nominalTotal->minorAmount);
 Assert::same([], $withoutOptions->optionPrices);
 
+/** @var PriceUnavailableException $missingOptionException */
 $missingOptionException = Assert::exception(
     static fn () => $calculator->calculate(12, [999], $context),
     PriceUnavailableException::class,
@@ -100,6 +101,7 @@ $missingBaseReader = new class implements VariantPriceReader {
     }
 };
 $missingBaseCalculator = new ConfiguredUnitPriceCalculationService($missingBaseReader, $optionReader);
+/** @var PriceUnavailableException $missingBaseException */
 $missingBaseException = Assert::exception(
     static fn () => $missingBaseCalculator->calculate(12, [], $context),
     PriceUnavailableException::class,
