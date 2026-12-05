@@ -226,6 +226,15 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
         }
     }
 
+    private function readString(mixed $value, string $field): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        throw new UnexpectedValueException(sprintf('Daňová konfigurace obsahuje neplatné textové pole %s.', $field));
+    }
+
     private function readPositiveInt(mixed $value, string $field): int
     {
         if (is_int($value) && $value > 0) {
