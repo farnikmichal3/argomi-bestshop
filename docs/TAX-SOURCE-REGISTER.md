@@ -1,6 +1,6 @@
 # Registr oficiálních zdrojů pro DPH (Tax)
 
-**Verze:** 1.6 · 5. 12. 2026  
+**Verze:** 1.7 · 5. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/TAX-CONTEXT.md`, `docs/ROADMAP.md`
 
@@ -106,6 +106,10 @@ Změna legislativního návrhu nesmí automaticky přepsat publikované pravidlo
 | [SDEU, C-419/02 BUPA Hospitals, ECLI:EU:C:2006:122](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex:62002CJ0419) | Závazný výklad unijního práva; body 48–51 vyžadují přesnou identifikaci budoucího zboží/služby pro zdanění zálohy. | Podmínky čl. 65 VAT Directive a ochrana proti předčasnému zdanění neurčitých kreditů. |
 | [SDEU, C-107/13 FIRIN, ECLI:EU:C:2014:151](https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:62013CJ0107) | Závazný výklad unijního práva; body 35–39 zdůrazňují přesnou identifikaci plnění a jistotu, že plnění nastane. | Testy skutečné zálohy podle čl. 65 a fail-closed u nejistého budoucího plnění. |
 
+| [SDEU, C-349/96 Card Protection Plan (CPP), ECLI:EU:C:1999:93](https://curia.europa.eu/juris/showPdf.jsf?docid=101259&doclang=en) | Závazný výklad VAT Directive; body 28–30 rozlišují samostatná plnění a vedlejší plnění. Vedlejší plnění není pro zákazníka cílem samo o sobě, ale prostředkem lepšího využití hlavního plnění; bod 32 ponechává konečné skutkové posouzení vnitrostátnímu soudu. | Právní kritéria pro `ANCILLARY_TO_MAIN`; role se nesmí odvodit jen z ceny nebo názvu volby. |
+| [SDEU, C-41/04 Levob Verzekeringen, ECLI:EU:C:2005:649](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A62004CJ0041) | Závazný výklad; body 19–23 vyžadují posoudit všechny okolnosti a ekonomické vlastnosti transakce. Jediné objektivně nedělitelné ekonomické plnění se nesmí uměle rozdělit; konečné skutkové posouzení náleží vnitrostátnímu soudu. | Kritéria pro `COMPOSITE_COMPONENT` a zákaz automatického rozdělení ceny na samostatná daňová plnění. |
+| [SDEU, C-276/09 Everything Everywhere, ECLI:EU:C:2010:730](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A62009CJ0276) | Závazný výklad; body 21–24 potvrzují, že každé plnění je zásadně samostatné, ale několik formálně odlišných částí může tvořit jediné plnění, pokud nejsou nezávislé; vedlejší plnění sdílí daňové zacházení hlavního. | Doplňující kritéria pro samostatné vs. vedlejší plnění a poplatky/příplatky účtované společně s hlavním produktem. |
+
 ### 3.2 Česká transpozice ViDA – aktuální parlamentní stav
 
 | Zdroj | Právní váha a stav | Použití v ArgoMi |
@@ -120,6 +124,9 @@ Změna legislativního návrhu nesmí automaticky přepsat publikované pravidlo
 | [PSP – pozměňovací návrh 2661, dokument 31661-47875.docx](https://www.psp.cz/sqw/text/orig2.sqw?idd=283768) | Podáno Vendulou Svobodovou 3. 12. 2026 v 10:43:01; metadata popisují návrh druhé snížené sazby 6 % pro vybrané základní potraviny a další vyjmenované zboží. Návrh není schváleným právem. | Neaktivovat 6% sazbu bez schválení, vyhlášení a určení účinnosti; sazby musejí být časově verzované. |
 
 ## Historie revizí
+
+- **1.7 · 5. 12. 2026:** doplněna judikatura SDEU k rozsahu jediného plnění: CPP C-349/96, Levob C-41/04 a Everything Everywhere C-276/09. Vymezeno, že klasifikace vychází z objektivních okolností a typického zákazníka; cena ani označení volby nejsou samostatným rozhodovacím kritériem.
+
 
 - **1.6 · 5. 12. 2026:** aktualizován český parlamentní harmonogram (tisk 218 jako bod 8 druhých čtení; schůze přerušena do 15. 12.) a německý JStG 2026 (Bundestag přijal, Bundesrat lhůta 18. 12.). Ověřeno přesné znění čl. 14 bodu 8 k vyloučení § 20 pro OSS podle § 18i/§ 18j; návrh stále není vyhlášeným zákonem.
 
