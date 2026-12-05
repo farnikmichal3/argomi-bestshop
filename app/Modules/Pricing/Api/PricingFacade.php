@@ -33,7 +33,8 @@ final readonly class PricingFacade
     /**
      * Vrátí cenový rozdíl zvolené hodnoty v přesně požadované měně.
      *
-     * Daňovou třídu poskytuje hodnota volby; režim netto/brutto konkrétní cena.
+     * Vrací pouze cenový rozdíl a informaci, zda je částka včetně daně.
+     * Daňovou klasifikaci hodnoty volby poskytuje veřejné API Catalog.
      */
     public function findCustomerOptionPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
     {
