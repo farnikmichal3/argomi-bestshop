@@ -42,8 +42,6 @@ final readonly class PriceCommandService implements PriceWriter
             throw new InvalidArgumentException('Varianta musí mít kladné ID a nezápornou cenu.');
         }
 
-        $this->validateContext($marketContext);
-        $this->assertActiveAdmin($adminUserId);
         $note = $this->validateNote($note);
 
         return $this->transaction->run(function () use (
@@ -54,6 +52,9 @@ final readonly class PriceCommandService implements PriceWriter
             $adminUserId,
             $note,
         ): VariantPrice {
+            $this->validateContext($marketContext);
+            $this->assertActiveAdmin($adminUserId);
+
             $selection = $this->database->table('variant_price')
                 ->where('product_variant_id', $productVariantId)
                 ->where('sales_market_id', $marketContext->marketId)
@@ -114,8 +115,6 @@ final readonly class PriceCommandService implements PriceWriter
             throw new InvalidArgumentException('ID hodnoty zákaznické volby musí být kladné.');
         }
 
-        $this->validateContext($marketContext);
-        $this->assertActiveAdmin($adminUserId);
         $note = $this->validateNote($note);
 
         return $this->transaction->run(function () use (
@@ -126,6 +125,9 @@ final readonly class PriceCommandService implements PriceWriter
             $adminUserId,
             $note,
         ): CustomerOptionPrice {
+            $this->validateContext($marketContext);
+            $this->assertActiveAdmin($adminUserId);
+
             $selection = $this->database->table('option_value_price')
                 ->where('product_option_value_id', $productOptionValueId)
                 ->where('sales_market_id', $marketContext->marketId)
