@@ -6,6 +6,8 @@ CustomerOptionPriceQueryService maps signed surcharge and currency precisely
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Market\Api\MarketFacade;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Shared\Domain\Money\Currency;
 use Nette\Database\Explorer;
 use Tester\Assert;
@@ -83,8 +85,22 @@ try {
     Assert::false(property_exists($updated, 'taxClassId'), 'Pricing DTO must stay independent from Catalog tax classification.');
     Assert::true($updated->taxIncluded);
 
-    Assert::same(null, $reader->findPrice(999999999, $czechContext));
-    Assert::same(null, $reader->findPrice((int) $value->id, $germanContext), 'A CZ surcharge must not be visible in DE.');
+    /** @var PriceUnavailableException $missingOption */
+    $missingOption = Assert::exception(
+        static fn () => $reader->findPrice(999999999, $czechContext),
+        PriceUnavailableException::class,
+    );
+    Assert::same(PriceSubjectType::CUSTOMER_OPTION_VALUE, $missingOption->subjectType);
+    Assert::same(999999999, $missingOption->subjectId);
+    Assert::same($czechContext, $missingOption->marketContext);
+
+    /** @var PriceUnavailableException $missingGermanOptionPrice */
+    $missingGermanOptionPrice = Assert::exception(
+        static fn () => $reader->findPrice((int) $value->id, $germanContext),
+        PriceUnavailableException::class,
+    );
+    Assert::same((int) $value->id, $missingGermanOptionPrice->subjectId);
+    Assert::same($germanContext, $missingGermanOptionPrice->marketContext);
     Assert::exception(
         static fn () => $reader->findPrice(0, $czechContext),
         InvalidArgumentException::class,
