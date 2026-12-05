@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Application;
 
+use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionConfigurationData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionValueData;
@@ -28,6 +29,8 @@ final readonly class ProductCustomerOptionQueryService implements ProductCustome
                     $value['code'],
                     $value['sortOrder'],
                     $value['taxClassId'],
+                    CustomerOptionTaxSupplyRole::tryFrom($value['taxSupplyRole'])
+                        ?? throw new \\UnexpectedValueException('Hodnota zákaznické volby obsahuje neplatnou daňovou roli.'),
                     $value['translations'],
                 );
             }
