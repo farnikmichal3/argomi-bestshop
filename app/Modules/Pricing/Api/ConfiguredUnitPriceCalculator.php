@@ -15,14 +15,15 @@ interface ConfiguredUnitPriceCalculator
     /**
      * Sečte základní cenu a cenové rozdíly vybraných hodnot zákaznických voleb.
      *
-     * Vrátí null, pokud chybí základní cena nebo některý příplatek. Chybějící
-     * cenový záznam nikdy nepovažuje za nulovou částku.
+     * Chybějící základní cena nebo příplatek vyvolá typovanou výjimku.
+     * Chybějící cenový záznam nikdy nepovažuje za nulovou částku.
      *
      * @param list<int> $productOptionValueIds Jedinečná ID zvolených hodnot.
+     * @throws PriceUnavailableException Pokud chybí cena pro požadovaný trh a měnu.
      */
     public function calculate(
         int $productVariantId,
         array $productOptionValueIds,
         MarketContext $marketContext,
-    ): ?ConfiguredUnitPrice;
+    ): ConfiguredUnitPrice;
 }
