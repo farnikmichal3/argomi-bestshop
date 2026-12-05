@@ -8,6 +8,8 @@ use App\Modules\Pricing\Api\ConfiguredUnitPriceCalculator;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Pricing\Api\PricingFacade;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Money\Currency;
@@ -48,12 +50,12 @@ $optionReader = new class($expectedOption) implements CustomerOptionPriceReader 
 };
 
 $calculator = new class implements ConfiguredUnitPriceCalculator {
-    public function calculate(int $productVariantId, array $productOptionValueIds, MarketContext $marketContext): ?\App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice
+    public function calculate(int $productVariantId, array $productOptionValueIds, MarketContext $marketContext): \App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice
     {
         Assert::same(15, $productVariantId);
         Assert::same([27], $productOptionValueIds);
 
-        return null;
+        throw new PriceUnavailableException(PriceSubjectType::CUSTOMER_OPTION_VALUE, 27, $marketContext);
     }
 };
 
@@ -63,7 +65,10 @@ Assert::true((new ReflectionClass(PricingFacade::class))->isFinal());
 Assert::true((new ReflectionClass(PricingFacade::class))->isReadOnly());
 Assert::same($expectedVariant, $facade->findVariantPrice(15, $marketContext));
 Assert::same($expectedOption, $facade->findCustomerOptionPrice(27, $marketContext));
-Assert::same(null, $facade->calculateConfiguredUnitPrice(15, [27], $marketContext));
+Assert::exception(
+    static fn () => $facade->calculateConfiguredUnitPrice(15, [27], $marketContext),
+    PriceUnavailableException::class,
+);
 
 echo "OK\n";
 ?>
