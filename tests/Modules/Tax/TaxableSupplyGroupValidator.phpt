@@ -3,11 +3,11 @@ Taxable supply group validation fails closed for unclassified values and require
 --FILE--
 <?php
 
-use App\\Modules\\Tax\\Domain\\TaxableSupplyComponent;
-use App\\Modules\\Tax\\Domain\\TaxableSupplyGroup;
-use App\\Modules\\Tax\\Domain\\TaxableSupplyGroupValidator;
-use App\\Modules\\Tax\\Domain\\TaxableSupplyRole;
-use Tester\\Assert;
+use App\Modules\Tax\Domain\TaxableSupplyComponent;
+use App\Modules\Tax\Domain\TaxableSupplyGroup;
+use App\Modules\Tax\Domain\TaxableSupplyGroupValidator;
+use App\Modules\Tax\Domain\TaxableSupplyRole;
+use Tester\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
@@ -42,7 +42,7 @@ Assert::exception(
     InvalidArgumentException::class,
 );
 
-echo "OK\\n";
+echo "OK\n";
 ?>
 --EXPECT--
 OK
