@@ -374,6 +374,7 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
                     'code' => $row->code,
                     'sort_order' => $row->sort_order,
                     'tax_class_id' => $row->tax_class_id,
+                    'tax_supply_role' => $row->tax_supply_role,
                 ]);
                 if (!$value instanceof ActiveRow) {
                     throw new UnexpectedValueException('Databáze nepotvrdila kopii hodnoty zákaznické volby.');
