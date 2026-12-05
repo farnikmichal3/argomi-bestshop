@@ -3,15 +3,15 @@ PricingFacade delegates variant and customer option price lookups to public read
 --FILE--
 <?php
 
-use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\ConfiguredUnitPriceCalculator;
+use App\Modules\Pricing\Api\CustomerOptionPriceReader;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
-use App\Modules\Pricing\Api\PricingFacade;
 use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\PriceUnavailableException;
+use App\Modules\Pricing\Api\PricingFacade;
 use App\Modules\Pricing\Api\VariantPriceReader;
-use App\Modules\Market\Api\Dto\MarketContext;
 use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Money\Money;
 use Tester\Assert;
