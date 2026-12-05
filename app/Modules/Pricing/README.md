@@ -59,7 +59,7 @@ a `option_value_price`. Variantní ceny i zákaznické příplatky již mají ve
 
 Veřejná hranice `PricingFacade` nikdy nevrací chybějící cenu jako nulu ani jako úspěšný výsledek `null`. Pokud přesná kombinace cenové položky, `sales_market_id` a měny nemá cenový záznam, vyvolá `PriceUnavailableException`. Výjimka nese `PriceSubjectType` (`VARIANT` nebo `CUSTOMER_OPTION_VALUE`), ID položky a původní `MarketContext`; obsahuje stabilní překladový klíč `pricing.price_unavailable`. Veřejný text pro zákazníka nesmí zobrazovat interní ID. Administrace může z typovaných údajů sestavit konkrétní upozornění pro opravu ceníku.
 
-Níže položené persistence read porty zůstávají nullable: `null` tam znamená pouze „nenalezen přesný cenový řádek“. Převod na typovanou doménovou chybu probíhá na veřejné fasádě a při skládání nakonfigurované ceny. Tím Pricing nemusí ověřovat existenci produktu/varianty přes interní tabulky Catalogu. Neexistuje žádný fallback na jiný trh ani kurzový přepočet.
+Read kontrakty i persistence vrstva jsou ne-nullable: chybějící přesný cenový řádek vyvolá stejnou typovanou chybu už na hranici readeru. Pricing tím nemusí ověřovat existenci produktu/varianty přes interní tabulky Catalogu; volající musí předat identifikátor ověřený přes veřejné API vlastníka entity. Neexistuje žádný fallback na jiný trh ani kurzový přepočet.
 
 F6-10a je implementováno; čeká na CI a lokální ověření. F6-10b (konkrétní administrační upozornění) naváže na administrační správu ceníků. F6-10c připraví zákaznické zobrazení překladové zprávy; samotné vykreslení proběhne s budoucím Front UI.
 
