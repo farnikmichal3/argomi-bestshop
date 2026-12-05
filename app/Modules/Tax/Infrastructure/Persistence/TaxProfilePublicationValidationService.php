@@ -227,7 +227,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
     }
 
     /**
-     * @param array<int, mixed> $assignments
+     * @param list<ActiveRow> $assignments
      * @param array<string, list<string>> $assignedCountriesByUsage
      * @param list<string> $issues
      */
@@ -317,6 +317,15 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                 }
             }
         }
+    }
+
+    private function readString(mixed $value, string $field): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        throw new UnexpectedValueException(sprintf('Daňová konfigurace obsahuje neplatné textové pole %s.', $field));
     }
 
     private function readPositiveInt(mixed $value, string $field): int
