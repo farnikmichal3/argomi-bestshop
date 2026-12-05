@@ -160,7 +160,7 @@ $expectedExceptions = [
     'sales_market|default_locale|language|code',
     'sales_market_currency|currency_code|currency|code',
     'variant_price|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
-    'variant_price_history|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
+
     'option_value_price|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
     'shipping_method_price|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
     'cart|sales_market_id,currency|sales_market_currency|sales_market_id,currency_code',
