@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Pricing\Api;
 
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
-use App\Modules\Pricing\Api\PriceSubjectType;
-use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Market\Api\Dto\MarketContext;
@@ -31,7 +29,7 @@ final readonly class PricingFacade
      *
      * @throws PriceUnavailableException Pokud cena varianty není nastavena pro požadovaný trh a měnu.
      */
-    public function findVariantPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
+    public function findVariantPrice(int $productVariantId, MarketContext $marketContext): VariantPrice
     {
         $price = $this->variantPriceReader->findPrice($productVariantId, $marketContext);
         if ($price === null) {
@@ -47,8 +45,10 @@ final readonly class PricingFacade
      * Vrací pouze cenový rozdíl a informaci, zda je částka včetně daně.
      * Chybějící cena vyvolá typovanou výjimku; kurzový přepočet se neprovádí.
      * Daňovou klasifikaci hodnoty volby poskytuje veřejné API Catalog.
+     *
+     * @throws PriceUnavailableException Pokud příplatek není nastaven pro požadovaný trh a měnu.
      */
-    public function findCustomerOptionPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
+    public function findCustomerOptionPrice(int $productOptionValueId, MarketContext $marketContext): CustomerOptionPrice
     {
         $price = $this->customerOptionPriceReader->findPrice($productOptionValueId, $marketContext);
         if ($price === null) {
