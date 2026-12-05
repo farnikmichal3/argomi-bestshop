@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.7 · 5. 12. 2026
+**Revize:** 3.8 · 5. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -58,7 +58,7 @@ a `option_value_price`. Variantní ceny i zákaznické příplatky již mají ve
 
 `ConfiguredUnitPriceCalculationService` načte základní cenu varianty a cenové rozdíly všech zvolených hodnot přes veřejné read kontrakty Pricing. Sečítá je výhradně přes `Money::add()`; respektuje explicitní `MarketContext`, odmítá duplicitní/neplatná ID a nekonzistentní návratové DTO. Chybějící základní cena nebo příplatek vrací `null` – nikdy se nepovažuje za nulovou částku. Sleva, která by snížila nominální součet pod nulu, se odmítne.
 
-Výsledek `ConfiguredUnitPrice` zachovává základní cenu i jednotlivé `CustomerOptionPrice` včetně jejich vlastního `taxIncluded`. `nominalTotal` je pouze nominální součet uložených částek před daňovým vyhodnocením; pokud se příznaky `taxIncluded` mezi složkami liší, nejde o konečnou částku k zaplacení. Daňové rozdělení a výpočet zůstávají ve vlastnictví Tax. F6-09 je nyní rozpracováno; CI run `47515324301` prošel včetně 135 PHPT testů, migrací, PHPStan, coding standard a Deptrac. Lokální ověření čeká.
+Výsledek `ConfiguredUnitPrice` zachovává základní cenu i jednotlivé `CustomerOptionPrice` včetně jejich vlastního `taxIncluded`. `nominalTotal` je pouze nominální součet uložených částek před daňovým vyhodnocením; pokud se příznaky `taxIncluded` mezi složkami liší, nejde o konečnou částku k zaplacení. Daňové rozdělení a výpočet zůstávají ve vlastnictví Tax. F6-09 je dokončeno; CI run `47515324301` prošel včetně 135 PHPT testů, migrací, PHPStan, coding standard a Deptrac. Uživatel potvrdil lokální `check.bat`: `All active checks passed`.
 
 ## Daňová role zákaznické volby (F6-08)
 
@@ -88,7 +88,7 @@ Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` 
 
 ## Historie revizí
 
-- **3.7 · 5. 12. 2026:** F6-09: kalkulace nominální jednotkové ceny konfigurace; CI run `47515324301` prošel (135 PHPT testů, migrace, PHPStan, coding standard, Deptrac). Lokální ověření čeká.
+- **3.8 · 5. 12. 2026:** F6-09 uzavřeno po potvrzení lokálního `check.bat`: `All active checks passed`; CI run `47515324301` prošel (135 PHPT testů, migrace, PHPStan, coding standard, Deptrac).
 - **3.6 · 5. 12. 2026:** zahájeno F6-09: typovaná kalkulace nominální jednotkové ceny konfigurace, zachování daňových příznaků jednotlivých složek a bezpečné odmítnutí chybějících cen.
 
 - **3.4 · 5. 12. 2026:** F6-08d/e potvrzeny lokálně. Zahájeno F6-08f: Pricing `CustomerOptionPrice` již nenese `taxClassId`; query service čte pouze cenovou tabulku a klasifikaci nechává Catalogu. CI a lokální ověření této změny čekají.
