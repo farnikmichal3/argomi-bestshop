@@ -21,7 +21,7 @@ final readonly class TaxableSupplyGroupAssessmentService implements TaxableSuppl
     public function assess(TaxableSupplyGroupInput $input): AssessmentDto
     {
         $components = array_map(
-            static fn ($component): TaxableSupplyComponent => new TaxableSupplyComponent(
+            static fn($component): TaxableSupplyComponent => new TaxableSupplyComponent(
                 $component->optionValueId,
                 $component->taxClassId,
                 TaxableSupplyRole::from($component->role->value),
