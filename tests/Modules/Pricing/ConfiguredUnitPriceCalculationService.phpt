@@ -7,7 +7,7 @@ use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
-use App\Modules\Pricing\Api\Application\ConfiguredUnitPriceCalculationService;
+use App\Modules\Pricing\Application\ConfiguredUnitPriceCalculationService;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use App\Shared\Domain\Money\Currency;
 use App\Shared\Domain\Money\Money;
