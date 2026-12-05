@@ -6,6 +6,8 @@ namespace App\Modules\Pricing\Infrastructure\Persistence;
 
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use App\Shared\Domain\Money\Money;
 use InvalidArgumentException;
@@ -21,7 +23,7 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
 {
     public function __construct(private Explorer $database) {}
 
-    public function findPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
+    public function findPrice(int $productVariantId, MarketContext $marketContext): VariantPrice
     {
         if ($productVariantId < 1) {
             throw new InvalidArgumentException('ID varianty musí být kladné.');
@@ -51,7 +53,7 @@ final readonly class VariantPriceQueryService implements VariantPriceReader
             ->fetch();
 
         if ($row === null) {
-            return null;
+            throw new PriceUnavailableException(PriceSubjectType::VARIANT, $productVariantId, $marketContext);
         }
 
         if (!is_string($row->currency) || $row->currency !== $currency->code) {
