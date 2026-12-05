@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Api\Dto;
 
+use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole;
+
 final readonly class ProductCustomerOptionValueData
 {
     /** @param array<string,string> $translations */
