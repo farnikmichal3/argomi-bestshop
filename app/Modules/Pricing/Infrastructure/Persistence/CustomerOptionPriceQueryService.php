@@ -15,7 +15,8 @@ use UnexpectedValueException;
 /**
  * Načítá příplatky zákaznických voleb přes Nette Database Explorer.
  *
- * Daňová třída se čte z product_option_value; režim ceny z option_value_price.
+ * Čte pouze cenový záznam z option_value_price. Klasifikace zákaznické
+ * volby zůstává ve vlastnictví Catalogu a přes Pricing se nepřenáší.
  * ActiveRow objekty zůstávají uvnitř persistence vrstvy.
  */
 final readonly class CustomerOptionPriceQueryService implements CustomerOptionPriceReader
@@ -44,14 +45,6 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
             throw new InvalidArgumentException('Přesnost předané měny neodpovídá obchodnímu katalogu.');
         }
 
-        $valueRow = $this->database->table('product_option_value')
-            ->where('id', $productOptionValueId)
-            ->fetch();
-
-        if ($valueRow === null) {
-            return null;
-        }
-
         $priceRow = $this->database->table('option_value_price')
             ->where('product_option_value_id', $productOptionValueId)
             ->where('sales_market_id', $marketContext->marketId)
@@ -73,7 +66,6 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
                 $this->readSignedInteger($priceRow->delta_minor, 'option_value_price.delta_minor'),
                 $currency,
             ),
-            $this->readUnsignedInteger($valueRow->tax_class_id, 'product_option_value.tax_class_id'),
             $this->readBoolean($priceRow->tax_included),
         );
     }
