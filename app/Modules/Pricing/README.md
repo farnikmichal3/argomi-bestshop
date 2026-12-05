@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.8 · 5. 12. 2026
+**Revize:** 3.9 · 5. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -14,6 +14,7 @@ mimo veřejné kontrakty Pricing.
 - F6-06 založilo veřejnou fasádu bez obchodních metod; F6-07 doplnilo první
   cenový read kontrakt a typované mapování variantní ceny na `Money`.
 - F6-09 doplňuje `ConfiguredUnitPriceCalculator` a `PricingFacade::calculateConfiguredUnitPrice()` pro sestavení nominální jednotkové částky ze základní ceny a zvolených příplatků/slev.
+- F6-10a zavádí `PriceUnavailableException` a `PriceSubjectType`. Veřejná fasáda i kalkulátor při chybějící ceně vyvolají typovanou chybu s identitou cenové položky a přesným `MarketContext`; prezentační vrstvy dostanou stabilní překladový klíč `pricing.price_unavailable`.
 - Ostatní moduly nesmějí záviset na interních třídách `Pricing`.
 - `PricingApi` a `PricingInternal` smějí záviset na `MarketApi`, nikoliv na interní implementaci Market; hranici vynucuje Deptrac.
 
@@ -54,9 +55,17 @@ a `option_value_price`. Variantní ceny i zákaznické příplatky již mají ve
   `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Původní F6-07 implementace typovala částku jako `Money`, ověřovala přesnost měny a zachovávala `tax_included`; CI run `46604543327` i lokální `check.bat` byly potvrzeny. V rámci F6-30d-03b byl read kontrakt rozšířen o `MarketContext`; aktuální tržní filtrování se ověřuje samostatně níže.
 - **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08f jsou dokončeny a lokálně ověřeny. F6-08g1–g2 doplňují typované posouzení skupiny plnění v Tax přes kompoziční adaptér nad veřejným Catalog API; CI run `47512635466`, lokální migrace, `check.bat` i ověření administrace jsou potvrzeny. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Zbývá napojení do budoucího cenového/objednávkového toku; kompletní daňový resolver a právně schválené konfigurace zůstávají mimo tento krok. Legislativní watch F6-30e-05b pokračuje samostatně.
 
+## Chybějící cena v požadovaném trhu a měně (F6-10)
+
+Veřejná hranice `PricingFacade` nikdy nevrací chybějící cenu jako nulu ani jako úspěšný výsledek `null`. Pokud přesná kombinace cenové položky, `sales_market_id` a měny nemá cenový záznam, vyvolá `PriceUnavailableException`. Výjimka nese `PriceSubjectType` (`VARIANT` nebo `CUSTOMER_OPTION_VALUE`), ID položky a původní `MarketContext`; obsahuje stabilní překladový klíč `pricing.price_unavailable`. Veřejný text pro zákazníka nesmí zobrazovat interní ID. Administrace může z typovaných údajů sestavit konkrétní upozornění pro opravu ceníku.
+
+Níže položené persistence read porty zůstávají nullable: `null` tam znamená pouze „nenalezen přesný cenový řádek“. Převod na typovanou doménovou chybu probíhá na veřejné fasádě a při skládání nakonfigurované ceny. Tím Pricing nemusí ověřovat existenci produktu/varianty přes interní tabulky Catalogu. Neexistuje žádný fallback na jiný trh ani kurzový přepočet.
+
+F6-10a je implementováno; čeká na CI a lokální ověření. F6-10b (konkrétní administrační upozornění) naváže na administrační správu ceníků. F6-10c připraví zákaznické zobrazení překladové zprávy; samotné vykreslení proběhne s budoucím Front UI.
+
 ## Kalkulace ceny konfigurace (F6-09)
 
-`ConfiguredUnitPriceCalculationService` načte základní cenu varianty a cenové rozdíly všech zvolených hodnot přes veřejné read kontrakty Pricing. Sečítá je výhradně přes `Money::add()`; respektuje explicitní `MarketContext`, odmítá duplicitní/neplatná ID a nekonzistentní návratové DTO. Chybějící základní cena nebo příplatek vrací `null` – nikdy se nepovažuje za nulovou částku. Sleva, která by snížila nominální součet pod nulu, se odmítne.
+`ConfiguredUnitPriceCalculationService` načte základní cenu varianty a cenové rozdíly všech zvolených hodnot přes veřejné read kontrakty Pricing. Sečítá je výhradně přes `Money::add()`; respektuje explicitní `MarketContext`, odmítá duplicitní/neplatná ID a nekonzistentní návratové DTO. Chybějící základní cena nebo příplatek vyvolá `PriceUnavailableException` s typem položky a přesným tržním kontextem – nikdy se nepovažuje za nulovou částku. Sleva, která by snížila nominální součet pod nulu, se odmítne.
 
 Výsledek `ConfiguredUnitPrice` zachovává základní cenu i jednotlivé `CustomerOptionPrice` včetně jejich vlastního `taxIncluded`. `nominalTotal` je pouze nominální součet uložených částek před daňovým vyhodnocením; pokud se příznaky `taxIncluded` mezi složkami liší, nejde o konečnou částku k zaplacení. Daňové rozdělení a výpočet zůstávají ve vlastnictví Tax. F6-09 je dokončeno; CI run `47515324301` prošel včetně 135 PHPT testů, migrací, PHPStan, coding standard a Deptrac. Uživatel potvrdil lokální `check.bat`: `All active checks passed`.
 
