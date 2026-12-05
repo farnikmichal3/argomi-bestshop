@@ -385,6 +385,23 @@ flowchart LR
   tax_scenario_rule_set_regime -->|tax_regime_catalog_id → id| tax_regime_catalog
   tax_scenario_rule_set_registration_requirement -->|tax_scenario_rule_set_id → id| tax_scenario_rule_set
   tax_profile_version -->|tax_scenario_rule_set_id → id| tax_scenario_rule_set
+  tax_profile -->|sales_market_id → id| sales_market
+  tax_profile_version -->|tax_profile_id → id| tax_profile
+  tax_profile_version -->|admin_user_id → id| admin_user
+  tax_registration -->|supersedes_registration_id → id| tax_registration
+  tax_profile_version_registration -->|tax_profile_version_id → id| tax_profile_version
+  tax_profile_version_registration -->|tax_registration_id → id| tax_registration
+  tax_registration_verification_event -->|tax_registration_id → id| tax_registration
+  tax_registration_verification_event -->|admin_user_id → id| admin_user
+  tax_registration_verification_event -->|correction_of_event_id, tax_registration_id → id, tax_registration_id| tax_registration_verification_event
+  tax_profile_audit_event -->|tax_profile_id → id| tax_profile
+  tax_profile_audit_event -->|tax_profile_version_id → id| tax_profile_version
+  tax_profile_audit_event -->|tax_registration_id → id| tax_registration
+  tax_profile_audit_event -->|admin_user_id → id| admin_user
+  tax_registration_identifier_access_event -->|tax_registration_id → id| tax_registration
+  tax_registration_identifier_access_event -->|admin_user_id → id| admin_user
+  tax_registration_blind_index_reindex_event -->|tax_registration_id → id| tax_registration
+  tax_registration -->|tax_registration_blind_index_reindex_event_id, id → id, tax_registration_id| tax_registration_blind_index_reindex_event
 ```
 
 ## 7. Poznámky k interpretaci
