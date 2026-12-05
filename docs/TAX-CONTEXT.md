@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.10 · 5. 12. 2026  
+**Revize:** 5.11 · 5. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -784,6 +784,13 @@ Pozice se eviduje po jurisdikci a časovém intervalu, nikoliv globálně podle 
 - Call-off stock: nové přemístění po mezním datu, existující zásoba a dodání během přechodného období – výsledek podle finálního národního přechodného práva.
 - Tisk 218 po pozměňovacích návrzích: testovací očekávání se odvozují až od přijatého a vyhlášeného znění, nikoliv od původního tisku 218/0.
 
+### 13.17 Legislativní kontrola ČR/DE – stav k 5. 12. 2026
+
+- **ČR – tisk 218:** oficiální návrh pořadu 37. schůze Poslanecké sněmovny řadí tisk 218 jako bod 8 bloku druhých čtení. Schůze začala 24. 11. 2026 a byla přerušena do 15. 12. 2026 ve 14:00. K 5. 12. 2026 proto nelze tisk považovat za schválený ani vyhlášený zákon. Evidované pozměňovací návrhy 2647, 2655 a 2661 zůstávají návrhy; jejich podání není přijetím. Před další právní aktualizací je nutné ověřit, zda se 15. 12. druhé čtení skutečně uskutečnilo a jaké znění postoupilo do třetího čtení.
+- **DE – JStG 2026:** Bundestag přijal znění 12. 11. 2026; Bundesrat-Drucksache 693/26 byla vydána 27. 11. 2026 a uvádí lhůtu 18. 12. 2026. K 5. 12. 2026 stále čeká na další krok Bundesratu a následné vyhlášení v Bundesgesetzblatt. Článek 14 bod 8 schváleného Bundestagem mění v § 13 odst. 1 bodu 1 písm. f) a g) UStG odkaz „Buchstabe b bleibt unberührt“ na „Buchstabe b findet keine Anwendung“; protože písmeno b) odkazuje na § 20 UStG, návrh výslovně vylučuje Istversteuerung pro § 18i (Non-Union OSS) a § 18j (Union OSS). Článek 35 odst. 5 stanoví navrženou účinnost článku 14 od 1. 1. 2027. Do vyhlášení jde stále o návrhové znění.
+- **Bezpečnostní rozhodnutí ArgoMi:** žádná právní konfigurace z těchto návrhů se zatím nesmí stát aktivním pravidlem. Pro Union OSS od 1. 1. 2027 zůstává návrhové pravidlo podle čl. 63/65 VAT Directive; německé vyloučení § 20 se zapne pouze po ověření finálního vyhlášeného znění a data účinnosti. Nejasný nebo neprokázaný režim prodávajícího zůstává `MANUAL_REVIEW`.
+- Zdroje ověřené 5. 12. 2026: oficiální [program 37. schůze PSP](https://public.psp.cz/sqw/ischuze.sqw?o=10&pozvanka=1&s=37), [historie tisku 218](https://public.psp.cz/sqw/historie.sqw?o=10&snzp=1&t=218), [Bundesrat-Drucksache 693/26](https://dserver.bundestag.de/brd/2026/0693-26.pdf), [§ 13 UStG](https://www.gesetze-im-internet.de/ustg_1980/__13.html) a přehled legislativního harmonogramu [IHK München](https://www.ihk-muenchen.de/ratgeber/steuern/gesetzgebung/Aktuelle-Gesetzgebungsverfahren/).
+
 ## 14. Další návrhové kroky
 
 - F6-30e-01: kontrakt TaxContext, výsledek resolveru, typované hodnoty a validační invarianty – HOTOVO jako návrhová specifikace.
@@ -904,6 +911,8 @@ Zápis konceptů probíhá přes veřejný `TaxProfileDraftWriter` a `TaxFacade`
 Koncepty nejsou součástí veřejného výběru účinného profilu. Publikace, validační brány a append-only ochrana zůstávají samostatnými kroky F6-30h-04/05. Základ validační brány má CI i lokální ověření; publikační příkaz má CI run `47309117583` úspěšný a lokální ověření čeká.
 
 ## Historie revizí
+
+- **5.11 · 5. 12. 2026:** legislativní watch aktualizován podle oficiálního programu 37. schůze PSP (tisk 218, druhé čtení bod 8; schůze přerušena do 15. 12.) a Bundestagem schváleného JStG 2026 / Bundesrat-Drucksache 693/26 (další krok do 18. 12.). Znovu ověřeno, že čl. 14 bod 8 navrhuje vyloučit § 20 UStG pro § 18i/§ 18j OSS; stále čeká na Bundesrat a vyhlášení. Bez PHP/DB.
 
 - **5.7 · 4. 12. 2026:** F6-30h-06 rozšířen o atomické auditní události tvorby/editace konceptů a přiřazení/odebrání registrací; publikace zaznamenává admin aktéra, ostatní příkazy zatím SYSTEM. CI první běh odhalil chyby v testech/inventáři, opravy čekají na opakované CI a lokální ověření.
 
