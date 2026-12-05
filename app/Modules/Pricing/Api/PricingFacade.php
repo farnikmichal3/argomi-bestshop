@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Pricing\Api;
 
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
+use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Market\Api\Dto\MarketContext;
 
@@ -18,6 +19,7 @@ final readonly class PricingFacade
     public function __construct(
         private VariantPriceReader $variantPriceReader,
         private CustomerOptionPriceReader $customerOptionPriceReader,
+        private ConfiguredUnitPriceCalculator $configuredUnitPriceCalculator,
     ) {}
 
     /**
@@ -39,5 +41,22 @@ final readonly class PricingFacade
     public function findCustomerOptionPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
     {
         return $this->customerOptionPriceReader->findPrice($productOptionValueId, $marketContext);
+    }
+    /**
+     * Vypočítá jednotkovou cenu varianty včetně všech vybraných příplatků/slev.
+     * Null znamená, že chybí základní cena nebo cena některé vybrané hodnoty.
+     *
+     * @param list<int> $productOptionValueIds
+     */
+    public function calculateConfiguredUnitPrice(
+        int $productVariantId,
+        array $productOptionValueIds,
+        MarketContext $marketContext,
+    ): ?ConfiguredUnitPrice {
+        return $this->configuredUnitPriceCalculator->calculate(
+            $productVariantId,
+            $productOptionValueIds,
+            $marketContext,
+        );
     }
 }
