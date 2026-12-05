@@ -2,7 +2,6 @@
 
 **Revize:** 2.25 · 5. 12. 2026  
 
-- 5. 12. 2026 · revize 2.25: aktuální inventář 77 aplikačních tabulek, 119 FK a 41 strukturálních migrací; typovaný katalog daňových scénářů existuje, právní konfigurace se neseedují bez ověření.
 
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
