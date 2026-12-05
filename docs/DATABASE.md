@@ -59,6 +59,8 @@ migrations/structures/
 2026-12-04-180000-tax-registration-identifier-access-audit.sql
 2026-12-04-190000-tax-registration-blind-index-reindex.sql
 2026-12-04-200000-tax-registration-reindex-fk-naming.sql
+2026-12-04-210000-tax-scenario-rule-catalog.sql
+2026-12-05-090000-customer-option-tax-supply-role.sql
 ```
 
 ### Basic data (4)
@@ -71,7 +73,7 @@ migrations/basic-data/
 2026-12-04-180000-tax-identifier-reveal-role.sql
 ```
 
-### Dummy data (51)
+### Dummy data (52)
 
 ```text
 migrations/dummy-data/
@@ -126,7 +128,7 @@ migrations/dummy-data/
 2026-12-04-150000-seed-tax-admin-ui.sql
 2026-12-04-160000-seed-tax-draft-editor.sql
 2026-12-04-170000-seed-tax-registration-assignment-ui.sql
-2026-12-04-160000-seed-tax-draft-editor.sql
+2026-12-05-100000-seed-catalog-customer-option-tax-supply-role.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
