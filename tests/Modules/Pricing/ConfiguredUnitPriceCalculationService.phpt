@@ -43,7 +43,7 @@ $calculator = new ConfiguredUnitPriceCalculationService($variantReader, $optionR
 
 $result = $calculator->calculate(12, [21, 22], $context);
 Assert::notNull($result);
-Assert::same(12000, $result->total->minorAmount);
+Assert::same(12000, $result->nominalTotal->minorAmount);
 Assert::same('EUR', $result->total->currency->code);
 Assert::same(10000, $result->basePrice->amount->minorAmount);
 Assert::same([21, 22], array_map(static fn(CustomerOptionPrice $price): int => $price->productOptionValueId, $result->optionPrices));
@@ -53,7 +53,7 @@ Assert::true($result->optionPrices[1]->taxIncluded);
 
 $withoutOptions = $calculator->calculate(12, [], $context);
 Assert::notNull($withoutOptions);
-Assert::same(10000, $withoutOptions->total->minorAmount);
+Assert::same(10000, $withoutOptions->nominalTotal->minorAmount);
 Assert::same([], $withoutOptions->optionPrices);
 
 Assert::same(null, $calculator->calculate(12, [999], $context), 'Missing option price must not be treated as zero.');
