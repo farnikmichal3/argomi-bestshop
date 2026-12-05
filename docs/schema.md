@@ -204,6 +204,20 @@ flowchart LR
     direction TB
     tax_class["tax_class"]
     tax_rate["tax_rate"]
+    tax_profile["tax_profile"]
+    tax_profile_version["tax_profile_version"]
+    tax_registration["tax_registration"]
+    tax_profile_version_registration["tax_profile_version_registration"]
+    tax_registration_verification_event["tax_registration_verification_event"]
+    tax_profile_audit_event["tax_profile_audit_event"]
+    tax_registration_identifier_access_event["tax_registration_identifier_access_event"]
+    tax_registration_blind_index_reindex_event["tax_registration_blind_index_reindex_event"]
+    tax_jurisdiction_catalog["tax_jurisdiction_catalog"]
+    tax_regime_catalog["tax_regime_catalog"]
+    tax_scenario_rule_set["tax_scenario_rule_set"]
+    tax_scenario_rule_set_jurisdiction["tax_scenario_rule_set_jurisdiction"]
+    tax_scenario_rule_set_regime["tax_scenario_rule_set_regime"]
+    tax_scenario_rule_set_registration_requirement["tax_scenario_rule_set_registration_requirement"]
   end
   subgraph Inventory["Inventory"]
     direction TB
@@ -365,6 +379,12 @@ flowchart LR
   outbox_message -->|shop_order_id → id| shop_order
   admin_user_role -->|admin_user_id → id| admin_user
   admin_user_role -->|admin_role_id → id| admin_role
+  tax_scenario_rule_set_jurisdiction -->|tax_scenario_rule_set_id → id| tax_scenario_rule_set
+  tax_scenario_rule_set_jurisdiction -->|tax_jurisdiction_catalog_id → id| tax_jurisdiction_catalog
+  tax_scenario_rule_set_regime -->|tax_scenario_rule_set_id → id| tax_scenario_rule_set
+  tax_scenario_rule_set_regime -->|tax_regime_catalog_id → id| tax_regime_catalog
+  tax_scenario_rule_set_registration_requirement -->|tax_scenario_rule_set_id → id| tax_scenario_rule_set
+  tax_profile_version -->|tax_scenario_rule_set_id → id| tax_scenario_rule_set
 ```
 
 ## 7. Poznámky k interpretaci
@@ -399,6 +419,8 @@ flowchart LR
 - `migrations/structures/2026-11-25-160000-media-publication.sql` – explicitní publikování; existující média zůstávají neveřejná.
 
 - `migrations/structures/2026-11-29-150000-product-templates.sql` – tabulka `product_template` pro samostatné označení konceptu produktu jako šablony.
+- `migrations/structures/2026-12-04-210000-tax-scenario-rule-catalog.sql` – šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů; publikovaná verze daňového profilu připíná konkrétní sadu pravidel.
+- `migrations/structures/2026-12-05-090000-customer-option-tax-supply-role.sql` – typovaná klasifikace vztahu hodnoty zákaznické volby k hlavnímu plnění.
 
 ## 9. Demo data
 
@@ -416,12 +438,12 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 
 ## Plánovaná změna mimo aktuální diagram
 
-Aktuální diagram zobrazuje skutečný stav po 37 strukturálních migracích: 70 aplikačních tabulek a 111 fyzických FK (bez interní tabulky Nextras `migrations`). F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se diagram a inventář aktualizují na 115 fyzických FK; počet tabulek zůstane 70.
+Aktuální diagram zobrazuje skutečný stav po 41 strukturálních migracích: 77 aplikačních tabulek a 119 fyzických FK (bez interní tabulky Nextras `migrations`). F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se inventář zvýší na 123 fyzických FK; počet tabulek zůstane 77.
 
 
 ## 5. Prodejní trhy a daně (F6-30)
 
-Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek patří do aktuálního diagramu. Daňové profily, jejich verze, registrace a historie ověření jsou fyzicky implementovány migrací F6-30e-04; objednávkový daňový snapshot a jeho komponentní rozpad migrací F6-30f-02; append-only audit profilu migrací F6-30h-06 a audit odhalení identifikátoru migrací F6-30e-03e. Aktuální inventář činí 77 aplikačních tabulek a 119 fyzických FK.
+Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek patří do aktuálního diagramu. Daňové profily, jejich verze, registrace a historie ověření jsou fyzicky implementovány migrací F6-30e-04; objednávkový daňový snapshot a jeho komponentní rozpad migrací F6-30f-02; append-only audit profilu migrací F6-30h-06 a audit odhalení identifikátoru migrací F6-30e-03e. Aktuální inventář činí 77 aplikačních tabulek a 119 fyzických FK po 41 strukturálních migracích.
 
 Návrh musí oddělit:
 - prodejní trh a jeho zemi,
