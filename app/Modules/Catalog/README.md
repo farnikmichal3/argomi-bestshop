@@ -357,6 +357,16 @@ Prezentační vrstva nepřistupuje přímo k databázi.
 - Systémové popisky administrace dodává idempotentní seed
   `2026-11-25-080000-seed-catalog-customer-options.sql`.
 
+### Daňový vztah hodnoty volby (F6-08d)
+
+Každá hodnota volby má vedle `tax_class_id` také `tax_supply_role`. Daňová třída popisuje klasifikační vstup hodnoty; role popisuje její skutečný vztah k hlavnímu produktu. Veřejný enum `Api/CustomerOptionTaxSupplyRole` připouští `UNCLASSIFIED`, `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT` a `INDEPENDENT_SUPPLY`.
+
+- Základní produkt je hlavní plnění; hodnoty volby se klasifikují pouze jako vedlejší, součást složeného plnění, samostatné plnění nebo neurčené.
+- Nové i historické hodnoty mají bezpečný výchozí stav `UNCLASSIFIED`. Role se nikdy neodvozuje z ceny, výše příplatku, názvu, povinnosti volby ani daňové třídy.
+- `UNCLASSIFIED` blokuje automatické daňové rozhodnutí. Katalogový administrátor nastaví jinou roli pouze podle skutečné obchodní povahy konkrétního produktu a volby.
+- Katalogový read DTO vrací typovanou roli; writer ji validuje a ukládá transakčně. Kopie archivovaného produktu zachovává klasifikaci.
+- Catalog vlastní vztah produktu a volby. Pricing vlastní cenový rozdíl a `tax_included`; Tax rozhoduje o právním zacházení podle kontextu a účinných pravidel.
+
 Integrační test `ProductCustomerOptionServiceIntegration.phpt` pokrývá
 vytvoření a načtení voleb, překlady, zachování ID při úpravě, hodnoty,
 pořadí, povinnost, neplatné typy a kódy, chybějící překlady a ochranu
