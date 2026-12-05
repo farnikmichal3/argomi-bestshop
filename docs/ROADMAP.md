@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.270 · 5. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.271 · 5. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,12 @@ Celkem **563 očíslovaných kroků**: hotovo 222, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.271 (5. 12. 2026)
+- F6-08f **HOTOVO**: uživatel potvrdil lokální `All active checks passed`. Pricing již nečte katalogové daňové údaje; cenový DTO nese pouze cenový rozdíl a `taxIncluded`.
+- F6-08g1 **ROZDĚLÁNO**: přidán samostatný Tax model skupiny plnění bez závislosti na Catalogu. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení; model nevyvozuje sazby ani právní závěry. Přidán PHPT test. CI a lokální ověření čekají na dokončení g1 a integrační části g2.
+- F6-08g2 navazuje: načtení veřejné konfigurace Catalogu a její převod přes vhodnou kompoziční hranici do Tax modelu, včetně testu celé cesty. Do té doby není fail-closed kontrola zapojena do běžného výpočtového toku.
+- Pracovní inventář PHPT se po CI znovu ověří; souhrnné počty kroků v kapitole 2 zůstávají beze změny do úplné kontroly roadmapy.
 
 ### v3.270 (5. 12. 2026)
 - F6-08d/e **HOTOVO**: uživatel potvrdil lokální migrace, `check.bat` a funkčnost administračního rozhraní. Typovaná role vztahu zákaznické volby k hlavnímu plnění (`UNCLASSIFIED`, `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY`) je uložena v Catalogu, dostupná přes veřejné DTO, editovatelná v administraci a zachovává se při kopii produktu.
