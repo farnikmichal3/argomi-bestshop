@@ -101,7 +101,7 @@ final readonly class TaxProfilePublicationCommandService implements TaxProfilePu
                     }
 
                     $ruleSet = $this->database->table('tax_scenario_rule_set')
-                        ->where('scenario_code', (string) $profile->scenario_code)
+                        ->where('scenario_code', $this->readString($profile->scenario_code, 'scénář daňového profilu'))
                         ->where('version_no', $validation->scenarioRuleSetVersionNo)
                         ->fetch();
 
