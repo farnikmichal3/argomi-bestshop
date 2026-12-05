@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.10 · 5. 12. 2026
+**Revize:** 3.11 · 5. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -14,6 +14,8 @@ mimo veřejné kontrakty Pricing.
 - F6-06 založilo veřejnou fasádu bez obchodních metod; F6-07 doplnilo první
   cenový read kontrakt a typované mapování variantní ceny na `Money`.
 - F6-09 doplňuje `ConfiguredUnitPriceCalculator` a `PricingFacade::calculateConfiguredUnitPrice()` pro sestavení nominální jednotkové částky ze základní ceny a zvolených příplatků/slev.
+- F6-12 zavádí veřejný zapisovací kontrakt `PriceWriter` a transakční `PriceCommandService`. Zápis obou typů cen ověřuje přes veřejný `MarketContextReader` aktivní trh a povolenou měnu, ověřuje aktivního administrátora uvnitř transakce a atomicky zapisuje aktuální cenu i auditní historii. Identický zápis bez změny hodnoty historii neduplikuje.
+- Migrace `2026-12-05-110000-pricing-write-audit.sql` doplňuje autora variantní historie, zakládá `option_value_price_history` a vynucuje append-only historii obou typů cen. Starší variantní záznamy zůstávají zachovány s neznámým autorem (`NULL`); žádný autor se zpětně nevymýšlí.
 - F6-10a zavádí `PriceUnavailableException` a `PriceSubjectType`. Veřejná fasáda i kalkulátor při chybějící ceně vyvolají typovanou chybu s identitou cenové položky a přesným `MarketContext`; prezentační vrstvy dostanou stabilní překladový klíč `pricing.price_unavailable`.
 - Ostatní moduly nesmějí záviset na interních třídách `Pricing`.
 - `PricingApi` a `PricingInternal` smějí záviset na `MarketApi`, nikoliv na interní implementaci Market; hranici vynucuje Deptrac.
@@ -186,3 +188,10 @@ CZ povoluje CZK (default) a EUR; DE povoluje EUR (default). Všechny dosavadní 
 ## F6-30d-01 – tržní základ
 
 Databázové jádro Market již obsahuje `sales_market` a `sales_market_currency`. Počáteční konfigurace je CZ s CZK jako výchozí a EUR jako další povolenou měnou; DE s EUR jako výchozí měnou. DE zůstává neaktivní, dokud nebude připraveno německé locale, daňový profil, registrace a vlastní ceník. Pricing čte ceny výhradně v explicitním `MarketContext`; tržní rozšíření a legacy backfill jsou dokončeny ve F6-30d.
+
+
+## Zápis cen a audit (F6-12 – první blok)
+
+`PriceWriter` je veřejný command kontrakt pro variantní cenu i cenový rozdíl zákaznické volby. `PriceCommandService` ukládá změnu aktuální ceny a odpovídající historický záznam v jedné transakci. Před zápisem znovu ověří `MarketContext` přes `MarketContextReader` a aktivní identitu administrátora. Ceny variant nesmějí být záporné; příplatky mohou být kladné, nulové i záporné. `taxIncluded` se ukládá pro každý konkrétní záznam. Změna se eviduje jako `manual`, včetně volitelné poznámky a autora. Pokud se částka i `taxIncluded` nezmění, nový historický bod nevznikne.
+
+Administrátorské oprávnění k cenotvorbě, UI, výběr trhu/měny z katalogu, přehled chybějících cen a jejich překladové upozornění ještě nejsou implementovány. Samotné ověření aktivního administrátora v Pricing nenahrazuje autorizaci konkrétního oprávnění v administrační vrstvě; ta musí být vynucena před voláním writeru. CI a lokální ověření tohoto bloku čekají.
