@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.12 · 5. 12. 2026  
+**Revize:** 5.13 · 5. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -220,7 +220,7 @@ Volající nesmí dodat libovolnou sazbu ani vynutit profil, který neodpovídá
 
 ## 9. Návaznost na F6-08
 
-F6-08 zůstává rozpracováno. Hotové F6-08a až F6-08c se zachovávají. Technický základ F6-30 pro trhy, profily/verze, registrace, typovaný katalog pravidel a snapshot je dokončen; legislativní watch F6-30e-05b pokračuje samostatně a blokuje produkční aktivaci neověřených pravidel, nikoliv bezpečnou implementaci. Nyní se v F6-08 doplní explicitní role vztahu hodnoty zákaznické volby k hlavnímu plnění, veřejný Catalog kontrakt a oddělení cenových údajů Pricing od daňové klasifikace Catalog. `UNCLASSIFIED` musí zůstat blokující stav; žádná role se nesmí odvodit z ceny nebo tax class.
+F6-08 zůstává rozpracováno. F6-08a–f jsou dokončeny; F6-08g1–g2 doplnily typovaný Tax model `TaxableSupplyGroup`, fail-closed posouzení a kompoziční adaptér, který načítá klasifikaci výhradně přes veřejné Catalog API. CI run `47512635466`, lokální migrace, `check.bat` a ověření administrace jsou potvrzeny. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Výsledek posouzení zatím není součástí cenového ani objednávkového výpočtového toku; kompletní Tax resolver a právně ověřené konfigurace zůstávají otevřené. Legislativní watch F6-30e-05b pokračuje samostatně a blokuje produkční aktivaci neověřených pravidel, nikoliv bezpečnou implementaci.
 
 ## 10. Rozhodovací matice F6-30e-02
 
