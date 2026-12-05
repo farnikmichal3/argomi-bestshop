@@ -5,6 +5,8 @@ VariantPriceQueryService maps the exact stored amount and currency to Money
 
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Market\Api\MarketFacade;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use App\Shared\Domain\Money\Currency;
 use Tests\Support\IntegrationTestBootstrap;
@@ -62,8 +64,22 @@ try {
     Assert::notNull($netPrice);
     Assert::false($netPrice->taxIncluded);
 
-    Assert::same(null, $reader->findPrice(999999999, $czechContext));
-    Assert::same(null, $reader->findPrice($variantId, $germanContext), 'A price stored for CZ must not leak into DE even when both markets use EUR.');
+    /** @var PriceUnavailableException $missingVariant */
+    $missingVariant = Assert::exception(
+        static fn () => $reader->findPrice(999999999, $czechContext),
+        PriceUnavailableException::class,
+    );
+    Assert::same(PriceSubjectType::VARIANT, $missingVariant->subjectType);
+    Assert::same(999999999, $missingVariant->subjectId);
+    Assert::same($czechContext, $missingVariant->marketContext);
+
+    /** @var PriceUnavailableException $missingGermanPrice */
+    $missingGermanPrice = Assert::exception(
+        static fn () => $reader->findPrice($variantId, $germanContext),
+        PriceUnavailableException::class,
+    );
+    Assert::same($variantId, $missingGermanPrice->subjectId);
+    Assert::same($germanContext, $missingGermanPrice->marketContext);
     Assert::exception(
         static fn () => $reader->findPrice($variantId, new MarketContext($czechContext->marketId, 'CZ', 'CZ', 'cs', new Currency('EUR', 3))),
         InvalidArgumentException::class,
