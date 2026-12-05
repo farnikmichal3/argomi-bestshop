@@ -5,6 +5,7 @@ Pricing module DI extension registers its facade and price reader contracts
 
 use App\Core\Module\ModuleRegistry;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Pricing\Api\ConfiguredUnitPriceCalculator;
 use App\Modules\Pricing\Api\PricingFacade;
 use App\Modules\Pricing\Api\VariantPriceReader;
 use App\Modules\Pricing\Infrastructure\DI\PricingExtension;
@@ -28,6 +29,7 @@ Assert::true($context->container instanceof Container);
 Assert::type(PricingFacade::class, $context->container->getByType(PricingFacade::class));
 Assert::type(VariantPriceReader::class, $context->container->getByType(VariantPriceReader::class));
 Assert::type(CustomerOptionPriceReader::class, $context->container->getByType(CustomerOptionPriceReader::class));
+Assert::type(ConfiguredUnitPriceCalculator::class, $context->container->getByType(ConfiguredUnitPriceCalculator::class));
 
 echo "OK\n";
 ?>
