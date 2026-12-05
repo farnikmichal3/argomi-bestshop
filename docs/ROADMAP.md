@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.271 · 5. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.272 · 5. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,11 +78,12 @@ Celkem **563 očíslovaných kroků**: hotovo 222, rozděláno 2, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.271 (5. 12. 2026)
+### v3.272 (5. 12. 2026)
 - F6-08f **HOTOVO**: uživatel potvrdil lokální `All active checks passed`. Pricing již nečte katalogové daňové údaje; cenový DTO nese pouze cenový rozdíl a `taxIncluded`.
-- F6-08g1 **ROZDĚLÁNO**: přidán samostatný Tax model skupiny plnění bez závislosti na Catalogu. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení; model nevyvozuje sazby ani právní závěry. Přidán PHPT test. CI a lokální ověření čekají na dokončení g1 a integrační části g2.
-- F6-08g2 navazuje: načtení veřejné konfigurace Catalogu a její převod přes vhodnou kompoziční hranici do Tax modelu, včetně testu celé cesty. Do té doby není fail-closed kontrola zapojena do běžného výpočtového toku.
-- Pracovní inventář PHPT se po CI znovu ověří; souhrnné počty kroků v kapitole 2 zůstávají beze změny do úplné kontroly roadmapy.
+- F6-08f **HOTOVO**: uživatel potvrdil lokální `All active checks passed`; Pricing již nečte katalogové daňové údaje a DTO nese pouze cenový rozdíl a `taxIncluded`.
+- F6-08g1 **HOTOVO – CI**: samostatný typovaný Tax model, fail-closed validace `UNCLASSIFIED`, ruční posouzení `COMPOSITE_COMPONENT`, kontrola duplicit; CI run `47504046757` prošel. Lokální ověření g1 bude provedeno společně s celým g2.
+- F6-08g2 **ROZDĚLÁNO**: veřejný Tax vstupní kontrakt a kompoziční adaptér v `App\\Bootstrap\\Tax` převádějí veřejné Catalog DTO na Tax model bez závislosti mezi interními vrstvami. Přidán PHPT test mapování všech čtyř rolí. CI a lokální ověření čekají.
+- Fail-closed validace je dostupná přes kompoziční adaptér, ale zatím není připojena k cenovému ani objednávkovému výpočtovému toku; žádné sazby ani právní závěry se neodvozují.
 
 ### v3.270 (5. 12. 2026)
 - F6-08d/e **HOTOVO**: uživatel potvrdil lokální migrace, `check.bat` a funkčnost administračního rozhraní. Typovaná role vztahu zákaznické volby k hlavnímu plnění (`UNCLASSIFIED`, `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY`) je uložena v Catalogu, dostupná přes veřejné DTO, editovatelná v administraci a zachovává se při kopii produktu.
@@ -1391,8 +1392,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 9 z 30 kroků; 1 kr
 - `[ROZDĚLÁNO]` **F6-08** Příplatky za volby zákazníka. F6-08a–F6-08e jsou implementovány a lokálně ověřeny; F6-08f prošlo CI runem `47502553346`, lokální `check.bat` čeká. Technický základ F6-30 je hotový; F6-30e-05b zůstává průběžným legislativním watch a blokuje pouze aktivaci neověřených právních scénářů. Daňová třída a právní role jsou oddělené; `UNCLASSIFIED` nesmí být automaticky zdaněno ani rozděleno.
 - `[HOTOVO]` **F6-08d** Typovaná klasifikace vztahu hodnoty zákaznické volby k hlavnímu produktu: `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY`, `UNCLASSIFIED`. Základní produkt je hlavní plnění; role se ukládá u hodnoty volby. Žádné automatické odvozování role z ceny, názvu, povinnosti ani daňové třídy. Výchozí/legacy hodnota je `UNCLASSIFIED`.
 - `[HOTOVO]` **F6-08e** Veřejné Catalog DTO/kontrakt a administrační konfigurace role: typované DTO, validace/persistování role, výběr v editoru a zachování při kopii produktu. Uživatel potvrdil lokální migrace, `check.bat` i funkčnost administračního rozhraní.
-- `[ROZDĚLÁNO]` **F6-08f** Oddělení Pricing od vlastnictví daňové klasifikace: Pricing DTO obsahuje pouze cenová data a persistence čte pouze `option_value_price`; přímé čtení `product_option_value` bylo odstraněno. CI `47502553346` prošlo; lokální kontrola čeká. Krok nepřidává migraci ani změnu schématu.
-- `[PLÁN]` **F6-08g** Napojení Catalog supply role na Tax resolver/TaxableSupplyGroup a fail-closed testy kombinací hlavního produktu, vedlejší volby, složené komponenty a samostatného plnění. `UNCLASSIFIED`, chybějící nebo rozporná konfigurace musí skončit bezpečnou blokací/ručním posouzením; klasifikace se nesmí odvozovat z ceny, názvu ani povinnosti volby.
+- `[HOTOVO]` **F6-08f** Oddělení Pricing od vlastnictví daňové klasifikace: Pricing DTO obsahuje pouze cenová data a persistence čte pouze `option_value_price`; přímé čtení `product_option_value` bylo odstraněno. CI `47502553346` i lokální `All active checks passed` jsou potvrzeny. Krok nepřidává migraci ani změnu schématu.
+- `[ROZDĚLÁNO]` **F6-08g** Napojení Catalog supply role na Tax resolver/TaxableSupplyGroup. g1 (typovaný Tax model a fail-closed validace) má zelené CI run `47504046757`; g2 (veřejný Tax kontrakt, kompoziční adaptér a test mapování veřejného Catalog DTO) je implementován a čeká na CI a lokální ověření. `UNCLASSIFIED` blokuje automatické pokračování; `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Klasifikace se neodvozuje z ceny, názvu ani povinnosti volby. Zatím není připojena do cenového/objednávkového výpočtového toku.
 - `[PLÁN]` **F6-09** Jednotková cena konfigurace (základ plus příplatky)
 - `[PLÁN]` **F6-10** Chování při chybějící ceně v měně (chyba, ne přepočet)
 - `[PLÁN]` **F6-11** Cena dopravy po měnách a hranice dopravy zdarma
