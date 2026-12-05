@@ -30,9 +30,15 @@ final readonly class CatalogTaxableSupplyGroupAssessmentFactory
         }
 
         $configuration = $this->customerOptionReader->findForProduct($productId);
+        if ($configuration === null) {
+            return $this->taxableSupplyGroupAssessor->assess(
+                new TaxableSupplyGroupInput($mainTaxClassId, []),
+            );
+        }
+
         $components = [];
 
-        foreach ($configuration?->options ?? [] as $option) {
+        foreach ($configuration->options as $option) {
             foreach ($option->values as $value) {
                 $components[] = new TaxableSupplyComponentInput(
                     $value->id,
