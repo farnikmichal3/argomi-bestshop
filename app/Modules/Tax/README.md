@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.22 · 5. 12. 2026
+**Revize:** 5.23 · 5. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -53,6 +53,8 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - Catalog vlastní obchodní klasifikaci hodnoty zákaznické volby. Jeho veřejný reader vrací konfiguraci včetně daňové třídy a typované role.
 - Tax vlastní nezávislý enum `TaxableSupplyRole`, doménový model `TaxableSupplyComponent` / `TaxableSupplyGroup` a fail-closed validátor. Veřejný kontrakt Tax tvoří `TaxableSupplyGroupInput`, `TaxableSupplyComponentInput`, `CustomerOptionSupplyRole` a `TaxableSupplyGroupAssessor`.
 - Kompoziční adaptér `App\\Bootstrap\\Tax\\CatalogTaxableSupplyGroupAssessmentFactory` načítá pouze veřejné Catalog API, mapuje role na veřejný Tax kontrakt a předává vstup k posouzení. Tax nezná Catalog třídy ani jeho tabulky; Catalog nezná Tax implementaci.
+- F6-08g1–g2 jsou dokončeny po CI runu `47512635466`, lokálních migracích, `check.bat` a ověření administrace. Adaptér zatím poskytuje posouzení skupiny; nejde o kompletní sazební resolver ani o zapojení do objednávkového výpočtu.
+- `UNCLASSIFIED` vrací blokující výsledek; `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. `ANCILLARY_TO_MAIN` a `INDEPENDENT_SUPPLY` jsou typované vstupy pro další právní vyhodnocení, nikoli samy o sobě hotový daňový výsledek.
 - `UNCLASSIFIED` blokuje automatické pokračování. `COMPOSITE_COMPONENT` vyžaduje ruční posouzení celé ekonomické transakce; samotná role nedokazuje, že je plnění právně jediné nebo nedělitelné.
 - `ANCILLARY_TO_MAIN` a `INDEPENDENT_SUPPLY` jsou explicitní vstupní klasifikace, nikoliv automatické určení sazby nebo právního zacházení. Tato část pouze ověřuje úplnost vztahové klasifikace; sazby, místo plnění ani daňový režim neodvozuje.
 - Skupina odmítá nekladné identifikátory a duplicitní hodnoty zákaznických voleb. PHPT test ověřuje převod všech čtyř rolí z veřejného Catalog DTO do veřejného Tax vstupu.
