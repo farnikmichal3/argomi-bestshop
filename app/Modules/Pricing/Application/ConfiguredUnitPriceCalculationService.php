@@ -22,6 +22,9 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
         private CustomerOptionPriceReader $customerOptionPriceReader,
     ) {}
 
+    /**
+     * @param list<int> $productOptionValueIds
+     */
     public function calculate(
         int $productVariantId,
         array $productOptionValueIds,
@@ -31,9 +34,13 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
             throw new InvalidArgumentException('ID varianty musí být kladné.');
         }
 
+        if (!array_is_list($productOptionValueIds)) {
+            throw new InvalidArgumentException('Vybrané hodnoty zákaznických voleb musí být předány jako seznam ID.');
+        }
+
         $seenIds = [];
         foreach ($productOptionValueIds as $optionValueId) {
-            if ($optionValueId < 1) {
+            if (!is_int($optionValueId) || $optionValueId < 1) {
                 throw new InvalidArgumentException('ID vybrané hodnoty zákaznické volby musí být kladné.');
             }
 
