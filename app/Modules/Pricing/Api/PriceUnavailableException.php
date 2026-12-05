@@ -22,6 +22,6 @@ final class PriceUnavailableException extends RuntimeException
         public readonly int $subjectId,
         public readonly MarketContext $marketContext,
     ) {
-        parent::__construct('Cena není nastavena pro požadovaný trh a měnu.');
+        parent::__construct(self::TRANSLATION_KEY);
     }
 }
