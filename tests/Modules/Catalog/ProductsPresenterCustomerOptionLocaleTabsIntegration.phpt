@@ -189,6 +189,12 @@ $messageKeys = [
     'products.customer_options.option.title',
     'products.customer_options.values.title',
     'products.customer_options.value.new',
+    'products.customer_options.value.tax_supply_role',
+    'products.customer_options.value.tax_supply_role_help',
+    'products.customer_options.value.tax_supply_role.unclassified',
+    'products.customer_options.value.tax_supply_role.ancillary_to_main',
+    'products.customer_options.value.tax_supply_role.composite_component',
+    'products.customer_options.value.tax_supply_role.independent_supply',
     'products.customer_options.option.new',
 ];
 foreach (['cs', 'en'] as $localeCode) {
