@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Api\CatalogAccessDeniedException;
+use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole;
 use App\Modules\Catalog\Api\CatalogPermission;
 use App\Modules\Catalog\Application\ProductCustomerOptionQueryService;
 use App\Modules\Catalog\Application\ProductCustomerOptionRepository;
@@ -59,6 +60,7 @@ try {
                     [
                         'code' => 'front',
                         'sortOrder' => 0,
+                        'taxSupplyRole' => CustomerOptionTaxSupplyRole::AncillaryToMain->value,
                         'translations' => ['cs' => 'Přední strana', 'en' => 'Front'],
                     ],
                     [
@@ -93,6 +95,8 @@ try {
         Assert::same('Front', $choice->values[0]->translations['en']);
         Assert::same((int) $taxClass->id, $choice->values[0]->taxClassId);
         Assert::same((int) $taxClass->id, $choice->values[1]->taxClassId);
+        Assert::same(CustomerOptionTaxSupplyRole::Unclassified, $choice->values[0]->taxSupplyRole);
+        Assert::same(CustomerOptionTaxSupplyRole::Unclassified, $choice->values[1]->taxSupplyRole);
         Assert::same('dedication', $text->code);
         Assert::same('text', $text->type);
         Assert::count(0, $text->values);
@@ -118,11 +122,13 @@ try {
                         'code' => 'back',
                         'sortOrder' => 1,
                         'taxClassId' => (int) $alternateTaxClass->id,
+                        'taxSupplyRole' => CustomerOptionTaxSupplyRole::IndependentSupply->value,
                         'translations' => ['cs' => 'Zadní strana', 'en' => 'Back'],
                     ],
                     [
                         'code' => 'sleeve',
                         'sortOrder' => 2,
+                        'taxSupplyRole' => CustomerOptionTaxSupplyRole::CompositeComponent->value,
                         'translations' => ['cs' => 'Rukáv', 'en' => 'Sleeve'],
                     ],
                 ],
@@ -151,7 +157,28 @@ try {
         Assert::same((int) $alternateTaxClass->id, $updatedById[$choice->id]->values[1]->taxClassId);
         Assert::same((int) $taxClass->id, $updatedById[$choice->id]->values[0]->taxClassId);
         Assert::same((int) $taxClass->id, $updatedById[$choice->id]->values[2]->taxClassId);
+        Assert::same(CustomerOptionTaxSupplyRole::AncillaryToMain, $updatedById[$choice->id]->values[0]->taxSupplyRole);
+        Assert::same(CustomerOptionTaxSupplyRole::IndependentSupply, $updatedById[$choice->id]->values[1]->taxSupplyRole);
+        Assert::same(CustomerOptionTaxSupplyRole::CompositeComponent, $updatedById[$choice->id]->values[2]->taxSupplyRole);
         Assert::same(true, $updatedById[$text->id]->isRequired);
+
+        // Neznámá daňová role se odmítne místo tichého dosazení jiné klasifikace.
+        Assert::exception(
+            fn () => $service->save($productId, [[
+                'code' => 'bad_tax_role',
+                'type' => 'choice',
+                'isRequired' => false,
+                'sortOrder' => 0,
+                'translations' => ['cs' => 'Volba', 'en' => 'Option'],
+                'values' => [[
+                    'code' => 'bad',
+                    'sortOrder' => 0,
+                    'taxSupplyRole' => 'SOMETHING_ELSE',
+                    'translations' => ['cs' => 'Hodnota', 'en' => 'Value'],
+                ]],
+            ]]),
+            InvalidArgumentException::class,
+        );
 
         // Neplatné typy, duplicitní kódy a chybějící aktivní překlady jsou odmítnuty.
         Assert::exception(
