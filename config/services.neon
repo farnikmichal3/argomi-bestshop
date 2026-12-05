@@ -46,7 +46,7 @@ services:
 
 
   # Validátor daňové klasifikace skupiny plnění je bezstavový doménový objekt.
-  - App\\Modules\\Tax\\Domain\\TaxableSupplyGroupValidator
+  - App\Modules\Tax\Domain\TaxableSupplyGroupValidator
   # Daňové klíče se načítají až při vytvoření protector factory; běžný start aplikace je bez nich možný.
   - App\Modules\Tax\Infrastructure\Security\EnvironmentTaxRegistrationKeyProvider
 
