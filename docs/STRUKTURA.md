@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.74 · 5. 12. 2026  
+**Revize:** 4.75 · 5. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 5. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -25,6 +25,7 @@ app/
 │   ├── Catalog/
 │   │   ├── Api/
 │   │   │   ├── Dto/
+│   │   │   │   ├── ProductCustomerOptionValueData.php
 │   │   │   │   ├── ProductRelationItem.php
 │   │   │   │   ├── ProductRelationOption.php
 │   │   │   │   ├── ProductRelationOrder.php
@@ -34,6 +35,8 @@ app/
 │   │   │   │   ├── VariantMatrixCombination.php
 │   │   │   │   └── VariantMatrixValue.php
 │   │   │   ├── Event/
+│   │   │   ├── CustomerOptionTaxSupplyRole.php
+│   │   │   ├── ProductCustomerOptionWriter.php
 │   │   │   ├── ProductRelationKind.php
 │   │   │   ├── ProductRelationReader.php
 │   │   │   ├── ProductRelationWriter.php
@@ -594,6 +597,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 5. 12. 2026 | v4.75: Catalog doplněn o typovanou roli vztahu zákaznické volby k hlavnímu plnění, veřejné DTO a zapisovací kontrakt. Admin editor roli nastavuje; kopie produktu ji zachovává. CI run `47501048631` prošel; lokální ověření čeká. |
 | 4. 12. 2026 | v4.71: doplněny všechny třídy Tax security/key provider do stromu projektu. |
 | 4. 12. 2026 | v4.70: doplněny všechny třídy Tax security/key provider do stromu projektu. |
 | 4. 12. 2026 | v4.69: doplněny všechny třídy Tax security/key provider do stromu projektu. |
