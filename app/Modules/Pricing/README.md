@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.2 · 5. 12. 2026
+**Revize:** 3.3 · 5. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -51,7 +51,7 @@ a `option_value_price`. Variantní ceny i zákaznické příplatky již mají ve
   jako úspěšné.
 - **F6-07 – HOTOVO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
   `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Původní F6-07 implementace typovala částku jako `Money`, ověřovala přesnost měny a zachovávala `tax_included`; CI run `46604543327` i lokální `check.bat` byly potvrzeny. V rámci F6-30d-03b byl read kontrakt rozšířen o `MarketContext`; aktuální tržní filtrování se ověřuje samostatně níže.
-- **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08c již zavedly `product_option_value.tax_class_id`, `option_value_price.tax_included`, veřejné Pricing DTO/read API/persistence a administrační konfiguraci daňové třídy. Rodičovský krok pokračuje po dokončení technického základu F6-30. Nyní se doplňuje explicitní role vztahu hodnoty volby k hlavnímu plnění. Samotná cena, daňová třída, popisek ani povinnost volby nesmějí právní roli odvozovat. Neurčená role `UNCLASSIFIED` blokuje automatické daňové rozhodnutí; legislativní watch F6-30e-05b zůstává samostatně otevřen před produkční aktivací.
+- **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08c již zavedly `product_option_value.tax_class_id`, `option_value_price.tax_included`, veřejné Pricing DTO/read API/persistence a administrační konfiguraci daňové třídy. Rodičovský krok pokračuje po dokončení technického základu F6-30. F6-08d/e nyní přidávají typovanou roli do Catalogu, veřejné DTO, administraci a zachování role při kopii produktu; CI run `47501048631` prošel, lokální ověření čeká. Samotná cena, daňová třída, popisek ani povinnost volby nesmějí právní roli odvozovat. `UNCLASSIFIED` je bezpečný výchozí stav; jeho vynucení v Tax resolveru ještě není zapojeno a navazuje ve F6-08f/g. Legislativní watch F6-30e-05b zůstává samostatně otevřen před produkční aktivací.
 
 ## Daňová role zákaznické volby (F6-08)
 
@@ -64,7 +64,7 @@ Aktuální přechodný stav API: `CustomerOptionPrice` stále nese `taxClassId`,
 - `ANCILLARY_TO_MAIN` znamená, že volba není pro zákazníka samostatným cílem a slouží lepšímu užití hlavního plnění; její daňové zacházení sleduje hlavní plnění, pokud to potvrdí konkrétní účinné pravidlo.
 - `COMPOSITE_COMPONENT` je komponenta jediného ekonomicky nedělitelného plnění; Tax vyhodnotí skupinu jako celek a nesmí automaticky aplikovat samostatnou sazbu na každou komponentu.
 - `INDEPENDENT_SUPPLY` je samostatné plnění a vyžaduje vlastní daňovou klasifikaci a vyhodnocení.
-- `UNCLASSIFIED` je bezpečný výchozí stav legacy i nových hodnot, dokud administrátor nedoloží správnou klasifikaci. Neumožňuje automatický výpočet daně.
+- `UNCLASSIFIED` je bezpečný výchozí stav legacy i nových hodnot, dokud administrátor nedoloží správnou klasifikaci. Tax resolver zatím tuto roli nevyhodnocuje; do jeho napojení nesmí být prezentována jako již vynucená runtime blokace.
 - Catalog vlastní roli i daňovou třídu produktu/volby; Pricing vlastní pouze cenový rozdíl a informaci `tax_included`; Tax vlastní právní výsledek. Veřejné kontrakty respektují tyto hranice.
 
 ## Prodejní trhy a daňové hranice (F6-30)
@@ -81,6 +81,7 @@ Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` 
 
 ## Historie revizí
 
+- **3.3 · 5. 12. 2026:** F6-08d/e: Catalog ukládá typovanou roli zákaznické volby a zpřístupňuje ji přes veřejné DTO; Pricing zatím zachovává přechodné `taxClassId` ve svém DTO. CI `47501048631` prošlo, lokální ověření čeká. Vynucení `UNCLASSIFIED` v Tax resolveru navazuje ve F6-08f/g.
 - **3.1 · 5. 12. 2026:** F6-30 technický základ dokončen; F6-08 pokračuje explicitní klasifikací role zákaznické volby. Doplněna hranice Catalog/Pricing/Tax a bezpečný stav `UNCLASSIFIED`; právní aktivace zůstává podmíněna legislativním watch F6-30e-05b.
 
 
