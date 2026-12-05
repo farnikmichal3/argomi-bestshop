@@ -32,7 +32,7 @@ final readonly class ConfiguredUnitPrice
         foreach ($this->optionPrices as $optionPrice) {
             if (
                 $optionPrice->salesMarketId !== $this->basePrice->salesMarketId
-                || !$optionPrice->delta->currency->equals($this->total->currency)
+                || !$optionPrice->delta->currency->equals($this->nominalTotal->currency)
             ) {
                 throw new InvalidArgumentException('Všechny cenové složky musí patřit do stejného trhu a měny.');
             }
