@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.23 · 4. 12. 2026  
+**Revize:** 2.24 · 5. 12. 2026  
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
 **Databáze:** MySQL 8.x / InnoDB
 
@@ -8,14 +8,14 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **71 aplikačních tabulek** a **113 cizích klíčů** po započtení všech 39 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **77 aplikačních tabulek** a **119 cizích klíčů** po započtení všech 40 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
 | Market | 2 | Prodejní trhy a povolené měny. |
 | Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
-| Tax | 10 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, vazby registrací, historie ověření a append-only audity odhalení DIČ a HMAC reindexu. |
+| Tax | 16 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, append-only audity a typované katalogy jurisdikcí, režimů a verzovaných pravidel scénářů. |
 | Inventory | 2 | Skladové položky a pohyby. |
 | Customer | 2 | Zákazníci a jejich adresy. |
 | Shipping | 3 | Způsoby dopravy, překlady a ceny dopravy. |
