@@ -10,8 +10,8 @@ use InvalidArgumentException;
 /**
  * Cenový rozdíl jedné hodnoty zákaznické volby v konkrétním prodejním trhu a měně.
  *
- * Daňová třída je vlastností hodnoty volby, zatímco taxIncluded patří
- * konkrétnímu měnovému záznamu. Delta může být kladná, nulová i záporná.
+ * DTO obsahuje pouze cenová data; daňová klasifikace hodnoty volby patří
+ * Catalogu. taxIncluded náleží konkrétnímu měnovému záznamu.
  */
 final readonly class CustomerOptionPrice
 {
@@ -19,11 +19,10 @@ final readonly class CustomerOptionPrice
         public int $productOptionValueId,
         public int $salesMarketId,
         public Money $delta,
-        public int $taxClassId,
         public bool $taxIncluded,
     ) {
-        if ($this->productOptionValueId < 1 || $this->salesMarketId < 1 || $this->taxClassId < 1) {
-            throw new InvalidArgumentException('Příplatek vyžaduje platné ID hodnoty volby, trhu a daňové třídy.');
+        if ($this->productOptionValueId < 1 || $this->salesMarketId < 1) {
+            throw new InvalidArgumentException('Příplatek vyžaduje platné ID hodnoty volby a trhu.');
         }
     }
 }
