@@ -6,6 +6,8 @@ namespace App\Modules\Pricing\Infrastructure\Persistence;
 
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Shared\Domain\Money\Money;
 use InvalidArgumentException;
@@ -23,7 +25,7 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
 {
     public function __construct(private Explorer $database) {}
 
-    public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
+    public function findPrice(int $productOptionValueId, MarketContext $marketContext): CustomerOptionPrice
     {
         if ($productOptionValueId < 1) {
             throw new InvalidArgumentException('ID hodnoty zákaznické volby musí být kladné.');
@@ -52,7 +54,11 @@ final readonly class CustomerOptionPriceQueryService implements CustomerOptionPr
             ->fetch();
 
         if ($priceRow === null) {
-            return null;
+            throw new PriceUnavailableException(
+                PriceSubjectType::CUSTOMER_OPTION_VALUE,
+                $productOptionValueId,
+                $marketContext,
+            );
         }
 
         if (!is_string($priceRow->currency) || $priceRow->currency !== $currency->code) {
