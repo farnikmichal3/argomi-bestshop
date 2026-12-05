@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.5 · 5. 12. 2026
+**Revize:** 3.6 · 5. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -13,6 +13,7 @@ mimo veřejné kontrakty Pricing.
   aplikace. Cenové read operace přijímají výhradně `MarketContext` z veřejného API Market.
 - F6-06 založilo veřejnou fasádu bez obchodních metod; F6-07 doplnilo první
   cenový read kontrakt a typované mapování variantní ceny na `Money`.
+- F6-09 doplňuje `ConfiguredUnitPriceCalculator` a `PricingFacade::calculateConfiguredUnitPrice()` pro sestavení nominální jednotkové částky ze základní ceny a zvolených příplatků/slev.
 - Ostatní moduly nesmějí záviset na interních třídách `Pricing`.
 - `PricingApi` a `PricingInternal` smějí záviset na `MarketApi`, nikoliv na interní implementaci Market; hranici vynucuje Deptrac.
 
@@ -53,6 +54,12 @@ a `option_value_price`. Variantní ceny i zákaznické příplatky již mají ve
   `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Původní F6-07 implementace typovala částku jako `Money`, ověřovala přesnost měny a zachovávala `tax_included`; CI run `46604543327` i lokální `check.bat` byly potvrzeny. V rámci F6-30d-03b byl read kontrakt rozšířen o `MarketContext`; aktuální tržní filtrování se ověřuje samostatně níže.
 - **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08f jsou dokončeny a lokálně ověřeny. F6-08g1–g2 doplňují typované posouzení skupiny plnění v Tax přes kompoziční adaptér nad veřejným Catalog API; CI run `47512635466`, lokální migrace, `check.bat` i ověření administrace jsou potvrzeny. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Zbývá napojení do budoucího cenového/objednávkového toku; kompletní daňový resolver a právně schválené konfigurace zůstávají mimo tento krok. Legislativní watch F6-30e-05b pokračuje samostatně.
 
+## Kalkulace ceny konfigurace (F6-09)
+
+`ConfiguredUnitPriceCalculationService` načte základní cenu varianty a cenové rozdíly všech zvolených hodnot přes veřejné read kontrakty Pricing. Sečítá je výhradně přes `Money::add()`; respektuje explicitní `MarketContext`, odmítá duplicitní/neplatná ID a nekonzistentní návratové DTO. Chybějící základní cena nebo příplatek vrací `null` – nikdy se nepovažuje za nulovou částku. Sleva, která by snížila nominální součet pod nulu, se odmítne.
+
+Výsledek `ConfiguredUnitPrice` zachovává základní cenu i jednotlivé `CustomerOptionPrice` včetně jejich vlastního `taxIncluded`. `nominalTotal` je pouze nominální součet uložených částek před daňovým vyhodnocením; pokud se příznaky `taxIncluded` mezi složkami liší, nejde o konečnou částku k zaplacení. Daňové rozdělení a výpočet zůstávají ve vlastnictví Tax. F6-09 je nyní rozpracováno; CI a lokální ověření čekají.
+
 ## Daňová role zákaznické volby (F6-08)
 
 F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, trh, cenový rozdíl a `taxIncluded`. Pricing persistence čte pouze `option_value_price` a katalogové atributy nečte z `product_option_value`. Daňovou třídu a `taxSupplyRole` poskytuje Catalog přes `ProductCustomerOptionReader` a `ProductCustomerOptionConfigurationData`; kompoziční adaptér v Bootstrapu je mapuje do typovaného Tax kontraktu `TaxableSupplyGroupInput`. Toto posouzení zatím není součástí výpočtu cenové konfigurace ani objednávky. Cenové DTO tak zůstává bez daňového rozhodování.
@@ -80,6 +87,8 @@ Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPric
 Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Všechny čtyři cenové tabulky mají `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují položku × trh × měnu (u historie také `effective_at`). Všechny existující cenové řádky a historické body byly explicitně mapovány na CZ; do DE se ceny nekopírovaly.
 
 ## Historie revizí
+
+- **3.6 · 5. 12. 2026:** zahájeno F6-09: typovaná kalkulace nominální jednotkové ceny konfigurace, zachování daňových příznaků jednotlivých složek a bezpečné odmítnutí chybějících cen. CI a lokální ověření čekají.
 
 - **3.4 · 5. 12. 2026:** F6-08d/e potvrzeny lokálně. Zahájeno F6-08f: Pricing `CustomerOptionPrice` již nenese `taxClassId`; query service čte pouze cenovou tabulku a klasifikaci nechává Catalogu. CI a lokální ověření této změny čekají.
 - **3.3 · 5. 12. 2026:** F6-08d/e: Catalog ukládá typovanou roli zákaznické volby a zpřístupňuje ji přes veřejné DTO; Pricing zatím zachovává přechodné `taxClassId` ve svém DTO. CI `47501048631` prošlo, lokální ověření čeká. Vynucení `UNCLASSIFIED` v Tax resolveru navazuje ve F6-08f/g.
