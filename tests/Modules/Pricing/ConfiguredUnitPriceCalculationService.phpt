@@ -44,7 +44,7 @@ $calculator = new ConfiguredUnitPriceCalculationService($variantReader, $optionR
 $result = $calculator->calculate(12, [21, 22], $context);
 Assert::notNull($result);
 Assert::same(12000, $result->nominalTotal->minorAmount);
-Assert::same('EUR', $result->total->currency->code);
+Assert::same('EUR', $result->nominalTotal->currency->code);
 Assert::same(10000, $result->basePrice->amount->minorAmount);
 Assert::same([21, 22], array_map(static fn(CustomerOptionPrice $price): int => $price->productOptionValueId, $result->optionPrices));
 Assert::true($result->basePrice->taxIncluded);
