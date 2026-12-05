@@ -17,7 +17,6 @@ use Tester\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
-$captured = null;
 $reader = new class implements ProductCustomerOptionReader {
     public function findForProduct(int $productId): ?ProductCustomerOptionConfigurationData
     {
@@ -42,10 +41,8 @@ $reader = new class implements ProductCustomerOptionReader {
     }
 };
 
-$assessor = new class($captured) implements TaxableSupplyGroupAssessor {
+$assessor = new class implements TaxableSupplyGroupAssessor {
     public ?TaxableSupplyGroupInput $input = null;
-
-    public function __construct(?TaxableSupplyGroupInput &$captured) {}
 
     public function assess(TaxableSupplyGroupInput $input): TaxableSupplyGroupAssessment
     {
