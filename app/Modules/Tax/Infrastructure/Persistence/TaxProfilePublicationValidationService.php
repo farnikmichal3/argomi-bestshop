@@ -94,7 +94,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
         $assignedCountriesByUsage = [];
 
         foreach ($assignments as $assignment) {
-            $usage = TaxRegistrationUsage::tryFrom((string) $assignment->usage_code);
+            $usage = TaxRegistrationUsage::tryFrom($this->readString($assignment->usage_code, 'role registrace'));
             if ($usage === null) {
                 $issues[] = 'REGISTRATION_ROLE_UNKNOWN';
                 continue;
@@ -109,7 +109,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                 continue;
             }
 
-            $assignedCountriesByUsage[$usage->value][] = (string) $registration->issuing_country_code;
+            $assignedCountriesByUsage[$usage->value][] = $this->readString($registration->issuing_country_code, 'země vydání registrace');
 
             if ($effectiveFrom !== null) {
                 $validFrom = $this->readDate($registration->valid_from);
@@ -131,7 +131,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                 $issues[] = 'SCENARIO_RULES_NOT_CONFIGURED';
             } else {
                 $ruleSet = $this->database->table('tax_scenario_rule_set')
-                    ->where('scenario_code', (string) $profile->scenario_code)
+                    ->where('scenario_code', $this->readString($profile->scenario_code, 'scénář daňového profilu'))
                     ->where('effective_from <= ?', $effectiveFrom->format('Y-m-d'))
                     ->order('effective_from DESC')
                     ->fetch();
@@ -148,7 +148,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                         'interní identita scénářových pravidel',
                     );
 
-                    $supportStatus = TaxScenarioSupportStatus::tryFrom((string) $ruleSet->support_status);
+                    $supportStatus = TaxScenarioSupportStatus::tryFrom($this->readString($ruleSet->support_status, 'stav podpory scénáře'));
                     if ($supportStatus !== TaxScenarioSupportStatus::Configurable) {
                         $issues[] = 'SCENARIO_NOT_AUTOMATICALLY_SUPPORTED';
                     }
@@ -157,7 +157,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                     $this->validateRegimes($ruleSetId, $issues);
                     $this->validateRegistrationRequirements(
                         $ruleSetId,
-                        TaxScenarioRegistrationPolicy::tryFrom((string) $ruleSet->registration_policy),
+                        TaxScenarioRegistrationPolicy::tryFrom($this->readString($ruleSet->registration_policy, 'politika registrací scénáře')),
                         $assignments,
                         $assignedCountriesByUsage,
                         $issues,
@@ -188,7 +188,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
 
         $hasRequiredTaxingJurisdiction = false;
         foreach ($rules as $rule) {
-            $role = TaxJurisdictionRole::tryFrom((string) $rule->jurisdiction_role);
+            $role = TaxJurisdictionRole::tryFrom($this->readString($rule->jurisdiction_role, 'role jurisdikce'));
             if ($role === TaxJurisdictionRole::Taxing && (bool) $rule->is_required) {
                 $hasRequiredTaxingJurisdiction = true;
             }
@@ -218,7 +218,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
 
             $regimeKind = $regime === null
                 ? null
-                : TaxRegimeKind::tryFrom((string) $regime->regime_kind);
+                : TaxRegimeKind::tryFrom($this->readString($regime->regime_kind, 'typ daňového režimu'));
 
             if ($regimeKind === null || $regimeKind === TaxRegimeKind::Other) {
                 $issues[] = 'SCENARIO_REGIME_INVALID';
@@ -250,7 +250,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
         $requiredCount = 0;
         $allowedByUsage = [];
         foreach ($requirements as $requirement) {
-            $usage = TaxRegistrationUsage::tryFrom((string) $requirement->usage_code);
+            $usage = TaxRegistrationUsage::tryFrom($this->readString($requirement->usage_code, 'role požadované registrace'));
             if ($usage === null) {
                 $issues[] = 'SCENARIO_REGISTRATION_RULE_INVALID';
                 continue;
@@ -265,7 +265,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
             $assignedCountries = $assignedCountriesByUsage[$usage->value] ?? [];
             $issuingCountry = $requirement->issuing_country_code === null
                 ? null
-                : (string) $requirement->issuing_country_code;
+                : $this->readString($requirement->issuing_country_code, 'země požadované registrace');
 
             $matches = $issuingCountry === null
                 ? $assignedCountries
@@ -306,7 +306,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                 $countryAllowed = false;
                 foreach ($allowedRequirements as $allowedRequirement) {
                     $requiredCountry = $allowedRequirement->issuing_country_code;
-                    if ($requiredCountry === null || (string) $requiredCountry === $countryCode) {
+                    if ($requiredCountry === null || $this->readString($requiredCountry, 'povolená země registrace') === $countryCode) {
                         $countryAllowed = true;
                         break;
                     }
