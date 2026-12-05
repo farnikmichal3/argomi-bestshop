@@ -62,7 +62,7 @@ final readonly class PriceCommandService implements PriceWriter
             $row = $selection->fetch();
 
             if ($row !== null) {
-                if ((int) $row->amount_minor === $amountMinor && $this->readBoolean($row->tax_included) === $taxIncluded) {
+                if ($this->readInteger($row->amount_minor) === $amountMinor && $this->readBoolean($row->tax_included) === $taxIncluded) {
                     return new VariantPrice(
                         $productVariantId,
                         $marketContext->marketId,
@@ -139,7 +139,7 @@ final readonly class PriceCommandService implements PriceWriter
             $row = $selection->fetch();
 
             if ($row !== null) {
-                if ((int) $row->delta_minor === $deltaMinor && $this->readBoolean($row->tax_included) === $taxIncluded) {
+                if ($this->readInteger($row->delta_minor) === $deltaMinor && $this->readBoolean($row->tax_included) === $taxIncluded) {
                     return new CustomerOptionPrice(
                         $productOptionValueId,
                         $marketContext->marketId,
@@ -248,6 +248,24 @@ final readonly class PriceCommandService implements PriceWriter
         }
 
         return $note;
+    }
+
+    private function readInteger(mixed $value): int
+    {
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (!is_string($value) || preg_match('/^-?\\d+$/D', $value) !== 1) {
+            throw new UnexpectedValueException('Cenový záznam obsahuje neplatnou celočíselnou částku.');
+        }
+
+        $parsed = filter_var($value, FILTER_VALIDATE_INT);
+        if (!is_int($parsed)) {
+            throw new UnexpectedValueException('Cenová částka je mimo podporovaný celočíselný rozsah.');
+        }
+
+        return $parsed;
     }
 
     private function readBoolean(mixed $value): bool
