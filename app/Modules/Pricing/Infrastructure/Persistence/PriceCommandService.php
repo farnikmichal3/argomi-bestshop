@@ -202,9 +202,13 @@ final readonly class PriceCommandService implements PriceWriter
 
         if ($latest !== null) {
             $latestValue = $latest->effective_at;
-            $latestAt = $latestValue instanceof \DateTimeInterface
-                ? \DateTimeImmutable::createFromInterface($latestValue)
-                : new \DateTimeImmutable((string) $latestValue, new \DateTimeZone('UTC'));
+            if ($latestValue instanceof \\DateTimeInterface) {
+                $latestAt = \\DateTimeImmutable::createFromInterface($latestValue);
+            } elseif (is_string($latestValue)) {
+                $latestAt = new \\DateTimeImmutable($latestValue, new \\DateTimeZone('UTC'));
+            } else {
+                throw new UnexpectedValueException('Historie ceny obsahuje neplatný čas změny.');
+            }
 
             if ($now <= $latestAt) {
                 $now = $latestAt->modify('+1 microsecond');
