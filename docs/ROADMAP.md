@@ -78,6 +78,11 @@ Celkem **563 očíslovaných kroků**: hotovo 222, rozděláno 2, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.278 (5. 12. 2026)
+- F6-12 – první aplikační blok: přidán veřejný `PriceWriter` a transakční `PriceCommandService` pro variantní ceny i zákaznické příplatky. Zápis ověřuje aktuální aktivní trh a povolenou měnu přes veřejný `MarketContextReader`, ověřuje aktivního administrátora uvnitř transakce a ukládá změnu ceny i historii atomicky. Beze změny se historie zbytečně neduplikuje.
+- Nová migrace `2026-12-05-110000-pricing-write-audit.sql` doplňuje autora do variantní historie, zakládá historii příplatků a chrání obě historie před UPDATE/DELETE. Dosavadní historické řádky zůstávají zachovány; autora jim zpětně nedoplňujeme.
+- Přidán integrační test pro přesný trh/měnu, změny i slevové příplatky, auditní záznamy, no-op zápis, neaktivního/neexistujícího administrátora a podvržený MarketContext. CI běží; lokální ověření čeká.
+
 ### v3.277 (5. 12. 2026)
 - Zahájena společná realizace F6-12 + F6-10b: pořadí upraveno tak, aby administrační upozornění vzniklo současně s reálnou správou ceníků. F6-12 nyní předchází F6-11; ID úkolů zůstávají zachována. Návrh musí zachovat oprávnění, přesný MarketContext a zákaz fallbacku/FX.
 - F6-10a **HOTOVO**: read kontrakty, persistence, veřejná fasáda Pricing i kalkulátor nyní používají `PriceUnavailableException` pro chybějící přesnou cenu. Typovaná chyba nese druh cenové položky, její ID a nezměněný `MarketContext`; stabilní překladový klíč je `pricing.price_unavailable`. Veřejné read kontrakty i persistence jsou ne-nullable a vyvolávají typovanou chybu přímo při nenalezení přesného cenového řádku; volající musí předat ID entity ověřené přes veřejné API jejího vlastníka. Žádný fallback na jiný trh/měnu ani FX přepočet neexistuje. Přidány testy metadat výjimky pro variantu i zákaznickou volbu. CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`.
