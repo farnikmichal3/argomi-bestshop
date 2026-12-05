@@ -91,7 +91,7 @@ final readonly class PriceCommandService implements PriceWriter
                 'effective_at' => new \DateTimeImmutable('now', new \DateTimeZone('UTC')),
                 'change_source' => 'manual',
                 'note' => $note,
-                'changed_by_admin_user_id' => $adminUserId,
+                'admin_user_id' => $adminUserId,
             ]);
 
             return new VariantPrice(
@@ -164,7 +164,7 @@ final readonly class PriceCommandService implements PriceWriter
                 'effective_at' => new \DateTimeImmutable('now', new \DateTimeZone('UTC')),
                 'change_source' => 'manual',
                 'note' => $note,
-                'changed_by_admin_user_id' => $adminUserId,
+                'admin_user_id' => $adminUserId,
             ]);
 
             return new CustomerOptionPrice(
@@ -174,6 +174,37 @@ final readonly class PriceCommandService implements PriceWriter
                 $taxIncluded,
             );
         });
+    }
+
+
+    /**
+     * Vrátí přesný UTC čas, který je pro daný cenový bod vždy novější
+     * než poslední auditní záznam. DB ukládá DATETIME(6), proto zachováváme
+     * mikrosekundy i při několika změnách během jedné sekundy.
+     *
+     * @param array<string, int|string> $criteria
+     */
+    private function nextEffectiveAt(string $table, array $criteria): string
+    {
+        $now = new \\DateTimeImmutable('now', new \\DateTimeZone('UTC'));
+        $latest = $this->database->table($table)
+            ->where($criteria)
+            ->order('effective_at DESC')
+            ->limit(1)
+            ->fetch();
+
+        if ($latest !== null) {
+            $latestValue = $latest->effective_at;
+            $latestAt = $latestValue instanceof \\DateTimeInterface
+                ? \\DateTimeImmutable::createFromInterface($latestValue)
+                : new \\DateTimeImmutable((string) $latestValue, new \\DateTimeZone('UTC'));
+
+            if ($now <= $latestAt) {
+                $now = $latestAt->modify('+1 microsecond');
+            }
+        }
+
+        return $now->format('Y-m-d H:i:s.u');
     }
 
     private function validateContext(MarketContext $context): void
