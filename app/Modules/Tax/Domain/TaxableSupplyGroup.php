@@ -18,17 +18,17 @@ final readonly class TaxableSupplyGroup
         public array $components,
     ) {
         if ($mainTaxClassId < 1) {
-            throw new \\InvalidArgumentException('Daňová třída hlavního plnění musí být kladná.');
+            throw new \InvalidArgumentException('Daňová třída hlavního plnění musí být kladná.');
         }
 
         $seenIds = [];
         foreach ($components as $component) {
             if (!$component instanceof TaxableSupplyComponent) {
-                throw new \\InvalidArgumentException('Skupina obsahuje neplatný daňový komponent.');
+                throw new \InvalidArgumentException('Skupina obsahuje neplatný daňový komponent.');
             }
 
             if (isset($seenIds[$component->optionValueId])) {
-                throw new \\InvalidArgumentException('Daňový komponent je ve skupině uveden vícekrát.');
+                throw new \InvalidArgumentException('Daňový komponent je ve skupině uveden vícekrát.');
             }
 
             $seenIds[$component->optionValueId] = true;
