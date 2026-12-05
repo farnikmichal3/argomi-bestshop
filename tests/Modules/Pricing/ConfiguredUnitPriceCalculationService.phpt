@@ -7,6 +7,8 @@ use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
 use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\PriceUnavailableException;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Pricing\Application\ConfiguredUnitPriceCalculationService;
@@ -25,9 +27,9 @@ $options = [
     22 => new CustomerOptionPrice(22, 4, new Money(-500, $currency), true),
 ];
 $variantReader = new class($base) implements VariantPriceReader {
-    public function __construct(private ?VariantPrice $price) {}
+    public function __construct(private VariantPrice $price) {}
 
-    public function findPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
+    public function findPrice(int $productVariantId, MarketContext $marketContext): VariantPrice
     {
         return $this->price;
     }
@@ -36,9 +38,13 @@ $optionReader = new class($options) implements CustomerOptionPriceReader {
     /** @param array<int, CustomerOptionPrice> $prices */
     public function __construct(private array $prices) {}
 
-    public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
+    public function findPrice(int $productOptionValueId, MarketContext $marketContext): CustomerOptionPrice
     {
-        return $this->prices[$productOptionValueId] ?? null;
+        return $this->prices[$productOptionValueId] ?? throw new PriceUnavailableException(
+            PriceSubjectType::CUSTOMER_OPTION_VALUE,
+            $productOptionValueId,
+            $marketContext,
+        );
     }
 };
 $calculator = new ConfiguredUnitPriceCalculationService($variantReader, $optionReader);
@@ -83,9 +89,13 @@ $discountReader = new class($discounts) implements CustomerOptionPriceReader {
     /** @param array<int, CustomerOptionPrice> $prices */
     public function __construct(private array $prices) {}
 
-    public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
+    public function findPrice(int $productOptionValueId, MarketContext $marketContext): CustomerOptionPrice
     {
-        return $this->prices[$productOptionValueId] ?? null;
+        return $this->prices[$productOptionValueId] ?? throw new PriceUnavailableException(
+            PriceSubjectType::CUSTOMER_OPTION_VALUE,
+            $productOptionValueId,
+            $marketContext,
+        );
     }
 };
 $negativeCalculator = new ConfiguredUnitPriceCalculationService($variantReader, $discountReader);
@@ -95,9 +105,9 @@ Assert::exception(
 );
 
 $missingBaseReader = new class implements VariantPriceReader {
-    public function findPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
+    public function findPrice(int $productVariantId, MarketContext $marketContext): VariantPrice
     {
-        return null;
+        throw new PriceUnavailableException(PriceSubjectType::VARIANT, $productVariantId, $marketContext);
     }
 };
 $missingBaseCalculator = new ConfiguredUnitPriceCalculationService($missingBaseReader, $optionReader);
