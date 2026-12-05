@@ -4,6 +4,7 @@ PricingFacade delegates variant and customer option price lookups to public read
 <?php
 
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Pricing\Api\ConfiguredUnitPriceCalculator;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Pricing\Api\PricingFacade;
@@ -18,7 +19,7 @@ require __DIR__ . '/../../../vendor/autoload.php';
 $currency = new Currency('CZK', 2);
 $marketContext = new MarketContext(7, 'CZ', 'CZ', 'cs', $currency);
 $expectedVariant = new VariantPrice(15, 7, new Money(12345, $currency), true);
-$expectedOption = new CustomerOptionPrice(27, 7, new Money(-250, $currency), 2, false);
+$expectedOption = new CustomerOptionPrice(27, 7, new Money(-250, $currency), false);
 
 $variantReader = new class($expectedVariant) implements VariantPriceReader {
     public function __construct(private VariantPrice $expected) {}
@@ -46,12 +47,23 @@ $optionReader = new class($expectedOption) implements CustomerOptionPriceReader 
     }
 };
 
-$facade = new PricingFacade($variantReader, $optionReader);
+$calculator = new class implements ConfiguredUnitPriceCalculator {
+    public function calculate(int $productVariantId, array $productOptionValueIds, MarketContext $marketContext): ?\App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice
+    {
+        Assert::same(15, $productVariantId);
+        Assert::same([27], $productOptionValueIds);
+
+        return null;
+    }
+};
+
+$facade = new PricingFacade($variantReader, $optionReader, $calculator);
 
 Assert::true((new ReflectionClass(PricingFacade::class))->isFinal());
 Assert::true((new ReflectionClass(PricingFacade::class))->isReadOnly());
 Assert::same($expectedVariant, $facade->findVariantPrice(15, $marketContext));
 Assert::same($expectedOption, $facade->findCustomerOptionPrice(27, $marketContext));
+Assert::same(null, $facade->calculateConfiguredUnitPrice(15, [27], $marketContext));
 
 echo "OK\n";
 ?>
