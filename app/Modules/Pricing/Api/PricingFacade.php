@@ -31,12 +31,7 @@ final readonly class PricingFacade
      */
     public function findVariantPrice(int $productVariantId, MarketContext $marketContext): VariantPrice
     {
-        $price = $this->variantPriceReader->findPrice($productVariantId, $marketContext);
-        if ($price === null) {
-            throw new PriceUnavailableException(PriceSubjectType::VARIANT, $productVariantId, $marketContext);
-        }
-
-        return $price;
+        return $this->variantPriceReader->findPrice($productVariantId, $marketContext);
     }
 
     /**
@@ -50,16 +45,7 @@ final readonly class PricingFacade
      */
     public function findCustomerOptionPrice(int $productOptionValueId, MarketContext $marketContext): CustomerOptionPrice
     {
-        $price = $this->customerOptionPriceReader->findPrice($productOptionValueId, $marketContext);
-        if ($price === null) {
-            throw new PriceUnavailableException(
-                PriceSubjectType::CUSTOMER_OPTION_VALUE,
-                $productOptionValueId,
-                $marketContext,
-            );
-        }
-
-        return $price;
+        return $this->customerOptionPriceReader->findPrice($productOptionValueId, $marketContext);
     }
     /**
      * Vypočítá jednotkovou cenu varianty včetně všech vybraných příplatků/slev.
