@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.9 · 5. 12. 2026
+**Revize:** 3.10 · 5. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -61,7 +61,7 @@ Veřejná hranice `PricingFacade` nikdy nevrací chybějící cenu jako nulu ani
 
 Read kontrakty i persistence vrstva jsou ne-nullable: chybějící přesný cenový řádek vyvolá stejnou typovanou chybu už na hranici readeru. Pricing tím nemusí ověřovat existenci produktu/varianty přes interní tabulky Catalogu; volající musí předat identifikátor ověřený přes veřejné API vlastníka entity. Neexistuje žádný fallback na jiný trh ani kurzový přepočet.
 
-F6-10a je implementováno, CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`. F6-10b (konkrétní administrační upozornění) naváže na administrační správu ceníků. F6-10c připraví zákaznické zobrazení překladové zprávy; samotné vykreslení proběhne s budoucím Front UI.
+F6-10a je implementováno, CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`. F6-10b se realizuje společně s F6-12 přímo v administrační správě ceníků; upozornění musí uvést typ cenové položky, její bezpečně získanou identitu, trh a měnu. F6-12 je nyní předřazeno F6-11, aby se nebudovalo provizorní UI. F6-10c připraví zákaznické zobrazení překladové zprávy; samotné vykreslení proběhne s budoucím Front UI.
 
 ## Kalkulace ceny konfigurace (F6-09)
 
@@ -96,6 +96,8 @@ Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPric
 Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Všechny čtyři cenové tabulky mají `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují položku × trh × měnu (u historie také `effective_at`). Všechny existující cenové řádky a historické body byly explicitně mapovány na CZ; do DE se ceny nekopírovaly.
 
 ## Historie revizí
+
+- **3.10 · 5. 12. 2026:** zahájena společná realizace F6-12 + F6-10b. Administrační správa ceníků po měnách vznikne současně s konkrétním upozorněním na chybějící cenu pro variantu/hodnotu volby, trh a měnu; bez fallbacku a kurzového přepočtu.
 
 - **3.8 · 5. 12. 2026:** F6-09 uzavřeno po potvrzení lokálního `check.bat`: `All active checks passed`; CI run `47515324301` prošel (135 PHPT testů, migrace, PHPStan, coding standard, Deptrac).
 - **3.6 · 5. 12. 2026:** zahájeno F6-09: typovaná kalkulace nominální jednotkové ceny konfigurace, zachování daňových příznaků jednotlivých složek a bezpečné odmítnutí chybějících cen.
