@@ -32,7 +32,7 @@ final readonly class CatalogTaxableSupplyGroupAssessmentFactory
         $configuration = $this->customerOptionReader->findForProduct($productId);
         $components = [];
 
-        foreach ($configuration?->options ?? [] as $option) {
+        foreach ($configuration->options as $option) {
             foreach ($option->values as $value) {
                 $components[] = new TaxableSupplyComponentInput(
                     $value->id,
