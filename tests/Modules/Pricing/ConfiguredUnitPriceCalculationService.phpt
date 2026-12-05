@@ -5,6 +5,8 @@ ConfiguredUnitPriceCalculationService sums base price and selected option deltas
 
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Pricing\Application\ConfiguredUnitPriceCalculationService;
@@ -56,7 +58,16 @@ Assert::notNull($withoutOptions);
 Assert::same(10000, $withoutOptions->nominalTotal->minorAmount);
 Assert::same([], $withoutOptions->optionPrices);
 
-Assert::same(null, $calculator->calculate(12, [999], $context), 'Missing option price must not be treated as zero.');
+Assert::exception(
+    static fn () => $calculator->calculate(12, [999], $context),
+    PriceUnavailableException::class,
+    function (PriceUnavailableException $exception) use ($context): void {
+        Assert::same(PriceSubjectType::CUSTOMER_OPTION_VALUE, $exception->subjectType);
+        Assert::same(999, $exception->subjectId);
+        Assert::same($context, $exception->marketContext);
+        Assert::same('pricing.price_unavailable', PriceUnavailableException::TRANSLATION_KEY);
+    },
+);
 Assert::exception(
     static fn () => $calculator->calculate(12, [21, 21], $context),
     InvalidArgumentException::class,
@@ -91,7 +102,15 @@ $missingBaseReader = new class implements VariantPriceReader {
     }
 };
 $missingBaseCalculator = new ConfiguredUnitPriceCalculationService($missingBaseReader, $optionReader);
-Assert::same(null, $missingBaseCalculator->calculate(12, [], $context));
+Assert::exception(
+    static fn () => $missingBaseCalculator->calculate(12, [], $context),
+    PriceUnavailableException::class,
+    function (PriceUnavailableException $exception) use ($context): void {
+        Assert::same(PriceSubjectType::VARIANT, $exception->subjectType);
+        Assert::same(12, $exception->subjectId);
+        Assert::same($context, $exception->marketContext);
+    },
+);
 
 echo "OK\n";
 ?>
