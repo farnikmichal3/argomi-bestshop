@@ -272,7 +272,7 @@ final readonly class TaxProfilePublicationValidationService implements TaxProfil
                 ? $assignedCountries
                 : array_values(array_filter(
                     $assignedCountries,
-                    static fn (string $country): bool => $country === $issuingCountry,
+                    static fn(string $country): bool => $country === $issuingCountry,
                 ));
 
             if ($matches === []) {
