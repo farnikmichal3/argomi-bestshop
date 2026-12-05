@@ -1,5 +1,5 @@
 --TEST--
-CustomerOptionPriceQueryService maps signed surcharge, tax class and currency precisely
+CustomerOptionPriceQueryService maps signed surcharge and currency precisely
 --FILE--
 <?php
 
@@ -32,9 +32,9 @@ try {
     $deMarket = $database->table('sales_market')->where('code', 'DE');
     $deMarket->update(['default_locale' => 'cs', 'is_active' => 1]);
     $germanContext = $marketFacade->resolveContext('DE', $currency);
-    $taxClasses = $database->table('tax_class')->order('id ASC')->fetchAll();
-    Assert::true(count($taxClasses) >= 1);
-    $taxClassId = (int) array_values($taxClasses)[0]->id;
+    $taxClass = $database->table('tax_class')->order('id ASC')->fetch();
+    Assert::notNull($taxClass);
+    $taxClassId = (int) $taxClass->id;
 
     $product = $database->table('product')->insert([
         'code' => 'test-option-price-' . $token,
@@ -67,18 +67,20 @@ try {
     Assert::same($czechContext->marketId, $price->salesMarketId);
     Assert::same(-12345, $price->delta->minorAmount);
     Assert::same($currency, $price->delta->currency);
-    Assert::same($taxClassId, $price->taxClassId);
+    Assert::false(property_exists($price, 'taxClassId'), 'Pricing DTO must not expose Catalog tax classification.');
     Assert::false($price->taxIncluded);
 
+    // Daňová třída a supply role jsou mimo Pricing; změna Catalogu nesmí měnit cenové DTO.
     $database->table('product_option_value')->where('id', $value->id)->update([
-        'tax_class_id' => count($taxClasses) > 1 ? (int) array_values($taxClasses)[1]->id : $taxClassId,
+        'tax_class_id' => $taxClassId,
+        'tax_supply_role' => 'INDEPENDENT_SUPPLY',
     ]);
     $database->table('option_value_price')->where('product_option_value_id', $value->id)->where('sales_market_id', $czechContext->marketId)->update([
         'tax_included' => 1,
     ]);
     $updated = $reader->findPrice((int) $value->id, $czechContext);
     Assert::notNull($updated);
-    Assert::same(count($taxClasses) > 1 ? (int) array_values($taxClasses)[1]->id : $taxClassId, $updated->taxClassId);
+    Assert::false(property_exists($updated, 'taxClassId'), 'Pricing DTO must stay independent from Catalog tax classification.');
     Assert::true($updated->taxIncluded);
 
     Assert::same(null, $reader->findPrice(999999999, $czechContext));
