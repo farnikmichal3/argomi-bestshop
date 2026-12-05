@@ -14,7 +14,7 @@ deptrac:
     - name: Bootstrap
       collectors:
         - type: classLike
-          value: '^App\\Bootstrap(\\\\|$)'
+          value: '^App\\Bootstrap(\\|$)'
 
     - name: Core
       collectors:
