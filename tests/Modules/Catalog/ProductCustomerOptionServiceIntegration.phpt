@@ -60,7 +60,6 @@ try {
                     [
                         'code' => 'front',
                         'sortOrder' => 0,
-                        'taxSupplyRole' => CustomerOptionTaxSupplyRole::AncillaryToMain->value,
                         'translations' => ['cs' => 'Přední strana', 'en' => 'Front'],
                     ],
                     [
@@ -115,6 +114,7 @@ try {
                         'id' => $choice->values[0]->id,
                         'code' => 'front',
                         'sortOrder' => 0,
+                        'taxSupplyRole' => CustomerOptionTaxSupplyRole::AncillaryToMain->value,
                         'translations' => ['cs' => 'Přední strana', 'en' => 'Front'],
                     ],
                     [
