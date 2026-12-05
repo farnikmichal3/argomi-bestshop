@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.21 · 5. 12. 2026
+**Revize:** 5.22 · 5. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -48,13 +48,16 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 - Katalogový editor může nadále používat pouze `TaxClassOptionReader`, protože
   potřebuje výhradně nabídku daňových tříd.
 
-## Klasifikace skupiny zákaznických voleb (F6-08g1)
+## Klasifikace skupiny zákaznických voleb (F6-08g)
 
-- Catalog vlastní obchodní klasifikaci hodnoty zákaznické volby; Tax používá vlastní enum `TaxableSupplyRole` a vlastní model `TaxableSupplyComponent` / `TaxableSupplyGroup`. Tím nevzniká závislost Tax na třídách ani databázových tabulkách Catalogu.
-- `UNCLASSIFIED` brání pokračování automatického posouzení. `COMPOSITE_COMPONENT` vyžaduje ruční posouzení celé ekonomické transakce; samotná role nedokazuje, že je plnění právně jediné nebo nedělitelné.
-- `ANCILLARY_TO_MAIN` a `INDEPENDENT_SUPPLY` jsou explicitní vstupní klasifikace, nikoliv automatické určení sazby nebo právního zacházení. Tax v této části pouze ověřuje úplnost vztahové klasifikace; sazby, místo plnění ani daňový režim neodvozuje.
-- Skupina odmítá nekladné identifikátory, neplatné komponenty a duplicitní hodnoty zákaznických voleb. Integrační hranice, která načte veřejné Catalog API a sestaví Tax model, navazuje v F6-08g2.
-- Stav: g1 je implementován v kódu a pokryt PHPT testem; CI a lokální ověření se doplní po dokončení celého dílčího kroku.
+- Catalog vlastní obchodní klasifikaci hodnoty zákaznické volby. Jeho veřejný reader vrací konfiguraci včetně daňové třídy a typované role.
+- Tax vlastní nezávislý enum `TaxableSupplyRole`, doménový model `TaxableSupplyComponent` / `TaxableSupplyGroup` a fail-closed validátor. Veřejný kontrakt Tax tvoří `TaxableSupplyGroupInput`, `TaxableSupplyComponentInput`, `CustomerOptionSupplyRole` a `TaxableSupplyGroupAssessor`.
+- Kompoziční adaptér `App\\Bootstrap\\Tax\\CatalogTaxableSupplyGroupAssessmentFactory` načítá pouze veřejné Catalog API, mapuje role na veřejný Tax kontrakt a předává vstup k posouzení. Tax nezná Catalog třídy ani jeho tabulky; Catalog nezná Tax implementaci.
+- `UNCLASSIFIED` blokuje automatické pokračování. `COMPOSITE_COMPONENT` vyžaduje ruční posouzení celé ekonomické transakce; samotná role nedokazuje, že je plnění právně jediné nebo nedělitelné.
+- `ANCILLARY_TO_MAIN` a `INDEPENDENT_SUPPLY` jsou explicitní vstupní klasifikace, nikoliv automatické určení sazby nebo právního zacházení. Tato část pouze ověřuje úplnost vztahové klasifikace; sazby, místo plnění ani daňový režim neodvozuje.
+- Skupina odmítá nekladné identifikátory a duplicitní hodnoty zákaznických voleb. PHPT test ověřuje převod všech čtyř rolí z veřejného Catalog DTO do veřejného Tax vstupu.
+- Stav: g1 má zelené CI; g2 je implementován a čeká na CI a následné lokální ověření. Fail-closed kontrola je nyní dosažitelná přes kompoziční adaptér, ale není zatím připojena k cenovému/objednávkovému výpočtovému toku.
+
 
 ## Auditní stopa F6-30h-06
 
