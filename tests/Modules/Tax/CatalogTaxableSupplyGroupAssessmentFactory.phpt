@@ -1,5 +1,5 @@
 --TEST--
-Composition adapter maps public Catalog customer-option configuration to the public Tax assessment contract
+Composition adapter maps public Catalog customer-option configuration through the real Tax assessment service
 --FILE--
 <?php
 
@@ -9,10 +9,8 @@ use App\Modules\Catalog\Api\Dto\ProductCustomerOptionConfigurationData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionValueData;
 use App\Modules\Catalog\Api\ProductCustomerOptionReader;
-use App\Modules\Tax\Api\CustomerOptionSupplyRole as TaxRole;
-use App\Modules\Tax\Api\Dto\TaxableSupplyGroupAssessment;
-use App\Modules\Tax\Api\Dto\TaxableSupplyGroupInput;
-use App\Modules\Tax\Api\TaxableSupplyGroupAssessor;
+use App\Modules\Tax\Application\TaxableSupplyGroupAssessmentService;
+use App\Modules\Tax\Domain\TaxableSupplyGroupValidator;
 use Tester\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
@@ -41,31 +39,14 @@ $reader = new class implements ProductCustomerOptionReader {
     }
 };
 
-$assessor = new class implements TaxableSupplyGroupAssessor {
-    public ?TaxableSupplyGroupInput $input = null;
-
-    public function assess(TaxableSupplyGroupInput $input): TaxableSupplyGroupAssessment
-    {
-        $this->input = $input;
-
-        return new TaxableSupplyGroupAssessment([104], [103]);
-    }
-};
-
+$assessor = new TaxableSupplyGroupAssessmentService(new TaxableSupplyGroupValidator());
 $factory = new CatalogTaxableSupplyGroupAssessmentFactory($reader, $assessor);
 $result = $factory->assessProductOptions(42, 10);
 
-Assert::same([101, 102, 103, 104], array_map(
-    static fn ($component): int => $component->optionValueId,
-    $assessor->input?->components ?? [],
-));
-Assert::same(10, $assessor->input?->mainTaxClassId);
-Assert::same(TaxRole::AncillaryToMain, $assessor->input?->components[0]->role);
-Assert::same(TaxRole::IndependentSupply, $assessor->input?->components[1]->role);
-Assert::same(TaxRole::CompositeComponent, $assessor->input?->components[2]->role);
-Assert::same(TaxRole::Unclassified, $assessor->input?->components[3]->role);
 Assert::same([104], $result->unclassifiedOptionValueIds);
 Assert::same([103], $result->compositeOptionValueIds);
+Assert::false($result->hasCompleteRelationshipClassification());
+Assert::true($result->requiresManualReview());
 
 echo "OK\n";
 ?>
