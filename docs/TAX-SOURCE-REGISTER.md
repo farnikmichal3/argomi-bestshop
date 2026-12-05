@@ -1,10 +1,10 @@
 # Registr oficiálních zdrojů pro DPH (Tax)
 
-**Verze:** 1.5 · 3. 12. 2026  
+**Verze:** 1.6 · 5. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/TAX-CONTEXT.md`, `docs/ROADMAP.md`
 
-Tento registr je pracovní evidencí oficiálních právních a správních zdrojů pro daňovou logiku ArgoMi. Nejde o obecný seznam odkazů: u každého zdroje uvádí jeho právní váhu, časový stav a účel použití. Stav je zachycen k **3. 12. 2026**; před implementací nebo produkční aktivací se musí znovu ověřit.
+Tento registr je pracovní evidencí oficiálních právních a správních zdrojů pro daňovou logiku ArgoMi. Nejde o obecný seznam odkazů: u každého zdroje uvádí jeho právní váhu, časový stav a účel použití. Stav je zachycen k **5. 12. 2026**; před implementací nebo produkční aktivací se musí znovu ověřit.
 
 ## 1. Hierarchie zdrojů
 
@@ -51,6 +51,7 @@ Rozpor mezi zdroji se nesmí řešit výběrem výhodnějšího textu. Zaznamen�
 | [e-Sbírka – zákon č. 235/2004 Sb., § 20a a § 21](https://e-sbirka.gov.cz/sb/2004/235) | Závazné české právo; ověřené aktuální znění pro rok 2026 stanoví okamžik povinnosti přiznat daň, pravidla přijatých úplat a den uskutečnění dodání zboží. | U českého místa plnění: § 20a odst. 2/3 vyžaduje dostatečně určité budoucí plnění (zboží/služba, sazba a místo); § 21 odst. 1 určuje den dodání. Nepoužívat jako automatické pravidlo pro cizí místo plnění. |
 | [Finanční správa – One Stop Shop (OSS)](https://financnisprava.gov.cz/cs/mezinarodni-spoluprace/mezinarodni-spoluprace-a-dph/one-stop-shop-oss/) | Oficiální správní informace. Popisuje režimy Union OSS, IOSS a Non-Union OSS, způsobilá plnění a souhrnné vykazování na řádku 24 českého přiznání. | Oddělit místo plnění, tax point a OSS reporting; IOSS nepovažovat za běžný Union OSS. |
 | [PSP – sněmovní tisk 218, historie](https://www.psp.cz/cgi-bin/win/sqw/historie.sqw?T=218&o=10) | Oficiální parlamentní záznam. Při kontrole 3. 12. 2026 byla ověřitelná stránka se stavem k 26. 10. 2026: první čtení 14. 7. 2026, doporučení rozpočtového výboru 17. 9. 2026, druhé čtení / zařazení na 34. schůzi. Pozdější stav nebylo možné z této stránky ověřit. | Návrh není účinné právo. Před aktivací pravidel 2027 ověřit aktuální legislativní stav, konečné hlasování, Senát, podpis, vyhlášení a přechodná ustanovení. |
+| [PSP – oficiální návrh pořadu 37. schůze](https://public.psp.cz/sqw/ischuze.sqw?o=10&pozvanka=1&s=37) | Oficiální návrh pořadu. Tisk 218 je bodem 8 bloku druhých čtení; 37. schůze od 24. 11. 2026 byla přerušena do 15. 12. 2026 14:00. | Ověřit skutečné projednání a výsledek po obnovení schůze; návrh pořadu sám o sobě neprokazuje, že bod byl projednán. |
 | [PSP – stenozáznam prvního čtení tisku 218](https://www.psp.cz/eknih/2025ps/stenprot/027schuz/bqbs/b04001001.htm) | Oficiální stenozáznam z 14. 7. 2026; popisuje zamýšlený rozsah první fáze ViDA a plánovanou účinnost od 1. 1. 2027. | Orientační výklad legislativního záměru; nepoužívat místo konečného zákona. |
 
 ## 4. Německo
@@ -62,7 +63,7 @@ Rozpor mezi zdroji se nesmí řešit výběrem výhodnějšího textu. Zaznamen�
 | [Gesetze-im-Internet – UStG § 20](https://www.gesetze-im-internet.de/ustg_1980/__20.html) | Závazné zveřejněné znění; Istversteuerung lze povolit na žádost při splnění zákonných podmínek. | Vyžadovat evidenci skutečného povolení a jeho účinnosti; nepředpokládat cash basis automaticky. |
 | [Bundesrat-Drucksache 693/26 – JStG 2026](https://dserver.bundestag.de/brd/2026/0693-26.pdf) | Oficiální zákonodárný dokument, nikoliv účinný zákon. Bundestag schválil 12. 11. 2026; Bundesrat obdržel tisk 27. 11. 2026, lhůta 18. 12. 2026. Čl. 14 bod 8 navrhuje v § 13 odst. 1 bod 1 písm. f/g UStG vyloučit § 20 pro Non-Union/Union OSS; čl. 35 odst. 5 navrhuje účinnost čl. 14 od 1. 1. 2027. | Sledovat konečné znění transpozice čl. 66 odst. 2 VAT Directive; do vyhlášení nepovažovat za účinné národní právo. |
 | [Gesetze-im-Internet – celé UStG](https://www.gesetze-im-internet.de/ustg_1980/BJNR119530979.html) | Zveřejněné znění uvádí poslední změnu zákonem z 29. 6. 2026 (BGBl. 2026 I Nr. 197); současný § 3f je označen jako zrušený. | Výchozí zdroj pro aktuální německé právo; budoucí změny kontrolovat zvlášť. |
-| [Bundestag/Bundesrat – Drucksache 693/26, JStG 2026](https://dserver.bundestag.de/brd/2026/0693-26.pdf) | Oficiální zákonodárný dokument z 27. 11. 2026, zákonodárný návrh přijatý Bundestagem 12. 11. 2026 a předložený Bundesratu; k 3. 12. 2026 čeká na další legislativní krok. | Článek 14 navrhuje nový § 3f, vypuštění § 3c odst. 4 a pravidlo, že registrace Union OSS se považuje za volbu. Článek 35 odst. 5 navrhuje účinnost čl. 14 od 1. 1. 2027. Jde zatím o návrh, ne účinný zákon. |
+| [Bundestag/Bundesrat – Drucksache 693/26, JStG 2026](https://dserver.bundestag.de/brd/2026/0693-26.pdf) | Oficiální zákonodárný dokument z 27. 11. 2026, znění přijaté Bundestagem 12. 11. 2026 a předložené Bundesratu; k 5. 12. 2026 čeká na další legislativní krok (lhůta 18. 12. 2026). | Článek 14 navrhuje nový § 3f, vypuštění § 3c odst. 4 a pravidlo, že registrace Union OSS se považuje za volbu. Článek 35 odst. 5 navrhuje účinnost čl. 14 od 1. 1. 2027. Jde zatím o návrh, ne účinný zákon. |
 | [Bundestag – schválení JStG 2026 dne 12. 11. 2026](https://www.bundestag.de/dokumente/textarchiv/2026/kw46-de-jahressteuergesetz-1232588) | Oficiální zpráva parlamentu o přijetí návrhu Bundestagem. | Potvrzuje parlamentní fázi; nenahrazuje souhlas Bundesratu ani vyhlášení v Bundesgesetzblatt. |
 | [BMF – Umsatzsteuer-Anwendungserlass, aktuální PDF](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile&v=61) | Oficiální správní výklad. K 3. 12. 2026 je dostupná konsolidovaná verze UStAE z 13. 11. 2026; části 13.1, 13.5 a 13.6 se věnují Sollversteuerung, zálohám a Istversteuerung. Není to zákon. | Důležitý interpretační zdroj pro správní praxi a TaxPoint; vždy odlišovat od UStG a soudního výkladu. |
 | [BMF – Istversteuerung, Abschnitt 20.1 UStAE](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/Umsatzsteuer-Anwendungserlass-aktuell.pdf?__blob=publicationFile) | Oficiální správní výklad; § 20 povolení je individuální správní akt a může být odvoláno; relevantní je skutečné rozhodnutí a doba účinnosti. | Evidence SellerTaxAccountingPosition pro domácí německé transakce mimo OSS. |
@@ -91,8 +92,8 @@ Změna legislativního návrhu nesmí automaticky přepsat publikované pravidlo
 ## 6. Pracovní kontrolní seznam
 
 - [x] Základní unijní prameny a revidované OSS pokyny 2027 nalezeny.
-- [x] Aktuální české znění a stav sněmovního tisku 218 ověřeny k 3. 12. 2026.
-- [x] Aktuální německé UStG a stav JStG 2026 / Drucksache 693/26 ověřeny k 3. 12. 2026.
+- [x] Aktuální české znění a stav sněmovního tisku 218 ověřeny k 5. 12. 2026; druhé čtení je v návrhu pořadu 37. schůze, která je přerušena do 15. 12.
+- [x] Aktuální německé UStG a stav JStG 2026 / Drucksache 693/26 ověřeny k 5. 12. 2026; Bundesrat další krok do 18. 12., vyhlášení zatím neproběhlo.
 - [ ] Po každé změně legislativního procesu znovu ověřit český tisk 218 a německý JStG 2026.
 - [ ] Po vyhlášení české a německé transpozice zpracovat rozdílovou analýzu proti návrhu a směrnici.
 - [ ] Před aktivací pravidel 2027 ověřit všechna účinná a přechodná ustanovení.
@@ -119,6 +120,8 @@ Změna legislativního návrhu nesmí automaticky přepsat publikované pravidlo
 | [PSP – pozměňovací návrh 2661, dokument 31661-47875.docx](https://www.psp.cz/sqw/text/orig2.sqw?idd=283768) | Podáno Vendulou Svobodovou 3. 12. 2026 v 10:43:01; metadata popisují návrh druhé snížené sazby 6 % pro vybrané základní potraviny a další vyjmenované zboží. Návrh není schváleným právem. | Neaktivovat 6% sazbu bez schválení, vyhlášení a určení účinnosti; sazby musejí být časově verzované. |
 
 ## Historie revizí
+
+- **1.6 · 5. 12. 2026:** aktualizován český parlamentní harmonogram (tisk 218 jako bod 8 druhých čtení; schůze přerušena do 15. 12.) a německý JStG 2026 (Bundestag přijal, Bundesrat lhůta 18. 12.). Ověřeno přesné znění čl. 14 bodu 8 k vyloučení § 20 pro OSS podle § 18i/§ 18j; návrh stále není vyhlášeným zákonem.
 
 - **1.5 · 3. 12. 2026:** doplněny závazné zdroje k platformnímu usnadnění (čl. 5b nařízení 282/2011), oficiální metodika Finanční správy, rozšířený čl. 14a a přechodný konec call-off stock. Vymezen vlastní e-shop versus marketplace. Bez implementace.
 
