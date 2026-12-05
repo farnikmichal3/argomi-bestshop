@@ -6,7 +6,7 @@ namespace App\Modules\Tax\Domain;
 
 /**
  * Výsledek kontroly úplnosti vstupu. Nejde o výsledek výpočtu ani právní
- * klasifikaci; pouze určuje, zda lze pokračovat bez ručního posouzení.
+ * klasifikaci; pouze určuje, zda je vztahová klasifikace úplná.
  */
 final readonly class TaxableSupplyGroupAssessment
 {
@@ -19,7 +19,7 @@ final readonly class TaxableSupplyGroupAssessment
         public array $compositeOptionValueIds,
     ) {}
 
-    public function canProceedAutomatically(): bool
+    public function hasCompleteRelationshipClassification(): bool
     {
         return $this->unclassifiedOptionValueIds === []
             && $this->compositeOptionValueIds === [];
