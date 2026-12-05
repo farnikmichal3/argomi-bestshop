@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Application;
 
 use App\Modules\Catalog\Api\CatalogAccessDeniedException;
+use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole;
 use App\Modules\Catalog\Api\CatalogPermission;
 use App\Modules\Catalog\Api\ProductCustomerOptionWriter;
 use App\Modules\Catalog\Domain\Option\CustomerOptionType;
@@ -132,9 +133,10 @@ final readonly class ProductCustomerOptionService implements ProductCustomerOpti
                         $value['code'],
                         $value['sortOrder'],
                         $value['taxClassId'],
+                        $value['taxSupplyRole']->value,
                     );
                     if ($value['id'] !== null) {
-                        $this->repository->updateValue($optionId, $valueId, $value['code'], $value['sortOrder'], $value['taxClassId']);
+                        $this->repository->updateValue($optionId, $valueId, $value['code'], $value['sortOrder'], $value['taxClassId'], $value['taxSupplyRole']->value);
                     }
                     foreach ($value['translations'] as $locale => $label) {
                         $this->repository->saveValueTranslation($valueId, $locale, $label);
@@ -153,7 +155,7 @@ final readonly class ProductCustomerOptionService implements ProductCustomerOpti
      *     isRequired:bool,
      *     sortOrder:int,
      *     translations:array<string,string>,
-     *     values:list<array{id:int|null,code:string,sortOrder:int,taxClassId:int,translations:array<string,string>}>
+     *     values:list<array{id:int|null,code:string,sortOrder:int,taxClassId:int,taxSupplyRole:CustomerOptionTaxSupplyRole,translations:array<string,string>}>
      * }>
      */
     private function normalizeOptions(array $options, int $defaultTaxClassId): array
@@ -242,11 +244,21 @@ final readonly class ProductCustomerOptionService implements ProductCustomerOpti
                     throw new InvalidArgumentException('Daňová třída hodnoty zákaznické volby není platná.');
                 }
 
+                $taxSupplyRoleValue = $value['taxSupplyRole'] ?? CustomerOptionTaxSupplyRole::Unclassified->value;
+                if (!is_string($taxSupplyRoleValue)) {
+                    throw new InvalidArgumentException('Daňová role hodnoty zákaznické volby není platná.');
+                }
+                $taxSupplyRole = CustomerOptionTaxSupplyRole::tryFrom($taxSupplyRoleValue);
+                if ($taxSupplyRole === null) {
+                    throw new InvalidArgumentException('Daňová role hodnoty zákaznické volby není podporována.');
+                }
+
                 $values[] = [
                     'id' => $valueId,
                     'code' => $valueCode,
                     'sortOrder' => $value['sortOrder'],
                     'taxClassId' => $taxClassId,
+                    'taxSupplyRole' => $taxSupplyRole,
                     'translations' => $this->normalizeTranslations($value['translations'], 'label'),
                 ];
             }
