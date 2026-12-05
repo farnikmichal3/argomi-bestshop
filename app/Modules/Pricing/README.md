@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.0 · 3. 12. 2026
+**Revize:** 3.1 · 5. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -42,9 +42,7 @@ mimo veřejné kontrakty Pricing.
 ## Datový model a navazující práce
 
 Databáze již obsahuje tabulky `variant_price`, `variant_price_history`
-a `option_value_price`. Jejich aplikační využití, mapování na `Money`,
-výpočty příplatků a pravidla historie se implementují v navazujících krocích
-F6. Historické migrace se kvůli zahájení modulu nemění.
+a `option_value_price`. Variantní ceny i zákaznické příplatky již mají veřejné read API, typované DTO a Nette Explorer persistence. Zákaznický příplatek je samostatný cenový rozdíl v přesné kombinaci trhu a měny; daňová třída a `tax_included` jsou vstupy pro pozdější daňové vyhodnocení, nikoliv hotový daňový výsledek.
 
 ## Stav F6
 
@@ -53,11 +51,21 @@ F6. Historické migrace se kvůli zahájení modulu nemění.
   jako úspěšné.
 - **F6-07 – HOTOVO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
   `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Původní F6-07 implementace typovala částku jako `Money`, ověřovala přesnost měny a zachovávala `tax_included`; CI run `46604543327` i lokální `check.bat` byly potvrzeny. V rámci F6-30d-03b byl read kontrakt rozšířen o `MarketContext`; aktuální tržní filtrování se ověřuje samostatně níže.
-- **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08c již zavedly `product_option_value.tax_class_id`, `option_value_price.tax_included`, veřejné Pricing DTO/read API/persistence a administrační konfiguraci daňové třídy. Rodičovský krok zůstává otevřen do vyjasnění právního zacházení se samostatným a vedlejším/složeným plněním a do dokončení univerzálního modelu F6-30. Cenová složka nesmí sama určovat právní povahu plnění.
+- **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08c již zavedly `product_option_value.tax_class_id`, `option_value_price.tax_included`, veřejné Pricing DTO/read API/persistence a administrační konfiguraci daňové třídy. Rodičovský krok pokračuje po dokončení technického základu F6-30. Nyní se doplňuje explicitní role vztahu hodnoty volby k hlavnímu plnění. Samotná cena, daňová třída, popisek ani povinnost volby nesmějí právní roli odvozovat. Neurčená role `UNCLASSIFIED` blokuje automatické daňové rozhodnutí; legislativní watch F6-30e-05b zůstává samostatně otevřen před produkční aktivací.
+
+## Daňová role zákaznické volby (F6-08)
+
+- Základní produkt představuje hlavní plnění. Hodnota zákaznické volby může být `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY` nebo `UNCLASSIFIED`.
+- Role je obchodně-právní vztah konkrétní hodnoty volby k hlavnímu produktu; není odvozena z příplatku, jeho výše, názvu, povinnosti volby ani z `tax_class_id`.
+- `ANCILLARY_TO_MAIN` znamená, že volba není pro zákazníka samostatným cílem a slouží lepšímu užití hlavního plnění; její daňové zacházení sleduje hlavní plnění, pokud to potvrdí konkrétní účinné pravidlo.
+- `COMPOSITE_COMPONENT` je komponenta jediného ekonomicky nedělitelného plnění; Tax vyhodnotí skupinu jako celek a nesmí automaticky aplikovat samostatnou sazbu na každou komponentu.
+- `INDEPENDENT_SUPPLY` je samostatné plnění a vyžaduje vlastní daňovou klasifikaci a vyhodnocení.
+- `UNCLASSIFIED` je bezpečný výchozí stav legacy i nových hodnot, dokud administrátor nedoloží správnou klasifikaci. Neumožňuje automatický výpočet daně.
+- Catalog vlastní roli i daňovou třídu produktu/volby; Pricing vlastní pouze cenový rozdíl a informaci `tax_included`; Tax vlastní právní výsledek. Veřejné kontrakty respektují tyto hranice.
 
 ## Prodejní trhy a daňové hranice (F6-30)
 
-Pricing zůstává vlastníkem peněžních částek, variantních cen a příplatků/slev zákaznických voleb. Varianta bude mít samostatnou cenu pro každou povolenou kombinaci prodejního trhu a měny; měna sama není cenovým klíčem. Automatický kurzový přepočet ani sdílení cen mezi trhy se nepředpokládá. Současný unikát `(product_variant_id, currency)` v `variant_price` proto musí být dopřednou migrací rozšířen o trh. Měna je nezávislá na prodejním trhu: jeden trh může povolit více měn a stejná měna může být dostupná na více trzích. Pricing nepřiřazuje daňový režim podle měny a nerozhoduje, zda příplatek představuje samostatné zdanitelné plnění. Daňovou klasifikaci a výpočet poskytuje Tax na základě explicitního daňového kontextu. Cenový výpočet nesmí být uzavřen před dokončením F6-30 a vyjasněním pravidel složených/vedlejších plnění.
+Pricing vlastní peněžní částky, variantní ceny a příplatky/slevy zákaznických voleb podle kombinace prodejního trhu a měny. Tržní identita je fyzicky vynucena; automatický kurzový přepočet ani sdílení cen mezi trhy se nepředpokládá. Pricing nepřiřazuje daňový režim podle měny a nerozhoduje, zda příplatek představuje samostatné zdanitelné plnění. Daňovou třídu a vztah zákaznické volby k hlavnímu plnění vlastní Catalog a předává je přes veřejné API; Tax vyhodnocuje právní zacházení podle explicitního TaxContext. Cenová částka sama neurčuje právní klasifikaci.
 
 ## Market context v Pricing (F6-30d-03b)
 
@@ -68,6 +76,9 @@ Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPric
 Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Všechny čtyři cenové tabulky mají `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují položku × trh × měnu (u historie také `effective_at`). Všechny existující cenové řádky a historické body byly explicitně mapovány na CZ; do DE se ceny nekopírovaly.
 
 ## Historie revizí
+
+- **3.1 · 5. 12. 2026:** F6-30 technický základ dokončen; F6-08 pokračuje explicitní klasifikací role zákaznické volby. Doplněna hranice Catalog/Pricing/Tax a bezpečný stav `UNCLASSIFIED`; právní aktivace zůstává podmíněna legislativním watch F6-30e-05b.
+
 
 - **3.0 · 3. 12. 2026:** F6-30d uzavřeno. Tržní unikátní klíče a `sales_market_id NOT NULL` jsou fyzicky vynuceny; Market context read API a kopírovací zápisy jsou ověřeny. CI, lokální migrace a `check.bat` potvrzeny.
 
