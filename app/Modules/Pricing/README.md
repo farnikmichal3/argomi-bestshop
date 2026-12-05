@@ -61,7 +61,7 @@ Veřejná hranice `PricingFacade` nikdy nevrací chybějící cenu jako nulu ani
 
 Read kontrakty i persistence vrstva jsou ne-nullable: chybějící přesný cenový řádek vyvolá stejnou typovanou chybu už na hranici readeru. Pricing tím nemusí ověřovat existenci produktu/varianty přes interní tabulky Catalogu; volající musí předat identifikátor ověřený přes veřejné API vlastníka entity. Neexistuje žádný fallback na jiný trh ani kurzový přepočet.
 
-F6-10a je implementováno; čeká na CI a lokální ověření. F6-10b (konkrétní administrační upozornění) naváže na administrační správu ceníků. F6-10c připraví zákaznické zobrazení překladové zprávy; samotné vykreslení proběhne s budoucím Front UI.
+F6-10a je implementováno, CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`. F6-10b (konkrétní administrační upozornění) naváže na administrační správu ceníků. F6-10c připraví zákaznické zobrazení překladové zprávy; samotné vykreslení proběhne s budoucím Front UI.
 
 ## Kalkulace ceny konfigurace (F6-09)
 
