@@ -79,6 +79,7 @@ $missingOptionReader = new class implements CustomerOptionPriceReader {
     }
 };
 $missingPriceFacade = new PricingFacade($missingVariantReader, $missingOptionReader, $calculator);
+/** @var PriceUnavailableException $missingVariantException */
 $missingVariantException = Assert::exception(
     static fn () => $missingPriceFacade->findVariantPrice(15, $marketContext),
     PriceUnavailableException::class,
@@ -87,6 +88,7 @@ Assert::same(PriceSubjectType::VARIANT, $missingVariantException->subjectType);
 Assert::same(15, $missingVariantException->subjectId);
 Assert::same($marketContext, $missingVariantException->marketContext);
 
+/** @var PriceUnavailableException $missingOptionException */
 $missingOptionException = Assert::exception(
     static fn () => $missingPriceFacade->findCustomerOptionPrice(27, $marketContext),
     PriceUnavailableException::class,
