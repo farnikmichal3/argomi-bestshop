@@ -65,6 +65,35 @@ Assert::true((new ReflectionClass(PricingFacade::class))->isFinal());
 Assert::true((new ReflectionClass(PricingFacade::class))->isReadOnly());
 Assert::same($expectedVariant, $facade->findVariantPrice(15, $marketContext));
 Assert::same($expectedOption, $facade->findCustomerOptionPrice(27, $marketContext));
+
+$missingVariantReader = new class implements VariantPriceReader {
+    public function findPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
+    {
+        return null;
+    }
+};
+$missingOptionReader = new class implements CustomerOptionPriceReader {
+    public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
+    {
+        return null;
+    }
+};
+$missingPriceFacade = new PricingFacade($missingVariantReader, $missingOptionReader, $calculator);
+$missingVariantException = Assert::exception(
+    static fn () => $missingPriceFacade->findVariantPrice(15, $marketContext),
+    PriceUnavailableException::class,
+);
+Assert::same(PriceSubjectType::VARIANT, $missingVariantException->subjectType);
+Assert::same(15, $missingVariantException->subjectId);
+Assert::same($marketContext, $missingVariantException->marketContext);
+
+$missingOptionException = Assert::exception(
+    static fn () => $missingPriceFacade->findCustomerOptionPrice(27, $marketContext),
+    PriceUnavailableException::class,
+);
+Assert::same(PriceSubjectType::CUSTOMER_OPTION_VALUE, $missingOptionException->subjectType);
+Assert::same(27, $missingOptionException->subjectId);
+Assert::same($marketContext, $missingOptionException->marketContext);
 Assert::exception(
     static fn () => $facade->calculateConfiguredUnitPrice(15, [27], $marketContext),
     PriceUnavailableException::class,
