@@ -6,9 +6,9 @@ namespace App\Modules\Pricing\Infrastructure\Persistence;
 
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
+use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\PriceUnavailableException;
-use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Shared\Domain\Money\Money;
 use InvalidArgumentException;
 use Nette\Database\Explorer;
