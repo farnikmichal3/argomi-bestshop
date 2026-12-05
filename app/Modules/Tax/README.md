@@ -1,6 +1,6 @@
 # Modul Tax
 
-**Revize:** 5.17 · 4. 12. 2026
+**Revize:** 5.18 · 5. 12. 2026
 
 Modul `Tax` vlastní daňové třídy, sazby a výpočty daní. Veškerá daňová pravidla
 a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly nesmějí
@@ -9,6 +9,13 @@ a jejich časová platnost patří výhradně do tohoto modulu; ostatní moduly 
 ## Legislativní verzování českých sazeb
 
 České sazby a produktová klasifikace musí být verzované podle jurisdikce, právní klasifikace a data účinnosti. Návrh pozměňovacího bodu ani parlamentní tisk nikdy nesmí být aktivní sazbou. K 3. 12. 2026 eviduje PSP návrh 2661 na 6% druhou sníženou sazbu pro vybrané zboží; jde pouze o podaný pozměňovací návrh, nikoliv o účinné právo. Před zavedením nové sazby je nutné ověřit finální schválené a vyhlášené znění a přechodná ustanovení. Daňová klasifikace produktu nesmí být odvozena jen z názvu kategorie.
+
+## Typovaný katalog pravidel scénářů (F6-30h-04)
+
+- `tax_jurisdiction_catalog` a `tax_regime_catalog` jsou interní číselníky stabilních kódů; země a unijní jurisdikce mají odlišný typ.
+- `tax_scenario_rule_set` je verzovaná, časově účinná a po vytvoření neměnná sada pravidel pro konkrétní scénář. Publikovaná `tax_profile_version` připíná konkrétní `tax_scenario_rule_set_id`, takže pozdější přidání nové verze pravidel nemění historické rozhodnutí.
+- Vazební tabulky určují povolené jurisdikce a jejich role, daňové režimy a požadované role registrací. Publikační validátor kontroluje úplnost a kompatibilitu proti připnuté sadě; neznámé nebo nepodporované kombinace odmítá fail-closed.
+- Migrace zavádí pouze strukturu, nikoli odhadnutá právní data. Katalog zůstává bez aktivních právních konfigurací, dokud nebudou scénáře, jurisdikce, režimy a požadavky odborně ověřeny. Bez nich nelze aktivní profil publikovat.
 
 ## Veřejné API
 
