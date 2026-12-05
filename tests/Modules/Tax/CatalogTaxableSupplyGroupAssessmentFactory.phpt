@@ -48,6 +48,25 @@ Assert::same([103], $result->compositeOptionValueIds);
 Assert::false($result->hasCompleteRelationshipClassification());
 Assert::true($result->requiresManualReview());
 
+// Produkt bez zákaznických voleb vrací z Catalog API null; pro daňové
+// posouzení je to prázdný seznam komponent, nikoli chyba.
+$emptyReader = new class implements ProductCustomerOptionReader {
+    public function findForProduct(int $productId): ?ProductCustomerOptionConfigurationData
+    {
+        Assert::same(43, $productId);
+
+        return null;
+    }
+};
+
+$emptyFactory = new CatalogTaxableSupplyGroupAssessmentFactory($emptyReader, $assessor);
+$emptyResult = $emptyFactory->assessProductOptions(43, 10);
+
+Assert::same([], $emptyResult->unclassifiedOptionValueIds);
+Assert::same([], $emptyResult->compositeOptionValueIds);
+Assert::true($emptyResult->hasCompleteRelationshipClassification());
+Assert::false($emptyResult->requiresManualReview());
+
 echo "OK\n";
 ?>
 --EXPECT--
