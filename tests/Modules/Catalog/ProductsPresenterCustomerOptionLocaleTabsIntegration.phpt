@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Catalog\Api\CatalogPermission;
+use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionConfigurationData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionData;
 use App\Modules\Catalog\Api\Dto\ProductCustomerOptionValueData;
@@ -117,6 +118,7 @@ $editData = new ProductEditorData(1, 'locale-tabs-test', 'draft', 'physical', 1,
                     'single_sided',
                     0,
                     1,
+                    CustomerOptionTaxSupplyRole::Unclassified,
                     ['cs' => 'Jednostranný', 'en' => 'Single-sided'],
                 ),
             ],
@@ -128,6 +130,9 @@ $editData = new ProductEditorData(1, 'locale-tabs-test', 'draft', 'physical', 1,
 /** @var Form $form */
 $form = $presenter->getComponent('productCustomerOptionsForm');
 Assert::type(Form::class, $form);
+Assert::notNull($form['options']['option_10']['values']['value_11']['taxSupplyRole']);
+Assert::same(CustomerOptionTaxSupplyRole::Unclassified->value, $form['options']['option_10']['values']['value_11']['taxSupplyRole']->getValue());
+Assert::notNull($form['options']['option_10']['values']['newValue']['taxSupplyRole']);
 
 foreach ($localeProvider->getActiveLocales() as $locale) {
     $code = $locale->getCode();
