@@ -184,7 +184,6 @@ final readonly class PriceCommandService implements PriceWriter
         });
     }
 
-
     /**
      * Vrátí přesný UTC čas, který je pro daný cenový bod vždy novější
      * než poslední auditní záznam. DB ukládá DATETIME(6), proto zachováváme
@@ -194,7 +193,7 @@ final readonly class PriceCommandService implements PriceWriter
      */
     private function nextEffectiveAt(string $table, array $criteria): string
     {
-        $now = new \\DateTimeImmutable('now', new \\DateTimeZone('UTC'));
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
         $latest = $this->database->table($table)
             ->where($criteria)
             ->order('effective_at DESC')
@@ -203,9 +202,9 @@ final readonly class PriceCommandService implements PriceWriter
 
         if ($latest !== null) {
             $latestValue = $latest->effective_at;
-            $latestAt = $latestValue instanceof \\DateTimeInterface
-                ? \\DateTimeImmutable::createFromInterface($latestValue)
-                : new \\DateTimeImmutable((string) $latestValue, new \\DateTimeZone('UTC'));
+            $latestAt = $latestValue instanceof \DateTimeInterface
+                ? \DateTimeImmutable::createFromInterface($latestValue)
+                : new \DateTimeImmutable((string) $latestValue, new \DateTimeZone('UTC'));
 
             if ($now <= $latestAt) {
                 $now = $latestAt->modify('+1 microsecond');
