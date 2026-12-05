@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Pricing\Api;
 
-use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
-use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
-use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
+use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
+use App\Modules\Pricing\Api\Dto\VariantPrice;
 
 /**
  * Veřejná vstupní fasáda modulu Pricing.
