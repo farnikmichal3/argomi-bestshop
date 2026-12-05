@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.274 · 5. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.275 · 5. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 222, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.275 (5. 12. 2026)
+- F6-09 **HOTOVO**: uživatel potvrdil lokální `check.bat`: `All active checks passed`; CI run `47515324301` prošel (135 PHPT, migrace, PHPStan, coding standard a Deptrac). Kalkulace vrací nominální součet před daňovým vyhodnocením a zachovává `taxIncluded` jednotlivých složek. Bez změny schématu.
+- Další krok podle pořadí zůstává F6-10: chybějící cena v požadované měně/trhu je chyba, nikoli důvod ke kurzovému přepočtu.
 
 ### v3.272 (5. 12. 2026)
 - F6-08f **HOTOVO**: uživatel potvrdil lokální `All active checks passed`; Pricing již nečte katalogové daňové údaje a DTO nese pouze cenový rozdíl a `taxIncluded`.
@@ -1393,7 +1397,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 9 z 30 kroků; 1 kr
 - `[HOTOVO]` **F6-08e** Veřejné Catalog DTO/kontrakt a administrační konfigurace role: typované DTO, validace/persistování role, výběr v editoru a zachování při kopii produktu. Uživatel potvrdil lokální migrace, `check.bat` i funkčnost administračního rozhraní.
 - `[HOTOVO]` **F6-08f** Oddělení Pricing od vlastnictví daňové klasifikace: Pricing DTO obsahuje pouze cenová data a persistence čte pouze `option_value_price`; přímé čtení `product_option_value` bylo odstraněno. CI `47502553346` i lokální `All active checks passed` jsou potvrzeny. Krok nepřidává migraci ani změnu schématu.
 - `[ROZDĚLÁNO]` **F6-08g** Napojení Catalog supply role na Tax `TaxableSupplyGroup`. **g1 a g2 HOTOVO** po CI runu `47512635466`, lokálním `check.bat`, migracích a ověření administrace. Tax používá vlastní typovaný kontrakt a kompoziční adaptér čte pouze veřejné Catalog API; žádná závislost Tax → Catalog implementace ani přímé čtení tabulek nevzniká. `UNCLASSIFIED` blokuje automatické pokračování; `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Klasifikace se neodvozuje z ceny, názvu ani povinnosti volby. Zbývající napojení do cenového/objednávkového výpočtového toku bude řešeno až s navazujícími výpočtovými a objednávkovými use-cases.
-- `[ROZDĚLÁNO]` **F6-09** Jednotková cena konfigurace (základ plus příplatky). Přidán veřejný kontrakt `ConfiguredUnitPriceCalculator`, `PricingFacade::calculateConfiguredUnitPrice()` a `ConfiguredUnitPriceCalculationService`. Výpočet skládá základní cenu a všechny vybrané cenové rozdíly přes `Money::add()`, vyžaduje stejný `MarketContext`, odmítá duplicitní/neplatná ID a záporný výsledný nominální součet. Chybějící základní cena nebo příplatek vrací `null`, nikdy nulu. DTO zachovává jednotlivé složky a jejich `taxIncluded`; `nominalTotal` je výslovně pouze nominální součet před daňovým vyhodnocením, nikoli konečná částka k zaplacení. CI run `47515324301` prošel včetně 135 PHPT testů, migrací, PHPStan, coding standard a Deptrac; lokální ověření čeká.
+- `[HOTOVO]` **F6-09** Jednotková cena konfigurace (základ plus příplatky). Veřejný kontrakt `ConfiguredUnitPriceCalculator`, `PricingFacade::calculateConfiguredUnitPrice()` a `ConfiguredUnitPriceCalculationService` skládají základní cenu a všechny vybrané cenové rozdíly přes `Money::add()`, vyžadují stejný `MarketContext`, odmítají duplicitní/neplatná ID a záporný výsledný nominální součet. Chybějící základní cena nebo příplatek vrací `null`, nikdy nulu. DTO zachovává jednotlivé složky a jejich `taxIncluded`; `nominalTotal` je pouze nominální součet před daňovým vyhodnocením, nikoli konečná částka k zaplacení. CI run `47515324301` prošel včetně 135 PHPT testů, migrací, PHPStan, coding standard a Deptrac; uživatel následně potvrdil lokální `check.bat`: `All active checks passed`. Bez změny schématu.
 - `[PLÁN]` **F6-10** Chování při chybějící ceně v měně (chyba, ne přepočet)
 - `[PLÁN]` **F6-11** Cena dopravy po měnách a hranice dopravy zdarma
 - `[PLÁN]` **F6-12** Admin: zadání ceníků po měnách
