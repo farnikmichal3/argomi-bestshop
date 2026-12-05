@@ -10,6 +10,7 @@ use InvalidArgumentException;
 /**
  * Výsledná jednotková cena konfigurace včetně dohledatelného cenového rozpadu.
  *
+ * Jde o nominální součet uložených částek před daňovým vyhodnocením; nejde o konečnou částku k zaplacení.
  * Daňové příznaky zůstávají u jednotlivých původních cenových složek.
  *
  * @phpstan-type OptionPrices list<CustomerOptionPrice>
@@ -22,9 +23,9 @@ final readonly class ConfiguredUnitPrice
     public function __construct(
         public VariantPrice $basePrice,
         public array $optionPrices,
-        public Money $total,
+        public Money $nominalTotal,
     ) {
-        if (!$this->basePrice->amount->currency->equals($this->total->currency)) {
+        if (!$this->basePrice->amount->currency->equals($this->nominalTotal->currency)) {
             throw new InvalidArgumentException('Základní cena a výsledná cena musí mít stejnou měnu.');
         }
 
@@ -37,7 +38,7 @@ final readonly class ConfiguredUnitPrice
             }
         }
 
-        if ($this->total->minorAmount < 0) {
+        if ($this->nominalTotal->minorAmount < 0) {
             throw new InvalidArgumentException('Výsledná jednotková cena nesmí být záporná.');
         }
     }
