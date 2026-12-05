@@ -78,9 +78,10 @@ Celkem **563 očíslovaných kroků**: hotovo 222, rozděláno 2, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.276 (5. 12. 2026)
+### v3.277 (5. 12. 2026)
+- Zahájena společná realizace F6-12 + F6-10b: pořadí upraveno tak, aby administrační upozornění vzniklo současně s reálnou správou ceníků. F6-12 nyní předchází F6-11; ID úkolů zůstávají zachována. Návrh musí zachovat oprávnění, přesný MarketContext a zákaz fallbacku/FX.
 - F6-10a **HOTOVO**: read kontrakty, persistence, veřejná fasáda Pricing i kalkulátor nyní používají `PriceUnavailableException` pro chybějící přesnou cenu. Typovaná chyba nese druh cenové položky, její ID a nezměněný `MarketContext`; stabilní překladový klíč je `pricing.price_unavailable`. Veřejné read kontrakty i persistence jsou ne-nullable a vyvolávají typovanou chybu přímo při nenalezení přesného cenového řádku; volající musí předat ID entity ověřené přes veřejné API jejího vlastníka. Žádný fallback na jiný trh/měnu ani FX přepočet neexistuje. Přidány testy metadat výjimky pro variantu i zákaznickou volbu. CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`.
-- F6-10b **PLÁN**: konkrétní administrační upozornění s identifikací varianty/hodnoty volby, trhu a měny; realizovat společně se správou ceníků.
+- F6-10b **ROZDĚLÁNO – SPOJENO S F6-12**: administrační upozornění se realizuje přímo v administrační správě ceníků. Při chybějící ceně musí být zřejmé, zda jde o variantu nebo hodnotu zákaznické volby, a pro který trh a měnu cena chybí; žádný fallback ani přepočet.
 - F6-10c **PLÁN**: zákaznická bezpečná zpráva přes překladový klíč bez interních ID; kontrakt připraven nyní, vykreslení naváže na budoucí Front UI.
 - F6-09 **HOTOVO**: uživatel potvrdil lokální `check.bat`: `All active checks passed`; CI run `47515324301` prošel (135 PHPT, migrace, PHPStan, coding standard a Deptrac). Kalkulace vrací nominální součet před daňovým vyhodnocením a zachovává `taxIncluded` jednotlivých složek. Bez změny schématu.
 
@@ -1401,8 +1402,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 9 z 30 kroků; 1 kr
 - `[ROZDĚLÁNO]` **F6-08g** Napojení Catalog supply role na Tax `TaxableSupplyGroup`. **g1 a g2 HOTOVO** po CI runu `47512635466`, lokálním `check.bat`, migracích a ověření administrace. Tax používá vlastní typovaný kontrakt a kompoziční adaptér čte pouze veřejné Catalog API; žádná závislost Tax → Catalog implementace ani přímé čtení tabulek nevzniká. `UNCLASSIFIED` blokuje automatické pokračování; `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Klasifikace se neodvozuje z ceny, názvu ani povinnosti volby. Zbývající napojení do cenového/objednávkového výpočtového toku bude řešeno až s navazujícími výpočtovými a objednávkovými use-cases.
 - `[HOTOVO]` **F6-09** Jednotková cena konfigurace (základ plus příplatky). Veřejný kontrakt `ConfiguredUnitPriceCalculator`, `PricingFacade::calculateConfiguredUnitPrice()` a `ConfiguredUnitPriceCalculationService` skládají základní cenu a všechny vybrané cenové rozdíly přes `Money::add()`, vyžadují stejný `MarketContext`, odmítají duplicitní/neplatná ID a záporný výsledný nominální součet. Chybějící základní cena nebo příplatek vrací `null`, nikdy nulu. DTO zachovává jednotlivé složky a jejich `taxIncluded`; `nominalTotal` je pouze nominální součet před daňovým vyhodnocením, nikoli konečná částka k zaplacení. CI run `47515324301` prošel včetně 135 PHPT testů, migrací, PHPStan, coding standard a Deptrac; uživatel následně potvrdil lokální `check.bat`: `All active checks passed`. Bez změny schématu.
 - `[ROZDĚLÁNO]` **F6-10** Chování při chybějící ceně v měně (chyba, ne přepočet): 10a typovaný kontrakt; 10b administrační upozornění; 10c zákaznické sdělení
+- `[ROZDĚLÁNO]` **F6-12** Admin: zadání a správa ceníků po měnách; společná realizace F6-10b – administrační upozornění na chybějící přesnou cenu včetně varianty/hodnoty volby, trhu a měny. Správa musí respektovat explicitní MarketContext, oprávnění a audit změn.
 - `[PLÁN]` **F6-11** Cena dopravy po měnách a hranice dopravy zdarma
-- `[PLÁN]` **F6-12** Admin: zadání ceníků po měnách
 - `[PLÁN]` **F6-13** Testy cen v CZK a EUR
 - `[PLÁN]` **F6-14** Pravidlo PHPStan proti `float` u peněz
 - `[PLÁN]` **F6-15** Modul `Inventory`: struktura, `InventoryFacade`
