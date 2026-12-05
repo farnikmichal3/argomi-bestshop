@@ -22,10 +22,6 @@ final readonly class TaxableSupplyGroupInput
 
         $seenIds = [];
         foreach ($components as $component) {
-            if (!$component instanceof TaxableSupplyComponentInput) {
-                throw new InvalidArgumentException('Vstup obsahuje neplatný daňový komponent.');
-            }
-
             if (isset($seenIds[$component->optionValueId])) {
                 throw new InvalidArgumentException('Daňový komponent je ve skupině uveden vícekrát.');
             }
