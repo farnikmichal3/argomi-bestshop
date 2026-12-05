@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.268 · 5. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.269 · 5. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,9 @@ Celkem **563 očíslovaných kroků**: hotovo 222, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.269 (5. 12. 2026)
+- F6-08d/e: doplněna typovaná role vztahu zákaznické volby k hlavnímu plnění (`UNCLASSIFIED`, `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY`), databázová omezení, výchozí bezpečná klasifikace, veřejné Catalog DTO, administrační volba a zachování role při kopii produktu. CI run `47501048631` na commitu `50afd4b55dcad4a333c1df0f9c26b93a2c06852b` prošel; 97 SQL souborů (41 structures, 4 basic-data, 52 dummy-data), 132 PHPT, obě DB migrace, PHPStan, CS-Fixer a Deptrac. Lokální migrace, `check.bat` a prohlížeč čekají na uživatele. Automatické daňové rozhodnutí zatím roli nevyhodnocuje; navazuje F6-08f/g.
 
 ### v3.268 (5. 12. 2026)
 - F6-08 znovu otevřeno v návaznosti na dokončený technický základ F6-30: doplněny podkroky 08d–08g pro explicitní roli zákaznické volby, veřejné Catalog API/admin konfiguraci, oddělení vlastnictví Catalog/Pricing/Tax a fail-closed testy. Legální klasifikace se nesmí odvozovat z ceny nebo daňové třídy; legislativní watch 05b pokračuje samostatně.
@@ -1377,9 +1380,9 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 9 z 30 kroků; 1 kr
 - `[HOTOVO]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti; CI i lokální `check.bat` úspěšné.
 - `[HOTOVO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`. Přidány `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy veřejné hranice a automatické DI registrace přes Bootstrap a `app/Modules/Pricing/README.md`; bez změny schématu. CI run `46598615578` i lokální `check.bat` uživatelem potvrzeny jako úspěšné.
 - `[HOTOVO]` **F6-07** Cena varianty v měně jako `Money`. Implementováno typované čtení přes `VariantPriceReader` a `PricingFacade`, mapování `amount_minor` na `Money` bez floatu, zachování `tax_included`; testy pokrývají DTO a MySQL persistence. CI run `46604543327` i lokální `check.bat` (`All active checks passed.`) jsou potvrzeny.
-- `[ROZDĚLÁNO]` **F6-08** Příplatky za volby zákazníka. F6-08a–F6-08c jsou implementovány: `product_option_value.tax_class_id`, `option_value_price.tax_included`, Pricing DTO/read API/persistence a administrační výběr daňové třídy. Technický základ F6-30 (trhy, profily/verze, registrace, typovaný katalog pravidel a snapshot) je hotový; F6-30e-05b zůstává průběžným legislativním watch a blokuje pouze aktivaci neověřených právních scénářů. F6-08 nyní pokračuje explicitní klasifikací vztahu volby k hlavnímu plnění. Daňová třída a právní role jsou oddělené; `UNCLASSIFIED` nesmí být automaticky zdaněno ani rozděleno.
-- `[ROZDĚLÁNO]` **F6-08d** Typovaná klasifikace vztahu hodnoty zákaznické volby k hlavnímu produktu: `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY`, `UNCLASSIFIED`. Základní produkt je hlavní plnění; role se ukládá u hodnoty volby. Žádné automatické odvozování role z ceny, názvu, povinnosti ani daňové třídy. Výchozí/legacy hodnota je `UNCLASSIFIED` a blokuje automatické daňové rozhodnutí.
-- `[PLÁN]` **F6-08e** Veřejný Catalog DTO/kontrakt a administrační konfigurace role; Catalog vlastní vztah produktu a volby, Tax vlastní právní výsledek, Pricing pouze cenu a její netto/brutto základ.
+- `[ROZDĚLÁNO]` **F6-08** Příplatky za volby zákazníka. F6-08a–F6-08c jsou implementovány: `product_option_value.tax_class_id`, `option_value_price.tax_included`, Pricing DTO/read API/persistence a administrační výběr daňové třídy. F6-08d/e jsou nyní implementovány v kódu a prošly CI runem `47501048631`; lokální migrace, `check.bat` a kontrola UI čekají na potvrzení uživatele. Technický základ F6-30 (trhy, profily/verze, registrace, typovaný katalog pravidel a snapshot) je hotový; F6-30e-05b zůstává průběžným legislativním watch a blokuje pouze aktivaci neověřených právních scénářů. F6-08 nyní pokračuje explicitní klasifikací vztahu volby k hlavnímu plnění. Daňová třída a právní role jsou oddělené; `UNCLASSIFIED` nesmí být automaticky zdaněno ani rozděleno.
+- `[ROZDĚLÁNO]` **F6-08d** Typovaná klasifikace vztahu hodnoty zákaznické volby k hlavnímu produktu (kód a migrace implementovány; CI `47501048631` úspěšné, lokální ověření čeká): `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY`, `UNCLASSIFIED`. Základní produkt je hlavní plnění; role se ukládá u hodnoty volby. Žádné automatické odvozování role z ceny, názvu, povinnosti ani daňové třídy. Výchozí/legacy hodnota je `UNCLASSIFIED` a blokuje automatické daňové rozhodnutí.
+- `[ROZDĚLÁNO]` **F6-08e** Veřejné Catalog DTO/kontrakt a administrační konfigurace role: typované DTO, validace/persistování role, výběr v editoru a zachování při kopii produktu jsou implementovány; CI `47501048631` úspěšné, lokální migrace, `check.bat` a prohlížeč čekají. Catalog vlastní vztah produktu a volby, Tax právní výsledek, Pricing pouze cenu a její netto/brutto základ.
 - `[PLÁN]` **F6-08f** Oddělení Pricing persistence od přímého čtení `product_option_value.tax_class_id`; daňová třída a supply role se načítají přes veřejný Catalog kontrakt. Pricing DTO zůstane čistě cenové.
 - `[PLÁN]` **F6-08g** Integrační testy kombinací hlavního produktu, vedlejší volby, složené komponenty a samostatného plnění; neklasifikovaná a rozporná konfigurace skončí bezpečnou blokací/ručním posouzením.
 - `[PLÁN]` **F6-09** Jednotková cena konfigurace (základ plus příplatky)
