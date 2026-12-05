@@ -58,16 +58,14 @@ Assert::notNull($withoutOptions);
 Assert::same(10000, $withoutOptions->nominalTotal->minorAmount);
 Assert::same([], $withoutOptions->optionPrices);
 
-Assert::exception(
+$missingOptionException = Assert::exception(
     static fn () => $calculator->calculate(12, [999], $context),
     PriceUnavailableException::class,
-    function (PriceUnavailableException $exception) use ($context): void {
-        Assert::same(PriceSubjectType::CUSTOMER_OPTION_VALUE, $exception->subjectType);
-        Assert::same(999, $exception->subjectId);
-        Assert::same($context, $exception->marketContext);
-        Assert::same('pricing.price_unavailable', PriceUnavailableException::TRANSLATION_KEY);
-    },
 );
+Assert::same(PriceSubjectType::CUSTOMER_OPTION_VALUE, $missingOptionException->subjectType);
+Assert::same(999, $missingOptionException->subjectId);
+Assert::same($context, $missingOptionException->marketContext);
+Assert::same('pricing.price_unavailable', PriceUnavailableException::TRANSLATION_KEY);
 Assert::exception(
     static fn () => $calculator->calculate(12, [21, 21], $context),
     InvalidArgumentException::class,
@@ -102,15 +100,13 @@ $missingBaseReader = new class implements VariantPriceReader {
     }
 };
 $missingBaseCalculator = new ConfiguredUnitPriceCalculationService($missingBaseReader, $optionReader);
-Assert::exception(
+$missingBaseException = Assert::exception(
     static fn () => $missingBaseCalculator->calculate(12, [], $context),
     PriceUnavailableException::class,
-    function (PriceUnavailableException $exception) use ($context): void {
-        Assert::same(PriceSubjectType::VARIANT, $exception->subjectType);
-        Assert::same(12, $exception->subjectId);
-        Assert::same($context, $exception->marketContext);
-    },
 );
+Assert::same(PriceSubjectType::VARIANT, $missingBaseException->subjectType);
+Assert::same(12, $missingBaseException->subjectId);
+Assert::same($context, $missingBaseException->marketContext);
 
 echo "OK\n";
 ?>
