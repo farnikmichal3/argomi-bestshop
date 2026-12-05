@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Pricing\Api;
 
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Market\Api\Dto\MarketContext;
@@ -25,26 +27,45 @@ final readonly class PricingFacade
     /**
      * Vrátí cenu varianty v explicitním tržním a měnovém kontextu.
      *
-     * Kurzový přepočet se neprovádí; chybějící cena je null.
+     * Kurzový přepočet se neprovádí; chybějící cena vyvolá typovanou výjimku.
+     *
+     * @throws PriceUnavailableException Pokud cena varianty není nastavena pro požadovaný trh a měnu.
      */
     public function findVariantPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
     {
-        return $this->variantPriceReader->findPrice($productVariantId, $marketContext);
+        $price = $this->variantPriceReader->findPrice($productVariantId, $marketContext);
+        if ($price === null) {
+            throw new PriceUnavailableException(PriceSubjectType::VARIANT, $productVariantId, $marketContext);
+        }
+
+        return $price;
     }
 
     /**
      * Vrátí cenový rozdíl zvolené hodnoty v přesně požadované měně.
      *
      * Vrací pouze cenový rozdíl a informaci, zda je částka včetně daně.
+     * Chybějící cena vyvolá typovanou výjimku; kurzový přepočet se neprovádí.
      * Daňovou klasifikaci hodnoty volby poskytuje veřejné API Catalog.
      */
     public function findCustomerOptionPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
     {
-        return $this->customerOptionPriceReader->findPrice($productOptionValueId, $marketContext);
+        $price = $this->customerOptionPriceReader->findPrice($productOptionValueId, $marketContext);
+        if ($price === null) {
+            throw new PriceUnavailableException(
+                PriceSubjectType::CUSTOMER_OPTION_VALUE,
+                $productOptionValueId,
+                $marketContext,
+            );
+        }
+
+        return $price;
     }
     /**
      * Vypočítá jednotkovou cenu varianty včetně všech vybraných příplatků/slev.
-     * Null znamená, že chybí základní cena nebo cena některé vybrané hodnoty.
+     * Chybějící základní cena nebo cena některé vybrané hodnoty vyvolá typovanou výjimku.
+     *
+     * @throws PriceUnavailableException Pokud některá cena není nastavena pro požadovaný trh a měnu.
      *
      * @param list<int> $productOptionValueIds
      */
@@ -52,7 +73,7 @@ final readonly class PricingFacade
         int $productVariantId,
         array $productOptionValueIds,
         MarketContext $marketContext,
-    ): ?ConfiguredUnitPrice {
+    ): ConfiguredUnitPrice {
         return $this->configuredUnitPriceCalculator->calculate(
             $productVariantId,
             $productOptionValueIds,
