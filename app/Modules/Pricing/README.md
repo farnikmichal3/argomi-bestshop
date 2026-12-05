@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.1 · 5. 12. 2026
+**Revize:** 3.2 · 5. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -54,6 +54,10 @@ a `option_value_price`. Variantní ceny i zákaznické příplatky již mají ve
 - **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08c již zavedly `product_option_value.tax_class_id`, `option_value_price.tax_included`, veřejné Pricing DTO/read API/persistence a administrační konfiguraci daňové třídy. Rodičovský krok pokračuje po dokončení technického základu F6-30. Nyní se doplňuje explicitní role vztahu hodnoty volby k hlavnímu plnění. Samotná cena, daňová třída, popisek ani povinnost volby nesmějí právní roli odvozovat. Neurčená role `UNCLASSIFIED` blokuje automatické daňové rozhodnutí; legislativní watch F6-30e-05b zůstává samostatně otevřen před produkční aktivací.
 
 ## Daňová role zákaznické volby (F6-08)
+
+Aktuální přechodný stav API: `CustomerOptionPrice` stále nese `taxClassId`, protože původní F6-08 read kontrakt ho přidával do cenového DTO. Následující F6-08f oddělí vlastnictví: Pricing bude vracet pouze cenový rozdíl, trh/měnu a `taxIncluded`; daňovou třídu a `taxSupplyRole` poskytne Catalog přes svůj veřejný DTO. Pricing nesmí číst `product_option_value` přímo.
+
+
 
 - Základní produkt představuje hlavní plnění. Hodnota zákaznické volby může být `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY` nebo `UNCLASSIFIED`.
 - Role je obchodně-právní vztah konkrétní hodnoty volby k hlavnímu produktu; není odvozena z příplatku, jeho výše, názvu, povinnosti volby ani z `tax_class_id`.
