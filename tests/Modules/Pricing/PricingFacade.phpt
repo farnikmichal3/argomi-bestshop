@@ -26,7 +26,7 @@ $expectedOption = new CustomerOptionPrice(27, 7, new Money(-250, $currency), fal
 $variantReader = new class($expectedVariant) implements VariantPriceReader {
     public function __construct(private VariantPrice $expected) {}
 
-    public function findPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
+    public function findPrice(int $productVariantId, MarketContext $marketContext): VariantPrice
     {
         Assert::same(15, $productVariantId);
         Assert::same('CZ', $marketContext->marketCode);
@@ -39,7 +39,7 @@ $variantReader = new class($expectedVariant) implements VariantPriceReader {
 $optionReader = new class($expectedOption) implements CustomerOptionPriceReader {
     public function __construct(private CustomerOptionPrice $expected) {}
 
-    public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
+    public function findPrice(int $productOptionValueId, MarketContext $marketContext): CustomerOptionPrice
     {
         Assert::same(27, $productOptionValueId);
         Assert::same('CZ', $marketContext->marketCode);
@@ -67,15 +67,15 @@ Assert::same($expectedVariant, $facade->findVariantPrice(15, $marketContext));
 Assert::same($expectedOption, $facade->findCustomerOptionPrice(27, $marketContext));
 
 $missingVariantReader = new class implements VariantPriceReader {
-    public function findPrice(int $productVariantId, MarketContext $marketContext): ?VariantPrice
+    public function findPrice(int $productVariantId, MarketContext $marketContext): VariantPrice
     {
-        return null;
+        throw new PriceUnavailableException(PriceSubjectType::VARIANT, $productVariantId, $marketContext);
     }
 };
 $missingOptionReader = new class implements CustomerOptionPriceReader {
-    public function findPrice(int $productOptionValueId, MarketContext $marketContext): ?CustomerOptionPrice
+    public function findPrice(int $productOptionValueId, MarketContext $marketContext): CustomerOptionPrice
     {
-        return null;
+        throw new PriceUnavailableException(PriceSubjectType::CUSTOMER_OPTION_VALUE, $productOptionValueId, $marketContext);
     }
 };
 $missingPriceFacade = new PricingFacade($missingVariantReader, $missingOptionReader, $calculator);
