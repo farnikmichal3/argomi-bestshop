@@ -78,6 +78,7 @@ final readonly class ConfiguredUnitPriceCalculationService implements Configured
     }
 
     /**
+     * @param array<mixed> $ids
      * @return list<int>
      */
     private function validateOptionValueIds(array $ids): array
