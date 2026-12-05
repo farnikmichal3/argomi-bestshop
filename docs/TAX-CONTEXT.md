@@ -1,7 +1,7 @@
 # Daňový kontext a rozhodování Tax
 
 **Stav:** návrhová specifikace a částečná implementace F6-30e · rozpracováno  
-**Revize:** 5.11 · 5. 12. 2026  
+**Revize:** 5.12 · 5. 12. 2026  
 **Vlastník:** modul `Tax`  
 **Navazuje na:** `docs/ROADMAP.md`, `docs/ZAMER.md`, `app/Modules/Tax/README.md`
 
@@ -220,7 +220,7 @@ Volající nesmí dodat libovolnou sazbu ani vynutit profil, který neodpovídá
 
 ## 9. Návaznost na F6-08
 
-F6-08 zůstává rozpracováno. Již hotové F6-08a až F6-08c se neruší ani nepřepisují. Dokončení cenového a daňového chování příplatků čeká na klasifikaci plnění a resolver F6-30e. Po dokončení F6-30 se vrátíme k F6-08, napojíme zákaznické volby na klasifikaci skupiny plnění a ověříme cenový výpočet včetně zahrnutí/vyloučení DPH. Teprve poté F6-08 uzavřeme a pokračujeme F6-09.
+F6-08 zůstává rozpracováno. Hotové F6-08a až F6-08c se zachovávají. Technický základ F6-30 pro trhy, profily/verze, registrace, typovaný katalog pravidel a snapshot je dokončen; legislativní watch F6-30e-05b pokračuje samostatně a blokuje produkční aktivaci neověřených pravidel, nikoliv bezpečnou implementaci. Nyní se v F6-08 doplní explicitní role vztahu hodnoty zákaznické volby k hlavnímu plnění, veřejný Catalog kontrakt a oddělení cenových údajů Pricing od daňové klasifikace Catalog. `UNCLASSIFIED` musí zůstat blokující stav; žádná role se nesmí odvodit z ceny nebo tax class.
 
 ## 10. Rozhodovací matice F6-30e-02
 
@@ -911,6 +911,8 @@ Zápis konceptů probíhá přes veřejný `TaxProfileDraftWriter` a `TaxFacade`
 Koncepty nejsou součástí veřejného výběru účinného profilu. Publikace, validační brány a append-only ochrana zůstávají samostatnými kroky F6-30h-04/05. Základ validační brány má CI i lokální ověření; publikační příkaz má CI run `47309117583` úspěšný a lokální ověření čeká.
 
 ## Historie revizí
+- **5.12 · 5. 12. 2026:** F6-08 znovu zahájeno po dokončení technického základu F6-30. Doplněna implementační posloupnost pro explicitní klasifikaci zákaznických voleb, Catalog/Pricing/Tax hranice a fail-closed chování; legislativní watch 05b zůstává samostatně otevřen. Bez PHP/DB.
+
 
 - **5.11 · 5. 12. 2026:** legislativní watch aktualizován podle oficiálního programu 37. schůze PSP (tisk 218, druhé čtení bod 8; schůze přerušena do 15. 12.) a Bundestagem schváleného JStG 2026 / Bundesrat-Drucksache 693/26 (další krok do 18. 12.). Znovu ověřeno, že čl. 14 bod 8 navrhuje vyloučit § 20 UStG pro § 18i/§ 18j OSS; stále čeká na Bundesrat a vyhlášení. Bez PHP/DB.
 
