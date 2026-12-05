@@ -6,7 +6,6 @@ namespace App\Modules\Pricing\Api;
 
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
-use App\Modules\Pricing\Api\PriceUnavailableException;
 
 /**
  * Veřejný read kontrakt pro příplatek hodnoty zákaznické volby.
