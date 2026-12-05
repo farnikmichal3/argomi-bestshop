@@ -74,6 +74,7 @@ final readonly class DatabaseProductCustomerOptionRepository implements ProductC
                 'code' => self::toString($row->code, 'product_option_value.code'),
                 'sortOrder' => self::toInt($row->sort_order, 'product_option_value.sort_order'),
                 'taxClassId' => self::toInt($row->tax_class_id, 'product_option_value.tax_class_id'),
+                'taxSupplyRole' => self::toString($row->tax_supply_role, 'product_option_value.tax_supply_role'),
                 'translations' => $valueTranslations[$valueId] ?? [],
             ];
         }
@@ -134,22 +135,23 @@ final readonly class DatabaseProductCustomerOptionRepository implements ProductC
         $this->database->table('product_option')->where('id', $optionId)->where('product_id', $productId)->delete();
     }
 
-    public function createValue(int $optionId, string $code, int $sortOrder, int $taxClassId): int
+    public function createValue(int $optionId, string $code, int $sortOrder, int $taxClassId, string $taxSupplyRole): int
     {
         return self::insertedId($this->database->table('product_option_value')->insert([
             'product_option_id' => $optionId,
             'code' => $code,
             'sort_order' => $sortOrder,
             'tax_class_id' => $taxClassId,
+            'tax_supply_role' => $taxSupplyRole,
         ]));
     }
 
-    public function updateValue(int $optionId, int $valueId, string $code, int $sortOrder, int $taxClassId): void
+    public function updateValue(int $optionId, int $valueId, string $code, int $sortOrder, int $taxClassId, string $taxSupplyRole): void
     {
         $this->database->table('product_option_value')
             ->where('id', $valueId)
             ->where('product_option_id', $optionId)
-            ->update(['code' => $code, 'sort_order' => $sortOrder, 'tax_class_id' => $taxClassId]);
+            ->update(['code' => $code, 'sort_order' => $sortOrder, 'tax_class_id' => $taxClassId, 'tax_supply_role' => $taxSupplyRole]);
     }
 
     public function deleteValue(int $optionId, int $valueId): void
