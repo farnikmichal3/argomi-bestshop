@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\UI\Admin\Products;
 
 use App\Modules\Catalog\Api\CatalogPermission;
+use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole;
 use App\Modules\Catalog\Api\CategoryTreeItem;
 use App\Modules\Catalog\Api\CategoryTreeReader;
 use App\Modules\Catalog\Api\Dto\ProductEditorData;
@@ -993,6 +994,11 @@ final class ProductsPresenter extends TranslatedPresenter
         $form = new Form();
         $form->setTranslator($translator);
 
+        $taxSupplyRoleOptions = [];
+        foreach (CustomerOptionTaxSupplyRole::cases() as $taxSupplyRole) {
+            $taxSupplyRoleOptions[$taxSupplyRole->value] = 'products.customer_options.value.tax_supply_role.' . strtolower($taxSupplyRole->value);
+        }
+
         $defaults = [];
         $optionsContainer = $form->addContainer('options');
         foreach ($this->customerOptionData->options as $option) {
@@ -1031,6 +1037,9 @@ final class ProductsPresenter extends TranslatedPresenter
                 $valueContainer->addSelect('taxClassId', 'products.customer_options.value.tax_class', $this->taxClassOptions)
                     ->setHtmlAttribute('class', 'form-select')
                     ->setRequired();
+                $valueContainer->addSelect('taxSupplyRole', 'products.customer_options.value.tax_supply_role', $taxSupplyRoleOptions)
+                    ->setHtmlAttribute('class', 'form-select')
+                    ->setRequired();
                 $valueContainer->addCheckbox('delete', 'products.customer_options.value.delete')
                     ->setHtmlAttribute('class', 'form-check-input');
                 $valueTranslations = $valueContainer->addContainer('translations');
@@ -1043,6 +1052,7 @@ final class ProductsPresenter extends TranslatedPresenter
                     'code' => $value->code,
                     'sortOrder' => $value->sortOrder,
                     'taxClassId' => (string) $value->taxClassId,
+                    'taxSupplyRole' => $value->taxSupplyRole->value,
                     'translations' => $value->translations,
                 ];
             }
@@ -1055,6 +1065,9 @@ final class ProductsPresenter extends TranslatedPresenter
             $newValue->addSelect('taxClassId', 'products.customer_options.value.tax_class', $this->taxClassOptions)
                 ->setHtmlAttribute('class', 'form-select')
                 ->setPrompt('products.customer_options.value.tax_class_default');
+            $newValue->addSelect('taxSupplyRole', 'products.customer_options.value.tax_supply_role', $taxSupplyRoleOptions)
+                ->setHtmlAttribute('class', 'form-select')
+                ->setRequired();
             $newValueTranslations = $newValue->addContainer('translations');
             foreach ($this->localeProvider->getActiveLocales() as $locale) {
                 $newValueTranslations->addText($locale->getCode(), 'products.customer_options.value.label')
@@ -1074,6 +1087,7 @@ final class ProductsPresenter extends TranslatedPresenter
             $defaults['options'][$optionKey]['values']['newValue'] = [
                 'sortOrder' => count($option->values),
                 'taxClassId' => (string) $this->editData->taxClassId,
+                'taxSupplyRole' => CustomerOptionTaxSupplyRole::Unclassified->value,
             ];
         }
 
@@ -1102,6 +1116,9 @@ final class ProductsPresenter extends TranslatedPresenter
         $newValue->addSelect('taxClassId', 'products.customer_options.value.tax_class', $this->taxClassOptions)
             ->setHtmlAttribute('class', 'form-select')
             ->setPrompt('products.customer_options.value.tax_class_default');
+        $newValue->addSelect('taxSupplyRole', 'products.customer_options.value.tax_supply_role', $taxSupplyRoleOptions)
+            ->setHtmlAttribute('class', 'form-select')
+            ->setRequired();
         $newValueTranslations = $newValue->addContainer('translations');
         foreach ($this->localeProvider->getActiveLocales() as $locale) {
             $newValueTranslations->addText($locale->getCode(), 'products.customer_options.value.label')
@@ -1111,7 +1128,7 @@ final class ProductsPresenter extends TranslatedPresenter
         $defaults['newOption'] = [
             'type' => 'choice',
             'sortOrder' => count($this->customerOptionData->options),
-            'values' => ['newValue' => ['sortOrder' => 0, 'taxClassId' => (string) $this->editData->taxClassId]],
+            'values' => ['newValue' => ['sortOrder' => 0, 'taxClassId' => (string) $this->editData->taxClassId, 'taxSupplyRole' => CustomerOptionTaxSupplyRole::Unclassified->value]],
         ];
         $form->setDefaults($defaults);
 
@@ -1186,7 +1203,8 @@ final class ProductsPresenter extends TranslatedPresenter
                         $valueTranslations = $this->readCustomerOptionTranslations($valueEntry['translations'] ?? null);
                         $valueSortOrder = $this->readCustomerOptionSortOrder($valueEntry['sortOrder']);
                         $taxClassId = $this->readCustomerOptionTaxClassId($valueEntry['taxClassId'] ?? null);
-                        if ($valueTranslations === null || $valueSortOrder === null || $taxClassId === null) {
+                        $taxSupplyRole = $this->readCustomerOptionTaxSupplyRole($valueEntry['taxSupplyRole'] ?? null);
+                        if ($valueTranslations === null || $valueSortOrder === null || $taxClassId === null || $taxSupplyRole === null) {
                             $form->addError($translator->translate('products.customer_options.error.invalid'));
                             return;
                         }
@@ -1195,6 +1213,7 @@ final class ProductsPresenter extends TranslatedPresenter
                             'code' => $valueEntry['code'],
                             'sortOrder' => $valueSortOrder,
                             'taxClassId' => $taxClassId,
+                            'taxSupplyRole' => $taxSupplyRole->value,
                             'translations' => $valueTranslations,
                         ];
                     }
@@ -1209,7 +1228,8 @@ final class ProductsPresenter extends TranslatedPresenter
                         $valueTranslations = $this->readCustomerOptionTranslations($newValueEntry['translations'] ?? null);
                         $valueSortOrder = $this->readCustomerOptionSortOrder($newValueEntry['sortOrder']);
                         $taxClassId = $this->readCustomerOptionTaxClassId($newValueEntry['taxClassId'] ?? null);
-                        if ($valueTranslations === null || $valueSortOrder === null || $taxClassId === null) {
+                        $taxSupplyRole = $this->readCustomerOptionTaxSupplyRole($newValueEntry['taxSupplyRole'] ?? null);
+                        if ($valueTranslations === null || $valueSortOrder === null || $taxClassId === null || $taxSupplyRole === null) {
                             $form->addError($translator->translate('products.customer_options.error.invalid'));
                             return;
                         }
@@ -1217,6 +1237,7 @@ final class ProductsPresenter extends TranslatedPresenter
                             'code' => $newValueEntry['code'],
                             'sortOrder' => $valueSortOrder,
                             'taxClassId' => $taxClassId,
+                            'taxSupplyRole' => $taxSupplyRole->value,
                             'translations' => $valueTranslations,
                         ];
                     }
@@ -1261,7 +1282,8 @@ final class ProductsPresenter extends TranslatedPresenter
                     $valueTranslations = $this->readCustomerOptionTranslations($newValueEntry['translations'] ?? null);
                     $valueSortOrder = $this->readCustomerOptionSortOrder($newValueEntry['sortOrder']);
                     $taxClassId = $this->readCustomerOptionTaxClassId($newValueEntry['taxClassId'] ?? null);
-                    if ($valueTranslations === null || $valueSortOrder === null || $taxClassId === null) {
+                    $taxSupplyRole = $this->readCustomerOptionTaxSupplyRole($newValueEntry['taxSupplyRole'] ?? null);
+                    if ($valueTranslations === null || $valueSortOrder === null || $taxClassId === null || $taxSupplyRole === null) {
                         $form->addError($translator->translate('products.customer_options.error.invalid'));
                         return;
                     }
@@ -1269,6 +1291,7 @@ final class ProductsPresenter extends TranslatedPresenter
                         'code' => $newValueEntry['code'],
                         'sortOrder' => $valueSortOrder,
                         'taxClassId' => $taxClassId,
+                        'taxSupplyRole' => $taxSupplyRole->value,
                         'translations' => $valueTranslations,
                     ];
                 }
@@ -1325,6 +1348,15 @@ final class ProductsPresenter extends TranslatedPresenter
             return null;
         }
         return $taxClassId;
+    }
+
+    private function readCustomerOptionTaxSupplyRole(mixed $raw): ?CustomerOptionTaxSupplyRole
+    {
+        if (!is_string($raw)) {
+            return null;
+        }
+
+        return CustomerOptionTaxSupplyRole::tryFrom($raw);
     }
 
     private function readCustomerOptionSortOrder(mixed $raw): ?int
