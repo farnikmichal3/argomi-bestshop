@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Application;
 
 use App\Modules\Catalog\Api\CatalogAccessDeniedException;
-use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole;
 use App\Modules\Catalog\Api\CatalogPermission;
+use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole;
 use App\Modules\Catalog\Api\ProductCustomerOptionWriter;
 use App\Modules\Catalog\Domain\Option\CustomerOptionType;
 use App\Shared\Application\Transaction\Transaction;
