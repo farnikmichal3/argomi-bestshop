@@ -18,7 +18,7 @@ interface ProductCustomerOptionRepository
      *     isRequired:bool,
      *     sortOrder:int,
      *     translations:array<string,string>,
-     *     values:list<array{id:int,code:string,sortOrder:int,taxClassId:int,translations:array<string,string>}>
+     *     values:list<array{id:int,code:string,sortOrder:int,taxClassId:int,taxSupplyRole:string,translations:array<string,string>}>
      * }>
      */
     public function findForProduct(int $productId): array;
@@ -33,9 +33,9 @@ interface ProductCustomerOptionRepository
 
     public function deleteOption(int $productId, int $optionId): void;
 
-    public function createValue(int $optionId, string $code, int $sortOrder, int $taxClassId): int;
+    public function createValue(int $optionId, string $code, int $sortOrder, int $taxClassId, string $taxSupplyRole): int;
 
-    public function updateValue(int $optionId, int $valueId, string $code, int $sortOrder, int $taxClassId): void;
+    public function updateValue(int $optionId, int $valueId, string $code, int $sortOrder, int $taxClassId, string $taxSupplyRole): void;
 
     public function deleteValue(int $optionId, int $valueId): void;
 
