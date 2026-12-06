@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.77 · 6. 12. 2026  
+**Revize:** 4.78 · 6. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 6. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -152,6 +152,15 @@ app/
 │   │       └── Security/PricingPermissionService.php
 │   ├── Settings/
 │   ├── Shipping/
+│   │   ├── Api/
+│   │   │   ├── Dto/ShippingMethodPrice.php
+│   │   │   ├── ShippingFacade.php
+│   │   │   ├── ShippingMethodPriceReader.php
+│   │   │   ├── ShippingMethodUnavailableException.php
+│   │   │   └── ShippingPriceUnavailableException.php
+│   │   └── Infrastructure/
+│   │       ├── DI/ShippingExtension.php
+│   │       └── Persistence/ShippingMethodPriceQueryService.php
 │   ├── Tax/
 │   │   ├── Api/
 │   │   │   ├── Dto/
@@ -604,9 +613,10 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 6. 12. 2026 je skuteč
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
 | Inventory | Implementované čtení dostupnosti produktu/variant; správa skladových operací a UI zůstávají další prací. |
 | Tax | Veřejný `TaxFacade`, sazby podle země a data platnosti, přesný i zaokrouhlený výpočet DPH a typovaná klasifikace skupiny zákaznických voleb. Kompoziční brána v `Bootstrap/Tax` ověřuje vybrané hodnoty přes veřejné Catalog API a blokuje neúplné/ručně posuzované konfigurace před Pricing kalkulací. F6-01 až F6-08 jsou dokončeny; CI run `47632072685` i lokální `check.bat` potvrzeny. |
-| Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI, lokální `check.bat` i návazné Pricing čtení a zápisy jsou ověřeny. Shipping/Cart/Orders zatím nemají plná cenová/obchodní workflow. |
+| Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI, lokální `check.bat` i návazné Pricing čtení a zápisy jsou ověřeny. Cart/Orders zatím nemají plná cenová/obchodní workflow. |
 | Pricing | Veřejné read API pro variantní ceny a zákaznické cenové rozdíly, kalkulace konfigurace, typovaná chyba chybějící ceny a transakční admin zápisy s append-only historií. Čtení i zápisy respektují explicitní `MarketContext`; F6-08 fail-closed klasifikační brána a F6-10 jsou dokončeny. F6-12a je ověřeno; správa cen dopravy čeká na Shipping. |
-| Cart, Checkout, Customer, Mailing, Orders, Payments, Settings, Shipping | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
+| Cart, Checkout, Customer, Mailing, Orders, Payments, Settings | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
+| Shipping | Veřejné read API ceny aktivní metody podle explicitního `MarketContext`, DTO s `Money`, hranicí dopravy zdarma a typovanými výjimkami. CI run `47640231245` prošel (140 PHPT, migrace, PHPStan, coding standards a Deptrac); lokální `check.bat` čeká. Zápis, historie a vyhodnocení dopravy zdarma zůstávají dalšími kroky F6-11. |
 
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
 
@@ -620,6 +630,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 6. 12. 2026 | v4.78: Shipping doplněn o veřejné read API ceny metody podle explicitního `MarketContext`, DTO, typované výjimky, DI a Nette Explorer query service. Strom a stav modulů aktualizovány; CI run `47640231245` prošel (140 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac), lokální kontrola čeká. |
 | 6. 12. 2026 | v4.77: doplněna skutečná struktura `Bootstrap/Tax` pro výběr vybraných zákaznických voleb a fail-closed kompozici Tax před Pricing. Aktualizován stav modulů Tax, Pricing a Market po CI runu `47632072685` a potvrzeném lokálním `check.bat`. |
 | 5. 12. 2026 | v4.75: Catalog doplněn o typovanou roli vztahu zákaznické volby k hlavnímu plnění, veřejné DTO a zapisovací kontrakt. Admin editor roli nastavuje; kopie produktu ji zachovává. CI run `47501048631` prošel; lokální ověření čeká. |
 | 4. 12. 2026 | v4.71: doplněny všechny třídy Tax security/key provider do stromu projektu. |
