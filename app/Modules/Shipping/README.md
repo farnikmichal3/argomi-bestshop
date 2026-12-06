@@ -1,6 +1,6 @@
 # Modul Shipping
 
-**Revize:** 1.3 · 6. 12. 2026
+**Revize:** 1.4 · 6. 12. 2026
 
 Modul `Shipping` vlastní způsoby dopravy a jejich obchodní parametry. Cenové
 záznamy jsou vždy svázány s konkrétním prodejním trhem a jeho povolenou měnou.
@@ -95,8 +95,10 @@ propagují své typované výjimky.
   dopravy zdarma. CI run `47647497123` na commitu
   `aacb5b9c4b76b79b2583cf66770f8327bded2bbb` prošel (142 PHPT, obě DB
   migrace, PHPStan, coding standards a Deptrac). Bez nové migrace.
-- **F6-11d – PLÁN:** izolace trhu/měny a širší integrační hardening; základní
-  hraniční stavy a chybějící cena jsou již pokryty testy F6-11c.
+- **F6-11d – ROZDĚLÁNO:** integrační hardening ověřuje stejnou metodu
+  v CZ/EUR a DE/EUR s rozdílnými hranicemi. Test musí prokázat, že identická
+  měna nesloučí konfiguraci různých trhů. CI run `47648168462` probíhá;
+  lokální kontrola čeká.
 
 Administrační obrazovka cen dopravy není součástí F6-11b; naváže v F6-12b
 po dokončení Shipping.
