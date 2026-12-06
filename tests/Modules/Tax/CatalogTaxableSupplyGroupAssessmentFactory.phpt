@@ -3,16 +3,16 @@ Composition adapter assesses only selected Catalog customer-option values
 --FILE--
 <?php
 
-use App\\Bootstrap\\Tax\\CatalogTaxableSupplyGroupAssessmentFactory;
-use App\\Modules\\Catalog\\Api\\CustomerOptionTaxSupplyRole as CatalogRole;
-use App\\Modules\\Catalog\\Api\\Dto\\ProductCustomerOptionConfigurationData;
-use App\\Modules\\Catalog\\Api\\Dto\\ProductCustomerOptionData;
-use App\\Modules\\Catalog\\Api\\Dto\\ProductCustomerOptionValueData;
-use App\\Modules\\Catalog\\Api\\ProductCustomerOptionReader;
-use App\\Modules\\Tax\\Application\\TaxableSupplyGroupAssessmentService;
-use App\\Modules\\Tax\\Domain\\TaxableSupplyGroupValidator;
+use App\Bootstrap\Tax\CatalogTaxableSupplyGroupAssessmentFactory;
+use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole as CatalogRole;
+use App\Modules\Catalog\Api\Dto\ProductCustomerOptionConfigurationData;
+use App\Modules\Catalog\Api\Dto\ProductCustomerOptionData;
+use App\Modules\Catalog\Api\Dto\ProductCustomerOptionValueData;
+use App\Modules\Catalog\Api\ProductCustomerOptionReader;
+use App\Modules\Tax\Application\TaxableSupplyGroupAssessmentService;
+use App\Modules\Tax\Domain\TaxableSupplyGroupValidator;
 use InvalidArgumentException;
-use Tester\\Assert;
+use Tester\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
@@ -43,7 +43,7 @@ $reader = new class implements ProductCustomerOptionReader {
 $assessor = new TaxableSupplyGroupAssessmentService(new TaxableSupplyGroupValidator());
 $factory = new CatalogTaxableSupplyGroupAssessmentFactory($reader, $assessor);
 
-// Nevybrané COMPOSITE_COMPONENT a UNCLASSIFIED hodnoty nesmí blokovat
+// Nevybrané COMPOSITE_COMPONENT a UNCLASSIFIED hodnoty nesmějí blokovat
 // konfiguraci, ve které zákazník vybral pouze ANCILLARY/INDEPENDENT volby.
 $validResult = $factory->assessSelectedProductOptions(42, 10, [101, 102]);
 Assert::same([], $validResult->unclassifiedOptionValueIds);
@@ -95,7 +95,7 @@ Assert::exception(
     InvalidArgumentException::class,
 );
 
-echo "OK\\n";
+echo "OK\n";
 ?>
 --EXPECT--
 OK
