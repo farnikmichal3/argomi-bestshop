@@ -3,13 +3,13 @@ ShippingMethodPriceCommandService writes exact-market prices and append-only his
 --FILE--
 <?php
 
-use App\\Modules\\Market\\Api\\MarketFacade;
-use App\\Modules\\Shipping\\Api\\ShippingFacade;
-use App\\Modules\\Shipping\\Api\\ShippingMethodUnavailableException;
-use App\\Shared\\Domain\\Money\\Currency;
-use App\\Modules\\Market\\Api\\Dto\\MarketContext;
-use Tests\\Support\\IntegrationTestBootstrap;
-use Tester\\Assert;
+use App\Modules\Market\Api\MarketFacade;
+use App\Modules\Shipping\Api\ShippingFacade;
+use App\Modules\Shipping\Api\ShippingMethodUnavailableException;
+use App\Shared\Domain\Money\Currency;
+use App\Modules\Market\Api\Dto\MarketContext;
+use Tests\Support\IntegrationTestBootstrap;
+use Tester\Assert;
 
 $rootDir = dirname(__DIR__, 3);
 
