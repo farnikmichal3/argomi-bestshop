@@ -19,6 +19,7 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 | [Identity module README](../app/Modules/Identity/README.md) | Stav administrátorské Identity foundation, seedované role, bezpečnostní hranice a dosud neimplementované části |
 | [Tax module README](../app/Modules/Tax/README.md) | Aktuální minimální čtecí kontrakt daňových tříd |
 | [Pricing module README](../app/Modules/Pricing/README.md) | Cenové read/write API, přesný MarketContext, historie cen, oprávnění a administrační ceník |
+| [Shipping module README](../app/Modules/Shipping/README.md) | Veřejné čtení cen dopravy podle trhu a měny; další kroky F6-11 |
 | [Admin UI README](../app/UI/Admin/README.md) | Layout AdminLTE, navigace, DataGrid, produktový editor a Media UI |
 | [ROADMAP](ROADMAP.md) | Jediný aktuální seznam úkolů, stavů a milníků |
 | [ADR](adr/) | Záznamy důležitých architektonických rozhodnutí |
