@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.287 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.288 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 226, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.288 (6. 12. 2026)
+- F6-12b: uživatel potvrdil úspěšné lokální testy i funkčnost administračního ceníku dopravy v prohlížeči.
+- Na základě požadavku na bohatší demo obsah přidána migrace `2026-12-06-170000-seed-demo-shipping-methods.sql`: tři další aktivní metody (expresní kurýr, balíková služba a paletová přeprava), jejich CS/EN názvy a šest cen pro CZK/EUR na aktivním trhu CZ. Spolu s původními metodami bude v administraci šest aktivních způsobů dopravy.
+- Seed doplňuje pouze chybějící data, nepřepisuje ruční ceny ani překlady a nevytváří ceny pro neaktivní DE trh. Nová migrace čeká na lokální aplikaci a ověření; F6-12b proto zůstává rozpracováno.
 
 ### v3.287 (6. 12. 2026)
 - **F6-11d HOTOVO**: CI run `47648168462` prošel a uživatel potvrdil lokální `check.bat` jako `All active checks passed`. Integrační test ověřuje stejnou metodu v CZ/EUR a DE/EUR s rozdílnými hranicemi; stejné označení měny tedy nesloučí konfiguraci různých trhů. F6-11a až F6-11d jsou nyní kompletně uzavřené.
