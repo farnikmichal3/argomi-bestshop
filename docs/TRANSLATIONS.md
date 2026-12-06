@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – překladový subsystém
 
 **Stav:** závazný architektonický standard; implementace postupně  
-**Revize:** 1.33 · 30. 11. 2026
+**Revize:** 1.34 · 6. 12. 2026
 
 ## 1. Základní pravidlo
 
@@ -111,6 +111,10 @@ První potvrzený katalogový systémový klíč je `button.add_to_cart` se zně
 F5-23 přidává systémové texty administrační záložky souvisejících produktů do stejné vlastnické domény Catalog. Seed `2026-11-25-190000-seed-catalog-product-relations-admin.sql` dodává české a anglické znění typů vztahů, formulářů, stavových hlášek a validace; používá `ON DUPLICATE KEY UPDATE id = id` a nepřepisuje existující ani vlastní překlady.
 
 
+
+### Cenová administrace (F6-12)
+
+Systémové texty administračního ceníku vlastní Catalog, protože UI je součástí produktového editoru. Idempotentní seed `2026-12-06-120000-seed-pricing-admin-translations.sql` dodává české a anglické hodnoty klíčů `products.pricing.*` do `catalog_message_translation`. Používá `ON DUPLICATE KEY UPDATE id = id`, takže nepřepisuje existující ani vlastní překlady. Runtime nadále načítá texty výhradně z databáze.
 
 ### Lokalizované ALT texty produktových obrázků (F5-32)
 
