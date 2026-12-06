@@ -28,7 +28,8 @@ trait AdminAccessTrait
     private CatalogPermission $adminCatalogPermission;
     private MediaPermission $adminMediaPermission;
     private TranslationPermission $adminTranslationPermission;
-    private ?TaxPermission $adminTaxPermission = null;\n    private ?ShippingPermission $adminShippingPermission = null;
+    private ?TaxPermission $adminTaxPermission = null;
+    private ?ShippingPermission $adminShippingPermission = null;
 
     public function injectAdminAccess(
         TranslatorFactory $translatorFactory,
@@ -44,7 +45,12 @@ trait AdminAccessTrait
         $this->adminTranslationPermission = $translationPermission;
     }
 
-    public function injectShippingPermission(ShippingPermission $shippingPermission): void\n    {\n        $this->adminShippingPermission = $shippingPermission;\n    }\n\n    public function injectTaxPermission(TaxPermission $taxPermission): void
+    public function injectShippingPermission(ShippingPermission $shippingPermission): void
+    {
+        $this->adminShippingPermission = $shippingPermission;
+    }
+
+    public function injectTaxPermission(TaxPermission $taxPermission): void
     {
         $this->adminTaxPermission = $taxPermission;
     }
@@ -72,7 +78,8 @@ trait AdminAccessTrait
         $this->template->canViewCatalog = $this->adminCatalogPermission->canView();
         $this->template->canViewMedia = $this->adminMediaPermission->canView();
         $this->template->canViewTranslations = $this->adminTranslationPermission->canView();
-        $this->template->canViewTax = $this->adminTaxPermission?->canView() ?? false;\n        $this->template->canViewShipping = $this->adminShippingPermission?->canView() ?? false;
+        $this->template->canViewTax = $this->adminTaxPermission?->canView() ?? false;
+        $this->template->canViewShipping = $this->adminShippingPermission?->canView() ?? false;
     }
 
 
