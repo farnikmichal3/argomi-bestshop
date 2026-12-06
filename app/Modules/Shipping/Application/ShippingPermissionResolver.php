@@ -13,6 +13,12 @@ final class ShippingPermissionResolver
     ];
 
     /** @param list<string> $roles */
+    public function canView(bool $authenticated, array $roles): bool
+    {
+        return $authenticated && array_intersect(self::MANAGE_ROLES, $roles) !== [];
+    }
+
+    /** @param list<string> $roles */
     public function canManage(bool $authenticated, array $roles): bool
     {
         return $authenticated && array_intersect(self::MANAGE_ROLES, $roles) !== [];
