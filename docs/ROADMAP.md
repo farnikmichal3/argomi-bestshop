@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.288 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.289 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 226, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.289 (6. 12. 2026)
+- CI pro rozšířená demo data Shipping úspěšně prošlo: run `47656303838`, 106 migrací na aplikační i migrační DB, 144 PHPT testů, PHPStan bez chyb, coding standards a Deptrac. Změna zatím čeká na lokální aplikaci migrací a `check.bat`; F6-12b zůstává rozpracováno.
+- Inventář `docs/DATABASE.md` byl srovnán podle CI: 106 SQL migračních souborů, z toho 43 structures, 6 basic-data a 57 dummy-data.
 
 ### v3.288 (6. 12. 2026)
 - F6-12b: uživatel potvrdil úspěšné lokální testy i funkčnost administračního ceníku dopravy v prohlížeči.
