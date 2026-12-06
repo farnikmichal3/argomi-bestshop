@@ -184,7 +184,7 @@ final class PricesPresenter extends TranslatedPresenter
                     'amount' => $price instanceof CustomerOptionPrice
                         ? $this->formatMinorAmount($price->delta->minorAmount, $selected->minorUnits)
                         : '',
-                    'taxIncluded' => $price?->taxIncluded ?? true,
+                    'taxIncluded' => $price->taxIncluded ?? true,
                     'missing' => $price === null,
                 ];
             }
