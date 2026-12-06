@@ -26,9 +26,9 @@ final readonly class ShippingFacade
     ) {}
 
     /** @return list<ShippingMethod> */
-    public function findActiveMethods(): array
+    public function findActiveMethods(string $locale): array
     {
-        return $this->shippingMethodReader->findActiveMethods();
+        return $this->shippingMethodReader->findActiveMethods($locale);
     }
 
     /**
