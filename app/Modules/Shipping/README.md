@@ -1,6 +1,6 @@
 # Modul Shipping
 
-**Revize:** 1.2 · 6. 12. 2026
+**Revize:** 1.3 · 6. 12. 2026
 
 Modul `Shipping` vlastní způsoby dopravy a jejich obchodní parametry. Cenové
 záznamy jsou vždy svázány s konkrétním prodejním trhem a jeho povolenou měnou.
@@ -91,7 +91,7 @@ propagují své typované výjimky.
   role `shipping_manager`, append-only historie a integrační testy. CI run
   `47645707615` (141 PHPT, obě DB migrace, PHPStan, coding standards a
   Deptrac) i lokální `check.bat` potvrzeny.
-- **F6-11c – CI HOTOVO, LOKÁLNÍ OVĚŘENÍ ČEKÁ:** typované vyhodnocení hranice
+- **F6-11c – HOTOVO:** typované vyhodnocení hranice
   dopravy zdarma. CI run `47647497123` na commitu
   `aacb5b9c4b76b79b2583cf66770f8327bded2bbb` prošel (142 PHPT, obě DB
   migrace, PHPStan, coding standards a Deptrac). Bez nové migrace.
