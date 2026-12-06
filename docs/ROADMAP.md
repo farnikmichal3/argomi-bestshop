@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.280 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.281 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 223, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 330, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 225, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 328, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 223, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 10 | 1 | 0 | 0 | 0 | 19 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 12 | 1 | 0 | 0 | 0 | 17 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 223, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.281 (6. 12. 2026)
+- F6-08 **HOTOVO**: g3/g4 propojují výběr konkrétních hodnot Catalog s Tax fail-closed posouzením před Pricing kalkulací. Ověřují se vlastnictví vybraných ID, duplicity a neplatné ID; nevybrané problematické hodnoty neblokují jinou konfiguraci. `UNCLASSIFIED` a `COMPOSITE_COMPONENT` zastaví tok typovanou výjimkou. CI run `47632072685` prošel (138 PHPT, migrace aplikační i migrační DB, PHPStan, coding standards a Deptrac); uživatel potvrdil lokální `All active checks passed` i browserové ověření bez nalezených nedostatků.
+- F6-10 **HOTOVO**: idempotentní CS/EN seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql` je aplikován a ověřen v CI i lokálně. Zákaznické vykreslení překladu zůstává správně odloženo do Front UI.
+- Opraveny stavy F6-08 a F6-10, návazné podkroky a souhrn F6. F6-11 Shipping zůstává před F6-12b; F6-12a je hotové, správa cen dopravy naváže až po implementaci Shipping. F6-26 je pokryto existující append-only historií z F6-12a.
 
 ### v3.280 (6. 12. 2026)
 - F6-08: kompoziční adaptér nyní posuzuje pouze skutečně vybrané hodnoty zákaznických voleb, ověřuje jejich příslušnost k produktu a odmítá duplicitní/neplatná ID. Nová `ConfiguredProductPriceAssessmentService` v Bootstrapu nejprve provede Tax klasifikační bránu a až při úplné klasifikaci zavolá Pricing kalkulátor; `UNCLASSIFIED` a `COMPOSITE_COMPONENT` pokračování zastaví typovanou výjimkou. Jde o kontrolu vztahu plnění, nikoliv o finální výpočet DPH nebo právní závěr. CI a lokální ověření čekají.
@@ -1405,7 +1410,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 ### F6: Tax, Pricing, Inventory
 
-_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 10 z 30 kroků; 1 krok je rozpracován.
+_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 12 z 30 kroků; 1 krok je rozpracován.
 
 - `[HOTOVO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Zachován úzký veřejný kontrakt `TaxClassOptionReader` z F5-16; doplněna stabilní fasáda a DI composition root `TaxExtension`. Testy ověřují delegaci i skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; uživatel následně potvrdil `All active checks passed.` Bez změny databázového schématu.
 - `[HOTOVO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Ověřeno unit a MySQL integračním testem. GitHub Actions run `46508262831` pro commit `529a2568c8be68b2b99ae88f27596af5e8272d99` prošel; uživatel potvrdil lokální `All active checks passed.` Bez nové migrace.
@@ -1414,15 +1419,15 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 10 z 30 kroků; 1 k
 - `[HOTOVO]` **F6-05** Testy sazeb 21 % a 12 % a hraničních dat platnosti; CI i lokální `check.bat` úspěšné.
 - `[HOTOVO]` **F6-06** Modul `Pricing`: struktura, `PricingFacade`. Přidány `Api/PricingFacade`, `Infrastructure/DI/PricingExtension`, testy veřejné hranice a automatické DI registrace přes Bootstrap a `app/Modules/Pricing/README.md`; bez změny schématu. CI run `46598615578` i lokální `check.bat` uživatelem potvrzeny jako úspěšné.
 - `[HOTOVO]` **F6-07** Cena varianty v měně jako `Money`. Implementováno typované čtení přes `VariantPriceReader` a `PricingFacade`, mapování `amount_minor` na `Money` bez floatu, zachování `tax_included`; testy pokrývají DTO a MySQL persistence. CI run `46604543327` i lokální `check.bat` (`All active checks passed.`) jsou potvrzeny.
-- `[ROZDĚLÁNO]` **F6-08** Příplatky za volby zákazníka a fail-closed klasifikační brána. F6-08a–F6-08f a g1–g2 jsou HOTOVO. g3 doplňuje výběr pouze skutečně zvolených hodnot a ověření jejich vlastnictví v Catalogu; g4 zapojuje typované Tax posouzení před Pricing kalkulaci. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Implementace g3/g4 čeká na CI a lokální ověření. Nejde o finální sazební resolver ani právní kvalifikaci; právní aktivace zůstává podmíněna F6-30e-05b.
+- `[HOTOVO]` **F6-08** Příplatky za volby zákazníka a fail-closed klasifikační brána. F6-08a–F6-08f a g1–g4 jsou dokončeny. Adaptér posuzuje pouze skutečně vybrané hodnoty, ověřuje jejich příslušnost k produktu a odmítá duplicitní/neplatná ID. Kompoziční služba provede Tax klasifikační bránu před zavoláním Pricing kalkulátoru; `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. CI run `47632072685`, lokální `check.bat` i ověření v administraci jsou potvrzeny. Nejde o finální sazební resolver ani právní kvalifikaci; právní aktivace zůstává podmíněna F6-30e-05b.
 - `[HOTOVO]` **F6-08d** Typovaná klasifikace vztahu hodnoty zákaznické volby k hlavnímu produktu: `ANCILLARY_TO_MAIN`, `COMPOSITE_COMPONENT`, `INDEPENDENT_SUPPLY`, `UNCLASSIFIED`. Základní produkt je hlavní plnění; role se ukládá u hodnoty volby. Žádné automatické odvozování role z ceny, názvu, povinnosti ani daňové třídy. Výchozí/legacy hodnota je `UNCLASSIFIED`.
 - `[HOTOVO]` **F6-08e** Veřejné Catalog DTO/kontrakt a administrační konfigurace role: typované DTO, validace/persistování role, výběr v editoru a zachování při kopii produktu. Uživatel potvrdil lokální migrace, `check.bat` i funkčnost administračního rozhraní.
 - `[HOTOVO]` **F6-08f** Oddělení Pricing od vlastnictví daňové klasifikace: Pricing DTO obsahuje pouze cenová data a persistence čte pouze `option_value_price`; přímé čtení `product_option_value` bylo odstraněno. CI `47502553346` i lokální `All active checks passed` jsou potvrzeny. Krok nepřidává migraci ani změnu schématu.
 - `[HOTOVO]` **F6-08g1–g2** Typovaný Tax kontrakt a adaptér nad veřejným Catalog API. Tax nezná Catalog implementaci ani jeho tabulky; klasifikace se neodvozuje z ceny, názvu ani povinnosti volby. CI run `47512635466`, lokální migrace, `check.bat` i ověření administrace jsou potvrzeny.
-- `[ROZDĚLÁNO]` **F6-08g3** Adaptér posuzuje jen vybraná ID, odmítá duplicity, neplatná ID a hodnoty cizího produktu. Nevybraná `UNCLASSIFIED` nebo `COMPOSITE_COMPONENT` hodnota nesmí blokovat jinou konfiguraci.
-- `[ROZDĚLÁNO]` **F6-08g4** Kompoziční služba před voláním Pricing vynutí výsledek Tax klasifikace a při `UNCLASSIFIED`/`COMPOSITE_COMPONENT` zastaví tok typovanou výjimkou. Bez sazebního rozhodování; CI a lokální ověření čekají.
+- `[HOTOVO]` **F6-08g3** Adaptér posuzuje jen vybraná ID, odmítá duplicity, neplatná ID a hodnoty cizího produktu. Nevybraná `UNCLASSIFIED` nebo `COMPOSITE_COMPONENT` hodnota neblokuje jinou konfiguraci.
+- `[HOTOVO]` **F6-08g4** Kompoziční služba před voláním Pricing vynutí výsledek Tax klasifikace a při `UNCLASSIFIED`/`COMPOSITE_COMPONENT` zastaví tok typovanou výjimkou. Bez sazebního rozhodování.
 - `[HOTOVO]` **F6-09** Jednotková cena konfigurace (základ plus příplatky). `ConfiguredUnitPriceCalculator`, `PricingFacade::calculateConfiguredUnitPrice()` a `ConfiguredUnitPriceCalculationService` skládají ceny přes `Money::add()`, vyžadují stejný `MarketContext`, odmítají duplicitní/neplatná ID a záporný nominální součet. Chybějící přesná cena vyvolá `PriceUnavailableException` s typem položky a `MarketContext`; nikdy se nepovažuje za nulu ani `null`. DTO zachovává `taxIncluded` jednotlivých složek; `nominalTotal` není konečná částka k zaplacení. CI run `47515324301` a lokální `check.bat` jsou potvrzeny.
-- `[ROZDĚLÁNO]` **F6-10** Chování při chybějící přesné ceně (chyba, nikdy fallback ani FX): 10a typovaná výjimka a 10b administrační upozornění jsou HOTOVO. 10c doplňuje bezpečný CS/EN překlad `pricing.price_unavailable` bez interních ID; migrace je připravena a čeká na CI/lokální ověření. Samotné vykreslení zprávy patří do budoucí etapy Front UI, nikoliv do F6.
+- `[HOTOVO]` **F6-10** Chování při chybějící přesné ceně (chyba, nikdy fallback ani FX): 10a typovaná výjimka, 10b administrační upozornění a 10c bezpečný CS/EN systémový překlad `pricing.price_unavailable` bez interních ID jsou dokončeny. Idempotentní seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql` prošel CI i lokálními migracemi a `check.bat`. Samotné vykreslení zákaznické zprávy patří do budoucí etapy Front UI, nikoliv do F6.
 - `[PLÁN]` **F6-11** Shipping: ceny metod dopravy podle trhu a měny, přesný MarketContext, chybějící cena bez fallbacku/FX, hranice dopravy zdarma a audit změn. Modul Shipping zatím neobsahuje implementaci (pouze `.gitkeep`); databázová tabulka `shipping_method_price` existuje a nese tržní identitu.
   - `[PLÁN]` **F6-11a** Veřejné Shipping API, DTO a čtení ceny podle `MarketContext`.
   - `[PLÁN]` **F6-11b** Zápis ceny a hranice dopravy zdarma, transakční validace a append-only historie.
