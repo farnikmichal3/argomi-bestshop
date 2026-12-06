@@ -19,8 +19,9 @@ přepočty.
   samo Shipping nesestavuje.
 - `ShippingMethodReader`, `ShippingMethodPriceReader` a
   `ShippingMethodPriceWriter` jsou veřejné úzké kontrakty pro seznam aktivních
-  metod a čtení/zápis jejich cen. `ShippingFacade::findActiveMethods()` vrací
-  pouze aktivní způsoby dopravy bez zpřístupnění persistence.
+  metod a čtení/zápis jejich cen. `ShippingFacade::findActiveMethods($locale)` vrací
+  pouze aktivní způsoby dopravy s názvem v požadovaném locale, bez
+  zpřístupnění persistence. Chybějící překlad bezpečně zobrazí kód metody.
 - DTO `ShippingMethodPrice` obsahuje ID a kód způsobu dopravy, ID trhu,
   částku `Money`, příznak `taxIncluded` a volitelnou hranici dopravy zdarma
   jako `Money` ve stejné měně.
