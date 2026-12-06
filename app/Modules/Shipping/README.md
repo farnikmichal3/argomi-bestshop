@@ -1,6 +1,6 @@
 # Modul Shipping
 
-**Revize:** 1.6 · 6. 12. 2026
+**Revize:** 1.7 · 6. 12. 2026
 
 Modul `Shipping` vlastní způsoby dopravy a jejich obchodní parametry. Cenové
 záznamy jsou vždy svázány s konkrétním prodejním trhem a jeho povolenou měnou.
@@ -119,4 +119,7 @@ Administrační správa cen dopravy patří do F6-12b. UI musí používat pouze
 - `ShippingPermission` odděluje zobrazení a správu Shipping od oprávnění Pricing. V této etapě mají přístup `admin` a `shipping_manager`; `pricing_manager` nemá automatický přístup.
 - Admin stránka `Admin:Shipping:Prices` umožňuje vybrat jednu aktivní metodu a přesnou aktivní kombinaci trhu/měny, zobrazit chybějící cenu a uložit cenu, `taxIncluded`, volitelnou hranici dopravy zdarma a auditní poznámku.
 - Zápis jde přes `ShippingFacade::saveMethodPrice()`; doménová služba znovu ověřuje uživatele, roli a aktuální tržní kontext a zapisuje aktuální hodnotu s append-only historií atomicky.
-- Bilingvní texty jsou dodány migrací `2026-12-06-160000-seed-shipping-admin-translations.sql`. Lokální i CI ověření této admin vrstvy zatím čeká.
+- Bilingvní texty jsou dodány migrací `2026-12-06-160000-seed-shipping-admin-translations.sql`.
+- Uživatel potvrdil, že administrační obrazovka, testy i chování v prohlížeči fungují správně.
+- Rozšířená demo data přidává migrace `2026-12-06-170000-seed-demo-shipping-methods.sql`: tři další aktivní metody (`express_courier`, `postal_delivery`, `freight_delivery`) s CS/EN názvy a cenami CZK/EUR pro aktivní trh CZ. Spolu s původními třemi metodami je v administraci šest aktivních možností.
+- Demo seed je idempotentní, doplňuje pouze chybějící překlady/ceny a nepřepisuje ruční úpravy. Ceny se nevkládají do neaktivního DE trhu; žádný FX přepočet se neprovádí. Lokální aplikace nové demo migrace a následné ověření zatím čeká.
