@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.289 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.290 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 226, rozděláno 3, k úpravě 1, rozhodnout 0, blokováno 0, plán 326, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 228, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 326, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 226, rozděláno 3, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 13 | 2 | 0 | 0 | 0 | 15 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 15 | 0 | 0 | 0 | 0 | 15 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,12 @@ Celkem **563 očíslovaných kroků**: hotovo 226, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.290 (6. 12. 2026)
+- **F6-11 HOTOVO:** všechny části F6-11a až F6-11d jsou dokončené. CI run `47648168462` i uživatelské lokální `check.bat` byly potvrzeny; tržní izolace CZ/EUR a DE/EUR je pokryta integračním testem.
+- **F6-12 HOTOVO:** F6-12a i F6-12b jsou dokončené. Administrační ceník dopravy na `/admin/shipping/prices` používá veřejné Shipping/Market API, samostatné oprávnění `shipping_manager`/`admin`, transakční zápis a append-only audit. Seznam šesti aktivních metod zobrazuje CS/EN názvy podle administračního locale; chybějící překlad bezpečně padá na kód metody. Demo data obsahují šest metod a dvanáct cen CZK/EUR pro aktivní trh CZ, bez kopírování cen do neaktivního DE trhu.
+- F6-12b ověřeno CI runem `47657481315` na commitu `49020a58ad2b373bf5dd746f1872a840305d3714`: 106 migračních souborů na aplikační i migrační DB, 144 PHPT testů, PHPStan, coding standards a Deptrac. Uživatel potvrdil lokální `check.bat` (`All active checks passed`) i funkčnost všech šesti metod, překladů, cen a ukládání v prohlížeči.
+- Aktuální migrační inventář ověřen přímo ze stromu `main`: 106 SQL souborů (43 structures, 6 basic-data, 57 dummy-data). Následuje F6-13; závěrečný úklid celé etapy F6 zůstává plánován ve F6-28 po dokončení zbývajících funkčních kroků.
 
 ### v3.289 (6. 12. 2026)
 - CI pro rozšířená demo data Shipping úspěšně prošlo: run `47656303838`, 106 migrací na aplikační i migrační DB, 144 PHPT testů, PHPStan bez chyb, coding standards a Deptrac. Změna zatím čeká na lokální aplikaci migrací a `check.bat`; F6-12b zůstává rozpracováno.
@@ -1445,7 +1451,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 ### F6: Tax, Pricing, Inventory
 
-_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 12 z 30 kroků; 2 kroky jsou rozpracované.
+_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; žádný krok není rozpracovaný.
 
 - `[HOTOVO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Zachován úzký veřejný kontrakt `TaxClassOptionReader` z F5-16; doplněna stabilní fasáda a DI composition root `TaxExtension`. Testy ověřují delegaci i skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; uživatel následně potvrdil `All active checks passed.` Bez změny databázového schématu.
 - `[HOTOVO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Ověřeno unit a MySQL integračním testem. GitHub Actions run `46508262831` pro commit `529a2568c8be68b2b99ae88f27596af5e8272d99` prošel; uživatel potvrdil lokální `All active checks passed.` Bez nové migrace.
@@ -1463,12 +1469,12 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 12 z 30 kroků; 2 k
 - `[HOTOVO]` **F6-08g4** Kompoziční služba před voláním Pricing vynutí výsledek Tax klasifikace a při `UNCLASSIFIED`/`COMPOSITE_COMPONENT` zastaví tok typovanou výjimkou. Bez sazebního rozhodování.
 - `[HOTOVO]` **F6-09** Jednotková cena konfigurace (základ plus příplatky). `ConfiguredUnitPriceCalculator`, `PricingFacade::calculateConfiguredUnitPrice()` a `ConfiguredUnitPriceCalculationService` skládají ceny přes `Money::add()`, vyžadují stejný `MarketContext`, odmítají duplicitní/neplatná ID a záporný nominální součet. Chybějící přesná cena vyvolá `PriceUnavailableException` s typem položky a `MarketContext`; nikdy se nepovažuje za nulu ani `null`. DTO zachovává `taxIncluded` jednotlivých složek; `nominalTotal` není konečná částka k zaplacení. CI run `47515324301` a lokální `check.bat` jsou potvrzeny.
 - `[HOTOVO]` **F6-10** Chování při chybějící přesné ceně (chyba, nikdy fallback ani FX): 10a typovaná výjimka, 10b administrační upozornění a 10c bezpečný CS/EN systémový překlad `pricing.price_unavailable` bez interních ID jsou dokončeny. Idempotentní seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql` prošel CI i lokálními migracemi a `check.bat`. Samotné vykreslení zákaznické zprávy patří do budoucí etapy Front UI, nikoliv do F6.
-- `[ROZDĚLÁNO]` **F6-11** Shipping: ceny metod dopravy podle trhu a měny, přesný MarketContext, chybějící cena bez fallbacku/FX, hranice dopravy zdarma a audit změn. F6-11a i F6-11b jsou ověřeny CI a lokálně; F6-11c má potvrzené CI i lokální `check.bat`.
+- `[HOTOVO]` **F6-11** Shipping: ceny metod dopravy podle trhu a měny, přesný MarketContext, chybějící cena bez fallbacku/FX, hranice dopravy zdarma a audit změn. F6-11a až F6-11d jsou ověřeny CI i lokálně; integrační test potvrzuje oddělení CZ/EUR a DE/EUR.
   - `[HOTOVO]` **F6-11a** Veřejné `ShippingFacade`, `ShippingMethodPriceReader`, DTO `ShippingMethodPrice` a Nette Explorer query service. `findMethodPrice()` vyžaduje explicitní `MarketContext`, odmítá neaktivní metodu a při chybějící přesné ceně vyvolá `ShippingPriceUnavailableException`. Načítá také `freeFromAmount`. CI run `47640231245` (140 PHPT, migrace obou DB, PHPStan, coding standards a Deptrac) i lokální `check.bat` jsou potvrzeny.
   - `[HOTOVO]` **F6-11b** Veřejný write kontrakt a `ShippingFacade::saveMethodPrice()`, transakční zápis ceny i historie, ověření aktuálního `MarketContext`, aktivního administrátora a role `admin`/`shipping_manager`. Migrace `2026-12-06-140000-shipping-price-write-audit.sql` zakládá append-only historii s tržně-měnovým FK a ochrannými triggery; seed `2026-12-06-150000-shipping-admin-role.sql` přidává roli. CI run `47645707615` (141 PHPT, obě DB migrace, PHPStan, coding standards, Deptrac) a lokální `check.bat` potvrzeny.
   - `[HOTOVO]` **F6-11c** Typované vyhodnocení hranice dopravy zdarma přes `ShippingFacade::evaluateFreeShippingThreshold()`. Explicitní způsobilý součet `Money` se porovnává s hranicí v přesné měně; výsledek rozlišuje `NOT_CONFIGURED`, `NOT_REACHED` a `REACHED`. Testy pokrývají hodnoty pod/na/nad limitem, nenastavenou hranici, záporný součet, nesoulad měny a chybějící cenu. CI run `47647497123` (142 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac) i lokální `check.bat` jsou potvrzeny.
   - `[ROZDĚLÁNO]` **F6-11d** Integrační hardening izolace trhu/měny: doplněn scénář jedné metody s rozdílnými hranicemi v CZ/EUR a DE/EUR; ověřuje se, že stejné EUR nikdy nesloučí tržní konfiguraci. CI run `47648168462` probíhá. Následně ověřit CI a lokálně.
-- `[ROZDĚLÁNO]` **F6-12** Admin: zadání a správa ceníků po měnách. **F6-12a HOTOVO:** administrační stránka variantních cen a zákaznických cenových rozdílů, role, přesný MarketContext, upozornění na chybějící ceny a append-only audit jsou ověřeny CI, lokálně i v prohlížeči. **F6-12b ROZDĚLÁNO:** po dokončení F6-11 rozšiřujeme správu ceníku o ceny metod dopravy a jejich hranice dopravy zdarma; zachovat oddělená oprávnění, transakční zápis a audit.
+- `[HOTOVO]` **F6-12** Admin: zadání a správa ceníků po měnách. **F6-12a HOTOVO:** administrační stránka variantních cen a zákaznických cenových rozdílů, role, přesný MarketContext, upozornění na chybějící ceny a append-only audit jsou ověřeny CI, lokálně i v prohlížeči. **F6-12b HOTOVO:** `/admin/shipping/prices` spravuje ceny aktivních metod dopravy a hranice dopravy zdarma přes veřejné Shipping/Market API, s odděleným oprávněním, transakčním zápisem a append-only auditem. Šest metod má CS/EN názvy podle admin locale; demo seed dodává ceny CZK/EUR pro CZ trh. CI run `47657481315`, lokální `check.bat` a prohlížečové ověření jsou potvrzeny.
 
 - `[PLÁN]` **F6-13** Testy cen v CZK a EUR
 - `[PLÁN]` **F6-14** Pravidlo PHPStan proti `float` u peněz
