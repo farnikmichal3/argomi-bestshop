@@ -96,9 +96,17 @@ try {
     Assert::same(FreeShippingThresholdStatus::NOT_CONFIGURED, $notConfigured->status);
     Assert::same(null, $notConfigured->threshold);
 
+    $methodWithoutPrice = $database->table('shipping_method')->insert([
+        'code' => 'shipping-method-without-price',
+        'tax_class_id' => 1,
+        'is_active' => 1,
+        'sort_order' => 1001,
+    ]);
+    $methodWithoutPriceId = (int) $methodWithoutPrice->id;
+
     Assert::exception(
         static fn () => $shipping->evaluateFreeShippingThreshold(
-            999999,
+            $methodWithoutPriceId,
             $market,
             new Money(5000, new Currency('CZK', 2)),
         ),
