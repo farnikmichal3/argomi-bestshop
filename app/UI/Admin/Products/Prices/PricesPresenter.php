@@ -355,12 +355,12 @@ final class PricesPresenter extends TranslatedPresenter
 
                         $delta = $this->parseMinorAmount(
                             $submitted['amount'],
-                            $this->selectedMarketOption?->minorUnits ?? 0,
+                            $selectedMarketOption->minorUnits,
                             true,
                         );
                         $this->priceWriter->saveCustomerOptionPrice(
                             $row['id'],
-                            $this->marketContext,
+                            $marketContext,
                             $delta,
                             $submitted['taxIncluded'],
                             $adminId,
