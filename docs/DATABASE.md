@@ -143,7 +143,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 41 aktuálních strukturálních migracích obsahuje aplikační schéma **77 tabulek** a **119 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 42 aktuálních strukturálních migracích obsahuje aplikační schéma **78 tabulek** a **124 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii.
 
 | Oblast | Tabulky |
 |---|---|
@@ -156,7 +156,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
 | Trhy | `sales_market`, `sales_market_currency` |\n| Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
 | Sdílená infrastruktura | `outbox_message` (Transactional Outbox) |
-| Ceny | `variant_price`, `variant_price_history`, `option_value_price` |
+| Ceny | `variant_price`, `variant_price_history`, `option_value_price`, `option_value_price_history` |
 | Sklad | `stock_item`, `stock_movement` |
 | Zákazníci | `customer`, `customer_address` |
 | Doprava | `shipping_method`, `shipping_method_translation`, `shipping_method_price` |
@@ -164,7 +164,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Košík | `cart`, `cart_item`, `cart_item_option` |
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history`, `shop_order_tax_component` |
 
-Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 41 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 42 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
 
 ### Produktové šablony
 
@@ -458,8 +458,9 @@ Následující body shrnují schválený doménový směr a aktuální stav data
 - Historické objednávky budou ukládat neměnný snapshot použitého profilu/verze, transakčního daňového kontextu a výsledného rozpadu základu, daně a brutto.
 - Relační základ profilů, registrací a objednávkového snapshotu je implementován dopřednými migracemi F6-30. Zbývají validační brány, publikace a úplné administrační workflow; historická migrace `2026-11-04-200000-init.sql` se neupravuje.
 
-Po dopředných migracích F6-30d-01/02/04, F6-30f-02, F6-30e-04, F6-30h-06, F6-30e-03e, F6-30e-03f a F6-30h-04 obsahuje aktuální inventář **77 aplikačních tabulek a 119 fyzických FK** po 41 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
+Po dopředných migracích F6-30d-01/02/04, F6-30f-02, F6-30e-04, F6-30h-06, F6-30e-03e, F6-30e-03f, F6-30h-04 a F6-12 obsahuje aktuální inventář **78 aplikačních tabulek a 124 fyzických FK** po 42 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
 
+- **2.44 · 6. 12. 2026:** F6-12 přidává append-only `option_value_price_history`, auditní FK autora variantní historie a role `pricing_viewer` / `pricing_manager`. Demo ceny jsou ověřeny pro 15 variant a dvě zákaznické volby v CZK/EUR. Inventář 101 SQL souborů (42 structures, 5 basic-data, 54 dummy-data), 78 aplikačních tabulek, 124 fyzických FK a 137 PHPT; CI `47626481121` a lokální migrace, `check.bat` i prohlížeč potvrzeny.
 ## Historie revizí
 - **2.43 · 5. 12. 2026:** F6-08d/e: doplněna migrace klasifikace zákaznických voleb a CS/EN systémové překlady. Inventář 97 SQL souborů (41 structures, 4 basic-data, 52 dummy-data), 77 aplikačních tabulek, 119 fyzických FK a 132 PHPT; CI `47501048631` prošlo. Lokální migrace a `check.bat` čekají na potvrzení.
 - **2.42 · 5. 12. 2026:** F6-30h-04 přidává šest tabulek a šest FK pro typovaný katalog jurisdikcí, režimů a verzovaných pravidel scénářů. Inventář: 95 SQL souborů (40 structures, 4 basic-data, 51 dummy-data), 77 aplikačních tabulek, 119 fyzických FK a 132 PHPT. CI `47498802037` a lokální migrace/`check.bat` uživatelem potvrzeny. Právní konfigurace nejsou seedovány bez odborného ověření.
