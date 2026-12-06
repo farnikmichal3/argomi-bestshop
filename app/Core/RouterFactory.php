@@ -55,6 +55,10 @@ final class RouterFactory
                 'admin/catalog/categories[/<action>][/<id \\d+>]',
                 'Catalog:Categories:default',
             )
+            ->addRoute(
+                'admin/shipping/prices[/<action>]',
+                'Shipping:Prices:default',
+            )
             // Jednosegmentové admin stránky používají výchozí akci presenteru.
             ->addRoute('admin/<presenter>', [
                 'action' => 'default',
