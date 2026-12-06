@@ -8,8 +8,8 @@ use App\Modules\Shipping\Api\Dto\FreeShippingThresholdStatus;
 use App\Modules\Shipping\Api\ShippingFacade;
 use App\Modules\Shipping\Api\ShippingPriceUnavailableException;
 use App\Shared\Domain\Money\Currency;
-use App\Shared\Domain\Money\Money;
 use App\Shared\Domain\Money\CurrencyMismatchException;
+use App\Shared\Domain\Money\Money;
 use Tests\Support\IntegrationTestBootstrap;
 use Tester\Assert;
 
