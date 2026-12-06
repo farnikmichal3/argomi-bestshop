@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\\Bootstrap\\Tax;
+namespace App\Bootstrap\Tax;
 
-use App\\Modules\\Catalog\\Api\\ProductCustomerOptionReader;
-use App\\Modules\\Tax\\Api\\CustomerOptionSupplyRole;
-use App\\Modules\\Tax\\Api\\Dto\\TaxableSupplyComponentInput;
-use App\\Modules\\Tax\\Api\\Dto\\TaxableSupplyGroupAssessment;
-use App\\Modules\\Tax\\Api\\Dto\\TaxableSupplyGroupInput;
-use App\\Modules\\Tax\\Api\\TaxableSupplyGroupAssessor;
+use App\Modules\Catalog\Api\ProductCustomerOptionReader;
+use App\Modules\Tax\Api\CustomerOptionSupplyRole;
+use App\Modules\Tax\Api\Dto\TaxableSupplyComponentInput;
+use App\Modules\Tax\Api\Dto\TaxableSupplyGroupAssessment;
+use App\Modules\Tax\Api\Dto\TaxableSupplyGroupInput;
+use App\Modules\Tax\Api\TaxableSupplyGroupAssessor;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
