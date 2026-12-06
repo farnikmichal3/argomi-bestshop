@@ -264,7 +264,7 @@ deptrac:
     PaymentsApi: [PaymentsInternal, Shared, External]
     PricingApi: [PricingInternal, MarketApi, Shared, External]
     SettingsApi: [SettingsInternal, Shared, External]
-    ShippingApi: [ShippingInternal, Shared, External]
+    ShippingApi: [ShippingInternal, MarketApi, Shared, External]
     TaxApi: [TaxInternal, MarketApi, Shared, External]
     TranslationApi: [Shared, External]
 
@@ -283,6 +283,6 @@ deptrac:
     PaymentsInternal: [Shared, External]
     PricingInternal: [PricingApi, MarketApi, Shared, External]
     SettingsInternal: [Shared, External]
-    ShippingInternal: [Shared, External]
+    ShippingInternal: [ShippingApi, MarketApi, Shared, External]
     TaxInternal: [TaxApi, MarketApi, Shared, External]
     TranslationInternal: [TranslationApi, Shared, External]
