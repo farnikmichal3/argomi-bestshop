@@ -83,7 +83,7 @@ Výsledek `ConfiguredUnitPrice` zachovává základní cenu i jednotlivé `Custo
 
 ## Daňová role zákaznické volby (F6-08)
 
-F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, trh, cenový rozdíl a `taxIncluded`. Pricing persistence čte pouze `option_value_price`; katalogové atributy nečte z `product_option_value`. Daňovou třídu a `taxSupplyRole` poskytuje Catalog přes veřejný reader a DTO. Kompoziční adaptér v `App\\Bootstrap\\Tax` mapuje pouze vybrané hodnoty do typovaného Tax kontraktu. `ConfiguredProductPriceAssessmentService` nejprve provede Tax posouzení a teprve při bezpečném výsledku zavolá Pricing kalkulátor. Cenové DTO zůstává bez daňového rozhodování.
+F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, trh, cenový rozdíl a `taxIncluded`. Pricing persistence čte pouze `option_value_price`; katalogové atributy nečte z `product_option_value`. Daňovou třídu a `taxSupplyRole` poskytuje Catalog přes veřejný reader a DTO. Kompoziční adaptér v `App\Bootstrap\Tax` mapuje pouze vybrané hodnoty do typovaného Tax kontraktu. `ConfiguredProductPriceAssessmentService` nejprve provede Tax posouzení a teprve při bezpečném výsledku zavolá Pricing kalkulátor. Cenové DTO zůstává bez daňového rozhodování.
 
 
 
