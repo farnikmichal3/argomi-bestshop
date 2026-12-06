@@ -7,6 +7,7 @@ namespace App\Modules\Shipping\Api;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Shipping\Api\Dto\FreeShippingThresholdAssessment;
 use App\Modules\Shipping\Api\Dto\ShippingMethodPrice;
+use App\Modules\Shipping\Api\Dto\ShippingMethod;
 use App\Modules\Shipping\Application\ShippingFreeShippingThresholdService;
 use App\Shared\Domain\Money\Money;
 
