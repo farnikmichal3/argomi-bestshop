@@ -148,6 +148,7 @@ final class PricesPresenter extends TranslatedPresenter
                 $price = $this->pricingFacade->findVariantPrice($combination->variantId, $this->marketContext);
             } catch (PriceUnavailableException) {
                 // Chybějící cena zůstává výslovně prázdná; nikdy se nepovažuje za nulu.
+                $price = null;
             }
 
             $this->variantRows[] = [
@@ -158,13 +159,13 @@ final class PricesPresenter extends TranslatedPresenter
                 'amount' => $price instanceof VariantPrice
                     ? $this->formatMinorAmount($price->amount->minorAmount, $selected->minorUnits)
                     : '',
-                'taxIncluded' => $price?->taxIncluded ?? true,
+                'taxIncluded' => $price->taxIncluded ?? true,
                 'missing' => $price === null,
             ];
         }
 
         $this->optionRows = [];
-        foreach ($this->customerOptions?->options ?? [] as $option) {
+        foreach ($this->customerOptions->options ?? [] as $option) {
             $optionLabel = $option->translations[$this->getAdminLocale()->getCode()] ?? $option->code;
             foreach ($option->values as $value) {
                 $price = null;
@@ -172,6 +173,7 @@ final class PricesPresenter extends TranslatedPresenter
                     $price = $this->pricingFacade->findCustomerOptionPrice($value->id, $this->marketContext);
                 } catch (PriceUnavailableException) {
                     // Nulový rozdíl je platná cena; chybějící záznam zůstává prázdný.
+                    $price = null;
                 }
 
                 $this->optionRows[] = [
@@ -262,7 +264,6 @@ final class PricesPresenter extends TranslatedPresenter
 
         $form = new Form();
         $form->setTranslator($translator);
-        $form->addProtection();
         $form->addHidden('productId')->setDefaultValue((string) $this->product->id);
         $form->addHidden('marketCode')->setDefaultValue($this->marketContext->marketCode);
         $form->addHidden('currencyCode')->setDefaultValue($this->marketContext->currency->code);
@@ -292,15 +293,21 @@ final class PricesPresenter extends TranslatedPresenter
 
         $form->addSubmit('save', 'products.pricing.save')
             ->setHtmlAttribute('class', 'btn btn-primary');
-        $form->onSuccess[] = function (Form $form, array $values) use ($translator): void {
+        $marketContext = $this->marketContext;
+        $selectedMarketOption = $this->selectedMarketOption;
+        $productId = $this->product->id;
+        $form->onSuccess[] = function (Form $form, array $values) use (
+            $translator,
+            $marketContext,
+            $selectedMarketOption,
+            $productId,
+        ): void {
             if (
                 !$this->pricingPermission->canManage()
-                || $this->product === null
-                || $this->marketContext === null
                 || !is_string($values['productId'] ?? null)
-                || (int) $values['productId'] !== $this->product->id
-                || ($values['marketCode'] ?? null) !== $this->marketContext->marketCode
-                || ($values['currencyCode'] ?? null) !== $this->marketContext->currency->code
+                || (int) $values['productId'] !== $productId
+                || ($values['marketCode'] ?? null) !== $marketContext->marketCode
+                || ($values['currencyCode'] ?? null) !== $marketContext->currency->code
             ) {
                 throw new ForbiddenRequestException();
             }
@@ -317,17 +324,16 @@ final class PricesPresenter extends TranslatedPresenter
             }
             $note = trim($note) === '' ? null : $note;
 
-            $marketContext = $this->marketContext;
-            $selectedMarketOption = $this->selectedMarketOption;
-            $productId = $this->product->id;
-            if ($marketContext === null || $selectedMarketOption === null) {
-                throw new ForbiddenRequestException();
-            }
-
             try {
                 $this->transaction->run(function () use ($values, $adminId, $note, $marketContext, $selectedMarketOption): void {
+                    $submittedVariants = $values['variants'] ?? null;
+                    $submittedOptions = $values['options'] ?? null;
+                    if (!is_array($submittedVariants) || !is_array($submittedOptions)) {
+                        throw new InvalidArgumentException('Ceník neobsahuje očekávanou strukturu formuláře.');
+                    }
+
                     foreach ($this->variantRows as $row) {
-                        $submitted = $values['variants'][$row['formKey']] ?? null;
+                        $submitted = $submittedVariants[$row['formKey']] ?? null;
                         if (!is_array($submitted) || !is_string($submitted['amount'] ?? null) || !is_bool($submitted['taxIncluded'] ?? null)) {
                             throw new InvalidArgumentException('Neplatná data ceny varianty.');
                         }
@@ -348,7 +354,7 @@ final class PricesPresenter extends TranslatedPresenter
                     }
 
                     foreach ($this->optionRows as $row) {
-                        $submitted = $values['options'][$row['formKey']] ?? null;
+                        $submitted = $submittedOptions[$row['formKey']] ?? null;
                         if (!is_array($submitted) || !is_string($submitted['amount'] ?? null) || !is_bool($submitted['taxIncluded'] ?? null)) {
                             throw new InvalidArgumentException('Neplatná data příplatku zákaznické volby.');
                         }
