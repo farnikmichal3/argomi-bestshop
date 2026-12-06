@@ -56,6 +56,8 @@ Databáze obsahuje tabulky `variant_price`, `variant_price_history`,
 - **F6-07 – HOTOVO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
   `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Původní F6-07 implementace typovala částku jako `Money`, ověřovala přesnost měny a zachovávala `tax_included`; CI run `46604543327` i lokální `check.bat` byly potvrzeny. V rámci F6-30d-03b byl read kontrakt rozšířen o `MarketContext`; aktuální tržní filtrování se ověřuje samostatně níže.
 - **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08f jsou dokončeny a lokálně ověřeny. F6-08g1–g2 doplňují typované posouzení skupiny plnění v Tax přes kompoziční adaptér nad veřejným Catalog API; CI run `47512635466`, lokální migrace, `check.bat` i ověření administrace jsou potvrzeny. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Zbývá napojení do budoucího cenového/objednávkového toku; kompletní daňový resolver a právně schválené konfigurace zůstávají mimo tento krok. Legislativní watch F6-30e-05b pokračuje samostatně.
+- **F6-12 – HOTOVO:** administrační ceník variant a zákaznických cenových rozdílů, role `pricing_viewer` / `pricing_manager`, přesný výběr aktivního trhu a měny, transakční zápis a append-only audit. Lokální migrace, `check.bat` i prohlížeč potvrzeny; CI `47626481121` ověřilo 137 PHPT testů.
+- **F6-10b – HOTOVO; F6-10c – PLÁN:** administrace zobrazuje chybějící přesnou cenu; zákaznické zobrazení naváže na budoucí Front UI.
 
 ## Chybějící cena v požadovaném trhu a měně (F6-10)
 
@@ -176,7 +178,7 @@ Aktuální unikátní klíče:
 
 ## Legacy data a F6-30d
 
-Demo data obsahují objednávky v CZK i EUR, ale všechny čtyři demo objednávky mají českou adresu. EUR proto není identifikátor německého trhu. Při migraci budou ceny a objednávky přiřazeny trhu jen podle explicitně schváleného mapování; historické částky a cenové body zůstanou beze změny.
+Demo data obsahují objednávky v CZK i EUR, ale všechny čtyři demo objednávky mají českou adresu. EUR proto není identifikátor německého trhu. F6-30d již explicitně přiřadilo dosavadní ceny, historii, příplatky, dopravu, košíky i čtyři známé demo objednávky trhu CZ; historické částky, ID a časové body zůstaly zachovány. Žádné ceny se nekopírují do neaktivního DE.
 
 
 ## Počáteční trhy F6-30d
