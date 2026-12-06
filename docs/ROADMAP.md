@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.284 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.285 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,9 @@ Celkem **563 očíslovaných kroků**: hotovo 225, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.285 (6. 12. 2026)
+- F6-11c **HOTOVO**: uživatel potvrdil lokální `check.bat` jako `All active checks passed`; CI run `47647497123` ověřil 142 PHPT testů, migrace obou DB, PHPStan, coding standards a Deptrac. Implementace i dokumentace jsou uzavřeny. Bez nové migrace.
 
 ### v3.284 (6. 12. 2026)
 - F6-11b **HOTOVO**: uživatel potvrdil lokální `check.bat` jako `All active checks passed`. CI run `47645707615` ověřil 141 PHPT testů, aplikační i migrační DB, PHPStan, coding standards a Deptrac. Zápis cen dopravy, samostatná role `shipping_manager` a databázově append-only auditní historie jsou dokončeny.
@@ -1447,10 +1450,10 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 12 z 30 kroků; 2 k
 - `[HOTOVO]` **F6-08g4** Kompoziční služba před voláním Pricing vynutí výsledek Tax klasifikace a při `UNCLASSIFIED`/`COMPOSITE_COMPONENT` zastaví tok typovanou výjimkou. Bez sazebního rozhodování.
 - `[HOTOVO]` **F6-09** Jednotková cena konfigurace (základ plus příplatky). `ConfiguredUnitPriceCalculator`, `PricingFacade::calculateConfiguredUnitPrice()` a `ConfiguredUnitPriceCalculationService` skládají ceny přes `Money::add()`, vyžadují stejný `MarketContext`, odmítají duplicitní/neplatná ID a záporný nominální součet. Chybějící přesná cena vyvolá `PriceUnavailableException` s typem položky a `MarketContext`; nikdy se nepovažuje za nulu ani `null`. DTO zachovává `taxIncluded` jednotlivých složek; `nominalTotal` není konečná částka k zaplacení. CI run `47515324301` a lokální `check.bat` jsou potvrzeny.
 - `[HOTOVO]` **F6-10** Chování při chybějící přesné ceně (chyba, nikdy fallback ani FX): 10a typovaná výjimka, 10b administrační upozornění a 10c bezpečný CS/EN systémový překlad `pricing.price_unavailable` bez interních ID jsou dokončeny. Idempotentní seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql` prošel CI i lokálními migracemi a `check.bat`. Samotné vykreslení zákaznické zprávy patří do budoucí etapy Front UI, nikoliv do F6.
-- `[ROZDĚLÁNO]` **F6-11** Shipping: ceny metod dopravy podle trhu a měny, přesný MarketContext, chybějící cena bez fallbacku/FX, hranice dopravy zdarma a audit změn. F6-11a i F6-11b jsou ověřeny CI a lokálně; F6-11c má zelené CI a čeká na lokální kontrolu.
+- `[ROZDĚLÁNO]` **F6-11** Shipping: ceny metod dopravy podle trhu a měny, přesný MarketContext, chybějící cena bez fallbacku/FX, hranice dopravy zdarma a audit změn. F6-11a i F6-11b jsou ověřeny CI a lokálně; F6-11c má potvrzené CI i lokální `check.bat`.
   - `[HOTOVO]` **F6-11a** Veřejné `ShippingFacade`, `ShippingMethodPriceReader`, DTO `ShippingMethodPrice` a Nette Explorer query service. `findMethodPrice()` vyžaduje explicitní `MarketContext`, odmítá neaktivní metodu a při chybějící přesné ceně vyvolá `ShippingPriceUnavailableException`. Načítá také `freeFromAmount`. CI run `47640231245` (140 PHPT, migrace obou DB, PHPStan, coding standards a Deptrac) i lokální `check.bat` jsou potvrzeny.
   - `[HOTOVO]` **F6-11b** Veřejný write kontrakt a `ShippingFacade::saveMethodPrice()`, transakční zápis ceny i historie, ověření aktuálního `MarketContext`, aktivního administrátora a role `admin`/`shipping_manager`. Migrace `2026-12-06-140000-shipping-price-write-audit.sql` zakládá append-only historii s tržně-měnovým FK a ochrannými triggery; seed `2026-12-06-150000-shipping-admin-role.sql` přidává roli. CI run `47645707615` (141 PHPT, obě DB migrace, PHPStan, coding standards, Deptrac) a lokální `check.bat` potvrzeny.
-  - `[ROZDĚLÁNO]` **F6-11c** Typované vyhodnocení hranice dopravy zdarma přes `ShippingFacade::evaluateFreeShippingThreshold()`. Explicitní způsobilý součet `Money` se porovnává s hranicí v přesné měně; výsledek rozlišuje `NOT_CONFIGURED`, `NOT_REACHED` a `REACHED`. Testy pokrývají hodnoty pod/na/nad limitem, nenastavenou hranici, záporný součet, nesoulad měny a chybějící cenu. CI run `47647497123` (142 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac) prošel; lokální `check.bat` čeká.
+  - `[HOTOVO]` **F6-11c** Typované vyhodnocení hranice dopravy zdarma přes `ShippingFacade::evaluateFreeShippingThreshold()`. Explicitní způsobilý součet `Money` se porovnává s hranicí v přesné měně; výsledek rozlišuje `NOT_CONFIGURED`, `NOT_REACHED` a `REACHED`. Testy pokrývají hodnoty pod/na/nad limitem, nenastavenou hranici, záporný součet, nesoulad měny a chybějící cenu. CI run `47647497123` (142 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac) i lokální `check.bat` jsou potvrzeny.
   - `[PLÁN]` **F6-11d** Dokončit izolaci trhu/měny a širší integrační hardening Shipping; hraniční stavy limitu, chybějící cena a měnový nesoulad jsou již pokryty F6-11c.
 - `[ROZDĚLÁNO]` **F6-12** Admin: zadání a správa ceníků po měnách. **F6-12a HOTOVO:** administrační stránka variantních cen a zákaznických cenových rozdílů, role, přesný MarketContext, upozornění na chybějící ceny a append-only audit jsou ověřeny CI, lokálně i v prohlížeči. **F6-12b PLÁN:** po dokončení F6-11 rozšířit správu ceníku o ceny metod dopravy a jejich hranice dopravy zdarma; zachovat oddělená oprávnění, transakční zápis a audit.
 
