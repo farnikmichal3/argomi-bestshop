@@ -77,7 +77,7 @@ migrations/basic-data/
 2026-12-06-150000-shipping-admin-role.sql
 ```
 
-### Dummy data (54)
+### Dummy data (57)
 
 ```text
 migrations/dummy-data/
@@ -135,6 +135,7 @@ migrations/dummy-data/
 2026-12-05-100000-seed-catalog-customer-option-tax-supply-role.sql
 2026-12-06-110000-seed-demo-pricing-history.sql
 2026-12-06-120000-seed-pricing-admin-translations.sql
+2026-12-06-130000-seed-pricing-missing-price-translations.sql
 2026-12-06-160000-seed-shipping-admin-translations.sql
 2026-12-06-170000-seed-demo-shipping-methods.sql
 ```
@@ -168,7 +169,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Košík | `cart`, `cart_item`, `cart_item_option` |
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history`, `shop_order_tax_component` |
 
-Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 42 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 43 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
 
 ### Produktové šablony
 
