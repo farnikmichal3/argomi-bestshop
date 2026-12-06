@@ -18,7 +18,7 @@ use App\Shared\Domain\Money\Money;
 final readonly class ShippingFacade
 {
     public function __construct(
-        private ShippingMethodPriceReader $shippingMethodPriceReader,
+        private ShippingMethodPriceReader $shippingMethodPriceReader,\n        private ShippingMethodReader $shippingMethodReader,
         private ShippingMethodPriceWriter $shippingMethodPriceWriter,
         private ShippingFreeShippingThresholdService $freeShippingThresholdService,
     ) {}
