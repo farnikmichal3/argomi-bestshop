@@ -39,7 +39,7 @@ final readonly class ShippingFacade
      *
      * @throws ShippingMethodUnavailableException Pokud způsob dopravy není aktivní.
      * @throws ShippingPriceUnavailableException Pokud přesná cena pro trh a měnu chybí.
-     * @throws \\App\\Shared\\Domain\\Money\\CurrencyMismatchException Pokud se měna součtu liší od měny trhu.
+     * @throws \App\Shared\Domain\Money\CurrencyMismatchException Pokud se měna součtu liší od měny trhu.
      */
     public function evaluateFreeShippingThreshold(
         int $shippingMethodId,
