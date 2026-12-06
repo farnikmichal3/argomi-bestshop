@@ -6,7 +6,7 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 
 | Dokument | Účel |
 |---|---|
-| [Audit F5 · 30. 11. 2026](AUDIT-2026-11-30.md) | Historický snímek dokončení F5-41 a kontrolního mezikroku F5 → F6; aktuální stav pokračuje v ROADMAP v3.279. |
+| [Audit F5 · 30. 11. 2026](AUDIT-2026-11-30.md) | Historický snímek dokončení F5-41 a kontrolního mezikroku F5 → F6; aktuální stav pokračuje v ROADMAP v3.283. |
 | [Historický audit 29. 11. 2026](AUDIT-2026-11-29.md) | Průběžný historický snímek před dokončením F5-41
 | [Historický audit 27. 11. 2026](AUDIT-2026-11-27.md) | Historický snímek auditu; nepoužívat jako aktuální stav |
 | [ZÁMĚR](ZAMER.md) | Produktová vize, zásady, technologie a schválená rozhodnutí |
@@ -19,7 +19,7 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 | [Identity module README](../app/Modules/Identity/README.md) | Stav administrátorské Identity foundation, seedované role, bezpečnostní hranice a dosud neimplementované části |
 | [Tax module README](../app/Modules/Tax/README.md) | Aktuální minimální čtecí kontrakt daňových tříd |
 | [Pricing module README](../app/Modules/Pricing/README.md) | Cenové read/write API, přesný MarketContext, historie cen, oprávnění a administrační ceník |
-| [Shipping module README](../app/Modules/Shipping/README.md) | Veřejné čtení cen dopravy podle trhu a měny; další kroky F6-11 |
+| [Shipping module README](../app/Modules/Shipping/README.md) | Veřejné čtení a transakční zápis cen dopravy podle trhu a měny, append-only historie; další kroky F6-11c/d a F6-12b |
 | [Admin UI README](../app/UI/Admin/README.md) | Layout AdminLTE, navigace, DataGrid, produktový editor a Media UI |
 | [ROADMAP](ROADMAP.md) | Jediný aktuální seznam úkolů, stavů a milníků |
 | [ADR](adr/) | Záznamy důležitých architektonických rozhodnutí |
@@ -42,7 +42,7 @@ Existence adresáře nebo SQL tabulky sama o sobě neznamená, že je hotová fu
 - Konfigurace migrací: `config/common.neon`.
 - Stav vývoje: [ROADMAP](ROADMAP.md).
 - Přesný migrační inventář a počty SQL souborů: [DATABASE](DATABASE.md).
-- Aktuální CI ověřilo 137 PHPT testů; přesné rozdělení testů je ve stromu `tests/` a v posledním CI běhu.
+- Aktuální CI run `47645707615` ověřil 141 PHPT testů, obě DB migrace, PHPStan, coding standards a Deptrac; lokální ověření F6-11b ještě čeká na uživatele.
 - Rozhodnutí: [ZÁMĚR](ZAMER.md) a záznamy v [ADR](adr/).
 
 Při rozporu mezi starou verzí dokumentu a tímto souborem platí aktuální kanonické dokumenty a novější výslovné rozhodnutí autora. Historické verze jsou v [archive](archive/).
