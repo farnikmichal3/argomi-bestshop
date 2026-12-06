@@ -19,10 +19,17 @@ use App\Shared\Domain\Money\Money;
 final readonly class ShippingFacade
 {
     public function __construct(
-        private ShippingMethodPriceReader $shippingMethodPriceReader,\n        private ShippingMethodReader $shippingMethodReader,
+        private ShippingMethodPriceReader $shippingMethodPriceReader,
+        private ShippingMethodReader $shippingMethodReader,
         private ShippingMethodPriceWriter $shippingMethodPriceWriter,
         private ShippingFreeShippingThresholdService $freeShippingThresholdService,
     ) {}
+
+    /** @return list<ShippingMethod> */
+    public function findActiveMethods(): array
+    {
+        return $this->shippingMethodReader->findActiveMethods();
+    }
 
     /**
      * Vrátí přesnou cenu aktivního způsobu dopravy.
