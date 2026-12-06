@@ -148,6 +148,9 @@ final class PricesPresenter extends TranslatedPresenter
         } catch (ShippingPriceUnavailableException) {
             $this->currentPrice = null;
             $this->priceMissing = true;
+        } catch (ShippingMethodUnavailableException $exception) {
+            // Metoda mohla být deaktivována mezi načtením seznamu a načtením ceny.
+            throw new BadRequestException('Způsob dopravy již není aktivní.', previous: $exception);
         }
 
         $this->template->methods = $this->methods;
