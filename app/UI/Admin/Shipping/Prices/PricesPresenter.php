@@ -79,7 +79,7 @@ final class PricesPresenter extends TranslatedPresenter
             throw new ForbiddenRequestException();
         }
 
-        $this->methods = $this->shippingFacade->findActiveMethods();
+        $this->methods = $this->shippingFacade->findActiveMethods($this->getAdminLocale());
         if ($this->methods === []) {
             throw new BadRequestException('Není nakonfigurován žádný aktivní způsob dopravy.');
         }
@@ -185,7 +185,7 @@ final class PricesPresenter extends TranslatedPresenter
 
         $methodOptions = [];
         foreach ($this->methods as $method) {
-            $methodOptions[(string) $method->id] = $method->code;
+            $methodOptions[(string) $method->id] = $method->name;
         }
 
         $marketOptions = [];
