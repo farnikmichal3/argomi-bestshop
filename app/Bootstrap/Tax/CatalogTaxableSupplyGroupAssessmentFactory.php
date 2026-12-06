@@ -45,7 +45,7 @@ final readonly class CatalogTaxableSupplyGroupAssessmentFactory
 
         $valuesById = [];
 
-        foreach ($configuration?->options ?? [] as $option) {
+        foreach (($configuration === null ? [] : $configuration->options) as $option) {
             foreach ($option->values as $value) {
                 if (isset($valuesById[$value->id])) {
                     throw new UnexpectedValueException('Katalog vrátil duplicitní ID hodnoty zákaznické volby.');
