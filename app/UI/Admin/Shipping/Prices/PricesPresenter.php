@@ -79,7 +79,7 @@ final class PricesPresenter extends TranslatedPresenter
             throw new ForbiddenRequestException();
         }
 
-        $this->methods = $this->shippingFacade->findActiveMethods($this->getAdminLocale());
+        $this->methods = $this->shippingFacade->findActiveMethods($this->getAdminLocale()->getCode());
         if ($this->methods === []) {
             throw new BadRequestException('Není nakonfigurován žádný aktivní způsob dopravy.');
         }
