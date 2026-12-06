@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.13 · 6. 12. 2026
+**Revize:** 3.14 · 6. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -55,9 +55,9 @@ Databáze obsahuje tabulky `variant_price`, `variant_price_history`,
   jako úspěšné.
 - **F6-07 – HOTOVO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
   `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Původní F6-07 implementace typovala částku jako `Money`, ověřovala přesnost měny a zachovávala `tax_included`; CI run `46604543327` i lokální `check.bat` byly potvrzeny. V rámci F6-30d-03b byl read kontrakt rozšířen o `MarketContext`; aktuální tržní filtrování se ověřuje samostatně níže.
-- **F6-08 – ROZDĚLÁNO:** F6-08a–F6-08f a g1–g2 jsou dokončeny. Nové g3/g4 v Bootstrapu posuzují jen skutečně vybrané Catalog hodnoty a před voláním Pricing vynucují Tax klasifikační bránu. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. CI a lokální ověření g3/g4 čekají. Nejde o finální výpočet DPH ani právní kvalifikaci; legislativní watch F6-30e-05b pokračuje samostatně.
+- **F6-08 – HOTOVO:** g1–g4 propojují veřejné Catalog klasifikační údaje s typovaným Tax posouzením v Bootstrapu. Pouze skutečně vybrané hodnoty se kontrolují; neplatná, duplicitní nebo cizímu produktu náležející ID se odmítnou. Tax brána proběhne před Pricing kalkulací; `UNCLASSIFIED` a `COMPOSITE_COMPONENT` bezpečně zastaví automatický tok. CI run `47632072685` (138 PHPT), lokální `check.bat` a browserové ověření jsou potvrzeny. Nejde o finální výpočet DPH ani právní kvalifikaci; legislativní watch F6-30e-05b pokračuje samostatně.
 - **F6-12a – HOTOVO:** administrační ceník variant a zákaznických cenových rozdílů, role `pricing_viewer` / `pricing_manager`, přesný výběr aktivního trhu a měny, transakční zápis a append-only audit. Lokální migrace, `check.bat` i prohlížeč potvrzeny; CI `47626481121` ověřilo 137 PHPT testů. **F6-12b – PLÁN:** správa cen metod dopravy naváže na F6-11.
-- **F6-10a/b – HOTOVO:** typovaná výjimka a administrační upozornění na chybějící přesnou cenu. **F6-10c – ROZDĚLÁNO:** doplněn CS/EN systémový překlad `pricing.price_unavailable` novou migrací; CI a lokální migrace čekají. Vykreslení zákaznické zprávy patří do budoucí Front UI.
+- **F6-10 – HOTOVO:** typovaná výjimka, administrační upozornění a idempotentní CS/EN systémový překlad `pricing.price_unavailable` jsou dokončeny. Migrace `2026-12-06-130000-seed-pricing-missing-price-translations.sql` prošla CI i lokálně. Zákaznické vykreslení zprávy zůstává součástí budoucí Front UI.
 
 ## Chybějící cena v požadovaném trhu a měně (F6-10)
 
@@ -65,7 +65,7 @@ Veřejná hranice `PricingFacade` nikdy nevrací chybějící cenu jako nulu ani
 
 Read kontrakty i persistence vrstva jsou ne-nullable: chybějící přesný cenový řádek vyvolá stejnou typovanou chybu už na hranici readeru. Pricing tím nemusí ověřovat existenci produktu/varianty přes interní tabulky Catalogu; volající musí předat identifikátor ověřený přes veřejné API vlastníka entity. Neexistuje žádný fallback na jiný trh ani kurzový přepočet.
 
-F6-10a je implementováno, CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`. F6-10b je dokončeno společně s F6-12: administrační ceník zobrazuje chybějící cenu u konkrétní varianty nebo hodnoty zákaznické volby v přesném trhu a měně. F6-10c zůstává plánováno pro budoucí Front UI.
+F6-10a je implementováno, CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`. F6-10b je dokončeno společně s F6-12: administrační ceník zobrazuje chybějící cenu u konkrétní varianty nebo hodnoty zákaznické volby v přesném trhu a měně. F6-10c je dokončeno jako databázový systémový překlad; pouze jeho vykreslení zákazníkovi zůstává odloženo do budoucí Front UI.
 
 ## Administrační oprávnění a ceník (F6-12)
 
@@ -83,7 +83,7 @@ Výsledek `ConfiguredUnitPrice` zachovává základní cenu i jednotlivé `Custo
 
 ## Daňová role zákaznické volby (F6-08)
 
-F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, trh, cenový rozdíl a `taxIncluded`. Pricing persistence čte pouze `option_value_price` a katalogové atributy nečte z `product_option_value`. Daňovou třídu a `taxSupplyRole` poskytuje Catalog přes `ProductCustomerOptionReader` a `ProductCustomerOptionConfigurationData`; kompoziční adaptér v Bootstrapu je mapuje do typovaného Tax kontraktu `TaxableSupplyGroupInput`. Toto posouzení zatím není součástí výpočtu cenové konfigurace ani objednávky. Cenové DTO tak zůstává bez daňového rozhodování.
+F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, trh, cenový rozdíl a `taxIncluded`. Pricing persistence čte pouze `option_value_price`; katalogové atributy nečte z `product_option_value`. Daňovou třídu a `taxSupplyRole` poskytuje Catalog přes veřejný reader a DTO. Kompoziční adaptér v `App\\Bootstrap\\Tax` mapuje pouze vybrané hodnoty do typovaného Tax kontraktu. `ConfiguredProductPriceAssessmentService` nejprve provede Tax posouzení a teprve při bezpečném výsledku zavolá Pricing kalkulátor. Cenové DTO zůstává bez daňového rozhodování.
 
 
 
@@ -92,7 +92,7 @@ F6-08f odděluje vlastnictví: `CustomerOptionPrice` obsahuje pouze ID hodnoty, 
 - `ANCILLARY_TO_MAIN` znamená, že volba není pro zákazníka samostatným cílem a slouží lepšímu užití hlavního plnění; její daňové zacházení sleduje hlavní plnění, pokud to potvrdí konkrétní účinné pravidlo.
 - `COMPOSITE_COMPONENT` je komponenta jediného ekonomicky nedělitelného plnění; Tax vyhodnotí skupinu jako celek a nesmí automaticky aplikovat samostatnou sazbu na každou komponentu.
 - `INDEPENDENT_SUPPLY` je samostatné plnění a vyžaduje vlastní daňovou klasifikaci a vyhodnocení.
-- `UNCLASSIFIED` je bezpečný výchozí stav legacy i nových hodnot, dokud administrátor nedoloží správnou klasifikaci. Tax assessment vrstva jej již blokuje při posouzení skupiny; tato blokace však zatím není napojena do cenového/objednávkového výpočtového toku.
+- `UNCLASSIFIED` je bezpečný výchozí stav legacy i nových hodnot, dokud administrátor nedoloží správnou klasifikaci. Kompoziční brána jej blokuje před voláním Pricing kalkulátoru. `COMPOSITE_COMPONENT` rovněž zastaví automatický tok a vyžaduje ruční posouzení.
 - Catalog vlastní roli i daňovou třídu produktu/volby; Pricing vlastní pouze cenový rozdíl a informaci `tax_included`; Tax vlastní právní výsledek. Veřejné kontrakty respektují tyto hranice.
 
 ## Prodejní trhy a daňové hranice (F6-30)
@@ -108,6 +108,8 @@ Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPric
 Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Všechny čtyři cenové tabulky mají `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují položku × trh × měnu (u historie také `effective_at`). Všechny existující cenové řádky a historické body byly explicitně mapovány na CZ; do DE se ceny nekopírovaly.
 
 ## Historie revizí
+
+- **3.14 · 6. 12. 2026:** F6-08g3/g4 a F6-10c dokončeny po CI runu `47632072685` (138 PHPT, obě DB migrace, PHPStan, coding standards, Deptrac), lokálním `check.bat` a browserovém ověření. Zákaznické vykreslení zprávy zůstává ve Front UI; F6-12b čeká na Shipping.
 
 - **3.10 · 5. 12. 2026:** zahájena společná realizace F6-12 + F6-10b. Administrační správa ceníků po měnách vznikne současně s konkrétním upozorněním na chybějící cenu pro variantu/hodnotu volby, trh a měnu; bez fallbacku a kurzového přepočtu.
 
