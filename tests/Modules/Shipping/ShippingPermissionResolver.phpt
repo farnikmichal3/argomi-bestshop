@@ -6,7 +6,7 @@ Shipping permission resolver keeps shipping roles separate from pricing roles
 use App\Modules\Shipping\Application\ShippingPermissionResolver;
 use Tester\Assert;
 
-require dirname(__DIR__, 2) . '/vendor/autoload.php';
+require dirname(__DIR__, 3) . '/vendor/autoload.php';
 
 $resolver = new ShippingPermissionResolver();
 
