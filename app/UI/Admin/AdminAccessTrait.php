@@ -9,6 +9,7 @@ use App\Modules\Media\Api\MediaPermission;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslationPermission;
 use App\Modules\Tax\Api\TaxPermission;
+use App\Modules\Shipping\Api\ShippingPermission;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\Shared\Domain\Locale\InvalidLocaleException;
 use App\Shared\Domain\Locale\Locale;
