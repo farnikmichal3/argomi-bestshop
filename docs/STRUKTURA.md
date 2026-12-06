@@ -158,8 +158,8 @@ app/
 │   │   │   ├── ShippingMethodPriceReader.php
 │   │   │   ├── ShippingMethodUnavailableException.php
 │   │   │   └── ShippingPriceUnavailableException.php
-│   │   └── Infrastructure/
-│   │       ├── DI/ShippingExtension.php
+│   │   ├── Infrastructure/
+│   │   │   ├── DI/ShippingExtension.php
 │   │       └── Persistence/ShippingMethodPriceQueryService.php
 │   │   └── README.md
 │   ├── Tax/
