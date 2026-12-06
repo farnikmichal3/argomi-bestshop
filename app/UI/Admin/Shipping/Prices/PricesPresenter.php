@@ -283,7 +283,7 @@ final class PricesPresenter extends TranslatedPresenter
             if (
                 !$this->shippingPermission->canManage()
                 || !is_string($values['methodId'] ?? null)
-                || (int) $values['methodId'] !== $selectedMethod->id
+                || $values['methodId'] !== (string) $selectedMethod->id
                 || ($values['marketCode'] ?? null) !== $marketContext->marketCode
                 || ($values['currencyCode'] ?? null) !== $marketContext->currency->code
                 || !is_string($values['amount'] ?? null)
