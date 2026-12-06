@@ -21,10 +21,8 @@ CREATE TABLE shipping_method_price_history (
     KEY idx_shipping_price_history_market_time (sales_market_id, currency, effective_at),
     CONSTRAINT fk_shipping_price_history_method FOREIGN KEY (shipping_method_id)
         REFERENCES shipping_method (id) ON DELETE RESTRICT,
-    CONSTRAINT fk_shipping_price_history_market FOREIGN KEY (sales_market_id)
-        REFERENCES sales_market (id) ON DELETE RESTRICT,
-    CONSTRAINT fk_shipping_price_history_currency FOREIGN KEY (currency)
-        REFERENCES currency (code) ON DELETE RESTRICT,
+    CONSTRAINT fk_shipping_price_history_market_currency FOREIGN KEY (sales_market_id, currency)
+        REFERENCES sales_market_currency (sales_market_id, currency_code) ON DELETE RESTRICT,
     CONSTRAINT fk_shipping_price_history_admin FOREIGN KEY (admin_user_id)
         REFERENCES admin_user (id) ON DELETE RESTRICT,
     CONSTRAINT ck_shipping_price_history_amount CHECK (amount_minor >= 0),
