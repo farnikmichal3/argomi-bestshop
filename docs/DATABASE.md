@@ -8,15 +8,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **102 SQL migračních souborů**:
+V aktuálním repozitáři je **104 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 42 | Počáteční schéma a všechny dopředné strukturální změny |
-| `basic-data` | 5 | Základní číselníky a referenční data |
+| `structures` | 43 | Počáteční schéma a všechny dopředné strukturální změny |
+| `basic-data` | 6 | Základní číselníky a referenční data |
 | `dummy-data` | 55 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (42)
+### Structures (43)
 
 ```text
 migrations/structures/
@@ -62,9 +62,10 @@ migrations/structures/
 2026-12-04-210000-tax-scenario-rule-catalog.sql
 2026-12-05-090000-customer-option-tax-supply-role.sql
 2026-12-05-110000-pricing-write-audit.sql
+2026-12-06-140000-shipping-price-write-audit.sql
 ```
 
-### Basic data (5)
+### Basic data (6)
 
 ```text
 migrations/basic-data/
@@ -73,6 +74,7 @@ migrations/basic-data/
 2026-12-04-140000-tax-admin-roles.sql
 2026-12-04-180000-tax-identifier-reveal-role.sql
 2026-12-06-100000-pricing-admin-roles.sql
+2026-12-06-150000-shipping-admin-role.sql
 ```
 
 ### Dummy data (54)
@@ -143,7 +145,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 42 aktuálních strukturálních migracích obsahuje aplikační schéma **78 tabulek** a **124 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 43 aktuálních strukturálních migracích obsahuje aplikační schéma **79 tabulek** a **127 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou.
 
 | Oblast | Tabulky |
 |---|---|
@@ -159,7 +161,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Ceny | `variant_price`, `variant_price_history`, `option_value_price`, `option_value_price_history` |
 | Sklad | `stock_item`, `stock_movement` |
 | Zákazníci | `customer`, `customer_address` |
-| Doprava | `shipping_method`, `shipping_method_translation`, `shipping_method_price` |
+| Doprava | `shipping_method`, `shipping_method_translation`, `shipping_method_price`, `shipping_method_price_history` |
 | Platby | `payment_method`, `payment_method_translation` |
 | Košík | `cart`, `cart_item`, `cart_item_option` |
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history`, `shop_order_tax_component` |
