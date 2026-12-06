@@ -6,7 +6,7 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 
 | Dokument | Účel |
 |---|---|
-| [Audit F5 · 30. 11. 2026](AUDIT-2026-11-30.md) | Historický snímek dokončení F5-41 a kontrolního mezikroku F5 → F6; aktuální stav pokračuje v ROADMAP v3.284. |
+| [Audit F5 · 30. 11. 2026](AUDIT-2026-11-30.md) | Historický snímek dokončení F5-41 a kontrolního mezikroku F5 → F6; aktuální stav pokračuje v ROADMAP v3.285. |
 | [Historický audit 29. 11. 2026](AUDIT-2026-11-29.md) | Průběžný historický snímek před dokončením F5-41
 | [Historický audit 27. 11. 2026](AUDIT-2026-11-27.md) | Historický snímek auditu; nepoužívat jako aktuální stav |
 | [ZÁMĚR](ZAMER.md) | Produktová vize, zásady, technologie a schválená rozhodnutí |
@@ -42,7 +42,7 @@ Existence adresáře nebo SQL tabulky sama o sobě neznamená, že je hotová fu
 - Konfigurace migrací: `config/common.neon`.
 - Stav vývoje: [ROADMAP](ROADMAP.md).
 - Přesný migrační inventář a počty SQL souborů: [DATABASE](DATABASE.md).
-- CI run `47645707615` (141 PHPT) a lokální `check.bat` pro F6-11b jsou potvrzeny. CI run `47647497123` ověřil F6-11c: 142 PHPT testů, obě DB migrace, PHPStan, coding standards a Deptrac; lokální kontrola F6-11c ještě čeká na uživatele.
+- CI run `47645707615` (141 PHPT) a lokální `check.bat` pro F6-11b jsou potvrzeny. CI run `47647497123` ověřil F6-11c: 142 PHPT testů, obě DB migrace, PHPStan, coding standards a Deptrac; uživatel potvrdil lokální `check.bat` jako `All active checks passed`.
 - Rozhodnutí: [ZÁMĚR](ZAMER.md) a záznamy v [ADR](adr/).
 
 Při rozporu mezi starou verzí dokumentu a tímto souborem platí aktuální kanonické dokumenty a novější výslovné rozhodnutí autora. Historické verze jsou v [archive](archive/).
