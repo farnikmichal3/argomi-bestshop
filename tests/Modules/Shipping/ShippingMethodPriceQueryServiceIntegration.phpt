@@ -72,7 +72,10 @@ try {
 
     // Cena v CZ/EUR se nesmí zpřístupnit jako cena v DE/EUR.
     $germanMarket = $database->table('sales_market')->where('code', 'DE');
-    $germanMarket->update(['is_active' => 1]);
+    $germanMarket->update([
+        'default_locale' => 'en',
+        'is_active' => 1,
+    ]);
     $germanEur = $markets->resolveContext('DE', new Currency('EUR', 2));
     Assert::exception(
         static fn () => $shipping->findMethodPrice($methodId, $germanEur),
