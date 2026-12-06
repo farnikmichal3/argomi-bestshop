@@ -1,6 +1,6 @@
 # Modul Shipping
 
-**Revize:** 1.5 · 6. 12. 2026
+**Revize:** 1.6 · 6. 12. 2026
 
 Modul `Shipping` vlastní způsoby dopravy a jejich obchodní parametry. Cenové
 záznamy jsou vždy svázány s konkrétním prodejním trhem a jeho povolenou měnou.
@@ -17,8 +17,10 @@ přepočty.
 - `ShippingFacade::evaluateFreeShippingThreshold()` vyhodnocuje hranici
   nad explicitně předaným způsobilým součtem `Money`; součet objednávky
   samo Shipping nesestavuje.
-- `ShippingMethodPriceReader` a `ShippingMethodPriceWriter` jsou veřejné
-  úzké kontrakty pro čtení a zápis.
+- `ShippingMethodReader`, `ShippingMethodPriceReader` a
+  `ShippingMethodPriceWriter` jsou veřejné úzké kontrakty pro seznam aktivních
+  metod a čtení/zápis jejich cen. `ShippingFacade::findActiveMethods()` vrací
+  pouze aktivní způsoby dopravy bez zpřístupnění persistence.
 - DTO `ShippingMethodPrice` obsahuje ID a kód způsobu dopravy, ID trhu,
   částku `Money`, příznak `taxIncluded` a volitelnou hranici dopravy zdarma
   jako `Money` ve stejné měně.
@@ -100,10 +102,21 @@ propagují své typované výjimky.
   měna nesloučí konfiguraci různých trhů. CI run `47648168462` i lokální
   `check.bat` byly potvrzeny uživatelem.
 
-Administrační obrazovka cen dopravy není součástí F6-11b; naváže v F6-12b
-po dokončení Shipping.
+Administrační obrazovka cen dopravy se realizuje ve F6-12b. Presenter používá
+veřejné `ShippingFacade` a `MarketFacade`; nesmí přistupovat přímo k tabulkám
+Shipping. Pro UI existuje samostatné oprávnění `ShippingPermission` nad rolemi
+`admin` a `shipping_manager`; `pricing_manager` přístup nezískává.
 
 
 ## Návaznost F6-12b
 
 Administrační správa cen dopravy patří do F6-12b. UI musí používat pouze veřejnou `ShippingFacade` a `MarketFacade`, zobrazovat přesnou kombinaci aktivní metody × trhu × povolené měny a umožnit editaci ceny, příznaku zahrnutí daně a volitelné hranice dopravy zdarma. Zápis předává ID přihlášeného administrátora do `saveMethodPrice()`; doménová vrstva znovu ověřuje aktivní účet, roli `admin`/`shipping_manager`, aktuální `MarketContext` a zapisuje změnu s append-only auditní historií atomicky. Oprávnění `pricing_manager` se automaticky nepovažuje za oprávnění Shipping a naopak. Žádný fallback ani FX. F6-12b nesmí duplikovat auditní historii ani přistupovat přímo k tabulkám Shipping.
+
+
+## F6-12b – administrační ceník (rozpracováno)
+
+- Veřejný `ShippingMethodReader` a `ShippingFacade::findActiveMethods()` poskytují pouze aktivní metody; persistence zůstává v `ShippingMethodQueryService`.
+- `ShippingPermission` odděluje zobrazení a správu Shipping od oprávnění Pricing. V této etapě mají přístup `admin` a `shipping_manager`; `pricing_manager` nemá automatický přístup.
+- Admin stránka `Admin:Shipping:Prices` umožňuje vybrat jednu aktivní metodu a přesnou aktivní kombinaci trhu/měny, zobrazit chybějící cenu a uložit cenu, `taxIncluded`, volitelnou hranici dopravy zdarma a auditní poznámku.
+- Zápis jde přes `ShippingFacade::saveMethodPrice()`; doménová služba znovu ověřuje uživatele, roli a aktuální tržní kontext a zapisuje aktuální hodnotu s append-only historií atomicky.
+- Bilingvní texty jsou dodány migrací `2026-12-06-160000-seed-shipping-admin-translations.sql`. Lokální i CI ověření této admin vrstvy zatím čeká.
