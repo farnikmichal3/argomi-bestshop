@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.12 · 6. 12. 2026
+**Revize:** 3.13 · 6. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -14,7 +14,7 @@ mimo veřejné kontrakty Pricing.
 - F6-06 založilo veřejnou fasádu bez obchodních metod; F6-07 doplnilo první
   cenový read kontrakt a typované mapování variantní ceny na `Money`.
 - F6-09 doplňuje `ConfiguredUnitPriceCalculator` a `PricingFacade::calculateConfiguredUnitPrice()` pro sestavení nominální jednotkové částky ze základní ceny a zvolených příplatků/slev.
-- F6-12 zavádí veřejný zapisovací kontrakt `PriceWriter` a transakční `PriceCommandService`. Zápis obou typů cen ověřuje přes veřejný `MarketContextReader` aktivní trh a povolenou měnu, ověřuje aktivního administrátora uvnitř transakce a atomicky zapisuje aktuální cenu i auditní historii. Identický zápis bez změny hodnoty historii neduplikuje.
+- F6-12a zavádí veřejný zapisovací kontrakt `PriceWriter` a transakční `PriceCommandService`. Zápis obou typů cen ověřuje přes veřejný `MarketContextReader` aktivní trh a povolenou měnu, ověřuje aktivního administrátora uvnitř transakce a atomicky zapisuje aktuální cenu i auditní historii. Identický zápis bez změny hodnoty historii neduplikuje. Rozšíření administrační správy o dopravu naváže po F6-11.
 - Migrace `2026-12-05-110000-pricing-write-audit.sql` doplňuje autora variantní historie, zakládá `option_value_price_history` a vynucuje append-only historii obou typů cen. Starší variantní záznamy zůstávají zachovány s neznámým autorem (`NULL`); žádný autor se zpětně nevymýšlí.
 - F6-10a zavádí `PriceUnavailableException` a `PriceSubjectType`. Veřejná fasáda i kalkulátor při chybějící ceně vyvolají typovanou chybu s identitou cenové položky a přesným `MarketContext`; prezentační vrstvy dostanou stabilní překladový klíč `pricing.price_unavailable`.
 - Ostatní moduly nesmějí záviset na interních třídách `Pricing`.
@@ -55,9 +55,9 @@ Databáze obsahuje tabulky `variant_price`, `variant_price_history`,
   jako úspěšné.
 - **F6-07 – HOTOVO:** veřejný `VariantPriceReader`, DTO `VariantPrice`,
   `VariantPriceQueryService` a `PricingFacade::findVariantPrice()`. Původní F6-07 implementace typovala částku jako `Money`, ověřovala přesnost měny a zachovávala `tax_included`; CI run `46604543327` i lokální `check.bat` byly potvrzeny. V rámci F6-30d-03b byl read kontrakt rozšířen o `MarketContext`; aktuální tržní filtrování se ověřuje samostatně níže.
-- **F6-08 – ROZDĚLÁNO:** příplatky za zákaznické volby. F6-08a–F6-08f jsou dokončeny a lokálně ověřeny. F6-08g1–g2 doplňují typované posouzení skupiny plnění v Tax přes kompoziční adaptér nad veřejným Catalog API; CI run `47512635466`, lokální migrace, `check.bat` i ověření administrace jsou potvrzeny. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. Zbývá napojení do budoucího cenového/objednávkového toku; kompletní daňový resolver a právně schválené konfigurace zůstávají mimo tento krok. Legislativní watch F6-30e-05b pokračuje samostatně.
-- **F6-12 – HOTOVO:** administrační ceník variant a zákaznických cenových rozdílů, role `pricing_viewer` / `pricing_manager`, přesný výběr aktivního trhu a měny, transakční zápis a append-only audit. Lokální migrace, `check.bat` i prohlížeč potvrzeny; CI `47626481121` ověřilo 137 PHPT testů.
-- **F6-10b – HOTOVO; F6-10c – PLÁN:** administrace zobrazuje chybějící přesnou cenu; zákaznické zobrazení naváže na budoucí Front UI.
+- **F6-08 – ROZDĚLÁNO:** F6-08a–F6-08f a g1–g2 jsou dokončeny. Nové g3/g4 v Bootstrapu posuzují jen skutečně vybrané Catalog hodnoty a před voláním Pricing vynucují Tax klasifikační bránu. `UNCLASSIFIED` blokuje automatické pokračování a `COMPOSITE_COMPONENT` vyžaduje ruční posouzení. CI a lokální ověření g3/g4 čekají. Nejde o finální výpočet DPH ani právní kvalifikaci; legislativní watch F6-30e-05b pokračuje samostatně.
+- **F6-12a – HOTOVO:** administrační ceník variant a zákaznických cenových rozdílů, role `pricing_viewer` / `pricing_manager`, přesný výběr aktivního trhu a měny, transakční zápis a append-only audit. Lokální migrace, `check.bat` i prohlížeč potvrzeny; CI `47626481121` ověřilo 137 PHPT testů. **F6-12b – PLÁN:** správa cen metod dopravy naváže na F6-11.
+- **F6-10a/b – HOTOVO:** typovaná výjimka a administrační upozornění na chybějící přesnou cenu. **F6-10c – ROZDĚLÁNO:** doplněn CS/EN systémový překlad `pricing.price_unavailable` novou migrací; CI a lokální migrace čekají. Vykreslení zákaznické zprávy patří do budoucí Front UI.
 
 ## Chybějící cena v požadovaném trhu a měně (F6-10)
 
