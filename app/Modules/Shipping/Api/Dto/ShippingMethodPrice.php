@@ -27,7 +27,7 @@ final readonly class ShippingMethodPrice
             throw new InvalidArgumentException('Cena dopravy vyžaduje kladné ID způsobu dopravy a prodejního trhu.');
         }
 
-        if (preg_match('/\A[a-z0-9][a-z0-9_-]{1,49}\z/', $this->shippingMethodCode) !== 1) {
+        if (preg_match('/\\A[A-Za-z0-9][A-Za-z0-9_-]{0,49}\\z/', $this->shippingMethodCode) !== 1) {
             throw new InvalidArgumentException('Kód způsobu dopravy má neplatný formát.');
         }
 
