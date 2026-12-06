@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.75 · 5. 12. 2026  
-**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 5. 12. 2026
+**Revize:** 4.76 · 6. 12. 2026  
+**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 6. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
 
@@ -126,12 +126,25 @@ app/
 │   │   ├── Api/
 │   │   │   ├── Dto/VariantPrice.php
 │   │   │   ├── Dto/CustomerOptionPrice.php
+│   │   │   ├── Dto/ConfiguredUnitPrice.php
 │   │   │   ├── PricingFacade.php
 │   │   │   ├── VariantPriceReader.php
-│   │   │   └── CustomerOptionPriceReader.php
+│   │   │   ├── CustomerOptionPriceReader.php
+│   │   │   ├── PriceWriter.php
+│   │   │   ├── PriceChangeSource.php
+│   │   │   ├── PriceSubjectType.php
+│   │   │   ├── PriceUnavailableException.php
+│   │   │   └── PricingPermission.php
+│   │   ├── Application/
+│   │   │   ├── ConfiguredUnitPriceCalculationService.php
+│   │   │   └── PricingPermissionResolver.php
 │   │   └── Infrastructure/
 │   │       ├── DI/PricingExtension.php
-│   │       └── Persistence/VariantPriceQueryService.php
+│   │       ├── Persistence/
+│   │       │   ├── VariantPriceQueryService.php
+│   │       │   ├── CustomerOptionPriceQueryService.php
+│   │       │   └── PriceCommandService.php
+│   │       └── Security/PricingPermissionService.php
 │   ├── Settings/
 │   ├── Shipping/
 │   ├── Tax/
@@ -315,6 +328,9 @@ app/
     │   │   ├── MediaBinaryResponse.php
     │   │   └── default.latte
     │   ├── Products/
+    │   │   ├── Prices/
+    │   │   │   ├── PricesPresenter.php
+    │   │   │   └── prices.latte
     │   │   ├── Variant/
     │   │   │   ├── VariantPresenter.php
     │   │   │   └── edit.latte
@@ -348,6 +364,8 @@ app/
         ├── Form/
         └── Latte/
 ```
+
+F6-12 doplňuje administrační oblast `UI/Admin/Products/Prices`: `PricesPresenter` a `prices.latte`. Stránka používá veřejné Catalog/Pricing/Market kontrakty, explicitní tržní kontext a aktivní kombinace měn; oprávnění `pricing_viewer` umožňuje čtení, `pricing_manager` zápis a systémová role `admin` obojí. Zápis variantních cen i zákaznických cenových rozdílů je transakční a auditovaný; historie je append-only.
 
 F5-18 doplňuje veřejné kontrakty `ProductVariantEditorReader` a `ProductVariantWriter`, DTO `ProductVariantEditorData`, doménový validátor `VariantEan`, transakční `ProductVariantWriteService`, databázový adaptér a administrační `UI/Admin/Products/Variant/VariantPresenter` s šablonou `edit.latte`. EAN-8/EAN-13 je volitelný a unikátní; hmotnost je v celých gramech; výchozí varianta musí být aktivní.
 
