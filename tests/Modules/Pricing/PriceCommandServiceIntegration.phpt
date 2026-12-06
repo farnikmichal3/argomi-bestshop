@@ -30,6 +30,12 @@ try {
         'status' => 'active',
     ]);
     $adminId = (int) $admin->getPrimary();
+    $adminRole = $integration->database->table('admin_role')->where('code', 'admin')->fetch();
+    Assert::notNull($adminRole);
+    $integration->database->table('admin_user_role')->insert([
+        'admin_user_id' => $adminId,
+        'admin_role_id' => (int) $adminRole->id,
+    ]);
 
     $variant = $integration->database->table('product_variant')->fetch();
     $optionValue = $integration->database->table('product_option_value')->fetch();

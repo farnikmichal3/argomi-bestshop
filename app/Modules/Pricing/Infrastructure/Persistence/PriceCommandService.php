@@ -9,6 +9,7 @@ use App\Modules\Market\Api\MarketContextReader;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
 use App\Modules\Pricing\Api\PriceWriter;
+use App\Modules\Pricing\Application\PricingPermissionResolver;
 use App\Shared\Application\Transaction\Transaction;
 use App\Shared\Domain\Money\Money;
 use InvalidArgumentException;
@@ -28,6 +29,7 @@ final readonly class PriceCommandService implements PriceWriter
         private Explorer $database,
         private Transaction $transaction,
         private MarketContextReader $marketContextReader,
+        private PricingPermissionResolver $pricingPermissionResolver,
     ) {}
 
     public function saveVariantPrice(
@@ -237,6 +239,21 @@ final readonly class PriceCommandService implements PriceWriter
             || $this->database->table('admin_user')->where('id', $adminUserId)->where('status', 'active')->fetch() === null
         ) {
             throw new InvalidArgumentException('Aktivní administrátor nebyl ověřen.');
+        }
+
+        $roles = [];
+        foreach ($this->database->table('admin_user_role')->where('admin_user_id', $adminUserId)->fetchAll() as $assignment) {
+            $role = $this->database->table('admin_role')
+                ->where('id', $assignment->admin_role_id)
+                ->fetch();
+
+            if ($role !== null && is_string($role->code)) {
+                $roles[] = $role->code;
+            }
+        }
+
+        if (!$this->pricingPermissionResolver->canManage(true, $roles)) {
+            throw new InvalidArgumentException('Administrátor nemá oprávnění spravovat ceny.');
         }
     }
 
