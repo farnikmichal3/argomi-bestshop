@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.11 · 5. 12. 2026
+**Revize:** 3.12 · 6. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -45,8 +45,8 @@ mimo veřejné kontrakty Pricing.
 
 ## Datový model a navazující práce
 
-Databáze již obsahuje tabulky `variant_price`, `variant_price_history`
-a `option_value_price`. Variantní ceny i zákaznické příplatky již mají veřejné read API, typované DTO a Nette Explorer persistence. Zákaznický příplatek je samostatný cenový rozdíl v přesné kombinaci trhu a měny; daňová třída a `tax_included` jsou vstupy pro pozdější daňové vyhodnocení, nikoliv hotový daňový výsledek.
+Databáze obsahuje tabulky `variant_price`, `variant_price_history`,
+`option_value_price` a `option_value_price_history`. Variantní ceny i zákaznické příplatky již mají veřejné read API, typované DTO a Nette Explorer persistence. Zákaznický příplatek je samostatný cenový rozdíl v přesné kombinaci trhu a měny; daňová třída a `tax_included` jsou vstupy pro pozdější daňové vyhodnocení, nikoliv hotový daňový výsledek.
 
 ## Stav F6
 
@@ -63,7 +63,15 @@ Veřejná hranice `PricingFacade` nikdy nevrací chybějící cenu jako nulu ani
 
 Read kontrakty i persistence vrstva jsou ne-nullable: chybějící přesný cenový řádek vyvolá stejnou typovanou chybu už na hranici readeru. Pricing tím nemusí ověřovat existenci produktu/varianty přes interní tabulky Catalogu; volající musí předat identifikátor ověřený přes veřejné API vlastníka entity. Neexistuje žádný fallback na jiný trh ani kurzový přepočet.
 
-F6-10a je implementováno, CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`. F6-10b se realizuje společně s F6-12 přímo v administrační správě ceníků; upozornění musí uvést typ cenové položky, její bezpečně získanou identitu, trh a měnu. F6-12 je nyní předřazeno F6-11, aby se nebudovalo provizorní UI. F6-10c připraví zákaznické zobrazení překladové zprávy; samotné vykreslení proběhne s budoucím Front UI.
+F6-10a je implementováno, CI prošlo a uživatel potvrdil lokální `check.bat`: `All active checks passed`. F6-10b je dokončeno společně s F6-12: administrační ceník zobrazuje chybějící cenu u konkrétní varianty nebo hodnoty zákaznické volby v přesném trhu a měně. F6-10c zůstává plánováno pro budoucí Front UI.
+
+## Administrační oprávnění a ceník (F6-12)
+
+Veřejný kontrakt `PricingPermission` rozlišuje čtení a správu. Resolver povoluje čtení rolím `admin`, `pricing_viewer` a `pricing_manager`; zápis pouze rolím `admin` a `pricing_manager`. Systémové role dodává idempotentní základní migrace `2026-12-06-100000-pricing-admin-roles.sql`. Presenter používá oprávnění přihlášené session identity a writer znovu ověřuje aktivní účet i aktuální databázové členství aktéra v manažerské roli, takže samotné skrytí ovládacích prvků není bezpečnostní hranicí.
+
+Stránka Ceny je dostupná z produktového editoru. Výběr trhu/měny je sestaven pouze z aktivních trhů, aktivních měn a explicitních vazeb `sales_market_currency`; žádná měna se neodvozuje z locale. Ceník zobrazuje variantní ceny i zákaznické cenové rozdíly a výslovně označuje chybějící záznamy. Formulář dovoluje kladné, nulové i záporné rozdíly zákaznických voleb; samotná cena varianty nesmí být záporná. Volitelná poznámka se uloží do historie.
+
+Částky se validují a převádějí na minor units přesným desetinným parserem podle `Currency::minorUnits`; výpočty a zápisy nepoužívají `float`. Odeslané řádky se ukládají v jedné transakci. Historie `variant_price_history` a `option_value_price_history` je append-only a databázové triggery odmítají UPDATE/DELETE. Změna ukládá autora, zdroj `manual` a poznámku; beze změny částky i `taxIncluded` se auditní bod neduplikuje.
 
 ## Kalkulace ceny konfigurace (F6-09)
 
@@ -194,4 +202,4 @@ Databázové jádro Market již obsahuje `sales_market` a `sales_market_currency
 
 `PriceWriter` je veřejný command kontrakt pro variantní cenu i cenový rozdíl zákaznické volby. `PriceCommandService` ukládá změnu aktuální ceny a odpovídající historický záznam v jedné transakci. Před zápisem znovu ověří `MarketContext` přes `MarketContextReader` a aktivní identitu administrátora. Ceny variant nesmějí být záporné; příplatky mohou být kladné, nulové i záporné. `taxIncluded` se ukládá pro každý konkrétní záznam. Změna se eviduje jako `manual`, včetně volitelné poznámky a autora. Pokud se částka i `taxIncluded` nezmění, nový historický bod nevznikne.
 
-Administrátorské oprávnění k cenotvorbě, UI, výběr trhu/měny z katalogu, přehled chybějících cen a jejich překladové upozornění ještě nejsou implementovány. Samotné ověření aktivního administrátora v Pricing nenahrazuje autorizaci konkrétního oprávnění v administrační vrstvě; ta musí být vynucena před voláním writeru. CI a lokální ověření tohoto bloku čekají.
+Administrační správa je implementována v `UI/Admin/Products/Prices/PricesPresenter` a `prices.latte` a je dostupná z produktového editoru. Výběr nabízí pouze aktivní trhy a jejich explicitně povolené aktivní měny; výchozí měna se čte z konfigurace Market, nikoliv z jazyka nebo natvrdo zapsaného kódu. Role `pricing_viewer` smí ceník číst, `pricing_manager` jej smí spravovat a `admin` má obě oprávnění. Presenter kontroluje session oprávnění; zapisovací služba nezávisle ověřuje aktivní účet a aktuální DB členství v manažerské roli. Nette Forms používají výchozí CSRF ochranu. Částky se parsují přesným desetinným řetězcem a minor units podle přesnosti měny, bez `float`. Všechny odeslané ceny jednoho formuláře se ukládají atomicky. Skutečná změna vytvoří append-only historický bod s autorem a poznámkou; identický zápis nový bod nevytvoří. Demo seed ověřuje 30 variantních cen a 4 cenové rozdíly v CZK/EUR na aktivním trhu CZ a doplňuje čtyři počáteční auditní body zákaznických voleb. DE zůstává neaktivní a bez demo cen. Uživatel potvrdil lokální migrace, kompletní `check.bat` i funkčnost v prohlížeči; CI run `47626481121` prošel včetně 137 PHPT testů, migrací, PHPStan, coding standard a Deptrac.
