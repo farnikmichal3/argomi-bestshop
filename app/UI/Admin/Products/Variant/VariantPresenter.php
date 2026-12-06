@@ -31,6 +31,23 @@ final class VariantPresenter extends TranslatedPresenter
         parent::__construct();
     }
 
+    /**
+     * Adresář Products/Templates koliduje na Windows s konvenčním adresářem templates.
+     * Cestu proto určujeme explicitně, stejně jako v ProductsPresenter.
+     *
+     * @return non-empty-list<string>
+     */
+    public function formatTemplateFiles(): array
+    {
+        return [__DIR__ . '/edit.latte'];
+    }
+
+    /** @return non-empty-list<string> */
+    public function formatLayoutTemplateFiles(): array
+    {
+        return [dirname(__DIR__, 2) . '/@layout.latte'];
+    }
+
     protected function getTranslationDomain(): TranslationDomain
     {
         return TranslationDomain::Catalog;
