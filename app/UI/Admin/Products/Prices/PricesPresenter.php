@@ -317,8 +317,15 @@ final class PricesPresenter extends TranslatedPresenter
             }
             $note = trim($note) === '' ? null : $note;
 
+            $marketContext = $this->marketContext;
+            $selectedMarketOption = $this->selectedMarketOption;
+            $productId = $this->product->id;
+            if ($marketContext === null || $selectedMarketOption === null) {
+                throw new ForbiddenRequestException();
+            }
+
             try {
-                $this->transaction->run(function () use ($values, $adminId, $note): void {
+                $this->transaction->run(function () use ($values, $adminId, $note, $marketContext, $selectedMarketOption): void {
                     foreach ($this->variantRows as $row) {
                         $submitted = $values['variants'][$row['formKey']] ?? null;
                         if (!is_array($submitted) || !is_string($submitted['amount'] ?? null) || !is_bool($submitted['taxIncluded'] ?? null)) {
@@ -327,12 +334,12 @@ final class PricesPresenter extends TranslatedPresenter
 
                         $amount = $this->parseMinorAmount(
                             $submitted['amount'],
-                            $this->selectedMarketOption?->minorUnits ?? 0,
+                            $selectedMarketOption->minorUnits,
                             false,
                         );
                         $this->priceWriter->saveVariantPrice(
                             $row['id'],
-                            $this->marketContext,
+                            $marketContext,
                             $amount,
                             $submitted['taxIncluded'],
                             $adminId,
@@ -368,9 +375,9 @@ final class PricesPresenter extends TranslatedPresenter
 
             $this->flashMessage($translator->translate('products.pricing.save_success'), 'success');
             $this->redirect('default', [
-                'id' => $this->product->id,
-                'marketCode' => $this->marketContext->marketCode,
-                'currency' => $this->marketContext->currency->code,
+                'id' => $productId,
+                'marketCode' => $marketContext->marketCode,
+                'currency' => $marketContext->currency->code,
             ]);
         };
 
