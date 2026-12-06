@@ -103,15 +103,15 @@ propagují své typované výjimky.
   měna nesloučí konfiguraci různých trhů. CI run `47648168462` i lokální
   `check.bat` byly potvrzeny uživatelem.
 
-Administrační obrazovka cen dopravy se realizuje ve F6-12b. Presenter používá
+Administrační obrazovka cen dopravy je dokončena ve F6-12b. Presenter používá
 veřejné `ShippingFacade` a `MarketFacade`; nesmí přistupovat přímo k tabulkám
 Shipping. Pro UI existuje samostatné oprávnění `ShippingPermission` nad rolemi
 `admin` a `shipping_manager`; `pricing_manager` přístup nezískává.
 
 
-## Návaznost F6-12b
+## Implementační hranice F6-12b
 
-Administrační správa cen dopravy patří do F6-12b. UI musí používat pouze veřejnou `ShippingFacade` a `MarketFacade`, zobrazovat přesnou kombinaci aktivní metody × trhu × povolené měny a umožnit editaci ceny, příznaku zahrnutí daně a volitelné hranice dopravy zdarma. Zápis předává ID přihlášeného administrátora do `saveMethodPrice()`; doménová vrstva znovu ověřuje aktivní účet, roli `admin`/`shipping_manager`, aktuální `MarketContext` a zapisuje změnu s append-only auditní historií atomicky. Oprávnění `pricing_manager` se automaticky nepovažuje za oprávnění Shipping a naopak. Žádný fallback ani FX. F6-12b nesmí duplikovat auditní historii ani přistupovat přímo k tabulkám Shipping.
+Dokončená administrační správa používá pouze veřejnou `ShippingFacade` a `MarketFacade`, pracuje s přesnou kombinací aktivní metody × trhu × povolené měny a umožňuje editaci ceny, příznaku zahrnutí daně a volitelné hranice dopravy zdarma. Zápis předává ID přihlášeného administrátora do `saveMethodPrice()`; doménová vrstva znovu ověřuje aktivní účet, roli `admin`/`shipping_manager` a aktuální `MarketContext` a zapisuje změnu s append-only auditní historií atomicky. Oprávnění `pricing_manager` se automaticky nepovažuje za oprávnění Shipping a naopak. Neexistuje fallback ani FX přepočet; UI nepřistupuje přímo k tabulkám Shipping ani neduplikuje auditní historii.
 
 
 ## F6-12b – administrační ceník (HOTOVO)
