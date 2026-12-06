@@ -1,6 +1,6 @@
 # Modul Shipping
 
-**Revize:** 1.1 · 6. 12. 2026
+**Revize:** 1.2 · 6. 12. 2026
 
 Modul `Shipping` vlastní způsoby dopravy a jejich obchodní parametry. Cenové
 záznamy jsou vždy svázány s konkrétním prodejním trhem a jeho povolenou měnou.
@@ -14,17 +14,26 @@ přepočty.
   pro explicitní `MarketContext`.
 - `ShippingFacade::saveMethodPrice()` zapisuje cenu a případnou hranici
   dopravy zdarma pro explicitní `MarketContext`.
+- `ShippingFacade::evaluateFreeShippingThreshold()` vyhodnocuje hranici
+  nad explicitně předaným způsobilým součtem `Money`; součet objednávky
+  samo Shipping nesestavuje.
 - `ShippingMethodPriceReader` a `ShippingMethodPriceWriter` jsou veřejné
   úzké kontrakty pro čtení a zápis.
 - DTO `ShippingMethodPrice` obsahuje ID a kód způsobu dopravy, ID trhu,
   částku `Money`, příznak `taxIncluded` a volitelnou hranici dopravy zdarma
   jako `Money` ve stejné měně.
+- `FreeShippingThresholdAssessment` vrací způsobilý součet, volitelnou
+  hranici, ID metody/trhu a stav `FreeShippingThresholdStatus`: `NOT_CONFIGURED`,
+  `NOT_REACHED` nebo `REACHED`.
 - `ShippingMethodUnavailableException` odmítá neexistující nebo neaktivní
   způsob dopravy. `ShippingPriceUnavailableException` jednoznačně označuje
   chybějící cenu pro konkrétní metodu, trh a měnu.
 
 Chybějící přesná cena není nula ani úspěšný výsledek `null`. Neexistuje
-fallback na jiný trh/měnu ani automatický FX přepočet. Prezentační vrstva má
+fallback na jiný trh/měnu ani automatický FX přepočet. Vyhodnocení hranice
+považuje přesnou rovnost za dosažení limitu; záporný součet a nesoulad měny
+odmítá. Nesoulad měny se kontroluje i tehdy, když hranice není nastavena.
+Chybějící přesná cena se nepovažuje za nulovou cenu ani za dopravu zdarma. Prezentační vrstva má
 pro zákaznické sdělení použít stabilní klíč
 `shipping.price_unavailable`, nikoliv zobrazovat interní ID.
 
@@ -65,9 +74,12 @@ aktivita způsobu dopravy a oprávnění aktéra.
   triggery a seed `2026-12-06-150000-shipping-admin-role.sql` pro roli
   `shipping_manager`.
 
-Načtení `freeFromAmount` pouze zpřístupňuje uloženou hranici. Samotné
-vyhodnocení dopravy zdarma musí proběhnout v samostatné typované aplikační
-operaci F6-11c nad explicitně předaným způsobilým součtem ve stejné měně.
+Vyhodnocení hranice zajišťuje `ShippingFreeShippingThresholdService` nad
+explicitním `MarketContext` a `Money $eligibleSubtotal`. Služba načte přesnou
+cenu přes veřejný reader, ověří měnu i v případě nenastavené hranice a vrátí
+jeden ze tří stavů. Neodvozuje způsobilý součet z položek, daní, dopravy ani
+objednávky a neprovádí měnový přepočet. Chybějící cena a neaktivní metoda
+propagují své typované výjimky.
 
 ## Stav F6-11
 
@@ -75,16 +87,16 @@ operaci F6-11c nad explicitně předaným způsobilým součtem ve stejné měn�
   query service, DI extension a integrační testy. CI run
   `47640231245` (140 PHPT testů, obě DB migrace, PHPStan, coding standards
   a Deptrac) a uživatelské lokální `check.bat` potvrzeny.
-- **F6-11b – ROZDĚLÁNO, CI HOTOVO:** veřejný write kontrakt, transakční
-  command service, role `shipping_manager`, append-only historie a
-  integrační testy. CI run `47645707615` na commitu
-  `b69f3c0b03317c44487a5ed8b71a71be3850b015` prošel: 141 PHPT testů,
-  migrace aplikační i migrační DB, PHPStan, coding standards a Deptrac.
-  Lokální `check.bat` čeká na ověření.
-- **F6-11c – PLÁN:** typované vyhodnocení hranice dopravy zdarma; bez
-  odvozování způsobilého součtu, trhu nebo měny.
-- **F6-11d – PLÁN:** integrační pokrytí chybějící ceny, izolace trhu/měny
-  a hranic pod, přesně na a nad limitem.
+- **F6-11b – HOTOVO:** veřejný write kontrakt, transakční command service,
+  role `shipping_manager`, append-only historie a integrační testy. CI run
+  `47645707615` (141 PHPT, obě DB migrace, PHPStan, coding standards a
+  Deptrac) i lokální `check.bat` potvrzeny.
+- **F6-11c – CI HOTOVO, LOKÁLNÍ OVĚŘENÍ ČEKÁ:** typované vyhodnocení hranice
+  dopravy zdarma. CI run `47647497123` na commitu
+  `aacb5b9c4b76b79b2583cf66770f8327bded2bbb` prošel (142 PHPT, obě DB
+  migrace, PHPStan, coding standards a Deptrac). Bez nové migrace.
+- **F6-11d – PLÁN:** izolace trhu/měny a širší integrační hardening; základní
+  hraniční stavy a chybějící cena jsou již pokryty testy F6-11c.
 
 Administrační obrazovka cen dopravy není součástí F6-11b; naváže v F6-12b
 po dokončení Shipping.
