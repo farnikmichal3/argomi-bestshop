@@ -161,6 +161,7 @@ app/
 │   │   └── Infrastructure/
 │   │       ├── DI/ShippingExtension.php
 │   │       └── Persistence/ShippingMethodPriceQueryService.php
+│   │   └── README.md
 │   ├── Tax/
 │   │   ├── Api/
 │   │   │   ├── Dto/
