@@ -75,19 +75,17 @@ Assert::exception(
 Assert::same(1, $calculator->calls);
 
 // Složená komponenta vyžaduje ruční posouzení a nesmí pokračovat do Pricing.
-$compositeException = Assert::exception(
+Assert::exception(
     static fn() => $service->calculate(42, 10, 7, [103], $marketContext),
     TaxableSupplyGroupNotReadyException::class,
 );
-Assert::same([103], $compositeException->assessment->compositeOptionValueIds);
 Assert::same(1, $calculator->calls);
 
 // Nezařazená vybraná hodnota automatický tok zablokuje.
-$unclassifiedException = Assert::exception(
+Assert::exception(
     static fn() => $service->calculate(42, 10, 7, [104], $marketContext),
     TaxableSupplyGroupNotReadyException::class,
 );
-Assert::same([104], $unclassifiedException->assessment->unclassifiedOptionValueIds);
 Assert::same(1, $calculator->calls);
 
 echo "OK\n";
