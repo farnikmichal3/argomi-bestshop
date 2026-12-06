@@ -6,7 +6,7 @@ Toto je vstupní bod pro aktuální dokumentaci projektu. Dokumentace popisuje *
 
 | Dokument | Účel |
 |---|---|
-| [Aktuální audit 30. 11. 2026](AUDIT-2026-11-30.md) | Konečný stav F5-41, inventář migrací/testů a uzavřený kontrolní mezikrok F5 → F6 |
+| [Audit F5 · 30. 11. 2026](AUDIT-2026-11-30.md) | Historický snímek dokončení F5-41 a kontrolního mezikroku F5 → F6; aktuální stav pokračuje v ROADMAP v3.279. |
 | [Historický audit 29. 11. 2026](AUDIT-2026-11-29.md) | Průběžný historický snímek před dokončením F5-41
 | [Historický audit 27. 11. 2026](AUDIT-2026-11-27.md) | Historický snímek auditu; nepoužívat jako aktuální stav |
 | [ZÁMĚR](ZAMER.md) | Produktová vize, zásady, technologie a schválená rozhodnutí |
@@ -41,7 +41,7 @@ Existence adresáře nebo SQL tabulky sama o sobě neznamená, že je hotová fu
 - Konfigurace migrací: `config/common.neon`.
 - Stav vývoje: [ROADMAP](ROADMAP.md).
 - Přesný migrační inventář a počty SQL souborů: [DATABASE](DATABASE.md).
-- Přesný aktuální počet PHPT souborů a jejich rozdělení: aktuální audit a strom `tests/`.
+- Aktuální CI ověřilo 137 PHPT testů; přesné rozdělení testů je ve stromu `tests/` a v posledním CI běhu.
 - Rozhodnutí: [ZÁMĚR](ZAMER.md) a záznamy v [ADR](adr/).
 
 Při rozporu mezi starou verzí dokumentu a tímto souborem platí aktuální kanonické dokumenty a novější výslovné rozhodnutí autora. Historické verze jsou v [archive](archive/).
