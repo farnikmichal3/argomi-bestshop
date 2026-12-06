@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.25 · 5. 12. 2026  
+**Revize:** 2.26 · 6. 12. 2026  
 
 
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
@@ -10,13 +10,13 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **77 aplikačních tabulek** a **119 cizích klíčů** po započtení všech 41 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **78 aplikačních tabulek** a **124 cizích klíčů** po započtení všech 42 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
 | Market | 2 | Prodejní trhy a povolené měny. |
 | Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
-| Pricing | 6 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
+| Pricing | 7 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
 | Tax | 16 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, append-only audity a typované katalogy jurisdikcí, režimů a verzovaných pravidel scénářů. |
 | Inventory | 2 | Skladové položky a pohyby. |
 | Customer | 2 | Zákazníci a jejich adresy. |
@@ -566,6 +566,10 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složen
 
 Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04 a navazujícími migracemi: `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration`, `tax_registration_verification_event`, `tax_profile_audit_event`, `tax_registration_identifier_access_event` a `tax_registration_blind_index_reindex_event`. Aktuální fyzické aplikační schéma obsahuje **77 tabulek / 119 FK** po 41 strukturálních migracích. Typované tabulky katalogu jurisdikcí, režimů a pravidel scénářů jsou implementovány; konkrétní právní pravidla se do nich vloží až po ověření. Napojení klasifikace zákaznických voleb na TaxContext navazuje ve F6-08f/g. Autor publikace verze profilu je uložen ve sloupci `tax_profile_version.admin_user_id`, který používá standardní pojmenování FK na `admin_user(id)`; dopředná migrace `2026-12-04-090000-normalize-tax-profile-publisher-fk.sql` zachovává dosavadní hodnoty.
 
+
+## F6-12 – auditní historie cen
+
+Pricing nyní vlastní také tabulku `option_value_price_history` (sedmá tabulka v doménové skupině Pricing). Každý historický bod zákaznického cenového rozdílu obsahuje identitu hodnoty volby, trh, měnu, částku, `tax_included`, čas účinnosti, zdroj změny, volitelnou poznámku a volitelného administrátorského autora. Čtyři FK používají strategii RESTRICT. Historie variantních cen navíc získala volitelný FK autora na `admin_user`; starší historické řádky zůstávají s autorem NULL. Triggery zakazují UPDATE/DELETE obou historických tabulek. Tím strukturální migrace F6-12 přidala jednu tabulku a pět fyzických FK.
 
 ## 13. F6-30c – cílové cenové klíče (návrh)
 
