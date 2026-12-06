@@ -10,5 +10,5 @@ use App\Modules\Shipping\Api\Dto\ShippingMethod;
 interface ShippingMethodReader
 {
     /** @return list<ShippingMethod> */
-    public function findActiveMethods(): array;
+    public function findActiveMethods(string $locale): array;
 }
