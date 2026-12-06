@@ -34,7 +34,7 @@ final readonly class ShippingFacade
      * Uloží cenu a hranici dopravy zdarma včetně auditní historie.
      *
      * @throws ShippingMethodUnavailableException Pokud způsob dopravy není aktivní.
-     * @throws \\InvalidArgumentException Pokud aktér nemá oprávnění nebo je vstup neplatný.
+     * @throws \InvalidArgumentException Pokud aktér nemá oprávnění nebo je vstup neplatný.
      */
     public function saveMethodPrice(
         int $shippingMethodId,
