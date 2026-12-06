@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.80 · 6. 12. 2026  
+**Revize:** 4.81 · 6. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 6. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -624,7 +624,7 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 6. 12. 2026 je skuteč
 | Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI, lokální `check.bat` i návazné Pricing čtení a zápisy jsou ověřeny. Cart/Orders zatím nemají plná cenová/obchodní workflow. |
 | Pricing | Veřejné read API pro variantní ceny a zákaznické cenové rozdíly, kalkulace konfigurace, typovaná chyba chybějící ceny a transakční admin zápisy s append-only historií. Čtení i zápisy respektují explicitní `MarketContext`; F6-08 fail-closed klasifikační brána a F6-10 jsou dokončeny. F6-12a je ověřeno; správa cen dopravy čeká na Shipping. |
 | Cart, Checkout, Customer, Mailing, Orders, Payments, Settings | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
-| Shipping | Veřejné read/write API cen metod dopravy podle explicitního `MarketContext`, transakční zápis s append-only historií a typované vyhodnocení hranice dopravy zdarma nad explicitním `Money` součtem. Výsledek rozlišuje nenastavenou, nedosaženou a dosaženou hranici; bez odvozování součtu a bez FX. F6-11a/b mají potvrzené CI i lokální kontroly; F6-11c má zelené CI run `47647497123` (142 PHPT, migrace, PHPStan, coding standards a Deptrac), lokální kontrola čeká.
+| Shipping | Veřejné read/write API cen metod dopravy podle explicitního `MarketContext`, transakční zápis s append-only historií a typované vyhodnocení hranice dopravy zdarma nad explicitním `Money` součtem. Výsledek rozlišuje nenastavenou, nedosaženou a dosaženou hranici; bez odvozování součtu a bez FX. F6-11a/b mají potvrzené CI i lokální kontroly; F6-11c má zelené CI run `47647497123` (142 PHPT, migrace, PHPStan, coding standards a Deptrac), lokální `check.bat` potvrzen uživatelem.
 
 Veřejná část obsahuje prezentační kostru a endpoint pro čtení explicitně publikovaných médií. Kompletní zákaznický katalog, produktový detail, košík a checkout nejsou hotové; jejich stav a pořadí určuje výhradně ROADMAP.md.
 
