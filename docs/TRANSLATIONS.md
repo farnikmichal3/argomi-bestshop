@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – překladový subsystém
 
 **Stav:** závazný architektonický standard; implementace postupně  
-**Revize:** 1.34 · 6. 12. 2026
+**Revize:** 1.35 · 6. 12. 2026
 
 ## 1. Základní pravidlo
 
@@ -210,6 +210,8 @@ Jazyk se určuje z parametru `lang` aktivní routy. Před použitím se ověří
 `setTranslator()` se volá bez druhého parametru jazyka. Překlad statických klíčů proto zůstává runtime operací a respektuje databázovou cache i její invalidaci; Latte nevkládá přeložený text do jazykově specifické kompilace šablony. Výstup zůstává pod standardním escapováním Latte. Presenter, který dosud nemá schválenou vlastnickou doménu, překladač nepřebírá.
 
 ### Historie revizí
+
+- **1.35 · 6. 12. 2026:** doplněn systémový klíč `pricing.price_unavailable` v cs/en přes idempotentní seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql`; vlastní překlady se nepřepisují. CI a lokální migrace/`check.bat` potvrzeny.
 
 - **1.29 · 28. 11. 2026:** F5-25 dokončeno. Odděleny neměnný již aplikovaný seed archivace `2026-11-27-101000-seed-catalog-product-lifecycle.sql` a nový idempotentní seed `2026-11-27-103000-seed-catalog-product-copy.sql` pro texty `products.lifecycle.copy.*`; obě databáze mají nové migrace aplikované.
 
