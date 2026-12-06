@@ -9,6 +9,8 @@ use App\Shared\Domain\Money\Currency;
 use App\Modules\Market\Api\Dto\MarketContext;
 use Tests\Support\IntegrationTestBootstrap;
 use Tester\Assert;
+use Nette\Security\SimpleIdentity;
+use Nette\Security\User;
 
 $rootDir = dirname(__DIR__, 3);
 
@@ -36,6 +38,12 @@ try {
         'admin_user_id' => $adminId,
         'admin_role_id' => (int) $adminRole->id,
     ]);
+
+    $user = $integration->container->getByType(User::class);
+    $user->login(new SimpleIdentity($adminId, ['admin']));
+    Assert::true($user->isLoggedIn());
+    Assert::same($adminId, (int) $user->getId());
+    Assert::true(in_array('admin', $user->getRoles(), true));
 
     $variant = $integration->database->table('product_variant')->fetch();
     $optionValue = $integration->database->table('product_option_value')->fetch();

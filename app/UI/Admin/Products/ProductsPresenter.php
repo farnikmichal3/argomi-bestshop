@@ -31,8 +31,8 @@ use App\Modules\Catalog\Api\ProductAdminType;
 use App\Modules\Catalog\Api\ProductWriter;
 use App\Modules\Catalog\Api\ProductLifecycleWriter;
 use App\Modules\Catalog\Api\ProductTemplateReader;
-use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Pricing\Api\PricingPermission;
+use App\Modules\Tax\Api\TaxClassOptionReader;
 use App\Modules\Translation\Api\TranslationDomain;
 use App\Modules\Translation\Api\TranslatorFactory;
 use App\UI\Admin\AdminAccessTrait;
@@ -50,6 +50,8 @@ final class ProductsPresenter extends TranslatedPresenter
     use AdminAccessTrait;
 
     private ?ProductEditorData $editData = null;
+
+    private ?PricingPermission $pricingPermission = null;
 
     private ?ProductEditorData $lifecycleProduct = null;
 
@@ -77,7 +79,6 @@ final class ProductsPresenter extends TranslatedPresenter
     public function __construct(
         private readonly ProductAdminDataGridFactory $productAdminDataGridFactory,
         private readonly CatalogPermission $catalogPermission,
-        private readonly PricingPermission $pricingPermission,
         private readonly LocaleProvider $localeProvider,
         private readonly ProductEditorReader $productEditorReader,
         private readonly ProductImageReader $productImageReader,
@@ -96,6 +97,11 @@ final class ProductsPresenter extends TranslatedPresenter
         private readonly TranslatorFactory $translatorFactory,
     ) {
         parent::__construct();
+    }
+
+    public function injectPricingPermission(PricingPermission $pricingPermission): void
+    {
+        $this->pricingPermission = $pricingPermission;
     }
 
     protected function getTranslationDomain(): TranslationDomain
@@ -168,7 +174,7 @@ final class ProductsPresenter extends TranslatedPresenter
         }
 
         $this->loadEditorOptions();
-        $this->template->canViewPricing = $this->pricingPermission->canView();
+        $this->template->canViewPricing = $this->pricingPermission?->canView() ?? false;
         $this->configurationData = $this->productEditorConfigurationReader->findForProduct($id, $this->resolveLocale());
         if ($this->configurationData === null) {
             throw new BadRequestException('Konfigurace produktu nebyla nalezena.');
