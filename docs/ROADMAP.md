@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.282 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.283 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,14 @@ Celkem **563 očíslovaných kroků**: hotovo 225, rozděláno 3, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.283 (6. 12. 2026)
+- F6-11a **HOTOVO**: uživatel potvrdil lokální `check.bat` jako `All active checks passed`. Shipping read API proto nyní splňuje CI i lokální podmínky dokončení.
+- Zahájeno F6-11b: doplněn veřejný `ShippingMethodPriceWriter` a `ShippingFacade::saveMethodPrice()`; implementace `ShippingMethodPriceCommandService` zapisuje cenu a auditní historii atomicky přes `Transaction`. Zápis ověřuje aktuální `MarketContext`, aktivní způsob dopravy a aktivní administrátorský účet s rolí `admin` nebo `shipping_manager`.
+- Přidána dopředná migrace `2026-12-06-140000-shipping-price-write-audit.sql`: tabulka `shipping_method_price_history`, složený FK na povolenou kombinaci trhu a měny a databázové triggery zakazující UPDATE/DELETE. Seed `2026-12-06-150000-shipping-admin-role.sql` přidává samostatnou roli `shipping_manager`.
+- Integrační test ověřuje zápis, změnu ceny, změnu daňového příznaku, hranici dopravy zdarma, idempotentní opakovaný zápis, auditního autora, odmítnutí neoprávněného uživatele a neaktivní dopravy i append-only ochranu historie.
+- CI run `47645707615` na commitu `b69f3c0b03317c44487a5ed8b71a71be3850b015` prošel: 141 PHPT testů, migrace aplikační i migrační DB, PHPStan, coding standards a Deptrac. Lokální ověření F6-11b čeká na uživatele.
+- Aktualizovány pevné databázové inventáře testů: 79 aplikačních tabulek a 127 fyzických FK. F6-11b zůstává rozpracováno; F6-11c/d a následné F6-12b zůstávají plánované.
 
 ### v3.282 (6. 12. 2026)
 - Zahájen F6-11a: Shipping dostal veřejnou fasádu, read kontrakt, DTO, typované chyby a Nette Explorer persistence pro přesnou cenu metody podle `MarketContext`. Čtení ověřuje aktivní metodu, aktivní měnu a přesnou kombinaci metody × trh × měna; bez fallbacku a FX. Hranice dopravy zdarma se pouze načte, její vyhodnocení patří F6-11c. CI run `47640231245` na commitu `9d5802804d207b904b202c0699a31f9f7d2472f4` prošel (140 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac). Lokální `check.bat` čeká na uživatele.
