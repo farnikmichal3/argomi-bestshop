@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Shipping\Api;
 
 use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Shipping\Api\Dto\FreeShippingThresholdAssessment;
 use App\Modules\Shipping\Api\Dto\ShippingMethodPrice;
+use App\Modules\Shipping\Application\ShippingFreeShippingThresholdService;
+use App\Shared\Domain\Money\Money;
 
 /**
  * Veřejná vstupní fasáda modulu Shipping.
@@ -17,6 +20,7 @@ final readonly class ShippingFacade
     public function __construct(
         private ShippingMethodPriceReader $shippingMethodPriceReader,
         private ShippingMethodPriceWriter $shippingMethodPriceWriter,
+        private ShippingFreeShippingThresholdService $freeShippingThresholdService,
     ) {}
 
     /**
@@ -28,6 +32,25 @@ final readonly class ShippingFacade
     public function findMethodPrice(int $shippingMethodId, MarketContext $marketContext): ShippingMethodPrice
     {
         return $this->shippingMethodPriceReader->findPrice($shippingMethodId, $marketContext);
+    }
+
+    /**
+     * Vyhodnotí hranici dopravy zdarma nad explicitně předaným způsobilým součtem.
+     *
+     * @throws ShippingMethodUnavailableException Pokud způsob dopravy není aktivní.
+     * @throws ShippingPriceUnavailableException Pokud přesná cena pro trh a měnu chybí.
+     * @throws \\App\\Shared\\Domain\\Money\\CurrencyMismatchException Pokud se měna součtu liší od měny trhu.
+     */
+    public function evaluateFreeShippingThreshold(
+        int $shippingMethodId,
+        MarketContext $marketContext,
+        Money $eligibleSubtotal,
+    ): FreeShippingThresholdAssessment {
+        return $this->freeShippingThresholdService->evaluate(
+            $shippingMethodId,
+            $marketContext,
+            $eligibleSubtotal,
+        );
     }
 
     /**
