@@ -20,6 +20,8 @@ services:
   - App\Modules\Tax\Application\TaxPermissionResolver
   # Pricing oprávnění používají samostatné role; nejsou odvozena z catalog_manager.
   - App\Modules\Pricing\Application\PricingPermissionResolver
+  # Shipping oprávnění používají samostatnou roli shipping_manager.
+  - App\Modules\Shipping\Application\ShippingPermissionResolver
   # Identity authenticator is registered explicitly for Nette Security.
   - App\Modules\Identity\Application\AdminAuthenticator
   # Dispatcher dostává všechny služby označené tagem domainEventListener už při kompilaci DI kontejneru.
