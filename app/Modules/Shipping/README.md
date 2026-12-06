@@ -1,6 +1,6 @@
 # Modul Shipping
 
-**Revize:** 1.8 · 6. 12. 2026
+**Revize:** 1.9 · 6. 12. 2026
 
 Modul `Shipping` vlastní způsoby dopravy a jejich obchodní parametry. Cenové
 záznamy jsou vždy svázány s konkrétním prodejním trhem a jeho povolenou měnou.
@@ -114,13 +114,14 @@ Shipping. Pro UI existuje samostatné oprávnění `ShippingPermission` nad role
 Administrační správa cen dopravy patří do F6-12b. UI musí používat pouze veřejnou `ShippingFacade` a `MarketFacade`, zobrazovat přesnou kombinaci aktivní metody × trhu × povolené měny a umožnit editaci ceny, příznaku zahrnutí daně a volitelné hranice dopravy zdarma. Zápis předává ID přihlášeného administrátora do `saveMethodPrice()`; doménová vrstva znovu ověřuje aktivní účet, roli `admin`/`shipping_manager`, aktuální `MarketContext` a zapisuje změnu s append-only auditní historií atomicky. Oprávnění `pricing_manager` se automaticky nepovažuje za oprávnění Shipping a naopak. Žádný fallback ani FX. F6-12b nesmí duplikovat auditní historii ani přistupovat přímo k tabulkám Shipping.
 
 
-## F6-12b – administrační ceník (rozpracováno)
+## F6-12b – administrační ceník (HOTOVO)
 
-- Veřejný `ShippingMethodReader` a `ShippingFacade::findActiveMethods()` poskytují pouze aktivní metody; persistence zůstává v `ShippingMethodQueryService`.
-- `ShippingPermission` odděluje zobrazení a správu Shipping od oprávnění Pricing. V této etapě mají přístup `admin` a `shipping_manager`; `pricing_manager` nemá automatický přístup.
-- Admin stránka `Admin:Shipping:Prices` umožňuje vybrat jednu aktivní metodu a přesnou aktivní kombinaci trhu/měny, zobrazit chybějící cenu a uložit cenu, `taxIncluded`, volitelnou hranici dopravy zdarma a auditní poznámku.
+- Veřejný `ShippingMethodReader` a `ShippingFacade::findActiveMethods($locale)` poskytují pouze aktivní metody; persistence zůstává v `ShippingMethodQueryService`. DTO `ShippingMethod` nese ID, technický kód a lokalizovaný název. Query service načítá překlad pro požadované locale přes Nette Database Explorer a při chybějícím překladu bezpečně použije technický kód.
+- Admin presenter předává jazyk administrace jako locale code; názvy metod se proto zobrazují česky/anglicky podle aktuálního admin locale.
+- `ShippingPermission` odděluje zobrazení a správu Shipping od oprávnění Pricing. Přístup mají `admin` a `shipping_manager`; `pricing_manager` nemá automatický přístup.
+- Admin stránka `Admin:Shipping:Prices` na `/admin/shipping/prices` umožňuje vybrat aktivní metodu a přesnou aktivní kombinaci trhu/měny, zobrazit chybějící cenu a uložit cenu, `taxIncluded`, volitelnou hranici dopravy zdarma a auditní poznámku.
 - Zápis jde přes `ShippingFacade::saveMethodPrice()`; doménová služba znovu ověřuje uživatele, roli a aktuální tržní kontext a zapisuje aktuální hodnotu s append-only historií atomicky.
-- Bilingvní texty jsou dodány migrací `2026-12-06-160000-seed-shipping-admin-translations.sql`.
-- Uživatel potvrdil, že administrační obrazovka, testy i chování v prohlížeči fungují správně.
-- Rozšířená demo data přidává migrace `2026-12-06-170000-seed-demo-shipping-methods.sql`: tři další aktivní metody (`express_courier`, `postal_delivery`, `freight_delivery`) s CS/EN názvy a cenami CZK/EUR pro aktivní trh CZ. Spolu s původními třemi metodami je v administraci šest aktivních možností.
-- Demo seed je idempotentní, doplňuje pouze chybějící překlady/ceny a nepřepisuje ruční úpravy. Ceny se nevkládají do neaktivního DE trhu; žádný FX přepočet se neprovádí. CI run `47656303838` ověřil všech 106 migrací na aplikační i migrační DB, 144 PHPT testů, PHPStan, coding standards a Deptrac. Lokální aplikace nové demo migrace a následné ověření zatím čeká.
+- Bilingvní texty UI dodává migrace `2026-12-06-160000-seed-shipping-admin-translations.sql`; demo metody a ceny doplňuje `2026-12-06-170000-seed-demo-shipping-methods.sql`.
+- Demo data obsahují šest aktivních metod: původní tři a `express_courier`, `postal_delivery`, `freight_delivery`. Každá má CS/EN název a ceny CZK/EUR na aktivním trhu CZ, celkem dvanáct cenových záznamů. Neaktivní DE trh nedostává žádné kopie cen.
+- Demo seed je idempotentní, doplňuje pouze chybějící překlady/ceny a nepřepisuje ruční úpravy. Žádný FX přepočet se neprovádí.
+- CI run `47657481315` na commitu `49020a58ad2b373bf5dd746f1872a840305d3714` úspěšně ověřil migrace aplikační i migrační DB (106 migračních souborů), 144 PHPT testů, PHPStan, coding standards a Deptrac. Uživatel potvrdil lokální `check.bat` (`All active checks passed`) i browserové ověření šesti metod, CS/EN názvů, CZK/EUR cen a ukládání ceny/hranice dopravy zdarma.
