@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.78 · 6. 12. 2026  
+**Revize:** 4.79 · 6. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 6. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -156,11 +156,15 @@ app/
 │   │   │   ├── Dto/ShippingMethodPrice.php
 │   │   │   ├── ShippingFacade.php
 │   │   │   ├── ShippingMethodPriceReader.php
+│   │   │   ├── ShippingMethodPriceWriter.php
 │   │   │   ├── ShippingMethodUnavailableException.php
 │   │   │   └── ShippingPriceUnavailableException.php
+│   │   ├── Application/ShippingPermissionResolver.php
 │   │   ├── Infrastructure/
 │   │   │   ├── DI/ShippingExtension.php
-│   │   │   └── Persistence/ShippingMethodPriceQueryService.php
+│   │   │   └── Persistence/
+│   │   │       ├── ShippingMethodPriceQueryService.php
+│   │   │       └── ShippingMethodPriceCommandService.php
 │   │   └── README.md
 │   ├── Tax/
 │   │   ├── Api/
