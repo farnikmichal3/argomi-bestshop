@@ -33,8 +33,13 @@ try {
         'is_active' => 0,
         'sort_order' => 1000,
     ]);
+    $database->table('shipping_method_translation')->insert([
+        'shipping_method_id' => $active->getPrimary(),
+        'locale' => 'cs',
+        'name' => 'Testovací doprava',
+    ]);
 
-    $methods = $shipping->findActiveMethods();
+    $methods = $shipping->findActiveMethods('cs');
     $ids = array_map(static fn ($method): int => $method->id, $methods);
     Assert::true(in_array((int) $active->getPrimary(), $ids, true));
     Assert::false(in_array((int) $inactive->getPrimary(), $ids, true));
@@ -49,6 +54,7 @@ try {
 
     Assert::notNull($found);
     Assert::same('admin-active-' . $suffix, $found->code);
+    Assert::same('Testovací doprava', $found->name);
 } finally {
     $connection->rollBack();
 }
