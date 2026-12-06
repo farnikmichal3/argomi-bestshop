@@ -1,0 +1,70 @@
+{block title}{_'shipping.prices.title'}{/block}
+
+{block content}
+<div class="product-editor-page py-3">
+    <section class="card product-editor-card">
+        <header class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="small text-body-secondary mb-1">{$selectedMethod->code}</div>
+                <h1 class="h4 mb-1">{_'shipping.prices.title'}</h1>
+                <p class="text-body-secondary mb-0">{_'shipping.prices.description'}</p>
+            </div>
+            <span class="badge text-bg-light border">{$selectedMarketOption->marketName} · {$selectedMarketOption->currencyCode}</span>
+        </header>
+
+        <div class="card-body border-bottom">
+            {control selectionForm}
+        </div>
+
+        <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 mb-0">{_'shipping.prices.current_configuration'}</h2>
+                {if $priceMissing}
+                    <span class="badge text-bg-warning">{_'products.pricing.missing'}</span>
+                {else}
+                    <span class="badge text-bg-success">{_'products.pricing.configured'}</span>
+                {/if}
+            </div>
+
+            {if $canManageShipping}
+                {form priceForm}
+                    {input methodId}
+                    {input marketCode}
+                    {input currencyCode}
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label n:name="amount" class="form-label"></label>
+                            {input amount}
+                            <div class="form-text">{_'shipping.prices.amount_help'} {$selectedMarketOption->currencyCode}</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label n:name="freeFromAmount" class="form-label"></label>
+                            {input freeFromAmount}
+                            <div class="form-text">{_'shipping.prices.free_from_help'}</div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                {input taxIncluded}
+                                <label n:name="taxIncluded" class="form-check-label"></label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label n:name="note" class="form-label"></label>
+                            {input note}
+                            <div class="form-text">{_'products.pricing.audit_note_help'}</div>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end">
+                            {input save}
+                        </div>
+                    </div>
+                    <ul n:if="$form->hasErrors()" class="alert alert-danger mt-3 mb-0">
+                        <li n:foreach="$form->errors as $error">{$error}</li>
+                    </ul>
+                {/form}
+            {else}
+                <div class="alert alert-info mb-0">{_'shipping.prices.view_only'}</div>
+            {/if}
+        </div>
+    </section>
+</div>
+{/block}
