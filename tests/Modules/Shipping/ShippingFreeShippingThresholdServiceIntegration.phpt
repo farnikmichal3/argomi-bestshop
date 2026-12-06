@@ -57,6 +57,48 @@ try {
     Assert::same(FreeShippingThresholdStatus::REACHED, $above->status);
     Assert::same($market->marketId, $above->salesMarketId);
 
+    // Stejná metoda musí mít samostatnou hranici pro každý trh, i při stejné měně.
+    $czechEur = $markets->resolveContext('CZ', new Currency('EUR', 2));
+    $database->table('sales_market')->where('code', 'DE')->update([
+        'default_locale' => 'en',
+        'is_active' => 1,
+    ]);
+    $germanEur = $markets->resolveContext('DE', new Currency('EUR', 2));
+
+    $database->table('shipping_method_price')->insert([
+        'shipping_method_id' => $methodId,
+        'sales_market_id' => $czechEur->marketId,
+        'currency' => 'EUR',
+        'amount_minor' => 499,
+        'tax_included' => 1,
+        'free_from_minor' => 5000,
+    ]);
+    $database->table('shipping_method_price')->insert([
+        'shipping_method_id' => $methodId,
+        'sales_market_id' => $germanEur->marketId,
+        'currency' => 'EUR',
+        'amount_minor' => 599,
+        'tax_included' => 1,
+        'free_from_minor' => 10000,
+    ]);
+
+    $czechEurAssessment = $shipping->evaluateFreeShippingThreshold(
+        $methodId,
+        $czechEur,
+        new Money(6000, new Currency('EUR', 2)),
+    );
+    $germanEurAssessment = $shipping->evaluateFreeShippingThreshold(
+        $methodId,
+        $germanEur,
+        new Money(6000, new Currency('EUR', 2)),
+    );
+    Assert::same(5000, $czechEurAssessment->threshold?->minorAmount);
+    Assert::same(10000, $germanEurAssessment->threshold?->minorAmount);
+    Assert::same(FreeShippingThresholdStatus::REACHED, $czechEurAssessment->status);
+    Assert::same(FreeShippingThresholdStatus::NOT_REACHED, $germanEurAssessment->status);
+    Assert::same($czechEur->marketId, $czechEurAssessment->salesMarketId);
+    Assert::same($germanEur->marketId, $germanEurAssessment->salesMarketId);
+
     Assert::exception(
         static fn () => $shipping->evaluateFreeShippingThreshold(
             $methodId,
