@@ -16,6 +16,7 @@ final readonly class ShippingFacade
 {
     public function __construct(
         private ShippingMethodPriceReader $shippingMethodPriceReader,
+        private ShippingMethodPriceWriter $shippingMethodPriceWriter,
     ) {}
 
     /**
@@ -27,5 +28,31 @@ final readonly class ShippingFacade
     public function findMethodPrice(int $shippingMethodId, MarketContext $marketContext): ShippingMethodPrice
     {
         return $this->shippingMethodPriceReader->findPrice($shippingMethodId, $marketContext);
+    }
+
+    /**
+     * Uloží cenu a hranici dopravy zdarma včetně auditní historie.
+     *
+     * @throws ShippingMethodUnavailableException Pokud způsob dopravy není aktivní.
+     * @throws \\InvalidArgumentException Pokud aktér nemá oprávnění nebo je vstup neplatný.
+     */
+    public function saveMethodPrice(
+        int $shippingMethodId,
+        MarketContext $marketContext,
+        int $amountMinor,
+        bool $taxIncluded,
+        ?int $freeFromMinor,
+        int $adminUserId,
+        ?string $note = null,
+    ): ShippingMethodPrice {
+        return $this->shippingMethodPriceWriter->saveMethodPrice(
+            $shippingMethodId,
+            $marketContext,
+            $amountMinor,
+            $taxIncluded,
+            $freeFromMinor,
+            $adminUserId,
+            $note,
+        );
     }
 }
