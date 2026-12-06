@@ -1,6 +1,6 @@
 # Modul Shipping
 
-**Revize:** 1.4 · 6. 12. 2026
+**Revize:** 1.5 · 6. 12. 2026
 
 Modul `Shipping` vlastní způsoby dopravy a jejich obchodní parametry. Cenové
 záznamy jsou vždy svázány s konkrétním prodejním trhem a jeho povolenou měnou.
@@ -95,10 +95,15 @@ propagují své typované výjimky.
   dopravy zdarma. CI run `47647497123` na commitu
   `aacb5b9c4b76b79b2583cf66770f8327bded2bbb` prošel (142 PHPT, obě DB
   migrace, PHPStan, coding standards a Deptrac). Bez nové migrace.
-- **F6-11d – ROZDĚLÁNO:** integrační hardening ověřuje stejnou metodu
-  v CZ/EUR a DE/EUR s rozdílnými hranicemi. Test musí prokázat, že identická
-  měna nesloučí konfiguraci různých trhů. CI run `47648168462` probíhá;
-  lokální kontrola čeká.
+- **F6-11d – HOTOVO:** integrační hardening ověřuje stejnou metodu
+  v CZ/EUR a DE/EUR s rozdílnými hranicemi. Test prokazuje, že identická
+  měna nesloučí konfiguraci různých trhů. CI run `47648168462` i lokální
+  `check.bat` byly potvrzeny uživatelem.
 
 Administrační obrazovka cen dopravy není součástí F6-11b; naváže v F6-12b
 po dokončení Shipping.
+
+
+## Návaznost F6-12b
+
+Administrační správa cen dopravy patří do F6-12b. UI musí používat pouze veřejnou `ShippingFacade` a `MarketFacade`, zobrazovat přesnou kombinaci aktivní metody × trhu × povolené měny a umožnit editaci ceny, příznaku zahrnutí daně a volitelné hranice dopravy zdarma. Zápis předává ID přihlášeného administrátora do `saveMethodPrice()`; doménová vrstva znovu ověřuje aktivní účet, roli `admin`/`shipping_manager`, aktuální `MarketContext` a zapisuje změnu s append-only auditní historií atomicky. Oprávnění `pricing_manager` se automaticky nepovažuje za oprávnění Shipping a naopak. Žádný fallback ani FX. F6-12b nesmí duplikovat auditní historii ani přistupovat přímo k tabulkám Shipping.
