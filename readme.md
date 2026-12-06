@@ -36,7 +36,8 @@ Vite se nepoužívá. Assety se sestavují vlastními skripty Sass a esbuild.
 
 - Nejucelenější implementovanou oblastí je Catalog v administraci: kategorie, produkty, atributy, varianty, zákaznické volby a mediální vazby.
 - Media poskytuje soukromou knihovnu, bezpečné uploady a explicitní publikování veřejných derivátů.
-- Identity poskytuje základní administrátorské přihlášení; nejde o kompletní RBAC/ACL.
+- Pricing poskytuje cenové read/write API a administrační ceník variant i zákaznických příplatků podle aktivního trhu a měny, s oprávněními a append-only auditem.
+- Identity poskytuje základní administrátorské přihlášení a systémové role pro vybrané administrační oblasti; nejde o kompletní obecné RBAC/ACL.
 - Veřejný produktový frontend, košík a checkout nejsou dokončené. Přítomnost jejich adresářů nebo databázových tabulek neznamená hotové uživatelské workflow.
 
 ## Vývojové prostředí
