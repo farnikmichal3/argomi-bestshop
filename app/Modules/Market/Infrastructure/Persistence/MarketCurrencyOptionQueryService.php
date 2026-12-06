@@ -16,41 +16,72 @@ final readonly class MarketCurrencyOptionQueryService implements MarketCurrencyO
 
     public function findActiveOptions(): array
     {
-        $rows = $this->database->table('sales_market_currency')
-            ->select('sales_market.code AS market_code, sales_market.name AS market_name, currency.code AS currency_code, currency.minor_units, sales_market_currency.is_default')
-            ->where('sales_market.is_active', 1)
-            ->where('currency.is_active', 1)
-            ->order('sales_market.sort_order, sales_market.code, sales_market_currency.is_default DESC, currency.code')
+        $markets = $this->database->table('sales_market')
+            ->where('is_active', 1)
+            ->order('sort_order, code')
             ->fetchAll();
 
+        $activeCurrencies = [];
+        foreach ($this->database->table('currency')->where('is_active', 1)->fetchAll() as $currency) {
+            if (!is_string($currency->code) || preg_match('/\A[A-Z]{3}\z/', $currency->code) !== 1) {
+                throw new UnexpectedValueException('Globální katalog obsahuje neplatný kód měny.');
+            }
+
+            $activeCurrencies[$currency->code] = $this->readNonNegativeInteger($currency->minor_units);
+        }
+
         $options = [];
-        foreach ($rows as $row) {
+        foreach ($markets as $market) {
+            $marketId = $this->readPositiveInteger($market->id);
             if (
-                !is_string($row->market_code)
-                || $row->market_code === ''
-                || !is_string($row->market_name)
-                || $row->market_name === ''
-                || !is_string($row->currency_code)
-                || preg_match('/\A[A-Z]{3}\z/', $row->currency_code) !== 1
+                !is_string($market->code)
+                || $market->code === ''
+                || !is_string($market->name)
+                || $market->name === ''
             ) {
                 throw new UnexpectedValueException('Konfigurace aktivního trhu obsahuje neplatný identifikátor.');
             }
 
-            $minorUnits = $this->readNonNegativeInteger($row->minor_units);
-            if ($minorUnits > 4) {
-                throw new UnexpectedValueException('Měna aktivního trhu má nepodporovanou přesnost.');
-            }
+            $currencyLinks = $this->database->table('sales_market_currency')
+                ->where('sales_market_id', $marketId)
+                ->order('is_default DESC, currency_code')
+                ->fetchAll();
 
-            $options[] = new MarketCurrencyOption(
-                $row->market_code,
-                $row->market_name,
-                $row->currency_code,
-                $minorUnits,
-                $this->readBoolean($row->is_default),
-            );
+            foreach ($currencyLinks as $link) {
+                if (!is_string($link->currency_code)) {
+                    throw new UnexpectedValueException('Vazba trhu obsahuje neplatný kód měny.');
+                }
+
+                $minorUnits = $activeCurrencies[$link->currency_code] ?? null;
+                if ($minorUnits === null) {
+                    continue;
+                }
+
+                if ($minorUnits > 4) {
+                    throw new UnexpectedValueException('Měna aktivního trhu má nepodporovanou přesnost.');
+                }
+
+                $options[] = new MarketCurrencyOption(
+                    $market->code,
+                    $market->name,
+                    $link->currency_code,
+                    $minorUnits,
+                    $this->readBoolean($link->is_default),
+                );
+            }
         }
 
         return $options;
+    }
+
+    private function readPositiveInteger(mixed $value): int
+    {
+        $integer = $this->readNonNegativeInteger($value);
+        if ($integer < 1) {
+            throw new UnexpectedValueException('ID aktivního trhu musí být kladné celé číslo.');
+        }
+
+        return $integer;
     }
 
     private function readNonNegativeInteger(mixed $value): int
@@ -71,7 +102,7 @@ final readonly class MarketCurrencyOptionQueryService implements MarketCurrencyO
             }
         }
 
-        throw new UnexpectedValueException('Přesnost měny není nezáporné celé číslo.');
+        throw new UnexpectedValueException('Databázová hodnota není nezáporné celé číslo.');
     }
 
     private function readBoolean(mixed $value): bool
