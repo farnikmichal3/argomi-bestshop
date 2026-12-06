@@ -8,13 +8,13 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **101 SQL migračních souborů**:
+V aktuálním repozitáři je **102 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
 | `structures` | 42 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 5 | Základní číselníky a referenční data |
-| `dummy-data` | 54 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 55 | Demo obsah a verzované systémové překlady pro UI |
 
 ### Structures (42)
 
@@ -392,9 +392,11 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 
 Migrace `2026-12-05-110000-pricing-write-audit.sql` doplňuje autora do `variant_price_history`, zakládá `option_value_price_history` a databázově zakazuje UPDATE/DELETE obou historických tabulek. Historické variantní záznamy zůstávají zachovány; starším řádkům se autor zpětně nedoplňuje. Nová historie zákaznických voleb má RESTRICT vazby na hodnotu volby, trh, měnu a případného administrátorského autora.
 
-Základní seed `2026-12-06-100000-pricing-admin-roles.sql` přidává systémové role `pricing_viewer` a `pricing_manager` bez změny existujících přiřazení. Demo seed `2026-12-06-110000-seed-demo-pricing-history.sql` doplňuje počáteční auditní body čtyř demo příplatků a fail-closed ověřuje kompletnost cen: 15 aktivních variant prvních tří demo produktů má CZK i EUR (30 cen), dvě zákaznické volby mají CZK i EUR (4 cenové rozdíly). Žádné ceny se nekopírují do neaktivního DE trhu. Překladový seed `2026-12-06-120000-seed-pricing-admin-translations.sql` dodává CS/EN texty administrační správy ceníků a nepřepisuje existující překlady.
+Základní seed `2026-12-06-100000-pricing-admin-roles.sql` přidává systémové role `pricing_viewer` a `pricing_manager` bez změny existujících přiřazení. Demo seed `2026-12-06-110000-seed-demo-pricing-history.sql` doplňuje počáteční auditní body čtyř demo příplatků a fail-closed ověřuje kompletnost cen: 15 aktivních variant prvních tří demo produktů má CZK i EUR (30 cen), dvě zákaznické volby mají CZK i EUR (4 cenové rozdíly). Žádné ceny se nekopírují do neaktivního DE trhu. Překladový seed `2026-12-06-120000-seed-pricing-admin-translations.sql` dodává CS/EN texty administrační správy ceníků a nepřepisuje existující překlady. Seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql` doplňuje CS/EN systémový text `pricing.price_unavailable` idempotentně a zachovává případné vlastní překlady.
 
 ## 13. Historie
+
+| 6. 12. 2026 | v2.45: F6-10 přidává CS/EN systémový překlad `pricing.price_unavailable` idempotentním seedem. Inventář 102 SQL souborů (42 structures, 5 basic-data, 55 dummy-data); schéma zůstává na 78 aplikačních tabulkách a 124 fyzických FK. CI run `47632072685` prošel (138 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac); lokální migrace a `check.bat` uživatelem potvrzeny. |
 
 | 4. 12. 2026 | v2.38: přidán CS/EN seed formulářů konceptů daní; inventář 89 SQL souborů (36 structures, 3 basic-data, 50 dummy-data), schéma zůstává na 69 aplikačních tabulkách a 109 fyzických FK. CI run `47324761027` prošel; lokální ověření čeká. |
 | 4. 12. 2026 | v2.37: F6-30h-06 přidává append-only `tax_profile_audit_event` se čtyřmi FK; inventář 86 SQL souborů (36 structures, 2 basic-data, 48 dummy-data), 69 aplikačních tabulek a 109 fyzických FK. CI a lokální ověření čekají. |
