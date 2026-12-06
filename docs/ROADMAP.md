@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.286 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.287 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 225, rozděláno 3, k úpravě 1, rozhodnout 0, blokováno 0, plán 327, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 226, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 326, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 225, rozděláno 3, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 12 | 2 | 0 | 0 | 0 | 16 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 13 | 1 | 0 | 0 | 0 | 15 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -78,8 +78,9 @@ Celkem **563 očíslovaných kroků**: hotovo 225, rozděláno 3, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.286 (6. 12. 2026)
-- Zahájen F6-11d: rozšířen integrační test vyhodnocení dopravy zdarma o stejnou metodu v CZ/EUR a DE/EUR s rozdílnými hranicemi. Test ověřuje, že se při stejném kódu měny vrací výhradně hranice příslušného trhu a výsledek se může lišit podle jeho konfigurace. CI run `47648168462` právě probíhá; lokální kontrola zatím neproběhla.
+### v3.287 (6. 12. 2026)
+- **F6-11d HOTOVO**: CI run `47648168462` prošel a uživatel potvrdil lokální `check.bat` jako `All active checks passed`. Integrační test ověřuje stejnou metodu v CZ/EUR a DE/EUR s rozdílnými hranicemi; stejné označení měny tedy nesloučí konfiguraci různých trhů. F6-11a až F6-11d jsou nyní kompletně uzavřené.
+- Zahájeno **F6-12b – administrační správa cen dopravy**: rozšíří existující správu ceníků o ceny aktivních metod dopravy a hranice dopravy zdarma. Použije veřejnou `ShippingFacade`, přesný aktivní `MarketContext`, roli `shipping_manager`/`admin`, atomický zápis a append-only auditní historii. Nezavádět fallback ani FX; zachovat oddělení oprávnění Shipping od Pricing. Nejprve ověřit vhodné umístění a navigaci v Admin UI a existující překladový doménový model.
 
 ### v3.285 (6. 12. 2026)
 - F6-11c **HOTOVO**: uživatel potvrdil lokální `check.bat` jako `All active checks passed`; CI run `47647497123` ověřil 142 PHPT testů, migrace obou DB, PHPStan, coding standards a Deptrac. Implementace i dokumentace jsou uzavřeny. Bez nové migrace.
@@ -88,7 +89,7 @@ Celkem **563 očíslovaných kroků**: hotovo 225, rozděláno 3, k úpravě 1, 
 - F6-11b **HOTOVO**: uživatel potvrdil lokální `check.bat` jako `All active checks passed`. CI run `47645707615` ověřil 141 PHPT testů, aplikační i migrační DB, PHPStan, coding standards a Deptrac. Zápis cen dopravy, samostatná role `shipping_manager` a databázově append-only auditní historie jsou dokončeny.
 - F6-11c **ROZDĚLÁNO, CI HOTOVO**: `ShippingFacade::evaluateFreeShippingThreshold()` a `ShippingFreeShippingThresholdService` vyhodnocují explicitně předaný způsobilý součet `Money`. Typovaný výsledek rozlišuje `NOT_CONFIGURED`, `NOT_REACHED` a `REACHED`; hranice je dosažena i při přesné rovnosti. Záporný součet a nesoulad měny se odmítají; chybějící cena zůstává typovanou chybou. Služba sama neodvozuje součet objednávky. CI run `47647497123` na commitu `aacb5b9c4b76b79b2583cf66770f8327bded2bbb` prošel: 142 PHPT testů, obě DB migrace, PHPStan, coding standards a Deptrac. Lokální `check.bat` pro F6-11c čeká na uživatele.
 - F6-11a zůstává **HOTOVO**; uživatel potvrdil lokální `check.bat` a CI run `47640231245` (140 PHPT).
-- F6-11c nepřidává migraci ani změnu schématu. F6-11d zůstává plánováno pro doplnění izolace trhu/měny a širší integrační hardening bez duplikace již pokrytých hraničních stavů. F6-12b naváže až po dokončení Shipping.
+- F6-11c nepřidává migraci ani změnu schématu. F6-11d bylo následně dokončeno; potvrzení je uvedeno ve v3.287. F6-12b navazuje po dokončení celého Shipping bloku.
 
 ### v3.283 (6. 12. 2026)
 - F6-11a **HOTOVO**: uživatel potvrdil lokální `check.bat` jako `All active checks passed`. Shipping read API proto nyní splňuje CI i lokální podmínky dokončení.
