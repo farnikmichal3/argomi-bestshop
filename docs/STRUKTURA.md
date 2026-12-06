@@ -160,7 +160,7 @@ app/
 │   │   │   └── ShippingPriceUnavailableException.php
 │   │   ├── Infrastructure/
 │   │   │   ├── DI/ShippingExtension.php
-│   │       └── Persistence/ShippingMethodPriceQueryService.php
+│   │   │   └── Persistence/ShippingMethodPriceQueryService.php
 │   │   └── README.md
 │   ├── Tax/
 │   │   ├── Api/
