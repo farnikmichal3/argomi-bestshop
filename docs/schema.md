@@ -16,7 +16,7 @@ Schéma obsahuje **78 aplikačních tabulek** a **124 cizích klíčů** po zapo
 |---|---:|---|
 | Market | 2 | Prodejní trhy a povolené měny. |
 | Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
-| Pricing | 7 | Měny, katalog ISO 4217, ceny variant, historie cen a ceny hodnot voleb. |
+| Pricing | 7 | Měny, katalog ISO 4217, ceny variant a jejich historie, ceny zákaznických voleb a jejich append-only historie. |
 | Tax | 16 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, append-only audity a typované katalogy jurisdikcí, režimů a verzovaných pravidel scénářů. |
 | Inventory | 2 | Skladové položky a pohyby. |
 | Customer | 2 | Zákazníci a jejich adresy. |
@@ -572,16 +572,16 @@ Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04 a navazujícím
 
 Pricing nyní vlastní také tabulku `option_value_price_history` (sedmá tabulka v doménové skupině Pricing). Každý historický bod zákaznického cenového rozdílu obsahuje identitu hodnoty volby, trh, měnu, částku, `tax_included`, čas účinnosti, zdroj změny, volitelnou poznámku a volitelného administrátorského autora. Čtyři FK používají strategii RESTRICT. Historie variantních cen navíc získala volitelný FK autora na `admin_user`; starší historické řádky zůstávají s autorem NULL. Triggery zakazují UPDATE/DELETE obou historických tabulek. Tím strukturální migrace F6-12 přidala jednu tabulku a pět fyzických FK.
 
-## 13. F6-30c – cílové cenové klíče (návrh)
+## 13. F6-30c – cenové klíče podle trhu a měny (implementováno)
 
-Cenové tabulky variant, historie cen, příplatků zákaznických voleb a dopravy již nesou tržní identitu. Cílové unikátní klíče po dokončení Market contextu v aplikačních zápisech budou:
+Cenové tabulky variant, historie cen, příplatků zákaznických voleb a dopravy nesou tržní identitu. Unikátní klíče jsou vynuceny pro kombinaci položky × trh × měna (u historie také `effective_at`):
 
 - `variant_price`: `(product_variant_id, sales_market_id, currency)`.
 - `variant_price_history`: `(product_variant_id, sales_market_id, currency, effective_at)`.
 - `option_value_price`: `(product_option_value_id, sales_market_id, currency)`.
 - `shipping_method_price`: `(shipping_method_id, sales_market_id, currency)`.
 
-Všechny čtyři cenové tabulky již mají složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)` a vlastní index začínající dvojicí FK sloupců. `cart` a `shop_order` mají stejnou tržní/měnovou vazbu. Existující částky, ID a historické časové body zůstaly zachovány; přiřazení trhu provedl F6-30d-02b.
+Čtyři aktuální ceníkové tabulky mají složený FK `(sales_market_id, currency)` na `sales_market_currency(sales_market_id, currency_code)` a vlastní index začínající dvojicí FK sloupců. `option_value_price_history` je samostatná append-only auditní tabulka s oddělenými RESTRICT FK na trh a měnu a s časovou unikátností pro hodnotu volby. `cart` a `shop_order` mají stejnou tržní/měnovou vazbu. Existující částky, ID a historické časové body zůstaly zachovány; přiřazení trhu provedl F6-30d-02b.
 
 Tržní sloupce, indexy a složené FK jsou implementovány F6-30d-02. Tržní unikátní klíče a NOT NULL jsou implementovány migrací F6-30d-04 po auditu aplikačních zápisů.
 
