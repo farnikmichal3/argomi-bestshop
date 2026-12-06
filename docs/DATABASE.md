@@ -8,15 +8,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **97 SQL migračních souborů**:
+V aktuálním repozitáři je **101 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 41 | Počáteční schéma a všechny dopředné strukturální změny |
-| `basic-data` | 4 | Základní číselníky a referenční data |
-| `dummy-data` | 52 | Demo obsah a verzované systémové překlady pro UI |
+| `structures` | 42 | Počáteční schéma a všechny dopředné strukturální změny |
+| `basic-data` | 5 | Základní číselníky a referenční data |
+| `dummy-data` | 54 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (41)
+### Structures (42)
 
 ```text
 migrations/structures/
@@ -61,9 +61,10 @@ migrations/structures/
 2026-12-04-200000-tax-registration-reindex-fk-naming.sql
 2026-12-04-210000-tax-scenario-rule-catalog.sql
 2026-12-05-090000-customer-option-tax-supply-role.sql
+2026-12-05-110000-pricing-write-audit.sql
 ```
 
-### Basic data (4)
+### Basic data (5)
 
 ```text
 migrations/basic-data/
@@ -71,9 +72,10 @@ migrations/basic-data/
 2026-11-22-111000-admin-identity-roles.sql
 2026-12-04-140000-tax-admin-roles.sql
 2026-12-04-180000-tax-identifier-reveal-role.sql
+2026-12-06-100000-pricing-admin-roles.sql
 ```
 
-### Dummy data (52)
+### Dummy data (54)
 
 ```text
 migrations/dummy-data/
@@ -129,6 +131,8 @@ migrations/dummy-data/
 2026-12-04-160000-seed-tax-draft-editor.sql
 2026-12-04-170000-seed-tax-registration-assignment-ui.sql
 2026-12-05-100000-seed-catalog-customer-option-tax-supply-role.sql
+2026-12-06-110000-seed-demo-pricing-history.sql
+2026-12-06-120000-seed-pricing-admin-translations.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
@@ -304,7 +308,7 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 ## 9. Známé mezery a navazující práce
 
 - ověřit všechny FK, CHECK a mazací strategie,
-- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 77 aplikačních tabulek a 119 fyzických FK podle aktuálních strukturálních migrací,
+- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 78 aplikačních tabulek a 124 fyzických FK podle aktuálních strukturálních migrací,
 - doplnit testy součtů objednávek a snapshotů,
 - dokončit pravidla archivace produktů/variant,
 - doplnit úplné demo snapshoty a další vlny produktů,
@@ -383,6 +387,12 @@ Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nep
 - Produkční seed nesmí bez rozmyslu přepisovat uživatelská data.
 - Demo seed musí být idempotentní nebo mít jasně definované jednorázové chování.
 - Zálohy a obnova jsou provozní požadavek, ne pouze příkaz pro vývojáře.
+
+## F6-12 – cenová historie a demo ceníky
+
+Migrace `2026-12-05-110000-pricing-write-audit.sql` doplňuje autora do `variant_price_history`, zakládá `option_value_price_history` a databázově zakazuje UPDATE/DELETE obou historických tabulek. Historické variantní záznamy zůstávají zachovány; starším řádkům se autor zpětně nedoplňuje. Nová historie zákaznických voleb má RESTRICT vazby na hodnotu volby, trh, měnu a případného administrátorského autora.
+
+Základní seed `2026-12-06-100000-pricing-admin-roles.sql` přidává systémové role `pricing_viewer` a `pricing_manager` bez změny existujících přiřazení. Demo seed `2026-12-06-110000-seed-demo-pricing-history.sql` doplňuje počáteční auditní body čtyř demo příplatků a fail-closed ověřuje kompletnost cen: 15 aktivních variant prvních tří demo produktů má CZK i EUR (30 cen), dvě zákaznické volby mají CZK i EUR (4 cenové rozdíly). Žádné ceny se nekopírují do neaktivního DE trhu. Překladový seed `2026-12-06-120000-seed-pricing-admin-translations.sql` dodává CS/EN texty administrační správy ceníků a nepřepisuje existující překlady.
 
 ## 13. Historie
 
@@ -537,7 +547,7 @@ Následující body shrnují fyzicky aplikované databázové ochrany:
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
 
-**Aktuální fyzické aplikační schéma obsahuje 68 tabulek / 105 FK.** Tržní i daňové profilové tabulky jsou implementované. Registrační identifikátory jsou chráněny šifrováním a HMAC blind indexem; vazby registrací jsou povoleny jen pro koncepty a publikované verze jsou neměnné.
+**Aktuální fyzické aplikační schéma obsahuje 78 tabulek / 124 FK.** Tržní i daňové profilové tabulky jsou implementované. Registrační identifikátory jsou chráněny šifrováním a HMAC blind indexem; vazby registrací jsou povoleny jen pro koncepty a publikované verze jsou neměnné.
 
 
 ## F6-30c – implementované cenové klíče podle trhu × měna
