@@ -35,6 +35,16 @@ final class VariantsPresenter extends TranslatedPresenter
         parent::__construct();
     }
 
+    /**
+     * Presenter používá vlastní soubor matice, ale sdílí administrační layout.
+     *
+     * @return non-empty-list<string>
+     */
+    public function formatLayoutTemplateFiles(): array
+    {
+        return [dirname(__DIR__, 2) . '/@layout.latte'];
+    }
+
     protected function getTranslationDomain(): TranslationDomain
     {
         return TranslationDomain::Catalog;
