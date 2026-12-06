@@ -1,17 +1,18 @@
 --TEST--
-Composition adapter maps public Catalog customer-option configuration through the real Tax assessment service
+Composition adapter assesses only selected Catalog customer-option values
 --FILE--
 <?php
 
-use App\Bootstrap\Tax\CatalogTaxableSupplyGroupAssessmentFactory;
-use App\Modules\Catalog\Api\CustomerOptionTaxSupplyRole as CatalogRole;
-use App\Modules\Catalog\Api\Dto\ProductCustomerOptionConfigurationData;
-use App\Modules\Catalog\Api\Dto\ProductCustomerOptionData;
-use App\Modules\Catalog\Api\Dto\ProductCustomerOptionValueData;
-use App\Modules\Catalog\Api\ProductCustomerOptionReader;
-use App\Modules\Tax\Application\TaxableSupplyGroupAssessmentService;
-use App\Modules\Tax\Domain\TaxableSupplyGroupValidator;
-use Tester\Assert;
+use App\\Bootstrap\\Tax\\CatalogTaxableSupplyGroupAssessmentFactory;
+use App\\Modules\\Catalog\\Api\\CustomerOptionTaxSupplyRole as CatalogRole;
+use App\\Modules\\Catalog\\Api\\Dto\\ProductCustomerOptionConfigurationData;
+use App\\Modules\\Catalog\\Api\\Dto\\ProductCustomerOptionData;
+use App\\Modules\\Catalog\\Api\\Dto\\ProductCustomerOptionValueData;
+use App\\Modules\\Catalog\\Api\\ProductCustomerOptionReader;
+use App\\Modules\\Tax\\Application\\TaxableSupplyGroupAssessmentService;
+use App\\Modules\\Tax\\Domain\\TaxableSupplyGroupValidator;
+use InvalidArgumentException;
+use Tester\\Assert;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
@@ -41,15 +42,41 @@ $reader = new class implements ProductCustomerOptionReader {
 
 $assessor = new TaxableSupplyGroupAssessmentService(new TaxableSupplyGroupValidator());
 $factory = new CatalogTaxableSupplyGroupAssessmentFactory($reader, $assessor);
-$result = $factory->assessProductOptions(42, 10);
 
-Assert::same([104], $result->unclassifiedOptionValueIds);
-Assert::same([103], $result->compositeOptionValueIds);
-Assert::false($result->hasCompleteRelationshipClassification());
-Assert::true($result->requiresManualReview());
+// Nevybrané COMPOSITE_COMPONENT a UNCLASSIFIED hodnoty nesmí blokovat
+// konfiguraci, ve které zákazník vybral pouze ANCILLARY/INDEPENDENT volby.
+$validResult = $factory->assessSelectedProductOptions(42, 10, [101, 102]);
+Assert::same([], $validResult->unclassifiedOptionValueIds);
+Assert::same([], $validResult->compositeOptionValueIds);
+Assert::true($validResult->hasCompleteRelationshipClassification());
+Assert::false($validResult->requiresManualReview());
 
-// Produkt bez zákaznických voleb vrací z Catalog API null; pro daňové
-// posouzení je to prázdný seznam komponent, nikoli chyba.
+// Klasifikace se vyhodnocuje pouze pro skutečně vybrané hodnoty.
+$compositeResult = $factory->assessSelectedProductOptions(42, 10, [103]);
+Assert::same([], $compositeResult->unclassifiedOptionValueIds);
+Assert::same([103], $compositeResult->compositeOptionValueIds);
+Assert::true($compositeResult->requiresManualReview());
+
+$unclassifiedResult = $factory->assessSelectedProductOptions(42, 10, [104]);
+Assert::same([104], $unclassifiedResult->unclassifiedOptionValueIds);
+Assert::same([], $unclassifiedResult->compositeOptionValueIds);
+Assert::false($unclassifiedResult->hasCompleteRelationshipClassification());
+
+// Neznámá, duplicitní nebo chybně předaná ID se odmítnou.
+Assert::exception(
+    static fn() => $factory->assessSelectedProductOptions(42, 10, [999]),
+    InvalidArgumentException::class,
+);
+Assert::exception(
+    static fn() => $factory->assessSelectedProductOptions(42, 10, [101, 101]),
+    InvalidArgumentException::class,
+);
+Assert::exception(
+    static fn() => $factory->assessSelectedProductOptions(42, 10, [5 => 101]),
+    InvalidArgumentException::class,
+);
+
+// Produkt bez voleb přijme pouze prázdný seznam vybraných hodnot.
 $emptyReader = new class implements ProductCustomerOptionReader {
     public function findForProduct(int $productId): ?ProductCustomerOptionConfigurationData
     {
@@ -60,14 +87,15 @@ $emptyReader = new class implements ProductCustomerOptionReader {
 };
 
 $emptyFactory = new CatalogTaxableSupplyGroupAssessmentFactory($emptyReader, $assessor);
-$emptyResult = $emptyFactory->assessProductOptions(43, 10);
-
-Assert::same([], $emptyResult->unclassifiedOptionValueIds);
-Assert::same([], $emptyResult->compositeOptionValueIds);
+$emptyResult = $emptyFactory->assessSelectedProductOptions(43, 10, []);
 Assert::true($emptyResult->hasCompleteRelationshipClassification());
-Assert::false($emptyResult->requiresManualReview());
 
-echo "OK\n";
+Assert::exception(
+    static fn() => $emptyFactory->assessSelectedProductOptions(43, 10, [101]),
+    InvalidArgumentException::class,
+);
+
+echo "OK\\n";
 ?>
 --EXPECT--
 OK
