@@ -8,13 +8,13 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **105 SQL migračních souborů**:
+V aktuálním repozitáři je **106 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
 | `structures` | 43 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 6 | Základní číselníky a referenční data |
-| `dummy-data` | 56 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 57 | Demo obsah a verzované systémové překlady pro UI |
 
 ### Structures (43)
 
