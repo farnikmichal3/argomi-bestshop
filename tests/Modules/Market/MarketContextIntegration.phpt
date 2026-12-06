@@ -26,10 +26,22 @@ try {
     $czechEur = $facade->resolveContext('CZ', new Currency('EUR', 2));
     $czechCzk = $facade->resolveContext('CZ', new Currency('CZK', 2));
 
+    $activeOptions = $facade->findActiveCurrencyOptions();
+    Assert::same(2, count($activeOptions));
+    $activeOptionKeys = array_map(
+        static fn ($option): string => $option->marketCode . ':' . $option->currencyCode,
+        $activeOptions,
+    );
+    sort($activeOptionKeys);
+    Assert::same(['CZ:CZK', 'CZ:EUR'], $activeOptionKeys);
+
     // Globálně deaktivovanou měnu nelze použít ani tehdy, když ji trh jinak povoluje.
     $eur = $integration->database->table('currency')->where('code', 'EUR')->fetch();
     Assert::notNull($eur);
     $integration->database->table('currency')->where('code', 'EUR')->update(['is_active' => 0]);
+    $onlyCzkOption = $facade->findActiveCurrencyOptions();
+    Assert::same(1, count($onlyCzkOption));
+    Assert::same('CZK', $onlyCzkOption[0]->currencyCode);
     Assert::exception(
         static fn () => $facade->resolveContext('CZ', new Currency('EUR', 2)),
         InvalidArgumentException::class,
@@ -50,6 +62,7 @@ try {
     ]);
 
     $germanEur = $facade->resolveContext('DE', new Currency('EUR', 2));
+    Assert::same(3, count($facade->findActiveCurrencyOptions()));
     Assert::same('DE', $germanEur->marketCode);
     Assert::same('DE', $germanEur->countryCode);
     Assert::same('EUR', $germanEur->currency->code);
