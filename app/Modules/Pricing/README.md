@@ -159,29 +159,20 @@ Pricing vlastní peněžní cenové složky a historii cen; daňové profily, re
 Při sestavení objednávky Pricing předá cenové složky do daňového vyhodnocení; nesmí sám rozhodovat, zda je zákaznická volba samostatným nebo vedlejším plněním. Objednávkový daňový snapshot musí zachovat konkrétní daňový výsledek a použité vstupy. Historické ceny ani daňové výsledky se při změně trhu, profilu nebo registrace nepřepočítávají.
 
 
-## F6-30b – integrita cenových klíčů (cílový návrh)
+## F6-30b – integrita cenových klíčů (implementováno)
 
-Každý cenový záznam bude obsahovat `sales_market_id` a měnu. Jeho složený FK `(sales_market_id, currency_code)` bude odkazovat na `sales_market_currency`, takže nelze uložit cenu v měně, kterou trh nepovoluje. Unikátní klíče:
+F6-30d-02/04 zavedly povinnou tržní identitu a databázové omezení povolené kombinace trhu a měny. Tabulky `variant_price`, `variant_price_history`, `option_value_price` a `shipping_method_price` mají `sales_market_id NOT NULL`, složený FK na `sales_market_currency` a unikátní klíče rozlišující cenovou položku × trh × měnu; historie variant navíc rozlišuje `effective_at`. `cart` a `shop_order` mají stejnou povinnou tržní identitu. Legacy ceny a objednávky byly explicitně přiřazeny k CZ; DE nedostal kopie cen. Pricing používá výhradně explicitní `MarketContext` a nikdy neprovádí FX fallback.
 
-- `variant_price`: `(product_variant_id, sales_market_id, currency_code)`.
-- `variant_price_history`: `(product_variant_id, sales_market_id, currency_code, effective_at)`.
-- `option_value_price`: `(product_option_value_id, sales_market_id, currency_code)`.
+## F6-30c – cenové klíče a historie (implementováno)
 
-Stejný tržní FK a měnový kontext bude mít `shipping_method_price`, přestože tabulku vlastní Shipping. Každá tabulka dostane samostatný index začínající `(sales_market_id, currency_code)`; unikátní index začínající ID produktu/varianty tuto FK indexaci nenahrazuje. Historické cenové body se nepřepisují ani neslučují. Tento model je implementován dopřednou migrací F6-30d-04.
-
-
-## F6-30c – cílové klíče cen podle trhu a měny
-
-Cílové unikátní klíče budou:
+Aktuální unikátní klíče:
 
 - `variant_price`: `(product_variant_id, sales_market_id, currency)`.
 - `variant_price_history`: `(product_variant_id, sales_market_id, currency, effective_at)`.
 - `option_value_price`: `(product_option_value_id, sales_market_id, currency)`.
+- `option_value_price_history`: `(product_option_value_id, sales_market_id, currency, effective_at)`.
 
-Všechny tři tabulky dostanou složený FK `(sales_market_id, currency)` na povolenou měnu trhu a vlastní index začínající touto dvojicí. `variant_price_history` zachová každý historický bod včetně trhu, měny, částky a okamžiku účinnosti a bude append-only. `option_value_price.delta_minor` zůstává signed; `tax_included` se určuje pro konkrétní hodnotu volby, trh a měnu.
-
-`shipping_method_price` má stejný tržní/měnový klíč, ale zůstává ve vlastnictví Shipping. Ceník ani historie se nesdílí mezi dvěma trhy jen kvůli shodnému kódu měny.
-
+`shipping_method_price` používá odpovídající klíč podle dopravy, trhu a měny; tabulku vlastní Shipping. Historie zákaznických cenových rozdílů má samostatné RESTRICT vazby na hodnotu volby, trh, měnu a autora. Obě historie jsou append-only a databázové triggery zakazují UPDATE/DELETE. Automatický kurzový přepočet ani sdílení ceny mezi trhy se stejnou měnou neexistuje.
 
 ## Legacy data a F6-30d
 
