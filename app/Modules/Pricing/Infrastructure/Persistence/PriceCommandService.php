@@ -15,6 +15,7 @@ use App\Shared\Domain\Money\Money;
 use InvalidArgumentException;
 use Nette\Database\Explorer;
 use Nette\Database\Table\ActiveRow;
+use Nette\Security\User;
 use UnexpectedValueException;
 
 /**
@@ -30,6 +31,7 @@ final readonly class PriceCommandService implements PriceWriter
         private Transaction $transaction,
         private MarketContextReader $marketContextReader,
         private PricingPermissionResolver $pricingPermissionResolver,
+        private User $user,
     ) {}
 
     public function saveVariantPrice(
@@ -236,9 +238,12 @@ final readonly class PriceCommandService implements PriceWriter
     {
         if (
             $adminUserId < 1
+            || !$this->user->isLoggedIn()
+            || (string) $this->user->getId() !== (string) $adminUserId
+            || !$this->pricingPermissionResolver->canManage($this->user->isLoggedIn(), $this->user->getRoles())
             || $this->database->table('admin_user')->where('id', $adminUserId)->where('status', 'active')->fetch() === null
         ) {
-            throw new InvalidArgumentException('Aktivní administrátor nebyl ověřen.');
+            throw new InvalidArgumentException('Aktivní administrátor s oprávněním ke správě cen nebyl ověřen.');
         }
 
         $roles = [];

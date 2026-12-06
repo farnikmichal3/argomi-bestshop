@@ -96,6 +96,19 @@ try {
         InvalidArgumentException::class,
     );
 
+    $unauthorized = $integration->database->table('admin_user')->insert([
+        'email' => 'pricing-denied-test-' . bin2hex(random_bytes(6)) . '@example.invalid',
+        'password_hash' => password_hash('not-a-real-login-password', PASSWORD_DEFAULT),
+        'status' => 'active',
+    ]);
+    $unauthorizedId = (int) $unauthorized->getPrimary();
+    $user->login(new SimpleIdentity($unauthorizedId, ['admin']));
+    Assert::exception(
+        static fn () => $writer->saveVariantPrice($variantId, $context, 100, true, $unauthorizedId),
+        InvalidArgumentException::class,
+    );
+    $user->login(new SimpleIdentity($adminId, ['admin']));
+
     $forgedContext = new MarketContext(
         $context->marketId + 999,
         $context->marketCode,
