@@ -8,13 +8,13 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **104 SQL migračních souborů**:
+V aktuálním repozitáři je **105 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
 | `structures` | 43 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 6 | Základní číselníky a referenční data |
-| `dummy-data` | 55 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 56 | Demo obsah a verzované systémové překlady pro UI |
 
 ### Structures (43)
 
@@ -135,6 +135,8 @@ migrations/dummy-data/
 2026-12-05-100000-seed-catalog-customer-option-tax-supply-role.sql
 2026-12-06-110000-seed-demo-pricing-history.sql
 2026-12-06-120000-seed-pricing-admin-translations.sql
+2026-12-06-160000-seed-shipping-admin-translations.sql
+2026-12-06-170000-seed-demo-shipping-methods.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
