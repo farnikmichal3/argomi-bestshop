@@ -33,6 +33,12 @@
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
+                        <a class="nav-link" id="product-tab-prices" n:href=":Admin:Products:Prices:default, id => $product->id">
+                            <i class="bi bi-currency-exchange" aria-hidden="true"></i>
+                            <span>{_'products.pricing.title'}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" role="presentation">
                         <button class="nav-link" id="product-tab-images" data-bs-toggle="tab" data-bs-target="#product-pane-images" type="button" role="tab" aria-controls="product-pane-images" aria-selected="false">
                             <i class="bi bi-images" aria-hidden="true"></i>
                             <span>{_'products.images.title'}</span>

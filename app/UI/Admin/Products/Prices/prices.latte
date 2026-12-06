@@ -1,0 +1,175 @@
+{block title}{_'products.pricing.title'}{/block}
+
+{block content}
+<div class="product-editor-page py-3">
+    <section class="card product-editor-card">
+        <header class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="small text-body-secondary mb-1">{$product->code}</div>
+                <h1 class="h4 mb-1">{_'products.pricing.title'}</h1>
+                <p class="text-body-secondary mb-0">{_'products.pricing.description'}</p>
+            </div>
+            <a class="btn btn-outline-secondary" n:href=":Admin:Products:edit, id => $product->id">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+                {_'products.pricing.back_to_product'}
+            </a>
+        </header>
+
+        <div class="card-body border-bottom">
+            {control marketForm}
+        </div>
+
+        <div class="card-body">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 mb-0">{_'products.pricing.variant_prices'}</h2>
+                <span class="badge text-bg-light border">{$selectedMarketOption->marketName} · {$selectedMarketOption->currencyCode}</span>
+            </div>
+
+            {if $variantRows === []}
+                <p class="text-body-secondary">{_'products.pricing.no_variants'}</p>
+            {elseif $canManagePricing}
+                {form priceForm}
+                    {input productId}
+                    {input marketCode}
+                    {input currencyCode}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>{_'products.pricing.variant'}</th>
+                                    <th>{_'products.pricing.sku'}</th>
+                                    <th>{_'products.pricing.amount'}</th>
+                                    <th>{_'products.pricing.tax_included'}</th>
+                                    <th>{_'products.pricing.status'}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {foreach $variantRows as $row}
+                                    <tr>
+                                        <td>
+                                            <strong>{$row['label']}</strong>
+                                        </td>
+                                        <td><code>{$row['sku']}</code></td>
+                                        <td>
+                                            {$form['variants'][$row['formKey']]['amount']->getControl()|noescape}
+                                        </td>
+                                        <td>
+                                            {$form['variants'][$row['formKey']]['taxIncluded']->getControl()|noescape}
+                                        </td>
+                                        <td>
+                                            {if $row['missing']}
+                                                <span class="badge text-bg-warning">{_'products.pricing.missing'}</span>
+                                            {else}
+                                                <span class="badge text-bg-success">{_'products.pricing.configured'}</span>
+                                            {/if}
+                                        </td>
+                                    </tr>
+                                {/foreach}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {if $optionRows !== []}
+                        <div class="d-flex align-items-center justify-content-between gap-2 mt-4 mb-3">
+                            <h2 class="h5 mb-0">{_'products.pricing.option_deltas'}</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>{_'products.pricing.option'}</th>
+                                        <th>{_'products.pricing.value'}</th>
+                                        <th>{_'products.pricing.delta'}</th>
+                                        <th>{_'products.pricing.tax_included'}</th>
+                                        <th>{_'products.pricing.status'}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {foreach $optionRows as $row}
+                                        <tr>
+                                            <td>{$row['optionLabel']}</td>
+                                            <td><strong>{$row['label']}</strong></td>
+                                            <td>
+                                                {$form['options'][$row['formKey']]['amount']->getControl()|noescape}
+                                            </td>
+                                            <td>
+                                                {$form['options'][$row['formKey']]['taxIncluded']->getControl()|noescape}
+                                            </td>
+                                            <td>
+                                                {if $row['missing']}
+                                                    <span class="badge text-bg-warning">{_'products.pricing.missing'}</span>
+                                                {else}
+                                                    <span class="badge text-bg-success">{_'products.pricing.configured'}</span>
+                                                {/if}
+                                            </td>
+                                        </tr>
+                                    {/foreach}
+                                </tbody>
+                            </table>
+                        </div>
+                    {/if}
+
+                    <div class="row g-3 align-items-end mt-2">
+                        <div class="col-12 col-xl-8">
+                            <label n:name="note" class="form-label"></label>
+                            {input note}
+                            <div class="form-text">{_'products.pricing.audit_note_help'}</div>
+                        </div>
+                        <div class="col-12 col-xl-4 text-xl-end">
+                            {input save}
+                        </div>
+                    </div>
+                    <ul n:if="$form->hasErrors()" class="alert alert-danger mt-3 mb-0">
+                        <li n:foreach="$form->errors as $error">{$error}</li>
+                    </ul>
+                {/form}
+            {else}
+                <div class="alert alert-info mb-0">{_'products.pricing.view_only'}</div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>{_'products.pricing.variant'}</th>
+                                <th>{_'products.pricing.sku'}</th>
+                                <th>{_'products.pricing.amount'}</th>
+                                <th>{_'products.pricing.status'}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr n:foreach="$variantRows as $row">
+                                <td>{$row['label']}</td>
+                                <td><code>{$row['sku']}</code></td>
+                                <td>{$row['amount']}</td>
+                                <td>{if $row['missing']}{_'products.pricing.missing'}{else}{_'products.pricing.configured'}{/if}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                {if $optionRows !== []}
+                    <h2 class="h5 mt-4">{_'products.pricing.option_deltas'}</h2>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>{_'products.pricing.option'}</th>
+                                    <th>{_'products.pricing.value'}</th>
+                                    <th>{_'products.pricing.delta'}</th>
+                                    <th>{_'products.pricing.status'}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr n:foreach="$optionRows as $row">
+                                    <td>{$row['optionLabel']}</td>
+                                    <td>{$row['label']}</td>
+                                    <td>{$row['amount']}</td>
+                                    <td>{if $row['missing']}{_'products.pricing.missing'}{else}{_'products.pricing.configured'}{/if}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                {/if}
+            {/if}
+        </div>
+    </section>
+</div>
+{/block}
