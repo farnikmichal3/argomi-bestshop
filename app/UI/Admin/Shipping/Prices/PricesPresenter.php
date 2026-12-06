@@ -258,7 +258,7 @@ final class PricesPresenter extends TranslatedPresenter
                 ? ''
                 : $this->formatMinorAmount($this->currentPrice->amount->minorAmount, $this->selectedMarketOption->minorUnits));
         $form->addCheckbox('taxIncluded', 'products.pricing.tax_included')
-            ->setDefaultValue($this->currentPrice?->taxIncluded ?? true);
+            ->setDefaultValue($this->currentPrice->taxIncluded ?? true);
         $form->addText('freeFromAmount', 'shipping.prices.free_from')
             ->setHtmlAttribute('class', 'form-control font-monospace')
             ->setDefaultValue($this->currentPrice?->freeFromAmount === null
