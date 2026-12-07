@@ -25,7 +25,8 @@ Assert::same('130.000', $tshirt->trackedQuantityAvailable->toDecimalString());
 Assert::same(0, $tshirt->untrackedVariantCount);
 Assert::same(0, $tshirt->missingStockRecordCount);
 Assert::false($tshirt->hasBackorderVariant);
-Assert::same(VariantAvailabilityStatus::Tracked, $tshirt->variants[0]->status);
+Assert::same(VariantAvailabilityStatus::InStock, $tshirt->variants[0]->status);
+Assert::same(VariantAvailabilityStatus::OutOfStock, $tshirt->variants[4]->status);
 Assert::same('25.000', $tshirt->variants[0]->quantityAvailable?->toDecimalString());
 
 $charger = $facade->getProductAvailability(3);
@@ -33,6 +34,7 @@ Assert::same('97.000', $charger->trackedQuantityAvailable->toDecimalString());
 Assert::true($charger->hasBackorderVariant);
 Assert::same('0.000', $charger->variants[2]->quantityAvailable?->toDecimalString());
 Assert::true($charger->variants[2]->allowBackorder);
+Assert::same(VariantAvailabilityStatus::Backorder, $charger->variants[2]->status);
 
 Assert::same([], $facade->getProductAvailability(PHP_INT_MAX)->variants);
 Assert::exception(
