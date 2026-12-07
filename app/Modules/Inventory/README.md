@@ -1,7 +1,7 @@
 # Inventory
 
 **Stav:** veřejné API dostupnosti variant, skladových rezervací a jejich spotřeby pro objednávky  
-**Revize:** 1.4 · 7. 12. 2026
+**Revize:** 1.5 · 7. 12. 2026
 
 ## Odpovědnost modulu
 
@@ -46,3 +46,5 @@ Migrace `2026-12-07-060000-stock-reservations.sql` přidává autoritativní tab
 - `InventoryFacade.phpt` ověřuje delegaci přes veřejné kontrakty a DI.
 - `StockReservationIntegration.phpt` ověřuje vytvoření, uvolnění, idempotenci, expiraci, množství a ochranu před fyzickým přečerpáním.
 - `StockReservationConsumptionIntegration.phpt` ověřuje spotřebu pro umístěnou živou objednávku, přesné odečtení fyzického a rezervovaného množství, prodejní pohyb a idempotenci.
+
+F6-18 je dokončeno. CI run `47827774789` ověřil 108 SQL migrací, 150 PHPT testů, PHPStan, coding standards a Deptrac. Uživatel následně potvrdil aplikační i testovací migrace a kompletní lokální `check.bat` s výsledkem `All active checks passed`. Integrace objednávkového workflow zůstává odložena do F9.
