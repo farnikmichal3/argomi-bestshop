@@ -29,6 +29,12 @@ interface StockReservationWriter
      */
     public function releaseReservation(string $publicId): bool;
 
+    /**
+     * Atomicky spotřebuje rezervaci pro konkrétní položku již umístěné živé objednávky.
+     * Opakované zpracování stejné položky vrací false.
+     */
+    public function consumeReservationForOrderItem(string $publicId, int $orderItemId): bool;
+
     /** Bezpečně vyprší nejvýše zadaný počet aktivních rezervací. */
     public function expireDueReservations(int $limit = 100): int;
 }
