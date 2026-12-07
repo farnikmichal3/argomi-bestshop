@@ -275,7 +275,7 @@ deptrac:
     CheckoutInternal: [Shared, External]
     CustomerInternal: [Shared, External]
     IdentityInternal: [Shared, External]
-    InventoryInternal: [Shared, External]
+    InventoryInternal: [InventoryApi, Shared, External]
     MailingInternal: [Shared, External]
     MarketInternal: [MarketApi, Shared, External]
     MediaInternal: [MediaApi, Shared, External]
