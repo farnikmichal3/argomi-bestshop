@@ -87,6 +87,12 @@ try {
         $sourceItem->line_gross_minor,
     );
 
+    $item = $integration->database->table('shop_order_item')
+        ->where('shop_order_id', $order->id)
+        ->where('product_variant_id', 2)
+        ->fetch();
+    Assert::notNull($item);
+
     $context = json_encode([
         'schemaVersion' => 1,
         'marketCode' => 'CZ',
