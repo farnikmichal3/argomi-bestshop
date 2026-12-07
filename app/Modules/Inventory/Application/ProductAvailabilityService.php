@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Inventory\Application;
 
-use App\Modules\Inventory\Application\Dto\ProductAvailabilityDto;
-use App\Modules\Inventory\Application\Dto\VariantAvailabilityStatus;
+use App\Modules\Inventory\Api\Dto\ProductAvailabilityDto;
+use App\Modules\Inventory\Api\Dto\VariantAvailabilityStatus;
+use App\Modules\Inventory\Api\ProductAvailabilityReader;
 use App\Shared\Domain\Quantity\Quantity;
 
-final readonly class ProductAvailabilityService
+final readonly class ProductAvailabilityService implements ProductAvailabilityReader
 {
     public function __construct(
         private ProductAvailabilityRepository $repository,

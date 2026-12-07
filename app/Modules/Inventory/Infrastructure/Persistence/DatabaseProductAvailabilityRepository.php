@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Inventory\Infrastructure\Persistence;
 
-use App\Modules\Inventory\Application\Dto\VariantAvailabilityDto;
-use App\Modules\Inventory\Application\Dto\VariantAvailabilityStatus;
+use App\Modules\Inventory\Api\Dto\VariantAvailabilityDto;
+use App\Modules\Inventory\Api\Dto\VariantAvailabilityStatus;
 use App\Modules\Inventory\Application\ProductAvailabilityRepository;
 use App\Shared\Domain\Quantity\Quantity;
 use Nette\Database\Explorer;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Inventory\Application;
 
-use App\Modules\Inventory\Application\Dto\VariantAvailabilityDto;
+use App\Modules\Inventory\Api\Dto\VariantAvailabilityDto;
 
 interface ProductAvailabilityRepository
 {

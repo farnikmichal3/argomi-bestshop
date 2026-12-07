@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Inventory\Application\Dto;
+namespace App\Modules\Inventory\Api\Dto;
 
 use App\Shared\Domain\Quantity\Quantity;
 

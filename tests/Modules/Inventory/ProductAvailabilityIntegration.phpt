@@ -3,8 +3,8 @@ Inventory product availability aggregates tracked variants and keeps untracked a
 --FILE--
 <?php
 
-use App\Modules\Inventory\Application\ProductAvailabilityService;
-use App\Modules\Inventory\Application\Dto\VariantAvailabilityStatus;
+use App\Modules\Inventory\Api\Dto\VariantAvailabilityStatus;
+use App\Modules\Inventory\Api\InventoryFacade;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
 
@@ -15,10 +15,10 @@ require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
 
 $integration = IntegrationTestBootstrap::boot($rootDir);
 
-/** @var ProductAvailabilityService $service */
-$service = $integration->container->getByType(ProductAvailabilityService::class);
+/** @var InventoryFacade $facade */
+$facade = $integration->container->getByType(InventoryFacade::class);
 
-$tshirt = $service->getByProductId(1);
+$tshirt = $facade->getProductAvailability(1);
 Assert::same(1, $tshirt->productId);
 Assert::count(6, $tshirt->variants);
 Assert::same('130.000', $tshirt->trackedQuantityAvailable->toDecimalString());
@@ -28,15 +28,15 @@ Assert::false($tshirt->hasBackorderVariant);
 Assert::same(VariantAvailabilityStatus::Tracked, $tshirt->variants[0]->status);
 Assert::same('25.000', $tshirt->variants[0]->quantityAvailable?->toDecimalString());
 
-$charger = $service->getByProductId(3);
+$charger = $facade->getProductAvailability(3);
 Assert::same('97.000', $charger->trackedQuantityAvailable->toDecimalString());
 Assert::true($charger->hasBackorderVariant);
 Assert::same('0.000', $charger->variants[2]->quantityAvailable?->toDecimalString());
 Assert::true($charger->variants[2]->allowBackorder);
 
-Assert::same([], $service->getByProductId(PHP_INT_MAX)->variants);
+Assert::same([], $facade->getProductAvailability(PHP_INT_MAX)->variants);
 Assert::exception(
-    static fn () => $service->getByProductId(0),
+    static fn () => $facade->getProductAvailability(0),
     InvalidArgumentException::class,
 );
 
