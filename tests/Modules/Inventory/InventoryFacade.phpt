@@ -55,6 +55,12 @@ $writer = new class($reservation) implements StockReservationWriter {
         Assert::same($this->reservation->publicId, $publicId);
         return true;
     }
+    public function consumeReservationForOrderItem(string $publicId, int $orderItemId): bool
+    {
+        Assert::same($this->reservation->publicId, $publicId);
+        Assert::same(19, $orderItemId);
+        return true;
+    }
     public function expireDueReservations(int $limit = 100): int
     {
         Assert::same(10, $limit);
@@ -68,6 +74,7 @@ Assert::true((new ReflectionClass(InventoryFacade::class))->isReadOnly());
 Assert::same($expected, $facade->getProductAvailability(42));
 Assert::same($reservation, $facade->createReservation(7, Quantity::fromInteger(2), $reservation->expiresAt));
 Assert::true($facade->releaseReservation($reservation->publicId));
+Assert::true($facade->consumeReservationForOrderItem($reservation->publicId, 19));
 Assert::same(3, $facade->expireDueReservations(10));
 Assert::exception(static fn () => $facade->getProductAvailability(0), InvalidArgumentException::class);
 
