@@ -698,6 +698,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 | Datum | Změna |
 |---|---|
+| 7. 12. 2026 | v4.82: doplněna skutečná struktura Inventory (`Api/InventoryFacade`, veřejný read kontrakt a DTO, aplikační služba, DI extension, databázový adaptér a README) podle F6-15. |
 | 4. 11. 2026 | Původní návrhy STRUKTURA v0.1/v0.2. |
 | 8. 11. 2026 | v1.0: potvrzen skutečný strom `Core/Modules/Presentation/Shared/UI`; doplněny odpovědnosti a hranice. |
 | 9. 11. 2026 | v1.1: opraven strom podle aktuální větve `main`, odstraněna neexistující složka Console z dokumentace a doplněn plánovaný úklid Nextras ORM podle F0-54/F1-37. |
