@@ -47,7 +47,7 @@ $tableCount = (int) $pdo->query(
        AND TABLE_TYPE = 'BASE TABLE'
        AND TABLE_NAME <> 'migrations'",
 )->fetchColumn();
-Assert::same(79, $tableCount, 'The application schema has 78 tables, excluding the Nextras migrations tracking table.');
+Assert::same(78, $tableCount, 'The application schema has 78 tables, excluding the Nextras migrations tracking table.');
 
 $foreignKeyCount = (int) $pdo->query(
     'SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()',
