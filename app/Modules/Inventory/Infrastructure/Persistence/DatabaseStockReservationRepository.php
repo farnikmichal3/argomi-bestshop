@@ -158,7 +158,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
     {
         if ($value instanceof DateTimeInterface) {
             return DateTimeImmutable::createFromInterface($value)
-                ->setTimezone(new \\DateTimeZone('UTC'))
+                ->setTimezone(new \DateTimeZone('UTC'))
                 ->format('Y-m-d H:i:s.u');
         }
 
