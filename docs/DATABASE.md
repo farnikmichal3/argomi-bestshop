@@ -150,7 +150,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 44 aktuálních strukturálních migracích obsahuje aplikační schéma **80 tabulek** a **129 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 45 aktuálních strukturálních migracích obsahuje aplikační schéma **80 tabulek** a **129 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou.
 
 | Oblast | Tabulky |
 |---|---|
@@ -161,21 +161,17 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií), `product_template` (označení konceptu jako opakovaně použitelné šablony) |
 | Média | `media_asset`, `media_asset_derivative` |
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
-| Trhy | `sales_market`, `sales_market_currency` |\n| Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
+| Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
 | Sdílená infrastruktura | `outbox_message` (Transactional Outbox) |
 | Ceny | `variant_price`, `variant_price_history`, `option_value_price`, `option_value_price_history` |
-| Sklad | `stock_item`, `stock_movement` |
+| Sklad | `stock_item`, `stock_reservation`, `stock_movement` |
 | Zákazníci | `customer`, `customer_address` |
 | Doprava | `shipping_method`, `shipping_method_translation`, `shipping_method_price`, `shipping_method_price_history` |
 | Platby | `payment_method`, `payment_method_translation` |
 | Košík | `cart`, `cart_item`, `cart_item_option` |
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history`, `shop_order_tax_component` |
 
-Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 43 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
-
-### Produktové šablony
-
-Tabulka `product_template` označuje koncept produktu jako opakovaně použitelnou šablonu. `product_id` je unikátní FK na `product(id)` s `ON DELETE CASCADE`; šablona zůstává konceptem a není novým stavem produktu. Životní cyklus a kopírovací pravidla popisuje [Catalog README](../app/Modules/Catalog/README.md).
+Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 45 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
 
 ### Produktové šablony
 
