@@ -8,15 +8,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **108 SQL migračních souborů**:
+V aktuálním repozitáři je **109 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 45 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 46 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 6 | Základní číselníky a referenční data |
 | `dummy-data` | 57 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (45)
+### Structures (46)
 
 ```text
 migrations/structures/
@@ -65,6 +65,7 @@ migrations/structures/
 2026-12-06-140000-shipping-price-write-audit.sql
 2026-12-07-060000-stock-reservations.sql
 2026-12-07-070000-stock-order-consumption.sql
+2026-12-07-080000-stock-movement-append-only.sql
 ```
 
 ### Basic data (6)
@@ -150,7 +151,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 45 aktuálních strukturálních migracích obsahuje aplikační schéma **80 tabulek** a **129 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou. F6-17 přidává `stock_reservation`; F6-18 rozšiřuje její životní cyklus o spotřebu a vazbu na `shop_order_item`, přičemž prodejní odpis zapisuje do `stock_movement`.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 46 aktuálních strukturálních migracích obsahuje aplikační schéma **80 tabulek** a **129 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou. F6-17 přidává `stock_reservation`; F6-18 rozšiřuje její životní cyklus o spotřebu a vazbu na `shop_order_item`, přičemž prodejní odpis zapisuje do `stock_movement`. F6-19 doplňuje veřejné transakční zápisy příjmu, vratky a korekce; databázové triggery v `2026-12-07-080000-stock-movement-append-only.sql` zakazují UPDATE/DELETE historie pohybů. Tato migrace přidává pouze triggery, proto počet tabulek i FK zůstává beze změny.
 
 | Oblast | Tabulky |
 |---|---|
@@ -171,7 +172,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Košík | `cart`, `cart_item`, `cart_item_option` |
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history`, `shop_order_tax_component` |
 
-Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 45 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 46 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
 
 ### Produktové šablony
 
@@ -398,6 +399,8 @@ Migrace `2026-12-05-110000-pricing-write-audit.sql` doplňuje autora do `variant
 Základní seed `2026-12-06-100000-pricing-admin-roles.sql` přidává systémové role `pricing_viewer` a `pricing_manager` bez změny existujících přiřazení. Demo seed `2026-12-06-110000-seed-demo-pricing-history.sql` doplňuje počáteční auditní body čtyř demo příplatků a fail-closed ověřuje kompletnost cen: 15 aktivních variant prvních tří demo produktů má CZK i EUR (30 cen), dvě zákaznické volby mají CZK i EUR (4 cenové rozdíly). Žádné ceny se nekopírují do neaktivního DE trhu. Překladový seed `2026-12-06-120000-seed-pricing-admin-translations.sql` dodává CS/EN texty administrační správy ceníků a nepřepisuje existující překlady. Seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql` doplňuje CS/EN systémový text `pricing.price_unavailable` idempotentně a zachovává případné vlastní překlady.
 
 ## 13. Historie
+
+| 7. 12. 2026 | v2.46: F6-19 přidává veřejné transakční zápisy příjmu, vratky a korekce skladu a databázovou append-only ochranu `stock_movement` přes `2026-12-07-080000-stock-movement-append-only.sql`. Inventář 109 SQL souborů (46 structures, 6 basic-data, 57 dummy-data); schéma zůstává na 80 tabulkách a 129 fyzických FK. CI i lokální migrace a `check.bat` jsou potvrzeny. |
 
 | 6. 12. 2026 | v2.45: F6-10 přidává CS/EN systémový překlad `pricing.price_unavailable` idempotentním seedem. Inventář 102 SQL souborů (42 structures, 5 basic-data, 55 dummy-data); schéma zůstává na 78 aplikačních tabulkách a 124 fyzických FK. CI run `47632072685` prošel (138 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac); lokální migrace a `check.bat` uživatelem potvrzeny. |
 
