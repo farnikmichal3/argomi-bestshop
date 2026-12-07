@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.294 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.295 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 324, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 230, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 323, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 16 | 1 | 0 | 0 | 0 | 13 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 17 | 1 | 0 | 0 | 0 | 12 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,12 @@ Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.295 (7. 12. 2026)
+- **F6-14 HOTOVO:** uživatel potvrdil lokální `check.bat` jako `All active checks passed`. CI run `47795687329` ověřil 146 PHPT testů, PHPStan včetně vlastní rule, coding standards a Deptrac. Zákaz nativního `float` u peněžně pojmenovaných parametrů/vlastností/návratových hodnot je aktivní; nepeněžní typy zůstávají povolené.
+- **F6-11d HOTOVO:** opraven rozpor v seznamu podkroků; CI i lokální ověření byly již potvrzeny ve v3.287 a v3.290.
+- Zahájeno **F6-15 – Inventory struktura a veřejná fasáda**. Přidány `InventoryFacade`, `ProductAvailabilityReader`, veřejná DTO, `InventoryExtension`, README a testy fasády/DI; existující integrační test nyní čte přes veřejnou fasádu. Deptrac výslovně povoluje interní implementaci Inventory implementovat vlastní API. CI run `47802629785` prošel: 106 migračních souborů ověřeno na obou DB, 148 PHPT testů, PHPStan, coding standards (461 souborů) a Deptrac. Bez nové migrace. Lokální ověření F6-15 čeká.
+- Souhrn: 230 hotovo, 2 rozpracováno, 1 k úpravě, 323 plánováno a 7 zrušeno. F6: 17 hotovo, 1 rozpracováno, 12 plánováno.
 
 ### v3.294 (7. 12. 2026)
 - CI run `47795687329` na commitu `0ad25e0c3a2f74f4fd8ed9c5e5fc211d1940504b` prošel: 106 migračních souborů ověřených na aplikační i migrační DB, 146 PHPT testů, PHPStan nad aplikací i vlastní PHPStan rule, coding standards (458 souborů) a Deptrac. Bez nové migrace. Lokální ověření F6-14 uživatelem čeká.
