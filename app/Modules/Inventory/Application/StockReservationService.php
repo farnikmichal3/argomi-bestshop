@@ -37,7 +37,7 @@ final readonly class StockReservationService implements StockReservationWriter
         }
 
         $publicId = $this->publicIdGenerator->generate();
-        $this->transaction->run(fn () => $this->repository->create(
+        $this->transaction->run(fn() => $this->repository->create(
             $variantId,
             $publicId,
             $quantity,
@@ -63,7 +63,7 @@ final readonly class StockReservationService implements StockReservationWriter
         $now = $this->utc($this->clock->now());
 
         return $this->transaction->run(
-            fn (): bool => $this->repository->release($publicId, $now),
+            fn(): bool => $this->repository->release($publicId, $now),
         );
     }
 
@@ -76,7 +76,7 @@ final readonly class StockReservationService implements StockReservationWriter
         $now = $this->utc($this->clock->now());
 
         return $this->transaction->run(
-            fn (): int => $this->repository->expireDue($now, $limit),
+            fn(): int => $this->repository->expireDue($now, $limit),
         );
     }
 
