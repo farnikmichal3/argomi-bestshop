@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.14 · 6. 12. 2026
+**Revize:** 3.15 · 7. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -198,3 +198,24 @@ Databázové jádro Market již obsahuje `sales_market` a `sales_market_currency
 `PriceWriter` je veřejný command kontrakt pro variantní cenu i cenový rozdíl zákaznické volby. `PriceCommandService` ukládá změnu aktuální ceny a odpovídající historický záznam v jedné transakci. Před zápisem znovu ověří `MarketContext` přes `MarketContextReader` a aktivní identitu administrátora. Ceny variant nesmějí být záporné; příplatky mohou být kladné, nulové i záporné. `taxIncluded` se ukládá pro každý konkrétní záznam. Změna se eviduje jako `manual`, včetně volitelné poznámky a autora. Pokud se částka i `taxIncluded` nezmění, nový historický bod nevznikne.
 
 Administrační správa je implementována v `UI/Admin/Products/Prices/PricesPresenter` a `prices.latte` a je dostupná z produktového editoru. Výběr nabízí pouze aktivní trhy a jejich explicitně povolené aktivní měny; výchozí měna se čte z konfigurace Market, nikoliv z jazyka nebo natvrdo zapsaného kódu. Role `pricing_viewer` smí ceník číst, `pricing_manager` jej smí spravovat a `admin` má obě oprávnění. Presenter kontroluje session oprávnění; zapisovací služba nezávisle ověřuje aktivní účet a aktuální DB členství v manažerské roli. Nette Forms používají výchozí CSRF ochranu. Částky se parsují přesným desetinným řetězcem a minor units podle přesnosti měny, bez `float`. Všechny odeslané ceny jednoho formuláře se ukládají atomicky. Skutečná změna vytvoří append-only historický bod s autorem a poznámkou; identický zápis nový bod nevytvoří. Demo seed ověřuje 30 variantních cen a 4 cenové rozdíly v CZK/EUR na aktivním trhu CZ a doplňuje čtyři počáteční auditní body zákaznických voleb. DE zůstává neaktivní a bez demo cen. Uživatel potvrdil lokální migrace, kompletní `check.bat` i funkčnost v prohlížeči; CI run `47626481121` prošel včetně 137 PHPT testů, migrací, PHPStan, coding standard a Deptrac.
+
+
+## Integrační ověření cen CZK/EUR (F6-13)
+
+Test `tests/Modules/Pricing/DemoMarketCurrencyPricingIntegration.phpt` ověřuje
+demo ceník všech 15 variant a obou zákaznických voleb v přesných kombinacích
+českého trhu CZ s měnami CZK a EUR. Kontroluje identitu varianty/hodnoty volby,
+identitu trhu, částku v minor units a kód měny.
+
+Test dále ověřuje sestavenou nominální jednotkovou cenu varianty 1 s volbou 2:
+51 900 minor units CZK a 2 180 minor units EUR. Pro každou variantu i
+zákaznickou volbu potvrzuje, že pro DE/EUR neexistuje automaticky zděděná cena
+a read API vrací `PriceUnavailableException`. Test aktivuje DE pouze uvnitř
+transakce a změny vrací rollbackem.
+
+Toto ověření záměrně neprovádí kurzové přepočty a používá výhradně celočíselné
+minor units; částka v EUR je samostatně nakonfigurovaná cena, nikoliv přepočet
+částky v CZK. CI run `47659744599` prošel (145 PHPT testů, migrace aplikační
+i migrační DB, PHPStan, coding standards a Deptrac) a uživatel potvrdil lokální
+`check.bat` jako `All active checks passed`. F6-13 nepřidává migraci ani
+nemění databázové schéma.
