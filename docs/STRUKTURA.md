@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.85 · 7. 12. 2026  
+**Revize:** 4.86 · 7. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 7. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -97,23 +97,29 @@ app/
 │   │   │   │   ├── ProductAvailabilityDto.php
 │   │   │   │   ├── VariantAvailabilityDto.php
 │   │   │   │   ├── VariantAvailabilityStatus.php
+│   │   │   │   ├── StockMovementReason.php
 │   │   │   │   ├── StockReservationDto.php
 │   │   │   │   └── StockReservationStatus.php
 │   │   │   ├── InventoryFacade.php
 │   │   │   ├── ProductAvailabilityReader.php
+│   │   │   ├── StockMovementWriter.php
 │   │   │   ├── StockReservationWriter.php
+│   │   │   ├── InvalidStockMovementException.php
 │   │   │   ├── InsufficientStockException.php
 │   │   │   ├── StockNotReservableException.php
 │   │   │   └── ReservationNotFoundException.php
 │   │   ├── Application/
 │   │   │   ├── ProductAvailabilityRepository.php
 │   │   │   ├── ProductAvailabilityService.php
+│   │   │   ├── StockMovementRepository.php
+│   │   │   ├── StockMovementService.php
 │   │   │   ├── StockReservationRepository.php
 │   │   │   └── StockReservationService.php
 │   │   ├── Infrastructure/
 │   │   │   ├── DI/InventoryExtension.php
 │   │   │   └── Persistence/
 │   │   │       ├── DatabaseProductAvailabilityRepository.php
+│   │   │       ├── DatabaseStockMovementRepository.php
 │   │   │       └── DatabaseStockReservationRepository.php
 │   │   └── README.md
 │   ├── Mailing/
@@ -643,7 +649,7 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 6. 12. 2026 je skuteč
 | Media | Implementovaná knihovna, upload, bezpečné úložiště mimo www/, WebP deriváty, administrační oprávnění a explicitní publikování veřejných derivátů. |
 | Translation | Implementovaná databázová překladová infrastruktura, cache, diagnostika a správa jazyků/vlastních textů. |
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
-| Inventory | Veřejné čtení dostupnosti produktu/variant, transakční životní cyklus rezervací (vytvoření, uvolnění, expirace) a atomická spotřeba rezervace pro položku umístěné živé objednávky. Spotřeba snižuje fyzický i rezervovaný stav a zapisuje prodejní pohyb `sale`; opakování je idempotentní. Objednávkový workflow se napojí přes veřejné API až ve F9. Úplná evidence všech ostatních skladových změn zůstává ve F6-19, admin UI ve F6-22. |
+| Inventory | Veřejné čtení dostupnosti, rezervace a atomická spotřeba prodejní rezervace; transakční zápis příjmu, vratky a korekce přes veřejné API. Každá změna fyzického množství zapisuje odpovídající `stock_movement`; historie je databázově append-only. Korekce nesmí snížit stav pod rezervované množství. Prodejní `sale` je vyhrazen spotřebě rezervace. Objednávkový workflow se napojí ve F9, administrační skladové UI ve F6-22. |
 | Tax | Veřejný `TaxFacade`, sazby podle země a data platnosti, přesný i zaokrouhlený výpočet DPH a typovaná klasifikace skupiny zákaznických voleb. Kompoziční brána v `Bootstrap/Tax` ověřuje vybrané hodnoty přes veřejné Catalog API a blokuje neúplné/ručně posuzované konfigurace před Pricing kalkulací. F6-01 až F6-08 jsou dokončeny; CI run `47632072685` i lokální `check.bat` potvrzeny. |
 | Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI, lokální `check.bat` i návazné Pricing čtení a zápisy jsou ověřeny. Cart/Orders zatím nemají plná cenová/obchodní workflow. |
 | Pricing | Veřejné read API pro variantní ceny a zákaznické cenové rozdíly, kalkulace konfigurace, typovaná chyba chybějící ceny a transakční admin zápisy s append-only historií. Čtení i zápisy respektují explicitní `MarketContext`; F6-08 fail-closed klasifikační brána a F6-10 jsou dokončeny. F6-12a je ověřeno; správa cen dopravy čeká na Shipping. |
@@ -662,6 +668,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 7. 12. 2026 | v4.86: Inventory doplněno o veřejné transakční zápisy příjmu, vratky a korekce a append-only ochranu skladové historie. Strom modulu odpovídá aktuálním API, aplikačním a databázovým třídám; 109 migrací, 151 PHPT, CI i lokální kontroly potvrzeny. |
 | 7. 12. 2026 | v4.85: Inventory doplněno o atomickou spotřebu skladové rezervace pro položku umístěné živé objednávky, idempotentní odpis fyzického i rezervovaného množství a prodejní `stock_movement`. CI run `47827774789` prošel (108 migrací, 150 PHPT, PHPStan, coding standards a Deptrac); uživatel potvrdil lokální migrace a `check.bat`. |
 | 6. 12. 2026 | v4.78: Shipping doplněn o veřejné read API ceny metody podle explicitního `MarketContext`, DTO, typované výjimky, DI a Nette Explorer query service. Strom a stav modulů aktualizovány; CI run `47640231245` prošel (140 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac), lokální kontrola čeká. |
 | 6. 12. 2026 | v4.77: doplněna skutečná struktura `Bootstrap/Tax` pro výběr vybraných zákaznických voleb a fail-closed kompozici Tax před Pricing. Aktualizován stav modulů Tax, Pricing a Market po CI runu `47632072685` a potvrzeném lokálním `check.bat`. |
