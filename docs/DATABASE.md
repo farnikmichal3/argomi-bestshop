@@ -8,11 +8,11 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **106 SQL migračních souborů**:
+V aktuálním repozitáři je **107 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 43 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 44 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 6 | Základní číselníky a referenční data |
 | `dummy-data` | 57 | Demo obsah a verzované systémové překlady pro UI |
 
@@ -62,6 +62,7 @@ migrations/structures/
 2026-12-04-210000-tax-scenario-rule-catalog.sql
 2026-12-05-090000-customer-option-tax-supply-role.sql
 2026-12-05-110000-pricing-write-audit.sql
+2026-12-07-060000-stock-reservations.sql
 2026-12-06-140000-shipping-price-write-audit.sql
 ```
 
