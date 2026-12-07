@@ -20,6 +20,4 @@ CREATE TABLE stock_reservation (
     CONSTRAINT ck_stock_reservation_lifecycle CHECK (
         (status = 'active' AND finished_at IS NULL)
         OR (status IN ('released','expired') AND finished_at IS NOT NULL)
-    ),
-    CONSTRAINT ck_stock_reservation_expiration CHECK (expires_at > created_at)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
