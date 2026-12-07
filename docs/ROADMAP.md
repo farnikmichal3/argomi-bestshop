@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.301 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.302 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 234, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 320, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 235, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 319, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 234, rozděláno 1, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 21 | 0 | 0 | 0 | 0 | 9 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 22 | 0 | 0 | 0 | 0 | 8 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 234, rozděláno 1, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.302 (7. 12. 2026)
+- **F6-19 HOTOVO – úplná evidence ostatních pohybů skladu:** veřejné Inventory API přes `InventoryFacade::receiveStock()`, `returnStock()` a `adjustStock()` zapisuje příjem, vratku a korekci. Příjem/vratka vyžadují kladné množství; korekce přijímá kladnou i zápornou změnu, nikdy však nesmí snížit fyzický stav pod nulu ani pod rezervované množství. Každá změna `stock_item.quantity_on_hand` a odpovídající `stock_movement` probíhá atomicky v jedné transakci, s přesným `Quantity`. Prodejní odpis `sale` zůstává vyhrazený spotřebě rezervace ve F6-18 a nelze jej obejít obecným API. Historie pohybů je databázově append-only (UPDATE/DELETE blokují triggery).
+- Přidány veřejné kontrakty `StockMovementWriter`, typované důvody `StockMovementReason`, aplikační služba/repozitář a Nette Database Explorer persistence s uzamčením skladového řádku. Migrace `2026-12-07-080000-stock-movement-append-only.sql` přidává ochranu historie; integrační test `StockMovementIntegration.phpt` ověřuje operace, přesná množství a integritu. CI je čisté a uživatel potvrdil lokální migrace aplikační i testovací DB a `check.bat`: `All active checks passed`. Inventář: 109 SQL migrací (46 structures, 6 basic-data, 57 dummy-data), 151 PHPT testů; aplikační schéma zůstává na 80 tabulkách a 129 FK.
+- Souhrn: 235 hotovo, 1 rozpracováno, 1 k úpravě, 319 plánováno a 7 zrušeno. F6: 22 hotovo, 0 rozpracováno, 8 plánováno. Následuje F6-20 – souběžné objednávky na poslední kus.
 
 ### v3.301 (7. 12. 2026)
 - **F6-18 HOTOVO – spotřeba rezervace při objednávce:** veřejná metoda `InventoryFacade::consumeReservationForOrderItem()` atomicky propojuje rezervaci s položkou umístěné živé objednávky. Ověřuje identitu varianty a přesné množství, odmítá demo/neumístěné objednávky, zamyká relevantní řádky, snižuje `quantity_on_hand` i `quantity_reserved`, nastaví rezervaci na `consumed` a vloží `stock_movement` s `reason = sale` a referencí na `shop_order_item`. Opakované zpracování je idempotentní; prošlá rezervace se uvolní jako `expired` bez fyzického odpisu. Objednávkový workflow zatím neexistuje a napojení přes veřejné API patří do F9.
@@ -1523,7 +1528,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
 - `[HOTOVO]` **F6-16** Dostupnost varianty: fyzicky skladem, vyprodáno, backorder; nesledované zásoby a chybějící skladový záznam zůstávají odlišné stavy. CI run `47806266184` a lokální `check.bat` potvrzeny.
 - `[HOTOVO]` **F6-17** Rezervace skladu: samostatná evidence a životní cyklus, transakční změna `quantity_reserved`, idempotentní uvolnění/expirace, bounded expiry batch a ochrana fyzických zásob při backorder. Migrace `2026-12-07-060000-stock-reservations.sql`; CI i lokální migrace a `check.bat` potvrzeny.
 - `[HOTOVO]` **F6-18** Odpis skladu při objednávce: veřejné Inventory API atomicky spotřebuje rezervaci pro konkrétní položku umístěné živé objednávky, ověří variantu a přesné množství, sníží fyzický i rezervovaný stav, uzavře rezervaci jako `consumed` a zapíše `sale` pohyb. Opakování je idempotentní; demo/neumístěné objednávky jsou odmítnuty a prošlá rezervace se pouze uvolní. CI run `47827774789` i lokální migrace aplikační/testovací DB a `check.bat` potvrzeny. Objednávkový workflow a jeho napojení zůstávají ve F9.
-- `[PLÁN]` **F6-19** Úplná evidence ostatních pohybů skladu (příjem, korekce a další změny mimo prodejní odpis z F6-18)
+- `[HOTOVO]` **F6-19** Úplná evidence ostatních pohybů skladu: veřejné `receiveStock()`, `returnStock()`, `adjustStock()`; atomická změna fyzického množství a append-only `stock_movement`; korekce nesmí zasáhnout rezervované množství. Prodejní `sale` zůstává výhradně ve spotřebě rezervace F6-18. Migrace `2026-12-07-080000-stock-movement-append-only.sql`; CI i lokální migrace a `check.bat` potvrzeny.
 - `[PLÁN]` **F6-20** Souběh: dvě objednávky na poslední kus (zámek nebo podmíněný update) a test
 - `[PLÁN]` **F6-21** Události `StockLow` a `OutOfStock`
 - `[PLÁN]` **F6-22** Admin: příjem zboží a korekce skladu
