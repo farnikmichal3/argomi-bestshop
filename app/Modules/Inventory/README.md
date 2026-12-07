@@ -1,7 +1,7 @@
 # Inventory
 
-**Stav:** veřejné read API a klasifikace dostupnosti variant; rezervace a skladové operace jsou navazující práce  
-**Revize:** 1.2 · 7. 12. 2026
+**Stav:** veřejné API dostupnosti variant a samostatný životní cyklus skladových rezervací  
+**Revize:** 1.3 · 7. 12. 2026
 
 ## Odpovědnost modulu
 
@@ -11,24 +11,28 @@ Inventory vlastní dostupnost zásob, skladové záznamy, rezervace, skladové p
 
 - `Api/InventoryFacade` je jediný vstupní bod pro ostatní moduly.
 - `Api/ProductAvailabilityReader` je veřejný read kontrakt.
-- `Api/Dto/ProductAvailabilityDto` a `VariantAvailabilityDto` jsou neměnné výsledky dostupnosti.
+- `Api/StockReservationWriter` je veřejný write kontrakt pro vytvoření a dokončení rezervace.
+- `Api/Dto/ProductAvailabilityDto`, `VariantAvailabilityDto` a `StockReservationDto` jsou neměnné výsledky veřejného API.
 - `VariantAvailabilityStatus` rozlišuje `in_stock`, `out_of_stock`, `backorder`, `untracked` a `missing_stock_record`.
 - `InventoryFacade::getProductAvailability()` vrací dostupnost všech aktivních variant produktu.
-- Neplatné ID produktu vyvolá `InvalidArgumentException`.
+- `InventoryFacade` zpřístupňuje vytvoření rezervace, její uvolnění a dávkové vypršení.
+- Neplatné ID produktu a neplatné doménové vstupy jsou odmítnuty typovanými chybami.
 
 Veřejné API neodhaluje repozitáře ani databázové řádky. Další moduly nesmějí používat `Application` nebo `Infrastructure` přímo.
 
-## Aktuální implementace
+## Dostupnost a backorder
 
-`Application/ProductAvailabilityService` skládá přehled dostupnosti přes interní `ProductAvailabilityRepository`. `Infrastructure/Persistence/DatabaseProductAvailabilityRepository` používá Nette Database Explorer a mapuje výsledek na veřejná DTO.
+`Application/ProductAvailabilityService` skládá přehled dostupnosti přes interní `ProductAvailabilityRepository`. Persistence používá Nette Database Explorer a mapuje výsledek na veřejná DTO.
 
-Pro sledované zásoby se fyzicky dostupné množství počítá přesným `Quantity` jako `max(quantity_on_hand - quantity_reserved, 0)`. Kladné dostupné množství znamená `in_stock`; nulové množství znamená `out_of_stock`, pokud není povolen `allow_backorder`, jinak `backorder`. Backorder je pouze zákaznické povolení nákupu a nikdy nezvyšuje fyzicky dostupné množství. Nesledované varianty a varianty bez skladového záznamu zůstávají samostatné stavy a nesmějí být vydávány za nulu skladem.
+Pro sledované zásoby se fyzicky dostupné množství počítá přesným `Quantity` jako `max(quantity_on_hand - quantity_reserved, 0)`. Kladné dostupné množství znamená `in_stock`; nulové množství znamená `out_of_stock`, pokud není povolen `allow_backorder`, jinak `backorder`. Backorder je pouze zákaznické povolení nákupu a nikdy nezvyšuje fyzicky dostupné množství ani nevytváří fyzickou rezervaci nad dostupný sklad. Nesledované varianty a varianty bez skladového záznamu zůstávají samostatné stavy.
 
-## Databázové vlastnictví
+## Rezervace
 
-Základní tabulky `stock_item` a `stock_movement` existují od počáteční migrace `2026-11-04-200000-init.sql`. `stock_item` má unikátní skladový záznam na variantu, přesné `DECIMAL(12,3)` množství a databázové kontroly rezervovaného množství a skladové integrity.
+Rezervace má vlastní ULID identitu, vazbu na variantu, přesné množství `Quantity`, stav, čas vytvoření, expiraci a čas dokončení. Tabulka `stock_reservation` je autoritativní evidence jednotlivých rezervací; `stock_item.quantity_reserved` zůstává agregovaným množstvím, které se mění transakčně spolu se stavem rezervace.
 
-Zatím neexistuje tabulka rezervací ani samostatný lifecycle rezervace. F6-16 klasifikuje dostupnost variant, ale rezervace samotné začínají až ve F6-17 a pokračují kroky F6-18 až F6-23. Existující `quantity_reserved` je pouze agregované množství na `stock_item`; samo o sobě neumožňuje dohledat konkrétní rezervaci, její stav ani expiraci. `stock_movement` již zná důvody `reservation` a `release`, ale není náhradou za autoritativní záznam životního cyklu rezervace. F6-17 proto nejprve navrhne samostatnou rezervaci a transakční invarianty. Tento základ nepřidává migraci ani nemění schéma.
+Vytvoření rezervace ověřuje fyzicky dostupné množství a zamyká skladový záznam tak, aby souběžné požadavky nemohly rezervovat stejnou zásobu. Uvolnění a expirace jsou idempotentní: dokončenou rezervaci nelze uvolnit podruhé ani opakovaně odečíst z agregovaného množství. Expirace je explicitní omezená dávková operace; automatické plánování/cron není součástí implementace. Backorder nevede k fyzickému přečerpání skladu.
+
+Migrace `2026-12-07-060000-stock-reservations.sql` přidává tabulku rezervací, její integritní omezení a vazby. Zápis `stock_movement` pro každou změnu je záměrně odložen do F6-19. Odpis fyzických zásob při objednávce navazuje ve F6-18.
 
 ## DI a závislosti
 
@@ -36,6 +40,7 @@ Zatím neexistuje tabulka rezervací ani samostatný lifecycle rezervace. F6-16 
 
 ## Ověření
 
-- `ProductAvailabilityIntegration.phpt` ověřuje reálná demo data, přesné množství, stavy skladem/vyprodáno/backorder a validaci ID.
-- `InventoryFacade.phpt` ověřuje delegaci přes veřejný kontrakt.
-- `InventoryExtension.phpt` ověřuje skutečnou registraci fasády a kontraktu v Nette DI.
+- `ProductAvailabilityIntegration.phpt` ověřuje demo data, přesné množství, stavy skladem/vyprodáno/backorder a validaci ID.
+- `InventoryFacade.phpt` ověřuje delegaci přes veřejné kontrakty a DI.
+- `StockReservationIntegration.phpt` ověřuje vytvoření, uvolnění, idempotenci, expiraci, množství a ochranu před fyzickým přečerpáním.
+- CI ověřilo 149 PHPT testů, PHPStan, coding standards a Deptrac; uživatel potvrdil lokální migrace obou databází a `check.bat`: `All active checks passed`.
