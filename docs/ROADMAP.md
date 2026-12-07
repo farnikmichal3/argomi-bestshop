@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.290 · 6. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.291 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 228, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 326, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 325, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 228, rozděláno 1, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 15 | 0 | 0 | 0 | 0 | 15 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 16 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 228, rozděláno 1, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.291 (7. 12. 2026)
+- **F6-13 HOTOVO:** přidán integrační test `DemoMarketCurrencyPricingIntegration.phpt`. Ověřuje přesné demo ceny všech 15 variant a dvou zákaznických voleb v CZK/EUR, sestavené jednotkové částky 51 900 minor units CZK a 2 180 minor units EUR a odmítnutí chybějících cen pro DE/EUR. Bez kurzových přepočtů a bez `float`.
+- CI run [47659744599](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/47659744599) na commitu `5132278f123e2ae10b46154401465b6d222d04fc` prošel: 106 migračních souborů ověřených na aplikační i migrační DB, 145 PHPT testů, PHPStan, coding standards a Deptrac. Uživatel potvrdil lokální `check.bat` jako `All active checks passed`. Krok nepřidává migraci ani změnu schématu.
+- F6 má nyní 16 hotových a 14 plánovaných kroků; celkový souhrn je 229 hotovo a 325 plánovaných. Následuje F6-14 – PHPStan pravidlo proti `float` u peněz; závěrečný „Úklid a zkrášlení F6“ zůstává ve F6-28.
 
 ### v3.290 (6. 12. 2026)
 - **F6-11 HOTOVO:** všechny části F6-11a až F6-11d jsou dokončené. CI run `47648168462` i uživatelské lokální `check.bat` byly potvrzeny; tržní izolace CZ/EUR a DE/EUR je pokryta integračním testem.
@@ -1476,7 +1481,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
   - `[ROZDĚLÁNO]` **F6-11d** Integrační hardening izolace trhu/měny: doplněn scénář jedné metody s rozdílnými hranicemi v CZ/EUR a DE/EUR; ověřuje se, že stejné EUR nikdy nesloučí tržní konfiguraci. CI run `47648168462` probíhá. Následně ověřit CI a lokálně.
 - `[HOTOVO]` **F6-12** Admin: zadání a správa ceníků po měnách. **F6-12a HOTOVO:** administrační stránka variantních cen a zákaznických cenových rozdílů, role, přesný MarketContext, upozornění na chybějící ceny a append-only audit jsou ověřeny CI, lokálně i v prohlížeči. **F6-12b HOTOVO:** `/admin/shipping/prices` spravuje ceny aktivních metod dopravy a hranice dopravy zdarma přes veřejné Shipping/Market API, s odděleným oprávněním, transakčním zápisem a append-only auditem. Šest metod má CS/EN názvy podle admin locale; demo seed dodává ceny CZK/EUR pro CZ trh. CI run `47657481315`, lokální `check.bat` a prohlížečové ověření jsou potvrzeny.
 
-- `[PLÁN]` **F6-13** Testy cen v CZK a EUR
+- `[HOTOVO]` **F6-13** Integrační test cen v CZK a EUR: 15 variant a dvě zákaznické volby se ověřují v CZK/EUR na českém trhu; test potvrzuje přesné sestavené částky a odmítnutí cen na DE/EUR bez automatického FX.
 - `[PLÁN]` **F6-14** Pravidlo PHPStan proti `float` u peněz
 - `[PLÁN]` **F6-15** Modul `Inventory`: struktura, `InventoryFacade`
 - `[PLÁN]` **F6-16** Dostupnost varianty (skladem, vyprodáno, dobjednání)
