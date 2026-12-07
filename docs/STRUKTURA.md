@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.82 · 7. 12. 2026  
+**Revize:** 4.83 · 7. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 7. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -96,15 +96,25 @@ app/
 │   │   │   ├── Dto/
 │   │   │   │   ├── ProductAvailabilityDto.php
 │   │   │   │   ├── VariantAvailabilityDto.php
-│   │   │   │   └── VariantAvailabilityStatus.php
+│   │   │   │   ├── VariantAvailabilityStatus.php
+│   │   │   │   ├── StockReservationDto.php
+│   │   │   │   └── StockReservationStatus.php
 │   │   │   ├── InventoryFacade.php
-│   │   │   └── ProductAvailabilityReader.php
+│   │   │   ├── ProductAvailabilityReader.php
+│   │   │   ├── StockReservationWriter.php
+│   │   │   ├── InsufficientStockException.php
+│   │   │   ├── StockNotReservableException.php
+│   │   │   └── ReservationNotFoundException.php
 │   │   ├── Application/
 │   │   │   ├── ProductAvailabilityRepository.php
-│   │   │   └── ProductAvailabilityService.php
+│   │   │   ├── ProductAvailabilityService.php
+│   │   │   ├── StockReservationRepository.php
+│   │   │   └── StockReservationService.php
 │   │   ├── Infrastructure/
 │   │   │   ├── DI/InventoryExtension.php
-│   │   │   └── Persistence/DatabaseProductAvailabilityRepository.php
+│   │   │   └── Persistence/
+│   │   │       ├── DatabaseProductAvailabilityRepository.php
+│   │   │       └── DatabaseStockReservationRepository.php
 │   │   └── README.md
 │   ├── Mailing/
 │   ├── Market/
@@ -633,7 +643,7 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 6. 12. 2026 je skuteč
 | Media | Implementovaná knihovna, upload, bezpečné úložiště mimo www/, WebP deriváty, administrační oprávnění a explicitní publikování veřejných derivátů. |
 | Translation | Implementovaná databázová překladová infrastruktura, cache, diagnostika a správa jazyků/vlastních textů. |
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
-| Inventory | Implementované čtení dostupnosti produktu/variant; správa skladových operací a UI zůstávají další prací. |
+| Inventory | Veřejné čtení dostupnosti produktu/variant a transakční životní cyklus rezervací (vytvoření, uvolnění, expirace) s ochranou fyzického množství. Odpis při objednávce, úplná evidence pohybů a admin UI navazují ve F6-18, F6-19 a F6-22. |
 | Tax | Veřejný `TaxFacade`, sazby podle země a data platnosti, přesný i zaokrouhlený výpočet DPH a typovaná klasifikace skupiny zákaznických voleb. Kompoziční brána v `Bootstrap/Tax` ověřuje vybrané hodnoty přes veřejné Catalog API a blokuje neúplné/ručně posuzované konfigurace před Pricing kalkulací. F6-01 až F6-08 jsou dokončeny; CI run `47632072685` i lokální `check.bat` potvrzeny. |
 | Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI, lokální `check.bat` i návazné Pricing čtení a zápisy jsou ověřeny. Cart/Orders zatím nemají plná cenová/obchodní workflow. |
 | Pricing | Veřejné read API pro variantní ceny a zákaznické cenové rozdíly, kalkulace konfigurace, typovaná chyba chybějící ceny a transakční admin zápisy s append-only historií. Čtení i zápisy respektují explicitní `MarketContext`; F6-08 fail-closed klasifikační brána a F6-10 jsou dokončeny. F6-12a je ověřeno; správa cen dopravy čeká na Shipping. |
@@ -698,7 +708,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 | Datum | Změna |
 |---|---|
-| 7. 12. 2026 | v4.82: doplněna skutečná struktura Inventory (`Api/InventoryFacade`, veřejný read kontrakt a DTO, aplikační služba, DI extension, databázový adaptér a README) podle F6-15. |
+| 7. 12. 2026 | v4.83: doplněno veřejné API a persistence Inventory pro samostatné rezervace skladu, transakční aktualizaci `quantity_reserved`, idempotentní uvolnění a bounded expiraci podle F6-17. |\n| 7. 12. 2026 | v4.82: doplněna skutečná struktura Inventory (`Api/InventoryFacade`, veřejný read kontrakt a DTO, aplikační služba, DI extension, databázový adaptér a README) podle F6-15. |
 | 4. 11. 2026 | Původní návrhy STRUKTURA v0.1/v0.2. |
 | 8. 11. 2026 | v1.0: potvrzen skutečný strom `Core/Modules/Presentation/Shared/UI`; doplněny odpovědnosti a hranice. |
 | 9. 11. 2026 | v1.1: opraven strom podle aktuální větve `main`, odstraněna neexistující složka Console z dokumentace a doplněn plánovaný úklid Nextras ORM podle F0-54/F1-37. |
