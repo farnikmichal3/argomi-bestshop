@@ -67,6 +67,19 @@ final readonly class StockReservationService implements StockReservationWriter
         );
     }
 
+    public function consumeReservationForOrderItem(string $publicId, int $orderItemId): bool
+    {
+        if (preg_match('/\\A[0-7][0-9A-HJKMNP-TV-Z]{25}\\z/', $publicId) !== 1 || $orderItemId < 1) {
+            throw new InvalidArgumentException('Spotřeba rezervace vyžaduje platný ULID a kladné ID položky objednávky.');
+        }
+
+        $now = $this->utc($this->clock->now());
+
+        return $this->transaction->run(
+            fn(): bool => $this->repository->consumeForOrderItem($publicId, $orderItemId, $now),
+        );
+    }
+
     public function expireDueReservations(int $limit = 100): int
     {
         if ($limit < 1 || $limit > 500) {
