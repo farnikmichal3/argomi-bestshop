@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.83 · 7. 12. 2026  
+**Revize:** 4.84 · 7. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 7. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -708,7 +708,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 | Datum | Změna |
 |---|---|
-| 7. 12. 2026 | v4.83: doplněno veřejné API a persistence Inventory pro samostatné rezervace skladu, transakční aktualizaci `quantity_reserved`, idempotentní uvolnění a bounded expiraci podle F6-17. |\n| 7. 12. 2026 | v4.82: doplněna skutečná struktura Inventory (`Api/InventoryFacade`, veřejný read kontrakt a DTO, aplikační služba, DI extension, databázový adaptér a README) podle F6-15. |
+| 7. 12. 2026 | v4.84: doplněna spotřeba skladové rezervace pro konkrétní položku umístěné živé objednávky, idempotentní odpis fyzického množství a prodejní pohyb podle F6-18. |\n| 7. 12. 2026 | v4.83: doplněno veřejné API a persistence Inventory pro samostatné rezervace skladu, transakční aktualizaci `quantity_reserved`, idempotentní uvolnění a bounded expiraci podle F6-17. |\n| 7. 12. 2026 | v4.82: doplněna skutečná struktura Inventory (`Api/InventoryFacade`, veřejný read kontrakt a DTO, aplikační služba, DI extension, databázový adaptér a README) podle F6-15. |
 | 4. 11. 2026 | Původní návrhy STRUKTURA v0.1/v0.2. |
 | 8. 11. 2026 | v1.0: potvrzen skutečný strom `Core/Modules/Presentation/Shared/UI`; doplněny odpovědnosti a hranice. |
 | 9. 11. 2026 | v1.1: opraven strom podle aktuální větve `main`, odstraněna neexistující složka Console z dokumentace a doplněn plánovaný úklid Nextras ORM podle F0-54/F1-37. |
