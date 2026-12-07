@@ -5,23 +5,35 @@ declare(strict_types=1);
 namespace App\Modules\Inventory\Api;
 
 use App\Modules\Inventory\Api\Dto\ProductAvailabilityDto;
+use App\Modules\Inventory\Api\Dto\StockReservationDto;
+use App\Shared\Domain\Quantity\Quantity;
+use DateTimeImmutable;
 
-/**
- * Veřejná vstupní fasáda modulu Inventory.
- */
 final readonly class InventoryFacade
 {
     public function __construct(
         private ProductAvailabilityReader $productAvailabilityReader,
+        private StockReservationWriter $stockReservationWriter,
     ) {}
 
-    /**
-     * Vrátí dostupnost všech aktivních variant produktu.
-     *
-     * @throws \InvalidArgumentException Při neplatném ID produktu.
-     */
+    /** @throws \InvalidArgumentException */
     public function getProductAvailability(int $productId): ProductAvailabilityDto
     {
         return $this->productAvailabilityReader->getByProductId($productId);
+    }
+
+    public function createReservation(int $variantId, Quantity $quantity, DateTimeImmutable $expiresAt): StockReservationDto
+    {
+        return $this->stockReservationWriter->createReservation($variantId, $quantity, $expiresAt);
+    }
+
+    public function releaseReservation(string $publicId): bool
+    {
+        return $this->stockReservationWriter->releaseReservation($publicId);
+    }
+
+    public function expireDueReservations(int $limit = 100): int
+    {
+        return $this->stockReservationWriter->expireDueReservations($limit);
     }
 }
