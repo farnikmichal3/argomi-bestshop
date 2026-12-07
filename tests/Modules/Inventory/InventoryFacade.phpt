@@ -37,6 +37,10 @@ $reader = new class($expected) implements ProductAvailabilityReader {
 
     public function getByProductId(int $productId): ProductAvailabilityDto
     {
+        if ($productId < 1) {
+            throw new InvalidArgumentException('Product ID must be positive.');
+        }
+
         Assert::same(42, $productId);
 
         return $this->expected;
