@@ -1,7 +1,7 @@
 # Inventory
 
-**Stav:** veřejné read API a aplikační klasifikace dostupnosti variant  
-**Revize:** 1.1 · 7. 12. 2026
+**Stav:** veřejné read API a klasifikace dostupnosti variant; rezervace a skladové operace jsou navazující práce  
+**Revize:** 1.2 · 7. 12. 2026
 
 ## Odpovědnost modulu
 
@@ -28,7 +28,7 @@ Pro sledované zásoby se fyzicky dostupné množství počítá přesným `Quan
 
 Základní tabulky `stock_item` a `stock_movement` existují od počáteční migrace `2026-11-04-200000-init.sql`. `stock_item` má unikátní skladový záznam na variantu, přesné `DECIMAL(12,3)` množství a databázové kontroly rezervovaného množství a skladové integrity.
 
-Zatím neexistuje tabulka rezervací ani samostatný lifecycle rezervace. Tato práce patří do navazujících kroků F6-16 až F6-23. Tento základ nepřidává migraci ani nemění schéma.
+Zatím neexistuje tabulka rezervací ani samostatný lifecycle rezervace. F6-16 klasifikuje dostupnost variant, ale rezervace samotné začínají až ve F6-17 a pokračují kroky F6-18 až F6-23. Existující `quantity_reserved` je pouze agregované množství na `stock_item`; samo o sobě neumožňuje dohledat konkrétní rezervaci, její stav ani expiraci. `stock_movement` již zná důvody `reservation` a `release`, ale není náhradou za autoritativní záznam životního cyklu rezervace. F6-17 proto nejprve navrhne samostatnou rezervaci a transakční invarianty. Tento základ nepřidává migraci ani nemění schéma.
 
 ## DI a závislosti
 
