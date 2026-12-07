@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.299 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.300 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -80,8 +80,8 @@ Celkem **563 očíslovaných kroků**: hotovo 233, rozděláno 2, k úpravě 1, 
 
 ### v3.298 (7. 12. 2026)
 - **F6-16 HOTOVO:** CI run `47806266184` prošel po opravě zastaralé enum case v testu `InventoryFacade.phpt`; uživatel následně potvrdil lokální `check.bat`: `All active checks passed`. Dostupnost rozlišuje `in_stock`, `out_of_stock`, `backorder`, `untracked` a `missing_stock_record`. Backorder nepřidává fyzické množství. Bez změny schématu a bez migrace.
- - **F6-17 HOTOVO – rezervace skladu:** implementován samostatný životní cyklus rezervace (ULID, varianta, přesné množství, stav, expirace a čas dokončení), transakční vytvoření/uvolnění/expirace, idempotentní dokončení a bezpečné dávkové vypršení. Fyzická rezervace nepřekročí dostupné zásoby; backorder nevytváří rezervaci nad sklad. Přidána strukturální migrace `2026-12-07-060000-stock-reservations.sql`. CI prošlo a uživatel potvrdil lokální migrace aplikační i testovací DB a `check.bat`: `All active checks passed`. Testovací sada má 149 PHPT testů. `stock_movement` logování zůstává záměrně ve F6-19.
-- Zahájen **F6-18 – odpis skladu při objednávce**. Navazující implementace musí bezpečně propojit potvrzenou objednávku s jednorázovým odpisem fyzického množství, zachovat přesné `Quantity`, transakční integritu a ochranu proti duplicitnímu zpracování; auditní pohyby se řeší ve F6-19.
+- **F6-17 HOTOVO – rezervace skladu:** implementován samostatný životní cyklus rezervace (ULID, varianta, přesné množství, stav, expirace a čas dokončení), transakční vytvoření/uvolnění/expirace, idempotentní dokončení a bezpečné dávkové vypršení. Fyzická rezervace nepřekročí dostupné zásoby; backorder nevytváří rezervaci nad sklad. Přidána strukturální migrace `2026-12-07-060000-stock-reservations.sql`. CI prošlo a uživatel potvrdil lokální migrace aplikační i testovací DB a `check.bat`: `All active checks passed`. Testovací sada má 149 PHPT testů. `stock_movement` logování zůstává záměrně ve F6-19.
+- **F6-18 – průběžná implementace odpisu skladu při objednávce:** veřejné Inventory API nyní umí atomicky převést aktivní rezervaci na spotřebu konkrétní položky umístěné živé objednávky. Ověřuje shodu varianty a přesného množství, odmítá demo/neumístěné objednávky, v jedné transakci sníží `quantity_on_hand` i `quantity_reserved`, uzavře rezervaci jako `consumed` a zapíše `sale` pohyb navázaný na `shop_order_item`. Opakované zpracování stejné položky je idempotentní. Migrace `2026-12-07-070000-stock-order-consumption.sql`; přidán integrační test. Objednávkový workflow zatím neexistuje a napojí jej až F9 přes veřejné API. CI a lokální ověření této části čekají.
 - Souhrn: 233 hotovo, 2 rozpracováno, 1 k úpravě, 320 plánováno a 7 zrušeno. F6: 20 hotovo, 1 rozpracováno, 9 plánováno.
 
 ### v3.297 (7. 12. 2026)
