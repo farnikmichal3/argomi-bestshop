@@ -20,5 +20,7 @@ interface StockReservationRepository
 
     public function release(string $publicId, DateTimeImmutable $now): bool;
 
+    public function consumeForOrderItem(string $publicId, int $orderItemId, DateTimeImmutable $now): bool;
+
     public function expireDue(DateTimeImmutable $now, int $limit): int;
 }
