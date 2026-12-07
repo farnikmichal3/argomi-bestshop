@@ -28,7 +28,8 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
     ): void {
         // Zámek řádku skladu serializuje souběžné rezervace stejné varianty.
         $stock = $this->database->query(
-            'SELECT si.id, si.track_stock, si.quantity_on_hand, si.quantity_reserved, pv.is_active '
+            'SELECT si.id, si.track_stock, CAST(si.quantity_on_hand AS CHAR) AS quantity_on_hand, '
+            . 'CAST(si.quantity_reserved AS CHAR) AS quantity_reserved, pv.is_active '
             . 'FROM stock_item si '
             . 'INNER JOIN product_variant pv ON pv.id = si.product_variant_id '
             . 'WHERE si.product_variant_id = ? FOR UPDATE',
