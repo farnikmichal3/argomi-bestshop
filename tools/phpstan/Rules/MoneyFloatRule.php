@@ -100,7 +100,7 @@ final class MoneyFloatRule implements Rule
      */
     public static function isMonetaryName(string $name): bool
     {
-        $snakeCase = strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $name) ?? $name);
+        $snakeCase = strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $name));
         $parts = explode('_', $snakeCase);
         $last = $parts[array_key_last($parts)] ?? '';
 
