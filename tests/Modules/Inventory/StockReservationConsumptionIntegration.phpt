@@ -56,54 +56,101 @@ try {
         ->where('order_number', 'F618-TEST-0001')->fetch();
     Assert::notNull($order);
 
-    // Položky načteme mimo INSERT. Jejich ochranný trigger zamyká rodičovskou
-    // objednávku; INSERT ... SELECT ze shop_order by vyvolal MySQL 1442.
-    $sourceItems = $integration->database->table('shop_order_item')
-        ->where('shop_order_id', $sourceOrder->id)->fetchAll();
+    // Test potřebuje jen jednu položku s variantou 2. Zdroj načteme samostatně
+    // a vytvoříme pro ni kompletní daňový snapshot; historická demo objednávka
+    // je LEGACY_UNAVAILABLE a její daňová data proto nekopírujeme ani nedopočítáváme.
+    $sourceItem = $integration->database->table('shop_order_item')
+        ->where('shop_order_id', $sourceOrder->id)
+        ->where('product_variant_id', 2)
+        ->fetch();
+    Assert::notNull($sourceItem);
 
-    foreach ($sourceItems as $sourceItem) {
-        $connection->query(
-            'INSERT INTO shop_order_item (
-                shop_order_id, product_id, product_variant_id, sku, product_name, variant_label,
-                attributes_snapshot, quantity, base_unit_price_minor, options_unit_total_minor,
-                tax_rate_bp, line_net_minor, line_tax_minor, line_gross_minor
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            $order->id,
-            $sourceItem->product_id,
-            $sourceItem->product_variant_id,
-            $sourceItem->sku,
-            $sourceItem->product_name,
-            $sourceItem->variant_label,
-            $sourceItem->attributes_snapshot,
-            $sourceItem->quantity,
-            $sourceItem->base_unit_price_minor,
-            $sourceItem->options_unit_total_minor,
-            $sourceItem->tax_rate_bp,
-            $sourceItem->line_net_minor,
-            $sourceItem->line_tax_minor,
-            $sourceItem->line_gross_minor,
-        );
-    }
+    $connection->query(
+        'INSERT INTO shop_order_item (
+            shop_order_id, product_id, product_variant_id, sku, product_name, variant_label,
+            attributes_snapshot, quantity, base_unit_price_minor, options_unit_total_minor,
+            tax_rate_bp, line_net_minor, line_tax_minor, line_gross_minor
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        $order->id,
+        $sourceItem->product_id,
+        $sourceItem->product_variant_id,
+        $sourceItem->sku,
+        $sourceItem->product_name,
+        $sourceItem->variant_label,
+        $sourceItem->attributes_snapshot,
+        $sourceItem->quantity,
+        $sourceItem->base_unit_price_minor,
+        $sourceItem->options_unit_total_minor,
+        $sourceItem->tax_rate_bp,
+        $sourceItem->line_net_minor,
+        $sourceItem->line_tax_minor,
+        $sourceItem->line_gross_minor,
+    );
 
-    $sourceAdjustments = $integration->database->table('shop_order_adjustment')
-        ->where('shop_order_id', $sourceOrder->id)->fetchAll();
+    $context = json_encode([
+        'schemaVersion' => 1,
+        'marketCode' => 'CZ',
+        'currency' => (string) $sourceOrder->currency,
+        'taxPoint' => '2026-12-07',
+    ], JSON_THROW_ON_ERROR);
+    $resolution = json_encode([
+        'schemaVersion' => 1,
+        'regimeCode' => 'DOMESTIC_B2C',
+        'jurisdictionCode' => 'CZ',
+        'taxTreatmentCode' => 'STANDARD',
+    ], JSON_THROW_ON_ERROR);
+    $hash = hash('sha256', $context . $resolution, true);
+    $createdAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
 
-    foreach ($sourceAdjustments as $sourceAdjustment) {
-        $connection->query(
-            'INSERT INTO shop_order_adjustment (
-                shop_order_id, type, code, title, amount_net_minor,
-                amount_tax_minor, amount_gross_minor, tax_rate_bp
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            $order->id,
-            $sourceAdjustment->type,
-            $sourceAdjustment->code,
-            $sourceAdjustment->title,
-            $sourceAdjustment->amount_net_minor,
-            $sourceAdjustment->amount_tax_minor,
-            $sourceAdjustment->amount_gross_minor,
-            $sourceAdjustment->tax_rate_bp,
-        );
-    }
+    $connection->query(
+        'INSERT INTO shop_order_tax_component (
+            shop_order_id, shop_order_item_id, shop_order_adjustment_id, component_no,
+            supply_group_key, supply_role, jurisdiction_code, tax_regime_code,
+            tax_treatment_code, tax_class_code_snapshot, tax_profile_code_snapshot,
+            tax_profile_version_no, tax_rule_code_snapshot, tax_point_date, tax_rate_bp,
+            tax_included, taxable_net_minor, tax_minor, gross_minor
+        ) VALUES (?, ?, NULL, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        $order->id,
+        $item->id,
+        '01J00000000000000000000001',
+        'MAIN_SUPPLY',
+        'CZ',
+        'DOMESTIC',
+        'STANDARD',
+        'STANDARD',
+        'default-cz',
+        1,
+        'CZ-STANDARD-2026',
+        '2026-12-07',
+        $item->tax_rate_bp,
+        $sourceOrder->prices_include_tax,
+        $item->line_net_minor,
+        $item->line_tax_minor,
+        $item->line_gross_minor,
+    );
+
+    $connection->query(
+        "UPDATE shop_order
+         SET subtotal_net_minor = ?,
+             adjustments_net_minor = 0,
+             tax_total_minor = ?,
+             grand_total_minor = ?,
+             tax_snapshot_status = 'COMPLETE',
+             tax_snapshot_version = 1,
+             tax_context_snapshot = ?,
+             tax_resolution_snapshot = ?,
+             tax_snapshot_hash = ?,
+             tax_snapshot_created_at = ?
+         WHERE id = ?",
+        $item->line_net_minor,
+        $item->line_tax_minor,
+        $item->line_gross_minor,
+        $context,
+        $resolution,
+        $hash,
+        $createdAt,
+        $order->id,
+    );
 
     $connection->query(
         'UPDATE shop_order SET placed_at = UTC_TIMESTAMP() WHERE id = ?',
