@@ -71,10 +71,17 @@ final class DatabaseProductAvailabilityRepository implements ProductAvailability
                 ? $physicalAvailable
                 : Quantity::fromInteger(0);
 
+            // Fyzická dostupnost má přednost; backorder povolí nákup až při nulové zásobě.
+            $status = $available->compareTo(Quantity::fromInteger(0)) > 0
+                ? VariantAvailabilityStatus::InStock
+                : ($allowBackorder
+                    ? VariantAvailabilityStatus::Backorder
+                    : VariantAvailabilityStatus::OutOfStock);
+
             $variants[] = new VariantAvailabilityDto(
                 $variantId,
                 $sku,
-                VariantAvailabilityStatus::Tracked,
+                $status,
                 $onHand,
                 $reserved,
                 $available,
