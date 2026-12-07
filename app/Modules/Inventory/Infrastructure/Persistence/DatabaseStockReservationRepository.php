@@ -102,7 +102,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
             ->where('id', $this->integer($stock->id, 'stock_item.id'))
             ->update(['quantity_reserved' => $reserved->subtract($quantity)->toDecimalString()]);
 
-        $status = strcmp((string) $reservation->expires_at, $this->format($now)) <= 0 ? 'expired' : 'released';
+        $status = strcmp($this->text($reservation->expires_at, 'stock_reservation.expires_at'), $this->format($now)) <= 0 ? 'expired' : 'released';
         $this->database->table('stock_reservation')
             ->where('id', $this->integer($reservation->id, 'stock_reservation.id'))
             ->where('status', 'active')
@@ -127,7 +127,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
 
         $expired = 0;
         foreach ($rows as $row) {
-            if ($this->release((string) $row->public_id, $now)) {
+            if ($this->release($this->text($row->public_id, 'stock_reservation.public_id'), $now)) {
                 $expired++;
             }
         }
@@ -151,6 +151,15 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         }
 
         throw new UnexpectedValueException(sprintf('Neplatné celé číslo v %s.', $field));
+    }
+
+    private function text(mixed $value, string $field): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        throw new UnexpectedValueException(sprintf('Neplatný text v %s.', $field));
     }
 
     private function decimal(mixed $value, string $field): string
