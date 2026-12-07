@@ -85,7 +85,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         $variantId = $this->integer($reservation->product_variant_id, 'stock_reservation.product_variant_id');
         $quantity = Quantity::fromDecimal($this->decimal($reservation->quantity, 'stock_reservation.quantity'));
         $stock = $this->database->query(
-            'SELECT id, quantity_reserved FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
+            'SELECT id, CAST(quantity_reserved AS CHAR) AS quantity_reserved FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
             $variantId,
         )->fetch();
 
