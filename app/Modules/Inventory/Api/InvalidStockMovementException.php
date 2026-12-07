@@ -6,6 +6,4 @@ namespace App\Modules\Inventory\Api;
 
 use RuntimeException;
 
-final class InvalidStockMovementException extends RuntimeException
-{
-}
+final class InvalidStockMovementException extends RuntimeException {}
