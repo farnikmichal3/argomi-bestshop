@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.297 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.299 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 232, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 321, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 233, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 320, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 232, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 19 | 1 | 0 | 0 | 0 | 10 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 20 | 1 | 0 | 0 | 0 | 9 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -80,8 +80,9 @@ Celkem **563 očíslovaných kroků**: hotovo 232, rozděláno 2, k úpravě 1, 
 
 ### v3.298 (7. 12. 2026)
 - **F6-16 HOTOVO:** CI run `47806266184` prošel po opravě zastaralé enum case v testu `InventoryFacade.phpt`; uživatel následně potvrdil lokální `check.bat`: `All active checks passed`. Dostupnost rozlišuje `in_stock`, `out_of_stock`, `backorder`, `untracked` a `missing_stock_record`. Backorder nepřidává fyzické množství. Bez změny schématu a bez migrace.
-- Zahájen **F6-17 – rezervace skladu**. Audit existujícího schématu potvrdil `stock_item.quantity_reserved` a pohyby `reservation`/`release`, ale zatím chybí samostatný záznam rezervace, její stav a expirace. Návrh musí zajistit transakční vazbu rezervace na navýšení/snížení rezervovaného množství, jednoznačné uvolnění a bezpečné vypršení; backorder nesmí vytvářet fyzickou rezervaci nad dostupné zásoby. Zatím bez změny DB a bez migrace.
-- Souhrn: 232 hotovo, 2 rozpracováno, 1 k úpravě, 321 plánováno a 7 zrušeno. F6: 19 hotovo, 1 rozpracováno, 10 plánováno.
+ - **F6-17 HOTOVO – rezervace skladu:** implementován samostatný životní cyklus rezervace (ULID, varianta, přesné množství, stav, expirace a čas dokončení), transakční vytvoření/uvolnění/expirace, idempotentní dokončení a bezpečné dávkové vypršení. Fyzická rezervace nepřekročí dostupné zásoby; backorder nevytváří rezervaci nad sklad. Přidána strukturální migrace `2026-12-07-060000-stock-reservations.sql`. CI prošlo a uživatel potvrdil lokální migrace aplikační i testovací DB a `check.bat`: `All active checks passed`. Testovací sada má 149 PHPT testů. `stock_movement` logování zůstává záměrně ve F6-19.
+- Zahájen **F6-18 – odpis skladu při objednávce**. Navazující implementace musí bezpečně propojit potvrzenou objednávku s jednorázovým odpisem fyzického množství, zachovat přesné `Quantity`, transakční integritu a ochranu proti duplicitnímu zpracování; auditní pohyby se řeší ve F6-19.
+- Souhrn: 233 hotovo, 2 rozpracováno, 1 k úpravě, 320 plánováno a 7 zrušeno. F6: 20 hotovo, 1 rozpracováno, 9 plánováno.
 
 ### v3.297 (7. 12. 2026)
 - **F6-15 HOTOVO:** po CI runu `47802629785` uživatel potvrdil lokální `check.bat` jako `All active checks passed`. Veřejná fasáda Inventory, DTO, DI registrace, integrační testy a dokumentace jsou uzavřené; bez nové migrace.
@@ -1515,8 +1516,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
 - `[HOTOVO]` **F6-14** Pravidlo PHPStan proti `float` u peněz: vlastní pravidlo kontroluje peněžně pojmenované parametry, vlastnosti a návratové typy; pokrývá nullable/union/intersection typy a ponechává nepeněžní názvy (např. `weight`, `taxRate`, `priceFactor`) mimo zákaz. Regresní test `MoneyFloatRule.phpt`; PHPStan kontroluje také samotnou implementaci pravidla.
 - `[HOTOVO]` **F6-15** Modul `Inventory`: struktura, `InventoryFacade`
 - `[HOTOVO]` **F6-16** Dostupnost varianty: fyzicky skladem, vyprodáno, backorder; nesledované zásoby a chybějící skladový záznam zůstávají odlišné stavy. CI run `47806266184` a lokální `check.bat` potvrzeny.
-- `[ROZDĚLÁNO]` **F6-17** Rezervace skladu (vytvoření, uvolnění, vypršení): navrhnout samostatný životní cyklus rezervace, transakční aktualizaci `quantity_reserved`, idempotentní uvolnění a bezpečnou expiraci; respektovat backorder bez fyzického přečerpání zásob.
-- `[PLÁN]` **F6-18** Odpis skladu při objednávce
+- `[HOTOVO]` **F6-17** Rezervace skladu: samostatná evidence a životní cyklus, transakční změna `quantity_reserved`, idempotentní uvolnění/expirace, bounded expiry batch a ochrana fyzických zásob při backorder. Migrace `2026-12-07-060000-stock-reservations.sql`; CI i lokální migrace a `check.bat` potvrzeny.
+- `[ROZDĚLÁNO]` **F6-18** Odpis skladu při objednávce: bezpečný jednorázový odpis fyzického množství při potvrzení objednávky, transakční integrita a ochrana proti duplicitnímu zpracování.
 - `[PLÁN]` **F6-19** Pohyby skladu pro každou změnu
 - `[PLÁN]` **F6-20** Souběh: dvě objednávky na poslední kus (zámek nebo podmíněný update) a test
 - `[PLÁN]` **F6-21** Události `StockLow` a `OutOfStock`
