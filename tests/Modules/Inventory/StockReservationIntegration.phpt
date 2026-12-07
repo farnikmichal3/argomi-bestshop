@@ -23,7 +23,7 @@ $connection->beginTransaction();
 try {
     $stock = $integration->database->table('stock_item')->where('product_variant_id', 1)->fetch();
     Assert::notNull($stock);
-    Assert::same('0.000', (string) $stock->quantity_reserved);
+    Assert::same('0.000', Quantity::fromDecimal((string) $stock->quantity_reserved)->toDecimalString());
 
     $expiresAt = new DateTimeImmutable('+1 hour', new DateTimeZone('UTC'));
     $reservation = $facade->createReservation(1, Quantity::fromInteger(2), $expiresAt);
@@ -33,8 +33,8 @@ try {
 
     Assert::true($facade->releaseReservation($reservation->publicId));
     Assert::false($facade->releaseReservation($reservation->publicId));
-    Assert::same('0.000', (string) $integration->database->table('stock_item')
-        ->where('product_variant_id', 1)->fetch()->quantity_reserved);
+    Assert::same('0.000', Quantity::fromDecimal((string) $integration->database->table('stock_item')
+        ->where('product_variant_id', 1)->fetch()->quantity_reserved)->toDecimalString());
     Assert::same('released', $integration->database->table('stock_reservation')
         ->where('public_id', $reservation->publicId)->fetch()->status);
 
@@ -57,8 +57,8 @@ try {
         static fn () => $facade->createReservation(14, Quantity::fromInteger(1), $expiresAt),
         InsufficientStockException::class,
     );
-    Assert::same('0.000', (string) $integration->database->table('stock_item')
-        ->where('product_variant_id', 14)->fetch()->quantity_reserved);
+    Assert::same('0.000', Quantity::fromDecimal((string) $integration->database->table('stock_item')
+        ->where('product_variant_id', 14)->fetch()->quantity_reserved)->toDecimalString());
 } finally {
     $connection->rollBack();
 }
