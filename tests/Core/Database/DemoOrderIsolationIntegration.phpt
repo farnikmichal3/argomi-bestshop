@@ -42,7 +42,8 @@ Assert::true($demoOrderId > 0, 'The demo order must be explicitly classified.');
 $liveOrderNumber = 'TEST-DEMO-ISOLATION';
 $liveOrderId = 0;
 $messageId = null;
-$stockMovementId = 0;
+// Rollback celého scénáře zachová append-only historii bez mazání pohybů.
+$pdo->beginTransaction();
 
 try {
     $liveOrder = $database->table('shop_order')->insert([
@@ -78,7 +79,6 @@ try {
         'reference_id' => $liveOrderId,
         'note' => 'Integration test',
     ]);
-    $stockMovementId = (int) $stockMovement->id;
 
     // Demo objednávka nesmí vytvářet skutečný skladový pohyb.
     Assert::exception(
@@ -182,22 +182,8 @@ try {
         Throwable::class,
     );
 } finally {
-    if ($messageId instanceof PublicId) {
-        $database->table('outbox_message')
-            ->where('message_id', $messageId->toString())
-            ->delete();
-    }
-
-    if ($stockMovementId > 0) {
-        $database->table('stock_movement')
-            ->where('id', $stockMovementId)
-            ->delete();
-    }
-
-    if ($liveOrderId > 0) {
-        $database->table('shop_order')
-            ->where('id', $liveOrderId)
-            ->delete();
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
     }
 }
 
