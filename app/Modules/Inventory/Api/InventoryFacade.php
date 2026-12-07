@@ -13,7 +13,7 @@ final readonly class InventoryFacade
 {
     public function __construct(
         private ProductAvailabilityReader $productAvailabilityReader,
-        private StockReservationWriter $stockReservationWriter,
+        private StockReservationWriter $stockReservationWriter,\n        private StockMovementWriter $stockMovementWriter,
     ) {}
 
     /** @throws \InvalidArgumentException */
