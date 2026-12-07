@@ -115,6 +115,116 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         return true;
     }
 
+    public function consumeForOrderItem(string $publicId, int $orderItemId, DateTimeImmutable $now): bool
+    {
+        $orderItem = $this->database->query(
+            'SELECT i.id, i.product_variant_id, CAST(i.quantity AS CHAR) AS quantity, '
+            . 'o.placed_at, o.is_demo '
+            . 'FROM shop_order_item i '
+            . 'INNER JOIN shop_order o ON o.id = i.shop_order_id '
+            . 'WHERE i.id = ? FOR UPDATE',
+            $orderItemId,
+        )->fetch();
+
+        if ($orderItem === null || $orderItem->placed_at === null
+            || $this->boolean($orderItem->is_demo, 'shop_order.is_demo')
+            || $orderItem->product_variant_id === null
+        ) {
+            throw new LogicException('Sklad lze odepsat pouze pro položku umístěné živé objednávky s variantou.');
+        }
+
+        $existing = $this->database->query(
+            'SELECT public_id FROM stock_reservation WHERE shop_order_item_id = ? FOR UPDATE',
+            $orderItemId,
+        )->fetch();
+
+        if ($existing !== null) {
+            return false;
+        }
+
+        $reservation = $this->database->query(
+            'SELECT id, product_variant_id, CAST(quantity AS CHAR) AS quantity, status, expires_at '
+            . 'FROM stock_reservation WHERE public_id = ? FOR UPDATE',
+            $publicId,
+        )->fetch();
+
+        if ($reservation === null) {
+            throw ReservationNotFoundException::forPublicId($publicId);
+        }
+
+        if ($reservation->status !== 'active') {
+            return false;
+        }
+
+        $variantId = $this->integer($reservation->product_variant_id, 'stock_reservation.product_variant_id');
+        $quantity = Quantity::fromDecimal($this->decimal($reservation->quantity, 'stock_reservation.quantity'));
+        $orderQuantity = Quantity::fromDecimal($this->decimal($orderItem->quantity, 'shop_order_item.quantity'));
+
+        if ($variantId !== $this->integer($orderItem->product_variant_id, 'shop_order_item.product_variant_id')
+            || $quantity->compareTo($orderQuantity) !== 0
+        ) {
+            throw new LogicException('Rezervace neodpovídá variantě nebo množství položky objednávky.');
+        }
+
+        $stock = $this->database->query(
+            'SELECT id, CAST(quantity_on_hand AS CHAR) AS quantity_on_hand, '
+            . 'CAST(quantity_reserved AS CHAR) AS quantity_reserved '
+            . 'FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
+            $variantId,
+        )->fetch();
+
+        if ($stock === null) {
+            throw new LogicException('Aktivní rezervace odkazuje na neexistující skladový záznam.');
+        }
+
+        $onHand = Quantity::fromDecimal($this->decimal($stock->quantity_on_hand, 'stock_item.quantity_on_hand'));
+        $reserved = Quantity::fromDecimal($this->decimal($stock->quantity_reserved, 'stock_item.quantity_reserved'));
+
+        if ($reserved->compareTo($quantity) < 0 || $onHand->compareTo($quantity) < 0) {
+            throw new LogicException('Fyzický sklad nebo souhrn rezervací neodpovídá aktivní rezervaci.');
+        }
+
+        if (strcmp($this->dateTimeText($reservation->expires_at, 'stock_reservation.expires_at'), $this->format($now)) <= 0) {
+            $this->database->table('stock_item')
+                ->where('id', $this->integer($stock->id, 'stock_item.id'))
+                ->update(['quantity_reserved' => $reserved->subtract($quantity)->toDecimalString()]);
+            $this->database->table('stock_reservation')
+                ->where('id', $this->integer($reservation->id, 'stock_reservation.id'))
+                ->where('status', 'active')
+                ->update(['status' => 'expired', 'finished_at' => $this->format($now)]);
+
+            return false;
+        }
+
+        $this->database->table('stock_item')
+            ->where('id', $this->integer($stock->id, 'stock_item.id'))
+            ->update([
+                'quantity_on_hand' => $onHand->subtract($quantity)->toDecimalString(),
+                'quantity_reserved' => $reserved->subtract($quantity)->toDecimalString(),
+            ]);
+
+        $this->database->table('stock_reservation')
+            ->where('id', $this->integer($reservation->id, 'stock_reservation.id'))
+            ->where('status', 'active')
+            ->update([
+                'status' => 'consumed',
+                'shop_order_item_id' => $orderItemId,
+                'finished_at' => $this->format($now),
+            ]);
+
+        $this->database->table('stock_movement')->insert([
+            'product_variant_id' => $variantId,
+            'delta' => '-' . $quantity->toDecimalString(),
+            'reason' => 'sale',
+            'reference_type' => 'shop_order_item',
+            'reference_id' => $orderItemId,
+            'note' => null,
+            'created_at' => $this->format($now),
+        ]);
+
+        return true;
+    }
+
     public function expireDue(DateTimeImmutable $now, int $limit): int
     {
         $rows = $this->database->query(
