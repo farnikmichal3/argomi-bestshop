@@ -1,7 +1,7 @@
 # Inventory
 
-**Stav:** základ veřejného read API dostupnosti produktu  
-**Revize:** 1.0 · 7. 12. 2026
+**Stav:** veřejné read API a aplikační klasifikace dostupnosti variant  
+**Revize:** 1.1 · 7. 12. 2026
 
 ## Odpovědnost modulu
 
@@ -12,7 +12,7 @@ Inventory vlastní dostupnost zásob, skladové záznamy, rezervace, skladové p
 - `Api/InventoryFacade` je jediný vstupní bod pro ostatní moduly.
 - `Api/ProductAvailabilityReader` je veřejný read kontrakt.
 - `Api/Dto/ProductAvailabilityDto` a `VariantAvailabilityDto` jsou neměnné výsledky dostupnosti.
-- `VariantAvailabilityStatus` rozlišuje `tracked`, `untracked` a `missing_stock_record`.
+- `VariantAvailabilityStatus` rozlišuje `in_stock`, `out_of_stock`, `backorder`, `untracked` a `missing_stock_record`.
 - `InventoryFacade::getProductAvailability()` vrací dostupnost všech aktivních variant produktu.
 - Neplatné ID produktu vyvolá `InvalidArgumentException`.
 
@@ -22,7 +22,7 @@ Veřejné API neodhaluje repozitáře ani databázové řádky. Další moduly n
 
 `Application/ProductAvailabilityService` skládá přehled dostupnosti přes interní `ProductAvailabilityRepository`. `Infrastructure/Persistence/DatabaseProductAvailabilityRepository` používá Nette Database Explorer a mapuje výsledek na veřejná DTO.
 
-Pro sledované zásoby se dostupné množství počítá přesným `Quantity` jako `max(quantity_on_hand - quantity_reserved, 0)`. Nesledované varianty a varianty bez skladového záznamu jsou samostatné stavy; nesmějí být vydávány za nulu skladem. Příznak `allow_backorder` se vrací samostatně a sám nemění fyzicky dostupné množství.
+Pro sledované zásoby se fyzicky dostupné množství počítá přesným `Quantity` jako `max(quantity_on_hand - quantity_reserved, 0)`. Kladné dostupné množství znamená `in_stock`; nulové množství znamená `out_of_stock`, pokud není povolen `allow_backorder`, jinak `backorder`. Backorder je pouze zákaznické povolení nákupu a nikdy nezvyšuje fyzicky dostupné množství. Nesledované varianty a varianty bez skladového záznamu zůstávají samostatné stavy a nesmějí být vydávány za nulu skladem.
 
 ## Databázové vlastnictví
 
@@ -36,6 +36,6 @@ Zatím neexistuje tabulka rezervací ani samostatný lifecycle rezervace. Tato p
 
 ## Ověření
 
-- `ProductAvailabilityIntegration.phpt` ověřuje reálná demo data, přesné množství, backorder a validaci ID.
+- `ProductAvailabilityIntegration.phpt` ověřuje reálná demo data, přesné množství, stavy skladem/vyprodáno/backorder a validaci ID.
 - `InventoryFacade.phpt` ověřuje delegaci přes veřejný kontrakt.
 - `InventoryExtension.phpt` ověřuje skutečnou registraci fasády a kontraktu v Nette DI.
