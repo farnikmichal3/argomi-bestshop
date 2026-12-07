@@ -2,3 +2,9 @@ parameters:
     level: max
     paths:
         - app
+
+services:
+    -
+        class: App\Tools\PHPStan\Rules\MoneyFloatRule
+        tags:
+            - phpstan.rules.rule
