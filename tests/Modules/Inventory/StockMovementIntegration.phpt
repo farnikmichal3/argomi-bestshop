@@ -43,6 +43,7 @@ try {
         ->limit(3)
         ->fetchAll();
     Assert::same(3, count($movements));
+    $movements = array_values($movements);
     Assert::same('adjustment', $movements[0]->reason);
     Assert::same('-0.125', (string) $movements[0]->delta);
 
