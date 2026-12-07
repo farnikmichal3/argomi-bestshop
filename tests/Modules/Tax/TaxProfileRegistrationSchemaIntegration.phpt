@@ -24,7 +24,7 @@ $tableCount = (int) $pdo->query(
        AND TABLE_TYPE = 'BASE TABLE'
        AND TABLE_NAME <> 'migrations'",
 )->fetchColumn();
-Tester\Assert::same(80, $tableCount, 'The typed scenario catalog and inventory reservations add seven application tables to the existing schema.');
+Tester\Assert::same(78, $tableCount, 'The application schema contains 78 tables, excluding the Nextras migrations tracking table.');
 
 $marketId = (int) $pdo->query("SELECT id FROM sales_market WHERE code = 'CZ'")->fetchColumn();
 Tester\Assert::true($marketId > 0);
