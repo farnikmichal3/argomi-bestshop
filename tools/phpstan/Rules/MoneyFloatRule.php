@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\Property;
 use PHPStan\Analyser\Scope;
+use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
@@ -77,8 +78,8 @@ final class MoneyFloatRule implements Rule
 
         if ($node instanceof Property) {
             foreach ($node->props as $property) {
-                if (is_string($property->name) && self::isForbiddenMoneyFloat($property->name, $node->type)) {
-                    return [self::error(sprintf('Peněžní vlastnost $%s nesmí používat float; použij Money nebo minor units.', $property->name))];
+                if (self::isForbiddenMoneyFloat($property->name->toString(), $node->type)) {
+                    return [self::error(sprintf('Peněžní vlastnost $%s nesmí používat float; použij Money nebo minor units.', $property->name->toString()))];
                 }
             }
 
@@ -99,7 +100,7 @@ final class MoneyFloatRule implements Rule
      */
     public static function isMonetaryName(string $name): bool
     {
-        $snakeCase = strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $name));
+        $snakeCase = strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $name) ?? $name);
         $parts = explode('_', $snakeCase);
         $last = $parts[array_key_last($parts)] ?? '';
 
@@ -148,7 +149,7 @@ final class MoneyFloatRule implements Rule
         return false;
     }
 
-    private static function error(string $message): \PHPStan\Rules\RuleError
+    private static function error(string $message): IdentifierRuleError
     {
         return RuleErrorBuilder::message($message)
             ->identifier('money.float')
