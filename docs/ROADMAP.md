@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.296 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.297 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 230, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 323, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 231, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 322, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 230, rozděláno 2, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 17 | 1 | 0 | 0 | 0 | 12 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 18 | 1 | 0 | 0 | 0 | 11 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 230, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.297 (7. 12. 2026)
+- **F6-15 HOTOVO:** po CI runu `47802629785` uživatel potvrdil lokální `check.bat` jako `All active checks passed`. Veřejná fasáda Inventory, DTO, DI registrace, integrační testy a dokumentace jsou uzavřené; bez nové migrace.
+- Zahájen **F6-16 – dostupnost varianty**. Read model nyní rozlišuje `in_stock`, `out_of_stock` a `backorder`; nesledované varianty a chybějící skladový záznam zůstávají samostatné. `allow_backorder` nikdy nezvyšuje fyzické dostupné množství. Přidán regresní test pro všechny tři zákaznické stavy; bez změny schématu a migrace.
+- Souhrn: 231 hotovo, 2 rozpracováno, 1 k úpravě, 322 plánováno a 7 zrušeno. F6: 18 hotovo, 1 rozpracováno, 11 plánováno.
 
 ### v3.296 (7. 12. 2026)
 - Opraven zastaralý text u F6-11d: CI run `47648168462` i lokální `check.bat` byly již potvrzeny. Stav podkroku zůstává HOTOVO.
@@ -1503,8 +1508,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
 
 - `[HOTOVO]` **F6-13** Integrační test cen v CZK a EUR: 15 variant a dvě zákaznické volby se ověřují v CZK/EUR na českém trhu; test potvrzuje přesné sestavené částky a odmítnutí cen na DE/EUR bez automatického FX.
 - `[HOTOVO]` **F6-14** Pravidlo PHPStan proti `float` u peněz: vlastní pravidlo kontroluje peněžně pojmenované parametry, vlastnosti a návratové typy; pokrývá nullable/union/intersection typy a ponechává nepeněžní názvy (např. `weight`, `taxRate`, `priceFactor`) mimo zákaz. Regresní test `MoneyFloatRule.phpt`; PHPStan kontroluje také samotnou implementaci pravidla.
-- `[ROZDĚLÁNO]` **F6-15** Modul `Inventory`: struktura, `InventoryFacade`
-- `[PLÁN]` **F6-16** Dostupnost varianty (skladem, vyprodáno, dobjednání)
+- `[HOTOVO]` **F6-15** Modul `Inventory`: struktura, `InventoryFacade`
+- `[ROZDĚLÁNO]` **F6-16** Dostupnost varianty: fyzicky skladem, vyprodáno, backorder; nesledované zásoby a chybějící skladový záznam zůstávají odlišné stavy.
 - `[PLÁN]` **F6-17** Rezervace skladu (vytvoření, uvolnění, vypršení)
 - `[PLÁN]` **F6-18** Odpis skladu při objednávce
 - `[PLÁN]` **F6-19** Pohyby skladu pro každou změnu
