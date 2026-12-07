@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 325, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 324, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 1, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 16 | 0 | 0 | 0 | 0 | 14 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 16 | 1 | 0 | 0 | 0 | 13 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,12 @@ Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 1, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.292 (7. 12. 2026)
+- F6-13 je potvrzeno také lokálně: uživatel spustil kompletní `check.bat` a potvrdil `All active checks passed`. Pricing README bylo srovnáno se skutečným stavem F6-12b a doplněno o test CZK/EUR (revize 3.16); dokumentační CI run `47794313817` prošel.
+- Zahájeno **F6-14 – PHPStan pravidlo proti `float` u peněz**. Vlastní pravidlo v `tools/phpstan/Rules/MoneyFloatRule.php` zakazuje nativní `float` typy u peněžně pojmenovaných parametrů, vlastností a návratových hodnot; nullable a union typy se vyhodnocují rekurzivně. Výjimky pro nepeněžní významy jako `taxRate`, `priceFactor` a `weight` jsou pokryty regresním testem. PHPStan nyní analyzuje i samotné pravidlo. Bez nové migrace; lokální ověření uživatelem čeká.
+- První CI běh `47794822044` ověřil 146 PHPT testů, migrace, PHPStan nad aplikací, coding standards a Deptrac. Rozšíření PHPStan analýzy na vlastní pravidlo následně odhalilo typové chyby v implementaci; opraveno v commitu `f9bcd7b2cb6ec13b873076ea43e25ba16b562e37`. Aktuální CI run `47795409173` běží.
+- F6 má 16 hotových, 1 rozpracovaný a 13 plánovaných kroků. Celkový souhrn: 229 hotovo, 2 rozpracováno, 1 k úpravě, 324 plánováno a 7 zrušeno.
 
 ### v3.291 (7. 12. 2026)
 - **F6-13 HOTOVO:** přidán integrační test `DemoMarketCurrencyPricingIntegration.phpt`. Ověřuje přesné demo ceny všech 15 variant a dvou zákaznických voleb v CZK/EUR, sestavené jednotkové částky 51 900 minor units CZK a 2 180 minor units EUR a odmítnutí chybějících cen pro DE/EUR. Bez kurzových přepočtů a bez `float`.
@@ -1482,7 +1488,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
 - `[HOTOVO]` **F6-12** Admin: zadání a správa ceníků po měnách. **F6-12a HOTOVO:** administrační stránka variantních cen a zákaznických cenových rozdílů, role, přesný MarketContext, upozornění na chybějící ceny a append-only audit jsou ověřeny CI, lokálně i v prohlížeči. **F6-12b HOTOVO:** `/admin/shipping/prices` spravuje ceny aktivních metod dopravy a hranice dopravy zdarma přes veřejné Shipping/Market API, s odděleným oprávněním, transakčním zápisem a append-only auditem. Šest metod má CS/EN názvy podle admin locale; demo seed dodává ceny CZK/EUR pro CZ trh. CI run `47657481315`, lokální `check.bat` a prohlížečové ověření jsou potvrzeny.
 
 - `[HOTOVO]` **F6-13** Integrační test cen v CZK a EUR: 15 variant a dvě zákaznické volby se ověřují v CZK/EUR na českém trhu; test potvrzuje přesné sestavené částky a odmítnutí cen na DE/EUR bez automatického FX.
-- `[PLÁN]` **F6-14** Pravidlo PHPStan proti `float` u peněz
+- `[ROZDĚLÁNO]` **F6-14** Pravidlo PHPStan proti `float` u peněz: vlastní pravidlo kontroluje peněžně pojmenované parametry, vlastnosti a návratové typy; pokrývá nullable/union/intersection typy a ponechává nepeněžní názvy (např. `weight`, `taxRate`, `priceFactor`) mimo zákaz. Regresní test `MoneyFloatRule.phpt`; PHPStan kontroluje také samotnou implementaci pravidla.
 - `[PLÁN]` **F6-15** Modul `Inventory`: struktura, `InventoryFacade`
 - `[PLÁN]` **F6-16** Dostupnost varianty (skladem, vyprodáno, dobjednání)
 - `[PLÁN]` **F6-17** Rezervace skladu (vytvoření, uvolnění, vypršení)
