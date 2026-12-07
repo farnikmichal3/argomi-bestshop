@@ -11,6 +11,8 @@ use App\Modules\Inventory\Api\Dto\VariantAvailabilityStatus;
 use App\Modules\Inventory\Api\InventoryFacade;
 use App\Modules\Inventory\Api\ProductAvailabilityReader;
 use App\Modules\Inventory\Api\StockReservationWriter;
+use App\Modules\Inventory\Api\StockMovementWriter;
+use App\Modules\Inventory\Api\Dto\StockMovementReason;
 use App\Shared\Domain\Quantity\Quantity;
 use DateTimeImmutable;
 use Tester\Assert;
@@ -68,7 +70,14 @@ $writer = new class($reservation) implements StockReservationWriter {
     }
 };
 
-$facade = new InventoryFacade($reader, $writer);
+$movementWriter = new class implements StockMovementWriter {
+    public function record(int $variantId, Quantity $delta, StockMovementReason $reason, ?string $note): void
+    {
+        Assert::true($variantId > 0);
+    }
+};
+
+$facade = new InventoryFacade($reader, $writer, $movementWriter);
 Assert::true((new ReflectionClass(InventoryFacade::class))->isFinal());
 Assert::true((new ReflectionClass(InventoryFacade::class))->isReadOnly());
 Assert::same($expected, $facade->getProductAvailability(42));
