@@ -46,8 +46,8 @@ try {
     Assert::false($facade->releaseReservation($expiring->publicId));
     Assert::same('expired', $integration->database->table('stock_reservation')
         ->where('public_id', $expiring->publicId)->fetch()->status);
-    Assert::same('0.000', (string) $integration->database->table('stock_item')
-        ->where('product_variant_id', 1)->fetch()->quantity_reserved);
+    Assert::same('0.000', Quantity::fromDecimal((string) $integration->database->table('stock_item')
+        ->where('product_variant_id', 1)->fetch()->quantity_reserved)->toDecimalString());
 
     Assert::exception(
         static fn () => $facade->createReservation(5, Quantity::fromInteger(1), $expiresAt),
