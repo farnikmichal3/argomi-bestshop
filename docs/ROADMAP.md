@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.291 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.293 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,10 +78,10 @@ Celkem **563 očíslovaných kroků**: hotovo 229, rozděláno 2, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
-### v3.292 (7. 12. 2026)
+### v3.293 (7. 12. 2026)
 - F6-13 je potvrzeno také lokálně: uživatel spustil kompletní `check.bat` a potvrdil `All active checks passed`. Pricing README bylo srovnáno se skutečným stavem F6-12b a doplněno o test CZK/EUR (revize 3.16); dokumentační CI run `47794313817` prošel.
 - Zahájeno **F6-14 – PHPStan pravidlo proti `float` u peněz**. Vlastní pravidlo v `tools/phpstan/Rules/MoneyFloatRule.php` zakazuje nativní `float` typy u peněžně pojmenovaných parametrů, vlastností a návratových hodnot; nullable a union typy se vyhodnocují rekurzivně. Výjimky pro nepeněžní významy jako `taxRate`, `priceFactor` a `weight` jsou pokryty regresním testem. PHPStan nyní analyzuje i samotné pravidlo. Bez nové migrace; lokální ověření uživatelem čeká.
-- První CI běh `47794822044` ověřil 146 PHPT testů, migrace, PHPStan nad aplikací, coding standards a Deptrac. Rozšíření PHPStan analýzy na vlastní pravidlo následně odhalilo typové chyby v implementaci; opraveno v commitu `f9bcd7b2cb6ec13b873076ea43e25ba16b562e37`. Aktuální CI run `47795409173` běží.
+- První CI běh `47794822044` ověřil 146 PHPT testů, migrace, PHPStan nad aplikací, coding standards a Deptrac. Rozšíření PHPStan analýzy také na vlastní pravidlo odhalilo typové chyby; běhy `47795141891` a `47795409173` je postupně zachytily. Opravy jsou v commitech `f9bcd7b2cb6ec13b873076ea43e25ba16b562e37` a `0ad25e0c3a2f74f4fd8ed9c5e5fc211d1940504b`. CI run `47795687329` ověřuje finální podobu pravidla i dokumentaci.
 - F6 má 16 hotových, 1 rozpracovaný a 13 plánovaných kroků. Celkový souhrn: 229 hotovo, 2 rozpracováno, 1 k úpravě, 324 plánováno a 7 zrušeno.
 
 ### v3.291 (7. 12. 2026)
