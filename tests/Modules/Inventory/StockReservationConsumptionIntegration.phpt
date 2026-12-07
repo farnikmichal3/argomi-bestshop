@@ -56,35 +56,54 @@ try {
         ->where('order_number', 'F618-TEST-0001')->fetch();
     Assert::notNull($order);
 
-    $connection->query(
-        'INSERT INTO shop_order_item (
-            shop_order_id, product_id, product_variant_id, sku, product_name, variant_label,
-            attributes_snapshot, quantity, base_unit_price_minor, options_unit_total_minor,
-            tax_rate_bp, line_net_minor, line_tax_minor, line_gross_minor
-        )
-        SELECT ?, product_id, product_variant_id, sku, product_name, variant_label,
-            attributes_snapshot, quantity, base_unit_price_minor, options_unit_total_minor,
-            tax_rate_bp, line_net_minor, line_tax_minor, line_gross_minor
-        FROM shop_order_item WHERE shop_order_id = (
-            SELECT id FROM shop_order WHERE order_number = ?
-        )',
-        $order->id,
-        '2026-000003',
-    );
+    // Položky načteme mimo INSERT. Jejich ochranný trigger zamyká rodičovskou
+    // objednávku; INSERT ... SELECT ze shop_order by vyvolal MySQL 1442.
+    $sourceItems = $integration->database->table('shop_order_item')
+        ->where('shop_order_id', $sourceOrder->id)->fetchAll();
 
-    $connection->query(
-        'INSERT INTO shop_order_adjustment (
-            shop_order_id, type, code, title, amount_net_minor,
-            amount_tax_minor, amount_gross_minor, tax_rate_bp
-        )
-        SELECT ?, type, code, title, amount_net_minor,
-            amount_tax_minor, amount_gross_minor, tax_rate_bp
-        FROM shop_order_adjustment WHERE shop_order_id = (
-            SELECT id FROM shop_order WHERE order_number = ?
-        )',
-        $order->id,
-        '2026-000003',
-    );
+    foreach ($sourceItems as $sourceItem) {
+        $connection->query(
+            'INSERT INTO shop_order_item (
+                shop_order_id, product_id, product_variant_id, sku, product_name, variant_label,
+                attributes_snapshot, quantity, base_unit_price_minor, options_unit_total_minor,
+                tax_rate_bp, line_net_minor, line_tax_minor, line_gross_minor
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            $order->id,
+            $sourceItem->product_id,
+            $sourceItem->product_variant_id,
+            $sourceItem->sku,
+            $sourceItem->product_name,
+            $sourceItem->variant_label,
+            $sourceItem->attributes_snapshot,
+            $sourceItem->quantity,
+            $sourceItem->base_unit_price_minor,
+            $sourceItem->options_unit_total_minor,
+            $sourceItem->tax_rate_bp,
+            $sourceItem->line_net_minor,
+            $sourceItem->line_tax_minor,
+            $sourceItem->line_gross_minor,
+        );
+    }
+
+    $sourceAdjustments = $integration->database->table('shop_order_adjustment')
+        ->where('shop_order_id', $sourceOrder->id)->fetchAll();
+
+    foreach ($sourceAdjustments as $sourceAdjustment) {
+        $connection->query(
+            'INSERT INTO shop_order_adjustment (
+                shop_order_id, type, code, title, amount_net_minor,
+                amount_tax_minor, amount_gross_minor, tax_rate_bp
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            $order->id,
+            $sourceAdjustment->type,
+            $sourceAdjustment->code,
+            $sourceAdjustment->title,
+            $sourceAdjustment->amount_net_minor,
+            $sourceAdjustment->amount_tax_minor,
+            $sourceAdjustment->amount_gross_minor,
+            $sourceAdjustment->tax_rate_bp,
+        );
+    }
 
     $connection->query(
         'UPDATE shop_order SET placed_at = UTC_TIMESTAMP() WHERE id = ?',
