@@ -20,21 +20,36 @@ $connection = $integration->database->getConnection();
 $connection->beginTransaction();
 
 try {
+    // Zdrojovou demo objednávku načteme odděleně. INSERT ... SELECT ze stejné
+    // tabulky by v kombinaci s jejími ochrannými triggery vyvolal MySQL 1442.
+    $sourceOrder = $integration->database->table('shop_order')
+        ->where('order_number', '2026-000003')->fetch();
+    Assert::notNull($sourceOrder);
+
     $connection->query(
         'INSERT INTO shop_order (
             public_id, order_number, customer_id, email, status, is_demo, locale, currency,
             sales_market_id, prices_include_tax, subtotal_net_minor, adjustments_net_minor,
             tax_total_minor, grand_total_minor, billing_address, shipping_address,
             customer_note, placed_at, created_at
-        )
-        SELECT ?, ?, customer_id, email, status, 0, locale, currency,
-            sales_market_id, prices_include_tax, subtotal_net_minor, adjustments_net_minor,
-            tax_total_minor, grand_total_minor, billing_address, shipping_address,
-            customer_note, NULL, created_at
-        FROM shop_order WHERE order_number = ?',
+        ) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)',
         '01J9ZK3Q8M5N7V2R4T6X8B0C2D',
         'F618-TEST-0001',
-        '2026-000003',
+        $sourceOrder->customer_id,
+        $sourceOrder->email,
+        $sourceOrder->status,
+        $sourceOrder->locale,
+        $sourceOrder->currency,
+        $sourceOrder->sales_market_id,
+        $sourceOrder->prices_include_tax,
+        $sourceOrder->subtotal_net_minor,
+        $sourceOrder->adjustments_net_minor,
+        $sourceOrder->tax_total_minor,
+        $sourceOrder->grand_total_minor,
+        $sourceOrder->billing_address,
+        $sourceOrder->shipping_address,
+        $sourceOrder->customer_note,
+        $sourceOrder->created_at,
     );
 
     $order = $integration->database->table('shop_order')
