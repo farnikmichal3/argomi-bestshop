@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.295 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.296 · 7. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 230, rozděláno 2, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.296 (7. 12. 2026)
+- Opraven zastaralý text u F6-11d: CI run `47648168462` i lokální `check.bat` byly již potvrzeny. Stav podkroku zůstává HOTOVO.
+- Zpřesněna evidence revize roadmapy po uzavření F6-14 a zahájení F6-15.
 
 ### v3.295 (7. 12. 2026)
 - **F6-14 HOTOVO:** uživatel potvrdil lokální `check.bat` jako `All active checks passed`. CI run `47795687329` ověřil 146 PHPT testů, PHPStan včetně vlastní rule, coding standards a Deptrac. Zákaz nativního `float` u peněžně pojmenovaných parametrů/vlastností/návratových hodnot je aktivní; nepeněžní typy zůstávají povolené.
@@ -1494,7 +1498,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
   - `[HOTOVO]` **F6-11a** Veřejné `ShippingFacade`, `ShippingMethodPriceReader`, DTO `ShippingMethodPrice` a Nette Explorer query service. `findMethodPrice()` vyžaduje explicitní `MarketContext`, odmítá neaktivní metodu a při chybějící přesné ceně vyvolá `ShippingPriceUnavailableException`. Načítá také `freeFromAmount`. CI run `47640231245` (140 PHPT, migrace obou DB, PHPStan, coding standards a Deptrac) i lokální `check.bat` jsou potvrzeny.
   - `[HOTOVO]` **F6-11b** Veřejný write kontrakt a `ShippingFacade::saveMethodPrice()`, transakční zápis ceny i historie, ověření aktuálního `MarketContext`, aktivního administrátora a role `admin`/`shipping_manager`. Migrace `2026-12-06-140000-shipping-price-write-audit.sql` zakládá append-only historii s tržně-měnovým FK a ochrannými triggery; seed `2026-12-06-150000-shipping-admin-role.sql` přidává roli. CI run `47645707615` (141 PHPT, obě DB migrace, PHPStan, coding standards, Deptrac) a lokální `check.bat` potvrzeny.
   - `[HOTOVO]` **F6-11c** Typované vyhodnocení hranice dopravy zdarma přes `ShippingFacade::evaluateFreeShippingThreshold()`. Explicitní způsobilý součet `Money` se porovnává s hranicí v přesné měně; výsledek rozlišuje `NOT_CONFIGURED`, `NOT_REACHED` a `REACHED`. Testy pokrývají hodnoty pod/na/nad limitem, nenastavenou hranici, záporný součet, nesoulad měny a chybějící cenu. CI run `47647497123` (142 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac) i lokální `check.bat` jsou potvrzeny.
-  - `[HOTOVO]` **F6-11d** Integrační hardening izolace trhu/měny: doplněn scénář jedné metody s rozdílnými hranicemi v CZ/EUR a DE/EUR; ověřuje se, že stejné EUR nikdy nesloučí tržní konfiguraci. CI run `47648168462` probíhá. Následně ověřit CI a lokálně.
+  - `[HOTOVO]` **F6-11d** Integrační hardening izolace trhu/měny: test ověřuje jednu metodu s rozdílnými hranicemi v CZ/EUR a DE/EUR; stejné EUR nesloučí tržní konfiguraci. CI run `47648168462` i lokální `check.bat` uživatelem potvrzeny.
 - `[HOTOVO]` **F6-12** Admin: zadání a správa ceníků po měnách. **F6-12a HOTOVO:** administrační stránka variantních cen a zákaznických cenových rozdílů, role, přesný MarketContext, upozornění na chybějící ceny a append-only audit jsou ověřeny CI, lokálně i v prohlížeči. **F6-12b HOTOVO:** `/admin/shipping/prices` spravuje ceny aktivních metod dopravy a hranice dopravy zdarma přes veřejné Shipping/Market API, s odděleným oprávněním, transakčním zápisem a append-only auditem. Šest metod má CS/EN názvy podle admin locale; demo seed dodává ceny CZK/EUR pro CZ trh. CI run `47657481315`, lokální `check.bat` a prohlížečové ověření jsou potvrzeny.
 
 - `[HOTOVO]` **F6-13** Integrační test cen v CZK a EUR: 15 variant a dvě zákaznické volby se ověřují v CZK/EUR na českém trhu; test potvrzuje přesné sestavené částky a odmítnutí cen na DE/EUR bez automatického FX.
