@@ -8,15 +8,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **107 SQL migračních souborů**:
+V aktuálním repozitáři je **108 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 44 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 45 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 6 | Základní číselníky a referenční data |
 | `dummy-data` | 57 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (44)
+### Structures (45)
 
 ```text
 migrations/structures/
@@ -64,6 +64,7 @@ migrations/structures/
 2026-12-05-110000-pricing-write-audit.sql
 2026-12-06-140000-shipping-price-write-audit.sql
 2026-12-07-060000-stock-reservations.sql
+2026-12-07-070000-stock-order-consumption.sql
 ```
 
 ### Basic data (6)
@@ -149,7 +150,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 43 aktuálních strukturálních migracích obsahuje aplikační schéma **79 tabulek** a **127 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 44 aktuálních strukturálních migracích obsahuje aplikační schéma **80 tabulek** a **129 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou.
 
 | Oblast | Tabulky |
 |---|---|
@@ -557,7 +558,7 @@ Následující body shrnují fyzicky aplikované databázové ochrany:
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
 
-**Aktuální fyzické aplikační schéma obsahuje 78 tabulek / 124 FK.** Tržní i daňové profilové tabulky jsou implementované. Registrační identifikátory jsou chráněny šifrováním a HMAC blind indexem; vazby registrací jsou povoleny jen pro koncepty a publikované verze jsou neměnné.
+**Aktuální fyzické aplikační schéma obsahuje 80 tabulek / 129 FK.** Tržní i daňové profilové tabulky jsou implementované. Registrační identifikátory jsou chráněny šifrováním a HMAC blind indexem; vazby registrací jsou povoleny jen pro koncepty a publikované verze jsou neměnné.
 
 
 ## F6-30c – implementované cenové klíče podle trhu × měna
