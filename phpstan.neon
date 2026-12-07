@@ -2,6 +2,7 @@ parameters:
     level: max
     paths:
         - app
+        - tools/phpstan
 
 services:
     -

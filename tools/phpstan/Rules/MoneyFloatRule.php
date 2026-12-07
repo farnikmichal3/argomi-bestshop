@@ -68,7 +68,7 @@ final class MoneyFloatRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         if ($node instanceof Param && $node->var instanceof Variable && is_string($node->var->name)) {
-            if (self::isMonetaryName($node->var->name) && self::hasFloatType($node->type)) {
+            if (self::isForbiddenMoneyFloat($node->var->name, $node->type)) {
                 return [self::error(sprintf('Peněžní parametr $%s nesmí používat float; použij Money, minor units nebo přesný desetinný vstup.', $node->var->name))];
             }
 
@@ -77,7 +77,7 @@ final class MoneyFloatRule implements Rule
 
         if ($node instanceof Property) {
             foreach ($node->props as $property) {
-                if (is_string($property->name) && self::isMonetaryName($property->name) && self::hasFloatType($node->type)) {
+                if (is_string($property->name) && self::isForbiddenMoneyFloat($property->name, $node->type)) {
                     return [self::error(sprintf('Peněžní vlastnost $%s nesmí používat float; použij Money nebo minor units.', $property->name))];
                 }
             }
@@ -85,7 +85,7 @@ final class MoneyFloatRule implements Rule
             return [];
         }
 
-        if (($node instanceof ClassMethod || $node instanceof Function_) && self::isMonetaryName($node->name->toString()) && self::hasFloatType($node->returnType)) {
+        if (($node instanceof ClassMethod || $node instanceof Function_) && self::isForbiddenMoneyFloat($node->name->toString(), $node->returnType)) {
             return [self::error(sprintf('Návratová hodnota %s() představuje peněžní hodnotu a nesmí používat float.', $node->name->toString()))];
         }
 
@@ -114,6 +114,14 @@ final class MoneyFloatRule implements Rule
         }
 
         return false;
+    }
+
+    /**
+     * Určí, zda daná deklarace porušuje zákaz float pro peněžní hodnotu.
+     */
+    public static function isForbiddenMoneyFloat(string $name, ?Node $type): bool
+    {
+        return self::isMonetaryName($name) && self::hasFloatType($type);
     }
 
     /**

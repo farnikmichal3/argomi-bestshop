@@ -21,6 +21,12 @@ Assert::false(MoneyFloatRule::isMonetaryName('taxRate'));
 Assert::false(MoneyFloatRule::isMonetaryName('priceFactor'));
 Assert::false(MoneyFloatRule::isMonetaryName('taxIncluded'));
 
+Assert::true(MoneyFloatRule::isForbiddenMoneyFloat('price', new Identifier('float')));
+Assert::true(MoneyFloatRule::isForbiddenMoneyFloat('taxAmount', new Identifier('float')));
+Assert::false(MoneyFloatRule::isForbiddenMoneyFloat('weight', new Identifier('float')));
+Assert::false(MoneyFloatRule::isForbiddenMoneyFloat('taxRate', new Identifier('float')));
+Assert::false(MoneyFloatRule::isForbiddenMoneyFloat('price', new Identifier('int')));
+
 Assert::true(MoneyFloatRule::hasFloatType(new Identifier('float')));
 Assert::false(MoneyFloatRule::hasFloatType(new Identifier('int')));
 Assert::true(MoneyFloatRule::hasFloatType(new NullableType(new Identifier('float'))));
