@@ -32,6 +32,11 @@ final readonly class InventoryFacade
         return $this->stockReservationWriter->releaseReservation($publicId);
     }
 
+    public function consumeReservationForOrderItem(string $publicId, int $orderItemId): bool
+    {
+        return $this->stockReservationWriter->consumeReservationForOrderItem($publicId, $orderItemId);
+    }
+
     public function expireDueReservations(int $limit = 100): int
     {
         return $this->stockReservationWriter->expireDueReservations($limit);
