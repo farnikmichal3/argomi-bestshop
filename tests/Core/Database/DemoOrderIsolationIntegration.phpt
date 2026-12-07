@@ -79,6 +79,7 @@ try {
         'reference_id' => $liveOrderId,
         'note' => 'Integration test',
     ]);
+    $stockMovementId = (int) $stockMovement->id;
 
     // Demo objednávka nesmí vytvářet skutečný skladový pohyb.
     Assert::exception(
