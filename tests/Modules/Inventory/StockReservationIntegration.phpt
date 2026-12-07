@@ -28,8 +28,8 @@ try {
     $expiresAt = new DateTimeImmutable('+1 hour', new DateTimeZone('UTC'));
     $reservation = $facade->createReservation(1, Quantity::fromInteger(2), $expiresAt);
     Assert::same(StockReservationStatus::Active, $reservation->status);
-    Assert::same('2.000', (string) $integration->database->table('stock_item')
-        ->where('product_variant_id', 1)->fetch()->quantity_reserved);
+    Assert::same('2.000', Quantity::fromDecimal((string) $integration->database->table('stock_item')
+        ->where('product_variant_id', 1)->fetch()->quantity_reserved)->toDecimalString());
 
     Assert::true($facade->releaseReservation($reservation->publicId));
     Assert::false($facade->releaseReservation($reservation->publicId));
