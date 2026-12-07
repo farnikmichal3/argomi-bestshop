@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.81 · 6. 12. 2026  
-**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 6. 12. 2026
+**Revize:** 4.82 · 7. 12. 2026  
+**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 7. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
 
@@ -92,6 +92,20 @@ app/
 │   │   │       └── CreateAdminAccountCommand.php
 │   │   └── README.md
 │   ├── Inventory/
+│   │   ├── Api/
+│   │   │   ├── Dto/
+│   │   │   │   ├── ProductAvailabilityDto.php
+│   │   │   │   ├── VariantAvailabilityDto.php
+│   │   │   │   └── VariantAvailabilityStatus.php
+│   │   │   ├── InventoryFacade.php
+│   │   │   └── ProductAvailabilityReader.php
+│   │   ├── Application/
+│   │   │   ├── ProductAvailabilityRepository.php
+│   │   │   └── ProductAvailabilityService.php
+│   │   ├── Infrastructure/
+│   │   │   ├── DI/InventoryExtension.php
+│   │   │   └── Persistence/DatabaseProductAvailabilityRepository.php
+│   │   └── README.md
 │   ├── Mailing/
 │   ├── Market/
 │   │   ├── Api/
