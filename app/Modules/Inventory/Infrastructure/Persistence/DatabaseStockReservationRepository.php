@@ -11,6 +11,7 @@ use App\Modules\Inventory\Application\StockReservationRepository;
 use App\Shared\Domain\PublicId\PublicId;
 use App\Shared\Domain\Quantity\Quantity;
 use DateTimeImmutable;
+use DateTimeInterface;
 use Nette\Database\Explorer;
 use LogicException;
 use UnexpectedValueException;
@@ -102,7 +103,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
             ->where('id', $this->integer($stock->id, 'stock_item.id'))
             ->update(['quantity_reserved' => $reserved->subtract($quantity)->toDecimalString()]);
 
-        $status = strcmp($this->text($reservation->expires_at, 'stock_reservation.expires_at'), $this->format($now)) <= 0 ? 'expired' : 'released';
+        $status = strcmp($this->dateTimeText($reservation->expires_at, 'stock_reservation.expires_at'), $this->format($now)) <= 0 ? 'expired' : 'released';
         $this->database->table('stock_reservation')
             ->where('id', $this->integer($reservation->id, 'stock_reservation.id'))
             ->where('status', 'active')
@@ -151,6 +152,21 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         }
 
         throw new UnexpectedValueException(sprintf('Neplatné celé číslo v %s.', $field));
+    }
+
+    private function dateTimeText(mixed $value, string $field): string
+    {
+        if ($value instanceof DateTimeInterface) {
+            return DateTimeImmutable::createFromInterface($value)
+                ->setTimezone(new \\DateTimeZone('UTC'))
+                ->format('Y-m-d H:i:s.u');
+        }
+
+        if (is_string($value)) {
+            return $value;
+        }
+
+        throw new UnexpectedValueException(sprintf('Neplatné datum v %s.', $field));
     }
 
     private function text(mixed $value, string $field): string
