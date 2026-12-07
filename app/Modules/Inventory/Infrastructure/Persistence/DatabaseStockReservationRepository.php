@@ -69,7 +69,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
     public function release(string $publicId, DateTimeImmutable $now): bool
     {
         $reservation = $this->database->query(
-            'SELECT id, product_variant_id, quantity, status, expires_at '
+            'SELECT id, product_variant_id, CAST(quantity AS CHAR) AS quantity, status, expires_at '
             . 'FROM stock_reservation WHERE public_id = ? FOR UPDATE',
             $publicId,
         )->fetch();
