@@ -19,7 +19,7 @@ $expected = new ProductAvailabilityDto(
         new VariantAvailabilityDto(
             7,
             'SKU-7',
-            VariantAvailabilityStatus::Tracked,
+            VariantAvailabilityStatus::InStock,
             Quantity::fromInteger(5),
             Quantity::fromInteger(2),
             Quantity::fromInteger(3),
