@@ -30,6 +30,7 @@ trait AdminAccessTrait
     private TranslationPermission $adminTranslationPermission;
     private ?TaxPermission $adminTaxPermission = null;
     private ?ShippingPermission $adminShippingPermission = null;
+    private ?InventoryPermission $adminInventoryPermission = null;
 
     public function injectAdminAccess(
         TranslatorFactory $translatorFactory,
@@ -48,6 +49,11 @@ trait AdminAccessTrait
     public function injectShippingPermission(ShippingPermission $shippingPermission): void
     {
         $this->adminShippingPermission = $shippingPermission;
+    }
+
+    public function injectInventoryPermission(InventoryPermission $inventoryPermission): void
+    {
+        $this->adminInventoryPermission = $inventoryPermission;
     }
 
     public function injectTaxPermission(TaxPermission $taxPermission): void
@@ -80,6 +86,7 @@ trait AdminAccessTrait
         $this->template->canViewTranslations = $this->adminTranslationPermission->canView();
         $this->template->canViewTax = $this->adminTaxPermission?->canView() ?? false;
         $this->template->canViewShipping = $this->adminShippingPermission?->canView() ?? false;
+        $this->template->canViewInventory = $this->adminInventoryPermission?->canView() ?? false;
     }
 
 
