@@ -75,6 +75,11 @@ $movementWriter = new class implements StockMovementWriter {
     {
         Assert::true($variantId > 0);
     }
+    public function setLowStockThreshold(int $variantId, Quantity $threshold): void
+    {
+        Assert::true($variantId > 0);
+        Assert::true($threshold->milliUnits >= 0);
+    }
 };
 
 $facade = new InventoryFacade($reader, $writer, $movementWriter);
@@ -85,6 +90,7 @@ Assert::same($reservation, $facade->createReservation(7, Quantity::fromInteger(2
 Assert::true($facade->releaseReservation($reservation->publicId));
 Assert::true($facade->consumeReservationForOrderItem($reservation->publicId, 19));
 Assert::same(3, $facade->expireDueReservations(10));
+$facade->setLowStockThreshold(7, Quantity::fromInteger(5));
 Assert::exception(static fn () => $facade->getProductAvailability(0), InvalidArgumentException::class);
 
 echo "OK\n";
