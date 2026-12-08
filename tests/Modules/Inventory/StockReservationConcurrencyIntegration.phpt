@@ -44,6 +44,7 @@ Assert::same('0.000', $originalReserved->toDecimalString());
 $expiresAt = new DateTimeImmutable('+1 hour', new DateTimeZone('UTC'));
 $firstPublicId = null;
 $secondPublicId = null;
+$retryPublicId = null;
 $firstTransactionCommitted = false;
 
 $connectionA->beginTransaction();
@@ -93,14 +94,18 @@ try {
     $connectionA->commit();
     $firstTransactionCommitted = true;
 
-    Assert::exception(
-        static fn () => $facadeB->createReservation(
+    try {
+        $retryReservation = $facadeB->createReservation(
             $variantId,
             Quantity::fromInteger(1),
             $expiresAt,
-        ),
-        InsufficientStockException::class,
-    );
+        );
+        $retryPublicId = $retryReservation->publicId;
+    } catch (InsufficientStockException) {
+        // Po potvrzení první rezervace už druhá nesmí získat žádné množství.
+    }
+
+    Assert::same(null, $retryPublicId, 'Druhá objednávka nesmí rezervovat již obsazený poslední kus.');
 
     Assert::same('1.000', Quantity::fromDecimal((string) $databaseB->table('stock_item')
         ->where('product_variant_id', $variantId)->fetch()->quantity_reserved)->toDecimalString());
@@ -113,7 +118,7 @@ try {
         $connectionA->rollBack();
     }
 
-    if ($firstTransactionCommitted) {
+    if ($firstTransactionCommitted || $secondPublicId !== null || $retryPublicId !== null) {
         $connectionB->beginTransaction();
 
         try {
@@ -123,6 +128,10 @@ try {
 
             if ($secondPublicId !== null) {
                 $databaseB->table('stock_reservation')->where('public_id', $secondPublicId)->delete();
+            }
+
+            if ($retryPublicId !== null) {
+                $databaseB->table('stock_reservation')->where('public_id', $retryPublicId)->delete();
             }
 
             $databaseB->table('stock_item')
