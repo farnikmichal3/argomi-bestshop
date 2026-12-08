@@ -55,8 +55,6 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         $available = $onHand->subtract($reserved);
         $threshold = Quantity::fromDecimal($this->decimal($stock->low_stock_threshold, 'stock_item.low_stock_threshold'));
         $allowBackorder = $this->boolean($stock->allow_backorder, 'stock_item.allow_backorder');
-        $threshold = Quantity::fromDecimal($this->decimal($stock->low_stock_threshold, 'stock_item.low_stock_threshold'));
-        $allowBackorder = $this->boolean($stock->allow_backorder, 'stock_item.allow_backorder');
 
         if ($available->compareTo($quantity) < 0) {
             throw InsufficientStockException::forVariant($variantId);
