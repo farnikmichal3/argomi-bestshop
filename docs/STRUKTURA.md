@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.87 · 8. 12. 2026  
-**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 7. 12. 2026
+**Revize:** 4.88 · 8. 12. 2026  
+**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 8. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
 
@@ -100,16 +100,21 @@ app/
 │   │   │   │   ├── StockMovementReason.php
 │   │   │   │   ├── StockReservationDto.php
 │   │   │   │   └── StockReservationStatus.php
+│   │   │   ├── Event/
+│   │   │   │   ├── StockLow.php
+│   │   │   │   └── OutOfStock.php
 │   │   │   ├── InventoryFacade.php
 │   │   │   ├── ProductAvailabilityReader.php
 │   │   │   ├── StockMovementWriter.php
+│   │   │   ├── StockLowThresholdWriter.php
 │   │   │   ├── StockReservationWriter.php
 │   │   │   ├── InvalidStockMovementException.php
 │   │   │   ├── InsufficientStockException.php
 │   │   │   ├── StockNotReservableException.php
 │   │   │   └── ReservationNotFoundException.php
 │   │   ├── Application/
-│   │   │   ├── ProductAvailabilityRepository.php
+│   │   │   ├── StockLevelEventDispatcher.php
+│   │   ├── ProductAvailabilityRepository.php
 │   │   │   ├── ProductAvailabilityService.php
 │   │   │   ├── StockMovementRepository.php
 │   │   │   ├── StockMovementService.php
@@ -668,6 +673,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 8. 12. 2026 | v4.88: F6-21 doplňuje Inventory o per-variant `low_stock_threshold` a doménové události `StockLow`/`OutOfStock`, vyhodnocované při pohybech, rezervacích a změně limitu. Backorder nevyvolá falešné `OutOfStock`. Migrace přidává pouze sloupec a CHECK; 110 SQL migrací, 153 PHPT, 80 tabulek a 129 FK. CI i lokální kontroly potvrzeny. |
 | 8. 12. 2026 | v4.87: F6-20 ověřuje souběžné rezervace posledního kusu dvěma nezávislými databázovými spojeními; stávající řádkové zamykání `SELECT ... FOR UPDATE` obstálo. Bez změny struktury a migrací. Inventář 109 SQL migrací, 152 PHPT; CI i lokální kontroly potvrzeny. |
 | 7. 12. 2026 | v4.85: Inventory doplněno o atomickou spotřebu skladové rezervace pro položku umístěné živé objednávky, idempotentní odpis fyzického i rezervovaného množství a prodejní `stock_movement`. CI run `47827774789` prošel (108 migrací, 150 PHPT, PHPStan, coding standards a Deptrac); uživatel potvrdil lokální migrace a `check.bat`. |
 | 6. 12. 2026 | v4.78: Shipping doplněn o veřejné read API ceny metody podle explicitního `MarketContext`, DTO, typované výjimky, DI a Nette Explorer query service. Strom a stav modulů aktualizovány; CI run `47640231245` prošel (140 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac), lokální kontrola čeká. |
