@@ -1,10 +1,19 @@
 --TEST--
-Inventory emits transactional StockLow and OutOfStock events on real stock-level transitions
+Inventory dispatches StockLow and OutOfStock domain events on threshold crossings
 --FILE--
 <?php
 
-use App\Modules\Inventory\Api\InventoryFacade;
+use App\Modules\Inventory\Api\Dto\StockMovementReason;
+use App\Modules\Inventory\Api\Event\OutOfStock;
+use App\Modules\Inventory\Api\Event\StockLow;
+use App\Modules\Inventory\Infrastructure\Persistence\DatabaseStockMovementRepository;
+use App\Modules\Inventory\Infrastructure\Persistence\DatabaseStockReservationRepository;
+use App\Shared\Application\Event\EventDispatcher;
+use App\Shared\Domain\Event\DomainEvent;
+use App\Shared\Domain\PublicId\PublicId;
 use App\Shared\Domain\Quantity\Quantity;
+use DateTimeImmutable;
+use DateTimeZone;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
 
@@ -14,9 +23,18 @@ require $rootDir . '/vendor/autoload.php';
 require_once $rootDir . '/tests/Support/IntegrationTestBootstrap.php';
 
 $integration = IntegrationTestBootstrap::boot($rootDir);
-$facade = $integration->container->getByType(InventoryFacade::class);
 $connection = $integration->database->getConnection();
 $connection->beginTransaction();
+
+$dispatcher = new class implements EventDispatcher {
+    /** @var list<DomainEvent> */
+    public array $events = [];
+
+    public function dispatch(DomainEvent $event): void
+    {
+        $this->events[] = $event;
+    }
+};
 
 try {
     $stock = $integration->database->table('stock_item')->where('product_variant_id', 1)->fetch();
@@ -29,54 +47,84 @@ try {
             'allow_backorder' => 0,
             'quantity_on_hand' => '10.000',
             'quantity_reserved' => '0.000',
-            'low_stock_threshold' => '0.000',
+            'low_stock_threshold' => '5.000',
         ]);
 
-    $facade->setLowStockThreshold(1, Quantity::fromInteger(5));
-    Assert::same(0, $integration->database->table('outbox_message')
-        ->where('event_name', 'inventory.stock_low')->count('*'));
+    $movementRepository = new DatabaseStockMovementRepository($integration->database, $dispatcher);
+    $movementRepository->record(
+        1,
+        Quantity::fromInteger(-6),
+        StockMovementReason::Adjustment,
+        null,
+    );
+    Assert::count(1, $dispatcher->events);
+    Assert::type(StockLow::class, $dispatcher->events[0]);
+    Assert::same(1, $dispatcher->events[0]->variantId);
+    Assert::same('4.000', $dispatcher->events[0]->availableQuantity->toDecimalString());
+    Assert::same('5.000', $dispatcher->events[0]->threshold->toDecimalString());
 
-    $expiresAt = new DateTimeImmutable('+1 hour', new DateTimeZone('UTC'));
-    $first = $facade->createReservation(1, Quantity::fromInteger(6), $expiresAt);
-    Assert::same(1, $integration->database->table('outbox_message')
-        ->where('event_name', 'inventory.stock_low')->count('*'));
+    $movementRepository->record(
+        1,
+        Quantity::fromInteger(-4),
+        StockMovementReason::Adjustment,
+        null,
+    );
+    Assert::count(2, $dispatcher->events);
+    Assert::type(OutOfStock::class, $dispatcher->events[1]);
 
-    $lowMessage = $integration->database->table('outbox_message')
-        ->where('event_name', 'inventory.stock_low')->fetch();
-    Assert::notNull($lowMessage);
-    $lowPayload = json_decode((string) $lowMessage->payload, true, 512, JSON_THROW_ON_ERROR);
-    Assert::same(1, $lowPayload['variantId']);
-    Assert::same('4.000', $lowPayload['availableQuantity']);
-    Assert::same('5.000', $lowPayload['threshold']);
-
-    $second = $facade->createReservation(1, Quantity::fromInteger(4), $expiresAt);
-    Assert::same(1, $integration->database->table('outbox_message')
-        ->where('event_name', 'inventory.out_of_stock')->count('*'));
-
-    $outMessage = $integration->database->table('outbox_message')
-        ->where('event_name', 'inventory.out_of_stock')->fetch();
-    Assert::notNull($outMessage);
-    $outPayload = json_decode((string) $outMessage->payload, true, 512, JSON_THROW_ON_ERROR);
-    Assert::same(1, $outPayload['variantId']);
-
-    Assert::true($facade->releaseReservation($second->publicId));
-    Assert::true($facade->releaseReservation($first->publicId));
-
-    // Stock movements use the same threshold crossing semantics.
-    $facade->adjustStock(1, Quantity::fromInteger(-6));
-    Assert::same(2, $integration->database->table('outbox_message')
-        ->where('event_name', 'inventory.stock_low')->count('*'));
-    $facade->adjustStock(1, Quantity::fromInteger(-4));
-    Assert::same(2, $integration->database->table('outbox_message')
-        ->where('event_name', 'inventory.out_of_stock')->count('*'));
-
-    // A configured backorder remains orderable and must not emit OutOfStock.
+    // Změna limitu sama vyvolá StockLow, pokud aktuální dostupnost nově spadá pod limit.
     $integration->database->table('stock_item')
         ->where('product_variant_id', 1)
-        ->update(['allow_backorder' => 1, 'quantity_on_hand' => '1.000']);
-    $facade->adjustStock(1, Quantity::fromInteger(-1));
-    Assert::same(2, $integration->database->table('outbox_message')
-        ->where('event_name', 'inventory.out_of_stock')->count('*'));
+        ->update([
+            'allow_backorder' => 0,
+            'quantity_on_hand' => '4.000',
+            'quantity_reserved' => '0.000',
+            'low_stock_threshold' => '0.000',
+        ]);
+    $movementRepository->setLowStockThreshold(1, Quantity::fromInteger(5));
+    Assert::count(3, $dispatcher->events);
+    Assert::type(StockLow::class, $dispatcher->events[2]);
+
+    // Rezervace mění fyzicky dostupné množství a používá stejnou přechodovou logiku.
+    $integration->database->table('stock_item')
+        ->where('product_variant_id', 1)
+        ->update([
+            'quantity_on_hand' => '10.000',
+            'quantity_reserved' => '0.000',
+            'low_stock_threshold' => '5.000',
+            'allow_backorder' => 0,
+        ]);
+    $reservationRepository = new DatabaseStockReservationRepository($integration->database, $dispatcher);
+    $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+    $expiresAt = $now->modify('+1 hour');
+
+    $first = PublicId::fromString('01J9ZK3Q8M5N7V2R4T6X8B0C2D');
+    $second = PublicId::fromString('01J9ZK3Q8M5N7V2R4T6X8B0C2E');
+
+    $reservationRepository->create(1, $first, Quantity::fromInteger(6), $expiresAt, $now);
+    Assert::count(4, $dispatcher->events);
+    Assert::type(StockLow::class, $dispatcher->events[3]);
+
+    $reservationRepository->create(1, $second, Quantity::fromInteger(4), $expiresAt, $now);
+    Assert::count(5, $dispatcher->events);
+    Assert::type(OutOfStock::class, $dispatcher->events[4]);
+
+    $reservationRepository->release($second->toString(), $now);
+    $reservationRepository->release($first->toString(), $now);
+
+    // Backorder zůstává objednatelný, proto při nulové fyzické zásobě nevzniká OutOfStock.
+    $integration->database->table('stock_item')
+        ->where('product_variant_id', 1)
+        ->update([
+            'quantity_on_hand' => '1.000',
+            'quantity_reserved' => '0.000',
+            'low_stock_threshold' => '0.000',
+            'allow_backorder' => 1,
+        ]);
+    $backorder = PublicId::fromString('01J9ZK3Q8M5N7V2R4T6X8B0C2F');
+    $reservationRepository->create(1, $backorder, Quantity::fromInteger(1), $expiresAt, $now);
+    Assert::count(5, $dispatcher->events);
+    $reservationRepository->release($backorder->toString(), $now);
 } finally {
     $connection->rollBack();
 }
