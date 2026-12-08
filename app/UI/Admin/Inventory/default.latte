@@ -41,7 +41,9 @@
                                 <td class="text-end font-monospace fw-semibold">{if $item->quantityAvailable !== null}{$item->quantityAvailable->toDecimalString()}{else}—{/if}</td>
                                 <td class="text-end font-monospace">{if $item->lowStockThreshold !== null}{$item->lowStockThreshold->toDecimalString()}{else}—{/if}</td>
                                 <td>
-                                    {if !$item->trackStock}
+                                    {if !$item->hasStockRecord}
+                                        <span class="badge text-bg-warning">{_'inventory.status.missing_record'}</span>
+                                    {elseif !$item->trackStock}
                                         <span class="badge text-bg-secondary">{_'inventory.status.untracked'}</span>
                                     {elseif $item->allowBackorder && $item->quantityAvailable !== null && $item->quantityAvailable->isZero()}
                                         <span class="badge text-bg-info">{_'inventory.status.backorder'}</span>
