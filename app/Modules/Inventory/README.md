@@ -13,7 +13,7 @@ Inventory vlastní dostupnost zásob, skladové záznamy, rezervace, skladové p
 - `Api/ProductAvailabilityReader` je veřejný read kontrakt.
 - `Api/StockReservationWriter` je veřejný write kontrakt pro vytvoření, uvolnění, expiraci a spotřebu rezervace.
 - `Api/StockMovementWriter` je veřejný write kontrakt pro příjem, vratku a korekci fyzických zásob.
-- `Api/StockLowThresholdWriter` a `InventoryFacade::setLowStockThreshold()` nastavují nezáporný limit nízkého skladu pro konkrétní variantu.
+- `InventoryFacade::setLowStockThreshold()` nastavuje nezáporný limit nízkého skladu pro konkrétní variantu.
 - `Api/Dto/StockMovementReason` rozlišuje důvody `receipt`, `return` a `adjustment`; prodejní `sale` je vyhrazen spotřebě rezervace.
 - `Api/Dto/ProductAvailabilityDto`, `VariantAvailabilityDto` a `StockReservationDto` jsou neměnné výsledky veřejného API.
 - `VariantAvailabilityStatus` rozlišuje `in_stock`, `out_of_stock`, `backorder`, `untracked` a `missing_stock_record`.
