@@ -97,6 +97,13 @@
                                 <p>{$adminTranslator->translate('admin.navigation.shipping_prices')}</p>
                             </a>
                         </li>
+                        <li class="nav-header" n:if="$canViewInventory">{$adminTranslator->translate('admin.navigation.inventory')}</li>
+                        <li class="nav-item" n:if="$canViewInventory">
+                            <a class="nav-link {if str_starts_with($presenter->getName(), 'Admin:Inventory')}active{/if}" n:href=":Admin:Inventory:default" n:attr="aria-current => str_starts_with($presenter->getName(), 'Admin:Inventory') ? 'page' : null">
+                                <i class="nav-icon bi bi-boxes" aria-hidden="true"></i>
+                                <p>{$adminTranslator->translate('admin.navigation.inventory')}</p>
+                            </a>
+                        </li>
                         <li class="nav-header" n:if="$canViewTranslations">{$adminTranslator->translate('admin.navigation.system')}</li>
                         <li class="nav-item" n:if="$canViewTranslations">
                             <a class="nav-link {if $presenter->getName() === 'Admin:Translations'}active{/if}" n:href=":Admin:Translations:default" n:attr="aria-current => $presenter->getName() === 'Admin:Translations' ? 'page' : null">
