@@ -58,10 +58,14 @@ try {
         null,
     );
     Assert::count(1, $dispatcher->events);
-    Assert::type(StockLow::class, $dispatcher->events[0]);
-    Assert::same(1, $dispatcher->events[0]->variantId);
-    Assert::same('4.000', $dispatcher->events[0]->availableQuantity->toDecimalString());
-    Assert::same('5.000', $dispatcher->events[0]->threshold->toDecimalString());
+    $firstEvent = $dispatcher->events[0];
+    Assert::type(StockLow::class, $firstEvent);
+    if (!$firstEvent instanceof StockLow) {
+        throw new RuntimeException('Expected StockLow event.');
+    }
+    Assert::same(1, $firstEvent->variantId);
+    Assert::same('4.000', $firstEvent->availableQuantity->toDecimalString());
+    Assert::same('5.000', $firstEvent->threshold->toDecimalString());
 
     $movementRepository->record(
         1,
@@ -70,7 +74,11 @@ try {
         null,
     );
     Assert::count(2, $dispatcher->events);
-    Assert::type(OutOfStock::class, $dispatcher->events[1]);
+    $secondEvent = $dispatcher->events[1];
+    Assert::type(OutOfStock::class, $secondEvent);
+    if (!$secondEvent instanceof OutOfStock) {
+        throw new RuntimeException('Expected OutOfStock event.');
+    }
 
     // Změna limitu sama vyvolá StockLow, pokud aktuální dostupnost nově spadá pod limit.
     $integration->database->table('stock_item')
@@ -83,7 +91,8 @@ try {
         ]);
     $movementRepository->setLowStockThreshold(1, Quantity::fromInteger(5));
     Assert::count(3, $dispatcher->events);
-    Assert::type(StockLow::class, $dispatcher->events[2]);
+    $thresholdEvent = $dispatcher->events[2];
+    Assert::type(StockLow::class, $thresholdEvent);
 
     // Rezervace mění fyzicky dostupné množství a používá stejnou přechodovou logiku.
     $integration->database->table('stock_item')
@@ -103,11 +112,13 @@ try {
 
     $reservationRepository->create(1, $first, Quantity::fromInteger(6), $expiresAt, $now);
     Assert::count(4, $dispatcher->events);
-    Assert::type(StockLow::class, $dispatcher->events[3]);
+    $reservationLowEvent = $dispatcher->events[3];
+    Assert::type(StockLow::class, $reservationLowEvent);
 
     $reservationRepository->create(1, $second, Quantity::fromInteger(4), $expiresAt, $now);
     Assert::count(5, $dispatcher->events);
-    Assert::type(OutOfStock::class, $dispatcher->events[4]);
+    $reservationOutEvent = $dispatcher->events[4];
+    Assert::type(OutOfStock::class, $reservationOutEvent);
 
     $reservationRepository->release($second->toString(), $now);
     $reservationRepository->release($first->toString(), $now);
