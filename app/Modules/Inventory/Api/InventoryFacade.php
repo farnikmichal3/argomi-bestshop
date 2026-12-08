@@ -24,7 +24,7 @@ final readonly class InventoryFacade
         return $this->productAvailabilityReader->getByProductId($productId);
     }
 
-    public function createReservation(int $variantId, Quantity $quantity, DateTimeImmutable $expiresAt): StockReservationDto
+    /** @return list<StockItemOverviewDto> */\n    public function getStockOverview(string $locale): array\n    {\n        return $this->inventoryAdminReader->getStockOverview($locale);\n    }\n\n    /** @return list<StockMovementOverviewDto> */\n    public function getMovementHistory(string $locale, ?int $variantId = null, int $limit = 100): array\n    {\n        return $this->inventoryAdminReader->getMovementHistory($locale, $variantId, $limit);\n    }\n\n    public function createReservation(int $variantId, Quantity $quantity, DateTimeImmutable $expiresAt): StockReservationDto
     {
         return $this->stockReservationWriter->createReservation($variantId, $quantity, $expiresAt);
     }
