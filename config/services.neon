@@ -28,8 +28,6 @@ services:
   - App\Shared\Infrastructure\Event\SynchronousEventDispatcher(
     listeners: tagged(domainEventListener)
   )
-  # Inventory publishes low-stock domain events to the transactional outbox.
-  - App\Modules\Inventory\Infrastructure\Event\StockLevelOutboxListener: tags: [domainEventListener]
   # Transakční adaptér se automaticky zpřístupní přes jediné implementované rozhraní Transaction.
   - App\Shared\Infrastructure\Transaction\NetteTransaction
   # Outbox writer zapisuje pouze do již aktivní transakce volající obchodní operace.
