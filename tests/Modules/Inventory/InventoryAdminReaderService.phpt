@@ -3,7 +3,6 @@ InventoryAdminReaderService validates locale, variant and history bounds before 
 --FILE--
 <?php
 
-use App\Modules\Inventory\Application\InventoryAdminReaderRepository;
 use App\Modules\Inventory\Application\InventoryAdminReaderService;
 use App\Modules\Inventory\Application\InventoryAdminRepository;
 use Tester\Assert;
