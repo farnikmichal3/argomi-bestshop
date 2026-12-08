@@ -10,4 +10,6 @@ use App\Shared\Domain\Quantity\Quantity;
 interface StockMovementRepository
 {
     public function record(int $variantId, Quantity $delta, StockMovementReason $reason, ?string $note): void;
+
+    public function setLowStockThreshold(int $variantId, Quantity $threshold): void;
 }
