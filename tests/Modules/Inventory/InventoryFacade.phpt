@@ -1,5 +1,5 @@
 --TEST--
-InventoryFacade delegates product availability and reservation writes through public contracts
+InventoryFacade delegates public inventory read and write contracts
 --FILE--
 <?php
 
@@ -8,10 +8,11 @@ use App\Modules\Inventory\Api\Dto\StockReservationDto;
 use App\Modules\Inventory\Api\Dto\StockReservationStatus;
 use App\Modules\Inventory\Api\Dto\VariantAvailabilityDto;
 use App\Modules\Inventory\Api\Dto\VariantAvailabilityStatus;
+use App\Modules\Inventory\Api\InventoryAdminReader;
 use App\Modules\Inventory\Api\InventoryFacade;
 use App\Modules\Inventory\Api\ProductAvailabilityReader;
-use App\Modules\Inventory\Api\StockReservationWriter;
 use App\Modules\Inventory\Api\StockMovementWriter;
+use App\Modules\Inventory\Api\StockReservationWriter;
 use App\Modules\Inventory\Api\Dto\StockMovementReason;
 use App\Shared\Domain\Quantity\Quantity;
 use DateTimeImmutable;
@@ -37,6 +38,21 @@ $reader = new class($expected) implements ProductAvailabilityReader {
         }
         Assert::same(42, $productId);
         return $this->expected;
+    }
+};
+
+$adminReader = new class implements InventoryAdminReader {
+    public function getStockOverview(string $locale): array
+    {
+        Assert::same('cs', $locale);
+        return [];
+    }
+    public function getMovementHistory(string $locale, ?int $variantId = null, int $limit = 100): array
+    {
+        Assert::same('cs', $locale);
+        Assert::same(7, $variantId);
+        Assert::same(25, $limit);
+        return [];
     }
 };
 
@@ -88,10 +104,12 @@ $movementWriter = new class implements StockMovementWriter {
     }
 };
 
-$facade = new InventoryFacade($reader, $writer, $movementWriter);
+$facade = new InventoryFacade($reader, $adminReader, $writer, $movementWriter);
 Assert::true((new ReflectionClass(InventoryFacade::class))->isFinal());
 Assert::true((new ReflectionClass(InventoryFacade::class))->isReadOnly());
 Assert::same($expected, $facade->getProductAvailability(42));
+Assert::same([], $facade->getStockOverview('cs'));
+Assert::same([], $facade->getMovementHistory('cs', 7, 25));
 Assert::same($reservation, $facade->createReservation(7, Quantity::fromInteger(2), $reservation->expiresAt));
 Assert::true($facade->releaseReservation($reservation->publicId));
 Assert::true($facade->consumeReservationForOrderItem($reservation->publicId, 19));
