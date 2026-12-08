@@ -14,14 +14,12 @@ services:
   # Životní cyklus produktu má explicitní vazbu rozhraní na databázovou implementaci.
   - App\Modules\Catalog\Infrastructure\Persistence\DatabaseProductLifecycleRepository
   - App\Modules\Catalog\Application\ProductLifecycleService
-  # Autorizační policy je explicitní služba, protože nespadá pod automatické suffixové vyhledávání.
+  # Autorizační policy jsou explicitní služby, protože nesplňují suffixové vyhledávání.
   - App\Modules\Catalog\Application\CatalogPermissionResolver
-  # Daňová oprávnění sdílejí stejný oddělený resolver rolí jako ostatní moduly.
   - App\Modules\Tax\Application\TaxPermissionResolver
-  # Pricing oprávnění používají samostatné role; nejsou odvozena z catalog_manager.
   - App\Modules\Pricing\Application\PricingPermissionResolver
-  # Shipping oprávnění používají samostatnou roli shipping_manager.
   - App\Modules\Shipping\Application\ShippingPermissionResolver
+  - App\Modules\Inventory\Application\InventoryPermissionResolver
   # Identity authenticator is registered explicitly for Nette Security.
   - App\Modules\Identity\Application\AdminAuthenticator
   # Dispatcher dostává všechny služby označené tagem domainEventListener už při kompilaci DI kontejneru.
