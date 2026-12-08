@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Inventory\Api;
 
 use App\Modules\Inventory\Api\Dto\ProductAvailabilityDto;
+use App\Modules\Inventory\Api\Dto\StockItemOverviewDto;
+use App\Modules\Inventory\Api\Dto\StockMovementOverviewDto;
 use App\Modules\Inventory\Api\Dto\StockMovementReason;
 use App\Modules\Inventory\Api\Dto\StockReservationDto;
 use App\Shared\Domain\Quantity\Quantity;
@@ -14,6 +16,7 @@ final readonly class InventoryFacade
 {
     public function __construct(
         private ProductAvailabilityReader $productAvailabilityReader,
+        private InventoryAdminReader $inventoryAdminReader,
         private StockReservationWriter $stockReservationWriter,
         private StockMovementWriter $stockMovementWriter,
     ) {}
@@ -24,7 +27,19 @@ final readonly class InventoryFacade
         return $this->productAvailabilityReader->getByProductId($productId);
     }
 
-    /** @return list<StockItemOverviewDto> */\n    public function getStockOverview(string $locale): array\n    {\n        return $this->inventoryAdminReader->getStockOverview($locale);\n    }\n\n    /** @return list<StockMovementOverviewDto> */\n    public function getMovementHistory(string $locale, ?int $variantId = null, int $limit = 100): array\n    {\n        return $this->inventoryAdminReader->getMovementHistory($locale, $variantId, $limit);\n    }\n\n    public function createReservation(int $variantId, Quantity $quantity, DateTimeImmutable $expiresAt): StockReservationDto
+    /** @return list<StockItemOverviewDto> */
+    public function getStockOverview(string $locale): array
+    {
+        return $this->inventoryAdminReader->getStockOverview($locale);
+    }
+
+    /** @return list<StockMovementOverviewDto> */
+    public function getMovementHistory(string $locale, ?int $variantId = null, int $limit = 100): array
+    {
+        return $this->inventoryAdminReader->getMovementHistory($locale, $variantId, $limit);
+    }
+
+    public function createReservation(int $variantId, Quantity $quantity, DateTimeImmutable $expiresAt): StockReservationDto
     {
         return $this->stockReservationWriter->createReservation($variantId, $quantity, $expiresAt);
     }
