@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.86 · 7. 12. 2026  
+**Revize:** 4.87 · 8. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 7. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -668,7 +668,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
-| 7. 12. 2026 | v4.86: Inventory doplněno o veřejné transakční zápisy příjmu, vratky a korekce a append-only ochranu skladové historie. Strom modulu odpovídá aktuálním API, aplikačním a databázovým třídám; 109 migrací, 151 PHPT, CI i lokální kontroly potvrzeny. |
+| 8. 12. 2026 | v4.87: F6-20 ověřuje souběžné rezervace posledního kusu dvěma nezávislými databázovými spojeními; stávající řádkové zamykání `SELECT ... FOR UPDATE` obstálo. Bez změny struktury a migrací. Inventář 109 SQL migrací, 152 PHPT; CI i lokální kontroly potvrzeny. |
 | 7. 12. 2026 | v4.85: Inventory doplněno o atomickou spotřebu skladové rezervace pro položku umístěné živé objednávky, idempotentní odpis fyzického i rezervovaného množství a prodejní `stock_movement`. CI run `47827774789` prošel (108 migrací, 150 PHPT, PHPStan, coding standards a Deptrac); uživatel potvrdil lokální migrace a `check.bat`. |
 | 6. 12. 2026 | v4.78: Shipping doplněn o veřejné read API ceny metody podle explicitního `MarketContext`, DTO, typované výjimky, DI a Nette Explorer query service. Strom a stav modulů aktualizovány; CI run `47640231245` prošel (140 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac), lokální kontrola čeká. |
 | 6. 12. 2026 | v4.77: doplněna skutečná struktura `Bootstrap/Tax` pro výběr vybraných zákaznických voleb a fail-closed kompozici Tax před Pricing. Aktualizován stav modulů Tax, Pricing a Market po CI runu `47632072685` a potvrzeném lokálním `check.bat`. |
