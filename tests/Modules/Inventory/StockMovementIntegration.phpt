@@ -1,12 +1,12 @@
 --TEST--
-Inventory records physical receipts, returns and adjustments atomically with append-only history
+Inventory records physical receipts, returns and adjustments with verified authors and append-only history
 --FILE--
 <?php
 
-use App\Modules\Inventory\Api\Dto\StockMovementReason;
 use App\Modules\Inventory\Api\InvalidStockMovementException;
 use App\Modules\Inventory\Api\InventoryFacade;
 use App\Shared\Domain\Quantity\Quantity;
+use Nette\Database\DriverException;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
 
@@ -21,14 +21,29 @@ $connection = $integration->database->getConnection();
 $connection->beginTransaction();
 
 try {
+    $admin = $integration->database->table('admin_user')->insert([
+        'email' => 'inventory-f6-22-test@example.invalid',
+        'password_hash' => password_hash('integration-test-only', PASSWORD_DEFAULT),
+        'status' => 'active',
+    ]);
+    $adminId = (int) $admin->getPrimary();
+    Assert::true($adminId > 0);
+
+    $disabledAdmin = $integration->database->table('admin_user')->insert([
+        'email' => 'inventory-f6-22-disabled@example.invalid',
+        'password_hash' => password_hash('integration-test-only', PASSWORD_DEFAULT),
+        'status' => 'disabled',
+    ]);
+    $disabledAdminId = (int) $disabledAdmin->getPrimary();
+
     $stock = $integration->database->table('stock_item')->where('product_variant_id', 1)->fetch();
     Assert::notNull($stock);
     $before = Quantity::fromDecimal((string) $stock->quantity_on_hand);
     $reserved = Quantity::fromDecimal((string) $stock->quantity_reserved);
 
-    $facade->receiveStock(1, Quantity::fromDecimal('2.125'), 'Příjem zboží');
-    $facade->returnStock(1, Quantity::fromDecimal('0.500'), 'Vratka');
-    $facade->adjustStock(1, Quantity::fromDecimal('-0.125'), 'Inventurní korekce');
+    $facade->receiveStock(1, Quantity::fromDecimal('2.125'), $adminId, 'Příjem zboží');
+    $facade->returnStock(1, Quantity::fromDecimal('0.500'), $adminId, 'Vratka');
+    $facade->adjustStock(1, Quantity::fromDecimal('-0.125'), $adminId, 'Inventurní korekce');
 
     $after = $integration->database->table('stock_item')->where('product_variant_id', 1)->fetch();
     Assert::same(
@@ -46,21 +61,42 @@ try {
     $movements = array_values($movements);
     Assert::same('adjustment', $movements[0]->reason);
     Assert::same('-0.125', (string) $movements[0]->delta);
+    foreach ($movements as $movement) {
+        Assert::same('admin', $movement->actor_type);
+        Assert::same($adminId, (int) $movement->admin_user_id);
+    }
 
     Assert::exception(
-        static fn () => $facade->receiveStock(1, Quantity::fromDecimal('-1.000')),
+        static fn () => $facade->receiveStock(1, Quantity::fromDecimal('1.000'), $disabledAdminId),
         InvalidStockMovementException::class,
     );
     Assert::exception(
-        static fn () => $facade->adjustStock(1, Quantity::fromDecimal('0.000')),
+        static fn () => $facade->receiveStock(1, Quantity::fromDecimal('-1.000'), $adminId),
+        InvalidStockMovementException::class,
+    );
+    Assert::exception(
+        static fn () => $facade->adjustStock(1, Quantity::fromDecimal('0.000'), $adminId),
         InvalidStockMovementException::class,
     );
 
     $current = Quantity::fromDecimal((string) $after->quantity_on_hand);
     $tooMuch = $reserved->subtract($current)->subtract(Quantity::fromDecimal('0.001'));
     Assert::exception(
-        static fn () => $facade->adjustStock(1, $tooMuch),
+        static fn () => $facade->adjustStock(1, $tooMuch, $adminId),
         InvalidStockMovementException::class,
+    );
+
+    Assert::exception(
+        static fn () => $integration->database->table('stock_movement')->insert([
+            'product_variant_id' => 1,
+            'delta' => '-1.000',
+            'reason' => 'sale',
+            'actor_type' => 'admin',
+            'admin_user_id' => $adminId,
+            'reference_type' => null,
+            'reference_id' => null,
+        ]),
+        DriverException::class,
     );
 
     $movement = $movements[0];
@@ -68,13 +104,13 @@ try {
         static fn () => $integration->database->table('stock_movement')
             ->where('id', $movement->id)
             ->update(['note' => 'pokus o změnu historie']),
-        Nette\Database\DriverException::class,
+        DriverException::class,
     );
     Assert::exception(
         static fn () => $integration->database->table('stock_movement')
             ->where('id', $movement->id)
             ->delete(),
-        Nette\Database\DriverException::class,
+        DriverException::class,
     );
 } finally {
     $connection->rollBack();

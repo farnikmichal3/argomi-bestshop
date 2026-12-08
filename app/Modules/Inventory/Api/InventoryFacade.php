@@ -50,21 +50,21 @@ final readonly class InventoryFacade
         $this->stockMovementWriter->setLowStockThreshold($variantId, $threshold);
     }
 
-    /** Eviduje příjem fyzických zásob. */
-    public function receiveStock(int $variantId, Quantity $quantity, ?string $note = null): void
+    /** Eviduje příjem fyzických zásob s ověřeným autorem. */
+    public function receiveStock(int $variantId, Quantity $quantity, int $adminUserId, ?string $note = null): void
     {
-        $this->stockMovementWriter->record($variantId, $quantity, StockMovementReason::Receipt, $note);
+        $this->stockMovementWriter->record($variantId, $quantity, StockMovementReason::Receipt, $adminUserId, $note);
     }
 
-    /** Eviduje vratku fyzických zásob. */
-    public function returnStock(int $variantId, Quantity $quantity, ?string $note = null): void
+    /** Eviduje vratku fyzických zásob s ověřeným autorem. */
+    public function returnStock(int $variantId, Quantity $quantity, int $adminUserId, ?string $note = null): void
     {
-        $this->stockMovementWriter->record($variantId, $quantity, StockMovementReason::Return, $note);
+        $this->stockMovementWriter->record($variantId, $quantity, StockMovementReason::Return, $adminUserId, $note);
     }
 
-    /** Eviduje kladnou nebo zápornou inventurní korekci. */
-    public function adjustStock(int $variantId, Quantity $delta, ?string $note = null): void
+    /** Eviduje kladnou nebo zápornou inventurní korekci s ověřeným autorem. */
+    public function adjustStock(int $variantId, Quantity $delta, int $adminUserId, ?string $note = null): void
     {
-        $this->stockMovementWriter->record($variantId, $delta, StockMovementReason::Adjustment, $note);
+        $this->stockMovementWriter->record($variantId, $delta, StockMovementReason::Adjustment, $adminUserId, $note);
     }
 }

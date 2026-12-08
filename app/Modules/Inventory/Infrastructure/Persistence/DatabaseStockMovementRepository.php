@@ -23,8 +23,22 @@ final readonly class DatabaseStockMovementRepository implements StockMovementRep
         private EventDispatcher $eventDispatcher,
     ) {}
 
-    public function record(int $variantId, Quantity $delta, StockMovementReason $reason, ?string $note): void
-    {
+    public function record(
+        int $variantId,
+        Quantity $delta,
+        StockMovementReason $reason,
+        int $adminUserId,
+        ?string $note,
+    ): void {
+        $admin = $this->database->table('admin_user')
+            ->where('id', $adminUserId)
+            ->where('status', 'active')
+            ->fetch();
+
+        if ($admin === null) {
+            throw new InvalidStockMovementException('Skladový pohyb vyžaduje existujícího aktivního administrátora.');
+        }
+
         // Zámek serializuje souběžné pohyby stejné varianty.
         $stock = $this->database->query(
             'SELECT id, track_stock, allow_backorder, CAST(low_stock_threshold AS CHAR) AS low_stock_threshold, '
@@ -45,7 +59,6 @@ final readonly class DatabaseStockMovementRepository implements StockMovementRep
         $availableBefore = $onHand->subtract($reserved);
         $newOnHand = $onHand->add($delta);
 
-        // Ani u backorderu nesmí fyzický stav klesnout pod rezervované množství.
         if ($newOnHand->milliUnits < 0 || $newOnHand->compareTo($reserved) < 0) {
             throw new InvalidStockMovementException('Pohyb by snížil fyzický sklad pod rezervované množství.');
         }
@@ -58,6 +71,8 @@ final readonly class DatabaseStockMovementRepository implements StockMovementRep
             'product_variant_id' => $variantId,
             'delta' => $delta->toDecimalString(),
             'reason' => $reason->value,
+            'actor_type' => 'admin',
+            'admin_user_id' => $adminUserId,
             'reference_type' => null,
             'reference_id' => null,
             'note' => $note,
@@ -95,7 +110,6 @@ final readonly class DatabaseStockMovementRepository implements StockMovementRep
             ->where('id', $this->integer($stock->id))
             ->update(['low_stock_threshold' => $threshold->toDecimalString()]);
 
-        // Zvýšení limitu může samo o sobě převést variantu do stavu StockLow.
         if ($threshold->milliUnits > 0
             && $available->milliUnits > 0
             && $available->compareTo($previousThreshold) > 0

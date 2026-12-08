@@ -26,10 +26,15 @@ final readonly class StockMovementService implements StockMovementWriter
         $this->transaction->run(fn() => $this->repository->setLowStockThreshold($variantId, $threshold));
     }
 
-    public function record(int $variantId, Quantity $delta, StockMovementReason $reason, ?string $note): void
-    {
-        if ($variantId < 1 || $delta->isZero()) {
-            throw new InvalidStockMovementException('Skladový pohyb vyžaduje kladné ID varianty a nenulovou změnu množství.');
+    public function record(
+        int $variantId,
+        Quantity $delta,
+        StockMovementReason $reason,
+        int $adminUserId,
+        ?string $note,
+    ): void {
+        if ($variantId < 1 || $adminUserId < 1 || $delta->isZero()) {
+            throw new InvalidStockMovementException('Skladový pohyb vyžaduje kladné ID varianty, aktivního administrátora a nenulovou změnu množství.');
         }
 
         if ($reason !== StockMovementReason::Adjustment && $delta->milliUnits <= 0) {
@@ -40,6 +45,12 @@ final readonly class StockMovementService implements StockMovementWriter
             throw new InvalidStockMovementException('Poznámka musí být neprázdná a nesmí překročit 255 znaků.');
         }
 
-        $this->transaction->run(fn() => $this->repository->record($variantId, $delta, $reason, $note));
+        $this->transaction->run(fn() => $this->repository->record(
+            $variantId,
+            $delta,
+            $reason,
+            $adminUserId,
+            $note,
+        ));
     }
 }

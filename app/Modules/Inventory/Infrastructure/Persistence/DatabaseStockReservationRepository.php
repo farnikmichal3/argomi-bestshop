@@ -33,7 +33,6 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         DateTimeImmutable $expiresAt,
         DateTimeImmutable $now,
     ): void {
-        // Zámek řádku skladu serializuje souběžné rezervace stejné varianty.
         $stock = $this->database->query(
             'SELECT si.id, si.track_stock, si.allow_backorder, CAST(si.low_stock_threshold AS CHAR) AS low_stock_threshold, '
             . 'CAST(si.quantity_on_hand AS CHAR) AS quantity_on_hand, '
@@ -248,6 +247,8 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
             'product_variant_id' => $variantId,
             'delta' => '-' . $quantity->toDecimalString(),
             'reason' => 'sale',
+            'actor_type' => 'order',
+            'admin_user_id' => null,
             'reference_type' => 'shop_order_item',
             'reference_id' => $orderItemId,
             'note' => null,
