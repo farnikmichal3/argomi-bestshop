@@ -25,7 +25,7 @@ final readonly class DatabaseInventoryAdminRepository implements InventoryAdminR
         $rows = $this->database->query(
             'SELECT pv.id AS variant_id, pv.sku, p.code AS product_code, '
             . 'COALESCE(pt.name, p.code) AS product_name, '
-            . 'si.track_stock, si.allow_backorder, '
+            . 'si.id AS stock_item_id, si.track_stock, si.allow_backorder, '
             . 'CAST(si.quantity_on_hand AS CHAR) AS quantity_on_hand, '
             . 'CAST(si.quantity_reserved AS CHAR) AS quantity_reserved, '
             . 'CAST(si.low_stock_threshold AS CHAR) AS low_stock_threshold '
@@ -66,6 +66,7 @@ final readonly class DatabaseInventoryAdminRepository implements InventoryAdminR
                 $this->string($row->product_code, 'product.code'),
                 $this->string($row->product_name, 'product name'),
                 $this->string($row->sku, 'product_variant.sku'),
+                $row->stock_item_id !== null,
                 $trackStock,
                 $allowBackorder,
                 $onHand,
