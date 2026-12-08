@@ -42,6 +42,8 @@ VALUES
     ('inventory.table.history', 'en', 'History', 'core', 0, NULL, 0),
     ('inventory.status.untracked', 'cs', 'Nesledováno', 'core', 0, NULL, 0),
     ('inventory.status.untracked', 'en', 'Untracked', 'core', 0, NULL, 0),
+    ('inventory.status.missing_record', 'cs', 'Chybí skladový záznam', 'core', 0, NULL, 0),
+    ('inventory.status.missing_record', 'en', 'Missing stock record', 'core', 0, NULL, 0),
     ('inventory.status.backorder', 'cs', 'Na objednávku', 'core', 0, NULL, 0),
     ('inventory.status.backorder', 'en', 'Backorder', 'core', 0, NULL, 0),
     ('inventory.status.out_of_stock', 'cs', 'Vyprodáno', 'core', 0, NULL, 0),
