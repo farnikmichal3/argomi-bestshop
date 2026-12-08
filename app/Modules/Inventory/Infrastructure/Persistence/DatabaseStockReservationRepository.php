@@ -8,6 +8,9 @@ use App\Modules\Inventory\Api\InsufficientStockException;
 use App\Modules\Inventory\Api\ReservationNotFoundException;
 use App\Modules\Inventory\Api\StockNotReservableException;
 use App\Modules\Inventory\Application\StockReservationRepository;
+use App\Modules\Inventory\Api\Event\OutOfStock;
+use App\Modules\Inventory\Api\Event\StockLow;
+use App\Shared\Application\Event\EventDispatcher;
 use App\Shared\Domain\PublicId\PublicId;
 use App\Shared\Domain\Quantity\Quantity;
 use DateTimeImmutable;
@@ -18,7 +21,10 @@ use UnexpectedValueException;
 
 final readonly class DatabaseStockReservationRepository implements StockReservationRepository
 {
-    public function __construct(\n        private Explorer $database,\n        private EventDispatcher $eventDispatcher,\n    ) {}
+    public function __construct(
+        private Explorer $database,
+        private EventDispatcher $eventDispatcher,
+    ) {}
 
     public function create(
         int $variantId,
@@ -29,7 +35,8 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
     ): void {
         // Zámek řádku skladu serializuje souběžné rezervace stejné varianty.
         $stock = $this->database->query(
-            'SELECT si.id, si.track_stock, CAST(si.quantity_on_hand AS CHAR) AS quantity_on_hand, '
+            'SELECT si.id, si.track_stock, si.allow_backorder, si.low_stock_threshold, '
+            . 'CAST(si.quantity_on_hand AS CHAR) AS quantity_on_hand, '
             . 'CAST(si.quantity_reserved AS CHAR) AS quantity_reserved, pv.is_active '
             . 'FROM stock_item si '
             . 'INNER JOIN product_variant pv ON pv.id = si.product_variant_id '
@@ -45,7 +52,11 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
 
         $onHand = Quantity::fromDecimal($this->decimal($stock->quantity_on_hand, 'stock_item.quantity_on_hand'));
         $reserved = Quantity::fromDecimal($this->decimal($stock->quantity_reserved, 'stock_item.quantity_reserved'));
-        $available = $onHand->subtract($reserved);\n        $threshold = Quantity::fromDecimal($this->decimal($stock->low_stock_threshold, 'stock_item.low_stock_threshold'));\n        $allowBackorder = $this->boolean($stock->allow_backorder, 'stock_item.allow_backorder');
+        $available = $onHand->subtract($reserved);
+        $threshold = Quantity::fromDecimal($this->decimal($stock->low_stock_threshold, 'stock_item.low_stock_threshold'));
+        $allowBackorder = $this->boolean($stock->allow_backorder, 'stock_item.allow_backorder');
+        $threshold = Quantity::fromDecimal($this->decimal($stock->low_stock_threshold, 'stock_item.low_stock_threshold'));
+        $allowBackorder = $this->boolean($stock->allow_backorder, 'stock_item.allow_backorder');
 
         if ($available->compareTo($quantity) < 0) {
             throw InsufficientStockException::forVariant($variantId);
@@ -65,6 +76,14 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
             'created_at' => $this->format($now),
             'finished_at' => null,
         ]);
+
+        $this->dispatchStockLevelTransition(
+            $variantId,
+            $available,
+            $onHand->subtract($newReserved),
+            $threshold,
+            $allowBackorder,
+        );
     }
 
     public function release(string $publicId, DateTimeImmutable $now): bool
@@ -86,7 +105,10 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         $variantId = $this->integer($reservation->product_variant_id, 'stock_reservation.product_variant_id');
         $quantity = Quantity::fromDecimal($this->decimal($reservation->quantity, 'stock_reservation.quantity'));
         $stock = $this->database->query(
-            'SELECT id, allow_backorder, low_stock_threshold, '\n            . 'CAST(quantity_on_hand AS CHAR) AS quantity_on_hand, '\n            . 'CAST(quantity_reserved AS CHAR) AS quantity_reserved '\n            . 'FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
+            'SELECT id, allow_backorder, low_stock_threshold, '
+            . 'CAST(quantity_on_hand AS CHAR) AS quantity_on_hand, '
+            . 'CAST(quantity_reserved AS CHAR) AS quantity_reserved '
+            . 'FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
             $variantId,
         )->fetch();
 
@@ -95,6 +117,10 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         }
 
         $reserved = Quantity::fromDecimal($this->decimal($stock->quantity_reserved, 'stock_item.quantity_reserved'));
+        $onHand = Quantity::fromDecimal($this->decimal($stock->quantity_on_hand, 'stock_item.quantity_on_hand'));
+        $threshold = Quantity::fromDecimal($this->decimal($stock->low_stock_threshold, 'stock_item.low_stock_threshold'));
+        $allowBackorder = $this->boolean($stock->allow_backorder, 'stock_item.allow_backorder');
+        $availableBefore = $onHand->subtract($reserved);
         if ($reserved->compareTo($quantity) < 0) {
             throw new LogicException('Souhrn rezervací je nižší než množství právě uvolňované rezervace.');
         }
@@ -111,6 +137,14 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
                 'status' => $status,
                 'finished_at' => $this->format($now),
             ]);
+
+        $this->dispatchStockLevelTransition(
+            $variantId,
+            $availableBefore,
+            $onHand->subtract($reserved->subtract($quantity)),
+            $threshold,
+            $allowBackorder,
+        );
 
         return true;
     }
@@ -246,7 +280,49 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         return $expired;
     }
 
-    private function dispatchStockLevelTransition(\n        int $variantId,\n        Quantity $availableBefore,\n        Quantity $availableAfter,\n        Quantity $threshold,\n        bool $allowBackorder,\n    ): void {\n        if ($availableBefore->milliUnits > 0 && $availableAfter->isZero() && !$allowBackorder) {\n            $this->eventDispatcher->dispatch(new OutOfStock($variantId));\n            return;\n        }\n\n        if ($threshold->milliUnits > 0\n            && $availableBefore->compareTo($threshold) > 0\n            && $availableAfter->milliUnits > 0\n            && $availableAfter->compareTo($threshold) <= 0\n        ) {\n            $this->eventDispatcher->dispatch(new StockLow($variantId, $availableAfter, $threshold));\n        }\n    }\n\n    private function format(DateTimeImmutable $dateTime): string
+    private function dispatchStockLevelTransition(
+        int $variantId,
+        Quantity $availableBefore,
+        Quantity $availableAfter,
+        Quantity $threshold,
+        bool $allowBackorder,
+    ): void {
+        if ($availableBefore->milliUnits > 0 && $availableAfter->isZero() && !$allowBackorder) {
+            $this->eventDispatcher->dispatch(new OutOfStock($variantId));
+            return;
+        }
+
+        if ($threshold->milliUnits > 0
+            && $availableBefore->compareTo($threshold) > 0
+            && $availableAfter->milliUnits > 0
+            && $availableAfter->compareTo($threshold) <= 0
+        ) {
+            $this->eventDispatcher->dispatch(new StockLow($variantId, $availableAfter, $threshold));
+        }
+    }
+
+    private function dispatchStockLevelTransition(
+        int $variantId,
+        Quantity $availableBefore,
+        Quantity $availableAfter,
+        Quantity $threshold,
+        bool $allowBackorder,
+    ): void {
+        if ($availableBefore->milliUnits > 0 && $availableAfter->isZero() && !$allowBackorder) {
+            $this->eventDispatcher->dispatch(new OutOfStock($variantId));
+            return;
+        }
+
+        if ($threshold->milliUnits > 0
+            && $availableBefore->compareTo($threshold) > 0
+            && $availableAfter->milliUnits > 0
+            && $availableAfter->compareTo($threshold) <= 0
+        ) {
+            $this->eventDispatcher->dispatch(new StockLow($variantId, $availableAfter, $threshold));
+        }
+    }
+
+    private function format(DateTimeImmutable $dateTime): string
     {
         return $dateTime->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u');
     }
