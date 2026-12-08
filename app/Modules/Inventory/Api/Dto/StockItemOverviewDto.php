@@ -13,6 +13,7 @@ final readonly class StockItemOverviewDto
         public string $productCode,
         public string $productName,
         public string $sku,
+        public bool $hasStockRecord,
         public bool $trackStock,
         public bool $allowBackorder,
         public ?Quantity $quantityOnHand,
