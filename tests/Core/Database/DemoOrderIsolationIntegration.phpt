@@ -66,39 +66,42 @@ try {
     ]);
     $liveOrderId = (int) $liveOrder->id;
 
-    $demoVariantId = (int) $pdo->query(
-        'SELECT product_variant_id FROM shop_order_item WHERE shop_order_id = ' . $demoOrderId . ' LIMIT 1',
-    )->fetchColumn();
+    $demoItem = $database->table('shop_order_item')
+        ->where('shop_order_id', $demoOrderId)
+        ->order('id ASC')
+        ->fetch();
+    Assert::notNull($demoItem);
+    $demoVariantId = (int) $demoItem->product_variant_id;
+    $demoItemId = (int) $demoItem->id;
 
-    // Skladový pohyb běžné objednávky je povolen a explicitně odkazuje na objednávku.
-    $stockMovement = $database->table('stock_movement')->insert([
-        'product_variant_id' => $demoVariantId,
-        'delta' => -1.000,
-        'reason' => 'sale',
-        'reference_type' => 'shop_order',
-        'reference_id' => $liveOrderId,
-        'note' => 'Integration test',
-    ]);
-    $stockMovementId = (int) $stockMovement->id;
-
-    // Demo objednávka nesmí vytvářet skutečný skladový pohyb.
+    // Přímý zápis prodeje se odmítne: prodej smí vzniknout jen ze spotřebované rezervace
+    // odpovídající položky skutečné, umístěné objednávky.
     Assert::exception(
         static fn () => $database->table('stock_movement')->insert([
             'product_variant_id' => $demoVariantId,
-            'delta' => -1.000,
+            'delta' => '-1.000',
             'reason' => 'sale',
-            'reference_type' => 'shop_order',
-            'reference_id' => $demoOrderId,
-            'note' => 'Must be rejected',
+            'actor_type' => 'order',
+            'admin_user_id' => null,
+            'reference_type' => 'shop_order_item',
+            'reference_id' => $demoItemId,
+            'note' => 'Direct sale bypass must be rejected',
         ]),
         Throwable::class,
     );
 
-    // Ani existující skladový pohyb nelze přesměrovat na demo objednávku.
+    // Demo objednávka nesmí vytvářet skutečný skladový pohyb ani přes order-item vazbu.
     Assert::exception(
-        static fn () => $database->table('stock_movement')
-            ->where('id', $stockMovementId)
-            ->update(['reference_id' => $demoOrderId]),
+        static fn () => $database->table('stock_movement')->insert([
+            'product_variant_id' => $demoVariantId,
+            'delta' => '-1.000',
+            'reason' => 'sale',
+            'actor_type' => 'order',
+            'admin_user_id' => null,
+            'reference_type' => 'shop_order_item',
+            'reference_id' => $demoItemId,
+            'note' => 'Demo sale must be rejected',
+        ]),
         Throwable::class,
     );
 

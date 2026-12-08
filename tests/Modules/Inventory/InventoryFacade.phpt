@@ -71,9 +71,15 @@ $writer = new class($reservation) implements StockReservationWriter {
 };
 
 $movementWriter = new class implements StockMovementWriter {
-    public function record(int $variantId, Quantity $delta, StockMovementReason $reason, ?string $note): void
-    {
+    public function record(
+        int $variantId,
+        Quantity $delta,
+        StockMovementReason $reason,
+        int $adminUserId,
+        ?string $note,
+    ): void {
         Assert::true($variantId > 0);
+        Assert::true($adminUserId > 0);
     }
     public function setLowStockThreshold(int $variantId, Quantity $threshold): void
     {
