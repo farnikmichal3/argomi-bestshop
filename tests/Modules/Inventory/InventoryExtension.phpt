@@ -5,6 +5,7 @@ Inventory module DI extension and public facade are discovered by application Bo
 
 use App\Core\Module\ModuleRegistry;
 use App\Modules\Inventory\Api\InventoryFacade;
+use App\Modules\Inventory\Api\InventoryAdminReader;
 use App\Modules\Inventory\Api\ProductAvailabilityReader;
 use App\Modules\Inventory\Infrastructure\DI\InventoryExtension;
 use Nette\DI\CompilerExtension;
@@ -25,7 +26,8 @@ Assert::false((new ReflectionClass(InventoryExtension::class))->isAbstract());
 $context = IntegrationTestBootstrap::boot($rootDir);
 Assert::true($context->container instanceof Container);
 Assert::type(InventoryFacade::class, $context->container->getByType(InventoryFacade::class));
-Assert::type(ProductAvailabilityReader::class, $context->container->getByType(ProductAvailabilityReader::class));\nAssert::type(InventoryAdminReader::class, $context->container->getByType(InventoryAdminReader::class));
+Assert::type(ProductAvailabilityReader::class, $context->container->getByType(ProductAvailabilityReader::class));
+Assert::type(InventoryAdminReader::class, $context->container->getByType(InventoryAdminReader::class));
 
 echo "OK\n";
 ?>
