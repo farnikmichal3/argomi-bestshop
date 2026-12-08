@@ -18,7 +18,7 @@ use UnexpectedValueException;
 
 final readonly class DatabaseStockReservationRepository implements StockReservationRepository
 {
-    public function __construct(private Explorer $database) {}
+    public function __construct(\n        private Explorer $database,\n        private EventDispatcher $eventDispatcher,\n    ) {}
 
     public function create(
         int $variantId,
@@ -45,7 +45,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
 
         $onHand = Quantity::fromDecimal($this->decimal($stock->quantity_on_hand, 'stock_item.quantity_on_hand'));
         $reserved = Quantity::fromDecimal($this->decimal($stock->quantity_reserved, 'stock_item.quantity_reserved'));
-        $available = $onHand->subtract($reserved);
+        $available = $onHand->subtract($reserved);\n        $threshold = Quantity::fromDecimal($this->decimal($stock->low_stock_threshold, 'stock_item.low_stock_threshold'));\n        $allowBackorder = $this->boolean($stock->allow_backorder, 'stock_item.allow_backorder');
 
         if ($available->compareTo($quantity) < 0) {
             throw InsufficientStockException::forVariant($variantId);
@@ -86,7 +86,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         $variantId = $this->integer($reservation->product_variant_id, 'stock_reservation.product_variant_id');
         $quantity = Quantity::fromDecimal($this->decimal($reservation->quantity, 'stock_reservation.quantity'));
         $stock = $this->database->query(
-            'SELECT id, CAST(quantity_reserved AS CHAR) AS quantity_reserved FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
+            'SELECT id, allow_backorder, low_stock_threshold, '\n            . 'CAST(quantity_on_hand AS CHAR) AS quantity_on_hand, '\n            . 'CAST(quantity_reserved AS CHAR) AS quantity_reserved '\n            . 'FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
             $variantId,
         )->fetch();
 
@@ -246,7 +246,7 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         return $expired;
     }
 
-    private function format(DateTimeImmutable $dateTime): string
+    private function dispatchStockLevelTransition(\n        int $variantId,\n        Quantity $availableBefore,\n        Quantity $availableAfter,\n        Quantity $threshold,\n        bool $allowBackorder,\n    ): void {\n        if ($availableBefore->milliUnits > 0 && $availableAfter->isZero() && !$allowBackorder) {\n            $this->eventDispatcher->dispatch(new OutOfStock($variantId));\n            return;\n        }\n\n        if ($threshold->milliUnits > 0\n            && $availableBefore->compareTo($threshold) > 0\n            && $availableAfter->milliUnits > 0\n            && $availableAfter->compareTo($threshold) <= 0\n        ) {\n            $this->eventDispatcher->dispatch(new StockLow($variantId, $availableAfter, $threshold));\n        }\n    }\n\n    private function format(DateTimeImmutable $dateTime): string
     {
         return $dateTime->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u');
     }
