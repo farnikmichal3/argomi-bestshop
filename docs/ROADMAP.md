@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.304 · 8. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.305 · 8. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,10 @@ Celkem **563 očíslovaných kroků**: hotovo 237, rozděláno 1, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.305 (8. 12. 2026)
+- **F6-21 uzavřen jako HOTOVO:** uživatel potvrdil lokální `check.bat`: `All active checks passed`. Implementace, aplikační/testovací migrace i CI run `48002786401` jsou doloženy ve v3.304; počty a inventář se nemění.
+- Zahájen **F6-22 – administrační příjem zboží a korekce skladu**. Schváleny oddělené role `inventory_viewer` (pouze čtení) a `inventory_manager` (příjem, vratka, korekce); `admin` má plný přístup. UI bude používat veřejné Inventory API, serverové oprávnění a nesmí umožnit ruční zápis `sale`.
 
 ### v3.304 (8. 12. 2026)
 - **F6-21 HOTOVO – události nízkého a nulového skladu:** přidán per-variant `stock_item.low_stock_threshold`; hodnota `0.000` upozornění `StockLow` vypíná. Veřejná fasáda `InventoryFacade::setLowStockThreshold()` umožňuje nastavení limitu pro konkrétní variantu. Události `StockLow` a `OutOfStock` se vyhodnocují při změně fyzických zásob, rezervaci i změně limitu a emitují se pouze při odpovídajícím přechodu dostupnosti. `OutOfStock` se nevyvolá pro variantu s povoleným backorderem. Události zůstávají synchronními doménovými událostmi; bez konzumentů se nepřemosťují do Transactional Outboxu.
@@ -1542,7 +1546,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
 - `[HOTOVO]` **F6-19** Úplná evidence ostatních pohybů skladu: veřejné `receiveStock()`, `returnStock()`, `adjustStock()`; atomická změna fyzického množství a append-only `stock_movement`; korekce nesmí zasáhnout rezervované množství. Prodejní `sale` zůstává výhradně ve spotřebě rezervace F6-18. Migrace `2026-12-07-080000-stock-movement-append-only.sql`; CI i lokální migrace a `check.bat` potvrzeny.
 - `[HOTOVO]` **F6-20** Souběh rezervací posledního kusu: existující `SELECT ... FOR UPDATE` ochrana ověřena dvěma nezávislými DB spojeními; druhá rezervace je po commitu první odmítnuta. Test `StockReservationConcurrencyIntegration.phpt`; CI run `47998892655` (152 PHPT, PHPStan, coding standards, Deptrac) i lokální `check.bat` potvrzeny. Bez změny produkční logiky a schématu.
 - `[HOTOVO]` **F6-21** Události `StockLow` a `OutOfStock`: per-variant limit `low_stock_threshold`, přechodové doménové události při pohybu/rezervaci/změně limitu; backorder nevytváří falešnou událost `OutOfStock`. Migrace `2026-12-08-090000-stock-low-threshold.sql`; CI run `48002786401` (153 PHPT) a lokální migrace i `check.bat` potvrzeny.
-- `[PLÁN]` **F6-22** Admin: příjem zboží a korekce skladu
+- `[ROZDĚLÁNO]` **F6-22** Admin: příjem zboží a korekce skladu – samostatné `inventory_viewer`/`inventory_manager`, autorizované čtení skladového stavu a historie pohybů, formuláře pro příjem, vratku a korekci přes veřejné `InventoryFacade`; bez přímého přístupu UI k databázi a bez možnosti ručně zapisovat `sale`.
 - `[PLÁN]` **F6-23** Testy rezervace a odpisu
 - `[PLÁN]` **F6-24** Texty modulů (cs, en)
 - `[PLÁN]` **F6-25** Dokumentace modulů Tax, Pricing, Inventory
