@@ -299,27 +299,6 @@ final readonly class DatabaseStockReservationRepository implements StockReservat
         }
     }
 
-    private function dispatchStockLevelTransition(
-        int $variantId,
-        Quantity $availableBefore,
-        Quantity $availableAfter,
-        Quantity $threshold,
-        bool $allowBackorder,
-    ): void {
-        if ($availableBefore->milliUnits > 0 && $availableAfter->isZero() && !$allowBackorder) {
-            $this->eventDispatcher->dispatch(new OutOfStock($variantId));
-            return;
-        }
-
-        if ($threshold->milliUnits > 0
-            && $availableBefore->compareTo($threshold) > 0
-            && $availableAfter->milliUnits > 0
-            && $availableAfter->compareTo($threshold) <= 0
-        ) {
-            $this->eventDispatcher->dispatch(new StockLow($variantId, $availableAfter, $threshold));
-        }
-    }
-
     private function format(DateTimeImmutable $dateTime): string
     {
         return $dateTime->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s.u');
