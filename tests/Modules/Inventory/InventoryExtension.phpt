@@ -25,7 +25,7 @@ Assert::false((new ReflectionClass(InventoryExtension::class))->isAbstract());
 $context = IntegrationTestBootstrap::boot($rootDir);
 Assert::true($context->container instanceof Container);
 Assert::type(InventoryFacade::class, $context->container->getByType(InventoryFacade::class));
-Assert::type(ProductAvailabilityReader::class, $context->container->getByType(ProductAvailabilityReader::class));
+Assert::type(ProductAvailabilityReader::class, $context->container->getByType(ProductAvailabilityReader::class));\nAssert::type(InventoryAdminReader::class, $context->container->getByType(InventoryAdminReader::class));
 
 echo "OK\n";
 ?>
