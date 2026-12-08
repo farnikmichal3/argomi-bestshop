@@ -76,23 +76,21 @@ final readonly class DatabaseStockMovementRepository implements StockMovementRep
     public function setLowStockThreshold(int $variantId, Quantity $threshold): void
     {
         $stock = $this->database->query(
-            'SELECT id, allow_backorder, low_stock_threshold, '
+            'SELECT id, track_stock, low_stock_threshold, '
             . 'CAST(quantity_on_hand AS CHAR) AS quantity_on_hand, '
             . 'CAST(quantity_reserved AS CHAR) AS quantity_reserved '
             . 'FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
             $variantId,
         )->fetch();
 
-        if ($stock === null) {
-            throw new InvalidStockMovementException('Varianta nemá skladový záznam.');
+        if ($stock === null || !$this->boolean($stock->track_stock, 'stock_item.track_stock')) {
+            throw new InvalidStockMovementException('Varianta nemá aktivní skladovou evidenci.');
         }
 
         $previousThreshold = Quantity::fromDecimal($this->decimal($stock->low_stock_threshold));
         $onHand = Quantity::fromDecimal($this->decimal($stock->quantity_on_hand));
         $reserved = Quantity::fromDecimal($this->decimal($stock->quantity_reserved));
         $available = $onHand->subtract($reserved);
-        $allowBackorder = $this->boolean($stock->allow_backorder, 'stock_item.allow_backorder');
-
         $this->database->table('stock_item')
             ->where('id', $this->integer($stock->id))
             ->update(['low_stock_threshold' => $threshold->toDecimalString()]);
