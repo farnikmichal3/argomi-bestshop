@@ -106,15 +106,13 @@ app/
 │   │   │   ├── InventoryFacade.php
 │   │   │   ├── ProductAvailabilityReader.php
 │   │   │   ├── StockMovementWriter.php
-│   │   │   ├── StockLowThresholdWriter.php
 │   │   │   ├── StockReservationWriter.php
 │   │   │   ├── InvalidStockMovementException.php
 │   │   │   ├── InsufficientStockException.php
 │   │   │   ├── StockNotReservableException.php
 │   │   │   └── ReservationNotFoundException.php
 │   │   ├── Application/
-│   │   │   ├── StockLevelEventDispatcher.php
-│   │   ├── ProductAvailabilityRepository.php
+│   │   │   ├── ProductAvailabilityRepository.php
 │   │   │   ├── ProductAvailabilityService.php
 │   │   │   ├── StockMovementRepository.php
 │   │   │   ├── StockMovementService.php
