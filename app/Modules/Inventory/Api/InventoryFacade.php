@@ -44,6 +44,12 @@ final readonly class InventoryFacade
         return $this->stockReservationWriter->expireDueReservations($limit);
     }
 
+    /** Nastaví limit nízkého skladu pro konkrétní variantu; nula upozornění vypíná. */
+    public function setLowStockThreshold(int $variantId, Quantity $threshold): void
+    {
+        $this->stockMovementWriter->setLowStockThreshold($variantId, $threshold);
+    }
+
     /** Eviduje příjem fyzických zásob. */
     public function receiveStock(int $variantId, Quantity $quantity, ?string $note = null): void
     {
