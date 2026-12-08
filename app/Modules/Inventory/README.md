@@ -1,7 +1,7 @@
 # Inventory
 
 **Stav:** veřejné API dostupnosti, skladových rezervací, spotřeby a evidence skladových pohybů  
-**Revize:** 1.7 · 8. 12. 2026
+**Revize:** 1.8 · 8. 12. 2026
 
 ## Odpovědnost modulu
 
@@ -13,12 +13,14 @@ Inventory vlastní dostupnost zásob, skladové záznamy, rezervace, skladové p
 - `Api/ProductAvailabilityReader` je veřejný read kontrakt.
 - `Api/StockReservationWriter` je veřejný write kontrakt pro vytvoření, uvolnění, expiraci a spotřebu rezervace.
 - `Api/StockMovementWriter` je veřejný write kontrakt pro příjem, vratku a korekci fyzických zásob.
+- `Api/StockLowThresholdWriter` a `InventoryFacade::setLowStockThreshold()` nastavují nezáporný limit nízkého skladu pro konkrétní variantu.
 - `Api/Dto/StockMovementReason` rozlišuje důvody `receipt`, `return` a `adjustment`; prodejní `sale` je vyhrazen spotřebě rezervace.
 - `Api/Dto/ProductAvailabilityDto`, `VariantAvailabilityDto` a `StockReservationDto` jsou neměnné výsledky veřejného API.
 - `VariantAvailabilityStatus` rozlišuje `in_stock`, `out_of_stock`, `backorder`, `untracked` a `missing_stock_record`.
 - `InventoryFacade::getProductAvailability()` vrací dostupnost všech aktivních variant produktu.
 - `InventoryFacade` zpřístupňuje vytvoření rezervace, její uvolnění, dávkové vypršení a `consumeReservationForOrderItem()`.
 - `InventoryFacade::receiveStock()` a `returnStock()` přijímají pouze kladné množství; `adjustStock()` přijímá kladnou i zápornou nenulovou korekci.
+- `InventoryFacade::setLowStockThreshold()` nastavuje `low_stock_threshold` v přesné `Quantity`; limit `0.000` upozornění na nízký stav vypíná.
 - Každý pohyb vyžaduje platné ID sledované varianty a může nést poznámku do 255 znaků.
 - Neplatné ID a neplatné doménové vstupy jsou odmítnuty typovanými chybami.
 
@@ -40,6 +42,14 @@ F6-18 přidává stav `consumed` a vazbu rezervace na konkrétní `shop_order_it
 
 Migrace `2026-12-07-060000-stock-reservations.sql` přidává autoritativní tabulku rezervací. Migrace `2026-12-07-070000-stock-order-consumption.sql` doplňuje stav spotřeby, vazbu na objednávkovou položku a ochranu před skladovým pohybem demo objednávky. F6-19 doplňuje transakční evidenci příjmů, vratek a korekcí. Změna `stock_item.quantity_on_hand` a vložení `stock_movement` probíhají atomicky přes interní repository s uzamčením skladového řádku. Příjem a vratka zvyšují fyzický stav; korekce může stav zvýšit i snížit, ale nikdy pod nulu ani pod `quantity_reserved`. Všechny hodnoty používají přesný `Quantity`, bez `float`. Obecné API nemůže zapisovat `sale`; prodejní odpis zůstává výhradně ve F6-18.
 
+## Upozornění na nízký a nulový sklad
+
+Každý sledovaný skladový záznam může mít vlastní `stock_item.low_stock_threshold`. Jde o limit dostupného množství konkrétní varianty, nikoliv globální nastavení produktu. Nulový limit (`0.000`) událost `StockLow` vypíná; záporné limity nejsou povoleny. Dostupnost se počítá po odečtení rezervací.
+
+Doménové události `StockLow` a `OutOfStock` se vyhodnocují při skladových pohybech, vytvoření rezervace a změně limitu. Emitují se při odpovídajícím přechodu stavu, ne při každém opakovaném čtení. `OutOfStock` se neemitují pro variantu s povoleným backorderem, protože zákaznická dostupnost zůstává `backorder`. Události jsou synchronní doménové události dispatchované přes `EventDispatcher`; dokud neexistují konzumenti ani externí notifikace, nepřemosťují se do Transactional Outboxu.
+
+Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává sloupec a validaci limitu bez nové tabulky nebo FK. `StockLevelEventsIntegration.phpt` pokrývá přechody `StockLow`/`OutOfStock`, změnu limitu, rezervaci i backorder.
+
 ## Evidence pohybů a neměnnost historie
 
 `stock_movement` je append-only historie. Migrace `2026-12-07-080000-stock-movement-append-only.sql` přidává databázové BEFORE UPDATE a BEFORE DELETE triggery. Aplikační vrstva zapisuje `receipt`, `return` a `adjustment`; prodejní `sale` zapisuje pouze spotřeba rezervace. Rezervace a její uvolnění mění `quantity_reserved`, nikoli fyzické množství, proto samy nevytvářejí skladový pohyb.
@@ -57,4 +67,4 @@ Migrace `2026-12-07-060000-stock-reservations.sql` přidává autoritativní tab
 - `StockMovementIntegration.phpt` ověřuje příjem, vratku, kladnou/zápornou korekci, ochranu rezervovaného množství a atomický zápis pohybu.
 - `StockReservationConcurrencyIntegration.phpt` ověřuje souběh dvou nezávislých databázových spojení při rezervaci posledního kusu, zamykání řádku, odmítnutí druhé rezervace a bezpečný cleanup.
 
-F6-17 až F6-20 jsou dokončeny. F6-19 přidává migraci append-only triggerů; F6-20 přidává souběhový integrační test `StockReservationConcurrencyIntegration.phpt`, který přes dvě nezávislá spojení ověřuje, že pouze jedna transakce získá poslední fyzický kus a druhá po commitu první skončí `InsufficientStockException`. Produkční rezervační logika již používá `SELECT ... FOR UPDATE`, takže nebyla měněna. Aktuální inventář činí 109 SQL migračních souborů (46 structures, 6 basic-data, 57 dummy-data) a testovací sada má 152 PHPT testů. CI je čisté a uživatel potvrdil aplikační i testovací migrace a kompletní lokální `check.bat` s výsledkem `All active checks passed`. Integrace objednávkového workflow zůstává odložena do F9.
+F6-17 až F6-21 jsou dokončeny. F6-19 přidává migraci append-only triggerů; F6-20 přidává souběhový integrační test `StockReservationConcurrencyIntegration.phpt`, který přes dvě nezávislá spojení ověřuje, že pouze jedna transakce získá poslední fyzický kus a druhá po commitu první skončí `InsufficientStockException`. Produkční rezervační logika již používá `SELECT ... FOR UPDATE`, takže nebyla měněna. F6-21 přidává per-variant `low_stock_threshold` a přechodové doménové události `StockLow`/`OutOfStock`; backorder nevytváří falešné `OutOfStock`. Aktuální inventář činí 110 SQL migračních souborů (47 structures, 6 basic-data, 57 dummy-data) a testovací sada má 153 PHPT testů. CI run `48002786401` prošel a uživatel potvrdil aplikační i testovací migrace a kompletní lokální `check.bat` s výsledkem `All active checks passed`. Integrace objednávkového workflow zůstává odložena do F9.
