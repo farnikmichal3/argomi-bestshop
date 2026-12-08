@@ -3,15 +3,13 @@ Inventory serializes concurrent reservations for the last available unit across 
 --FILE--
 <?php
 
-use App\\Bootstrap;
-use App\\Modules\\Inventory\\Api\\InsufficientStockException;
-use App\\Modules\\Inventory\\Api\\InventoryFacade;
-use App\\Shared\\Domain\\Quantity\\Quantity;
-use Nette\\Database\\Explorer;
-use PDOException;
-use Tester\\Assert;
-use Tests\\Support\\IntegrationTestBootstrap;
-use Throwable;
+use App\Bootstrap;
+use App\Modules\Inventory\Api\InsufficientStockException;
+use App\Modules\Inventory\Api\InventoryFacade;
+use App\Shared\Domain\Quantity\Quantity;
+use Nette\Database\Explorer;
+use Tester\Assert;
+use Tests\Support\IntegrationTestBootstrap;
 
 $rootDir = dirname(__DIR__, 3);
 
