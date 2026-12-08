@@ -9,6 +9,19 @@ echo  ArgoMi BestShop - project checks
 echo ========================================
 echo.
 
+echo [0/4] Mazani temp\cache...
+if exist "temp\cache" (
+    rmdir /s /q "temp\cache"
+    if exist "temp\cache" (
+        echo Chyba: Nepodarilo se smazat slozku temp\cache. Zkontroluj, zda neni otevrena nebo pouzivana.
+        goto :failed
+    )
+    echo OK: Slozka temp\cache byla uspesne smazana.
+) else (
+    echo OK: Slozka temp\cache neexistuje, neni co mazat.
+)
+
+echo.
 echo [1/4] Nette Tester
 call composer run test
 if errorlevel 1 goto :failed
