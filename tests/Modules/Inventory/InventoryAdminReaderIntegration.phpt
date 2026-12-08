@@ -20,7 +20,9 @@ $integration = IntegrationTestBootstrap::boot($rootDir);
 $facade = $integration->container->getByType(InventoryFacade::class);
 
 $items = $facade->getStockOverview('cs');
-Assert::true($items !== []);
+if ($items === []) {
+    throw new RuntimeException('Expected seeded active variants in the inventory overview.');
+}
 
 foreach ($items as $item) {
     Assert::type(StockItemOverviewDto::class, $item);
@@ -31,10 +33,10 @@ foreach ($items as $item) {
 
     if ($item->trackStock) {
         Assert::true($item->hasStockRecord);
-        Assert::notNull($item->quantityOnHand);
-        Assert::notNull($item->quantityReserved);
-        Assert::notNull($item->quantityAvailable);
-        Assert::notNull($item->lowStockThreshold);
+        Assert::true($item->quantityOnHand !== null);
+        Assert::true($item->quantityReserved !== null);
+        Assert::true($item->quantityAvailable !== null);
+        Assert::true($item->lowStockThreshold !== null);
         Assert::true($item->quantityAvailable->milliUnits >= 0);
     }
 
