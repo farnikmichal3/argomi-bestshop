@@ -27,7 +27,7 @@ final readonly class DatabaseStockMovementRepository implements StockMovementRep
     {
         // Zámek serializuje souběžné pohyby stejné varianty.
         $stock = $this->database->query(
-            'SELECT id, track_stock, allow_backorder, low_stock_threshold, '
+            'SELECT id, track_stock, allow_backorder, CAST(low_stock_threshold AS CHAR) AS low_stock_threshold, '
             . 'CAST(quantity_on_hand AS CHAR) AS quantity_on_hand, '
             . 'CAST(quantity_reserved AS CHAR) AS quantity_reserved '
             . 'FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
@@ -76,7 +76,7 @@ final readonly class DatabaseStockMovementRepository implements StockMovementRep
     public function setLowStockThreshold(int $variantId, Quantity $threshold): void
     {
         $stock = $this->database->query(
-            'SELECT id, track_stock, low_stock_threshold, '
+            'SELECT id, track_stock, CAST(low_stock_threshold AS CHAR) AS low_stock_threshold, '
             . 'CAST(quantity_on_hand AS CHAR) AS quantity_on_hand, '
             . 'CAST(quantity_reserved AS CHAR) AS quantity_reserved '
             . 'FROM stock_item WHERE product_variant_id = ? FOR UPDATE',
