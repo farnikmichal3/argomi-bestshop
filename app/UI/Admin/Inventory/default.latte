@@ -1,0 +1,205 @@
+{block title}{_'inventory.title'}{/block}
+
+{block content}
+<div class="product-editor-page py-3">
+    <section class="card product-editor-card mb-4">
+        <header class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h1 class="h4 mb-1">{_'inventory.title'}</h1>
+                <p class="text-body-secondary mb-0">{_'inventory.description'}</p>
+            </div>
+            <span class="badge text-bg-light border">{count($stockItems)} · {_'inventory.stock_items'}</span>
+        </header>
+
+        <div class="card-body">
+            {if $stockItems === []}
+                <div class="alert alert-info mb-0">{_'inventory.empty'}</div>
+            {else}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{_'inventory.table.product'}</th>
+                                <th>{_'inventory.table.sku'}</th>
+                                <th class="text-end">{_'inventory.table.on_hand'}</th>
+                                <th class="text-end">{_'inventory.table.reserved'}</th>
+                                <th class="text-end">{_'inventory.table.available'}</th>
+                                <th class="text-end">{_'inventory.table.low_threshold'}</th>
+                                <th>{_'inventory.table.status'}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr n:foreach="$stockItems as $item">
+                                <td>
+                                    <div class="fw-semibold">{$item->productName}</div>
+                                    <small class="text-body-secondary">{$item->productCode}</small>
+                                </td>
+                                <td class="font-monospace">{$item->sku}</td>
+                                <td class="text-end font-monospace">{if $item->quantityOnHand !== null}{$item->quantityOnHand->toDecimalString()}{else}—{/if}</td>
+                                <td class="text-end font-monospace">{if $item->quantityReserved !== null}{$item->quantityReserved->toDecimalString()}{else}—{/if}</td>
+                                <td class="text-end font-monospace fw-semibold">{if $item->quantityAvailable !== null}{$item->quantityAvailable->toDecimalString()}{else}—{/if}</td>
+                                <td class="text-end font-monospace">{if $item->lowStockThreshold !== null}{$item->lowStockThreshold->toDecimalString()}{else}—{/if}</td>
+                                <td>
+                                    {if !$item->trackStock}
+                                        <span class="badge text-bg-secondary">{_'inventory.status.untracked'}</span>
+                                    {elseif $item->allowBackorder && $item->quantityAvailable !== null && $item->quantityAvailable->isZero()}
+                                        <span class="badge text-bg-info">{_'inventory.status.backorder'}</span>
+                                    {elseif $item->quantityAvailable !== null && $item->quantityAvailable->isZero()}
+                                        <span class="badge text-bg-danger">{_'inventory.status.out_of_stock'}</span>
+                                    {else}
+                                        <span class="badge text-bg-success">{_'inventory.status.tracked'}</span>
+                                    {/if}
+                                </td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-secondary" n:href="default, variantId => $item->variantId">{_'inventory.table.history'}</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {/if}
+        </div>
+    </section>
+
+    {if $canManageInventory}
+        <section class="card product-editor-card mb-4">
+            <header class="card-header">
+                <h2 class="h5 mb-0">{_'inventory.actions.title'}</h2>
+            </header>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-12 col-xl-4">
+                        <h3 class="h6">{_'inventory.actions.receipt'}</h3>
+                        <p class="small text-body-secondary">{_'inventory.actions.receipt_help'}</p>
+                        {form receiptForm}
+                            <div class="mb-3">
+                                <label n:name="variantId" class="form-label"></label>
+                                {input variantId}
+                            </div>
+                            <div class="mb-3">
+                                <label n:name="quantity" class="form-label"></label>
+                                {input quantity}
+                            </div>
+                            <div class="mb-3">
+                                <label n:name="note" class="form-label"></label>
+                                {input note}
+                            </div>
+                            {input save}
+                            <ul n:if="$form->hasErrors()" class="alert alert-danger mt-3 mb-0">
+                                <li n:foreach="$form->errors as $error">{$error}</li>
+                            </ul>
+                        {/form}
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <h3 class="h6">{_'inventory.actions.return'}</h3>
+                        <p class="small text-body-secondary">{_'inventory.actions.return_help'}</p>
+                        {form returnForm}
+                            <div class="mb-3">
+                                <label n:name="variantId" class="form-label"></label>
+                                {input variantId}
+                            </div>
+                            <div class="mb-3">
+                                <label n:name="quantity" class="form-label"></label>
+                                {input quantity}
+                            </div>
+                            <div class="mb-3">
+                                <label n:name="note" class="form-label"></label>
+                                {input note}
+                            </div>
+                            {input save}
+                            <ul n:if="$form->hasErrors()" class="alert alert-danger mt-3 mb-0">
+                                <li n:foreach="$form->errors as $error">{$error}</li>
+                            </ul>
+                        {/form}
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <h3 class="h6">{_'inventory.actions.adjustment'}</h3>
+                        <p class="small text-body-secondary">{_'inventory.actions.adjustment_help'}</p>
+                        {form adjustmentForm}
+                            <div class="mb-3">
+                                <label n:name="variantId" class="form-label"></label>
+                                {input variantId}
+                            </div>
+                            <div class="mb-3">
+                                <label n:name="quantity" class="form-label"></label>
+                                {input quantity}
+                            </div>
+                            <div class="mb-3">
+                                <label n:name="note" class="form-label"></label>
+                                {input note}
+                            </div>
+                            {input save}
+                            <ul n:if="$form->hasErrors()" class="alert alert-danger mt-3 mb-0">
+                                <li n:foreach="$form->errors as $error">{$error}</li>
+                            </ul>
+                        {/form}
+                    </div>
+                </div>
+            </div>
+        </section>
+    {else}
+        <div class="alert alert-info">{_'inventory.view_only'}</div>
+    {/if}
+
+    <section class="card product-editor-card">
+        <header class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <h2 class="h5 mb-1">{_'inventory.history.title'}</h2>
+                <p class="text-body-secondary mb-0">{_'inventory.history.description'}</p>
+            </div>
+            <a class="btn btn-sm btn-outline-secondary" n:href="default">{_'inventory.history.all'}</a>
+        </header>
+        <div class="card-body">
+            {if $movements === []}
+                <div class="alert alert-info mb-0">{_'inventory.history.empty'}</div>
+            {else}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>{_'inventory.history.date'}</th>
+                                <th>{_'inventory.table.product'}</th>
+                                <th>{_'inventory.table.sku'}</th>
+                                <th>{_'inventory.history.reason'}</th>
+                                <th class="text-end">{_'inventory.history.delta'}</th>
+                                <th>{_'inventory.history.actor'}</th>
+                                <th>{_'inventory.history.note'}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr n:foreach="$movements as $movement">
+                                <td class="text-nowrap">{$movement->createdAt->format('d.m.Y H:i:s')}</td>
+                                <td>{$movement->productName}</td>
+                                <td class="font-monospace">{$movement->sku}</td>
+                                <td>
+                                    {if $movement->reason === 'receipt'}{_'inventory.reason.receipt'}
+                                    {elseif $movement->reason === 'return'}{_'inventory.reason.return'}
+                                    {elseif $movement->reason === 'adjustment'}{_'inventory.reason.adjustment'}
+                                    {elseif $movement->reason === 'sale'}{_'inventory.reason.sale'}
+                                    {elseif $movement->reason === 'reservation'}{_'inventory.reason.reservation'}
+                                    {elseif $movement->reason === 'release'}{_'inventory.reason.release'}
+                                    {else}{$movement->reason}{/if}
+                                </td>
+                                <td class="text-end font-monospace fw-semibold">{$movement->delta->toDecimalString()}</td>
+                                <td>
+                                    {if $movement->actorType === 'admin' && $movement->adminEmail !== null}
+                                        {$movement->adminEmail}
+                                    {elseif $movement->actorType === 'legacy'}
+                                        {_'inventory.actor.legacy'}
+                                    {elseif $movement->actorType === 'order'}
+                                        {_'inventory.actor.order'}
+                                    {else}
+                                        {_'inventory.actor.system'}
+                                    {/if}
+                                </td>
+                                <td>{$movement->note ?? '—'}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {/if}
+        </div>
+    </section>
+</div>
+{/block}
