@@ -400,7 +400,7 @@ Základní seed `2026-12-06-100000-pricing-admin-roles.sql` přidává systémov
 
 ## 13. Historie
 
-| 7. 12. 2026 | v2.46: F6-19 přidává veřejné transakční zápisy příjmu, vratky a korekce skladu a databázovou append-only ochranu `stock_movement` přes `2026-12-07-080000-stock-movement-append-only.sql`. Inventář 109 SQL souborů (46 structures, 6 basic-data, 57 dummy-data); schéma zůstává na 80 tabulkách a 129 fyzických FK. CI i lokální migrace a `check.bat` jsou potvrzeny. |
+| 8. 12. 2026 | v2.47: F6-20 doplňuje dwouspojenový integrační test souběžných rezervací posledního kusu. Produkční `SELECT ... FOR UPDATE` ochrana již existovala; schéma ani migrace se nemění. Inventář zůstává 109 SQL souborů (46 structures, 6 basic-data, 57 dummy-data), 80 tabulek a 129 fyzických FK. CI (152 PHPT) i lokální `check.bat` jsou potvrzeny. |
 
 | 6. 12. 2026 | v2.45: F6-10 přidává CS/EN systémový překlad `pricing.price_unavailable` idempotentním seedem. Inventář 102 SQL souborů (42 structures, 5 basic-data, 55 dummy-data); schéma zůstává na 78 aplikačních tabulkách a 124 fyzických FK. CI run `47632072685` prošel (138 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac); lokální migrace a `check.bat` uživatelem potvrzeny. |
 
