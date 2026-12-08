@@ -17,6 +17,15 @@ final readonly class StockMovementService implements StockMovementWriter
         private Transaction $transaction,
     ) {}
 
+    public function setLowStockThreshold(int $variantId, Quantity $threshold): void
+    {
+        if ($variantId < 1 || $threshold->milliUnits < 0) {
+            throw new InvalidStockMovementException('Limit nízkého skladu vyžaduje kladné ID varianty a nezáporné množství.');
+        }
+
+        $this->transaction->run(fn() => $this->repository->setLowStockThreshold($variantId, $threshold));
+    }
+
     public function record(int $variantId, Quantity $delta, StockMovementReason $reason, ?string $note): void
     {
         if ($variantId < 1 || $delta->isZero()) {
