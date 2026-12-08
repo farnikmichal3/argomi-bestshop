@@ -5,6 +5,7 @@ Inventory dispatches StockLow and OutOfStock domain events on threshold crossing
 
 use App\Modules\Inventory\Api\Event\OutOfStock;
 use App\Modules\Inventory\Api\Event\StockLow;
+use App\Modules\Inventory\Infrastructure\Persistence\DatabaseStockMovementRepository;
 use App\Modules\Inventory\Infrastructure\Persistence\DatabaseStockReservationRepository;
 use App\Shared\Application\Event\EventDispatcher;
 use App\Shared\Domain\Event\DomainEvent;
@@ -46,8 +47,9 @@ try {
             'quantity_reserved' => '0.000',
             'low_stock_threshold' => '0.000',
         ]);
+    $movementRepository = new DatabaseStockMovementRepository($integration->database, $dispatcher);
+    $movementRepository->setLowStockThreshold(1, Quantity::fromInteger(5));
     $reservationRepository = new DatabaseStockReservationRepository($integration->database, $dispatcher);
-    $reservationRepository->setLowStockThreshold(1, Quantity::fromInteger(5));
     Assert::count(1, $dispatcher->events);
     $thresholdEvent = $dispatcher->events[0];
     Assert::type(StockLow::class, $thresholdEvent);
