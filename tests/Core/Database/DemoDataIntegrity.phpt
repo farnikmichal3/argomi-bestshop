@@ -125,14 +125,9 @@ $optionCount = (int) $pdo->query(
 Assert::same(1, $optionCount, 'The T-shirt order must preserve its selected print option.');
 
 // Každá varianta s kladnou počáteční zásobou musí mít právě jeden příjem.
-$expectedOpeningMovementCount = (int) $pdo->query(
-    "SELECT COUNT(*)
-       FROM stock_item stock
-       INNER JOIN product_variant variant ON variant.id = stock.product_variant_id
-       INNER JOIN product product ON product.id = variant.product_id
-      WHERE product.code IN ('tshirt-printed', 'usb-c-cable', 'gan-charger')
-        AND stock.quantity_on_hand > 0",
-)->fetchColumn();
+// Demo seed obsahuje 13 kladných počátečních zásob; pozdější stav skladu
+// nesmí měnit očekávaný počet historických opening movementů.
+$expectedOpeningMovementCount = 13;
 
 $openingMovementCount = (int) $pdo->query(
     "SELECT COUNT(*)
@@ -182,7 +177,7 @@ $actualOpeningBalances = [];
 foreach ($openingRows as $openingRow) {
     $variantId = (int) $openingRow['product_variant_id'];
     Assert::false(isset($actualOpeningBalances[$variantId]), 'Each demo variant must have exactly one opening movement.');
-    $actualOpeningBalances[$variantId] = number_format((float) $openingRow['opening_delta'], 3, '.', '');
+    $actualOpeningBalances[$variantId] = (string) $openingRow['opening_delta'];
 }
 ksort($actualOpeningBalances);
 ksort($expectedOpeningBalances);
