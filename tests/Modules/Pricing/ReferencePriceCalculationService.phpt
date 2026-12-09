@@ -1,0 +1,148 @@
+--TEST--
+ReferencePriceCalculationService reconstructs lowest gross configured price only during proven availability
+--FILE--
+<?php
+
+use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Pricing\Api\Dto\PriceHistoryPoint;
+use App\Modules\Pricing\Api\Dto\ReferencePriceResult;
+use App\Modules\Pricing\Api\Dto\VariantOfferAvailabilityEvent;
+use App\Modules\Pricing\Api\PriceHistoryReader;
+use App\Modules\Pricing\Api\PriceSubjectType;
+use App\Modules\Pricing\Api\ReferencePriceStatus;
+use App\Modules\Pricing\Api\VariantOfferAvailabilityReader;
+use App\Modules\Pricing\Application\ReferencePriceCalculationService;
+use App\Shared\Domain\Money\Currency;
+use App\Shared\Domain\Money\Money;
+use Tester\Assert;
+
+require __DIR__ . '/../../../vendor/autoload.php';
+
+$currency = new Currency('CZK', 2);
+$context = new MarketContext(4, 'CZ', 'CZ', 'cs', $currency);
+$start = new DateTimeImmutable('2026-11-01T00:00:00+00:00');
+$end = new DateTimeImmutable('2026-12-01T00:00:00+00:00');
+
+$history = [
+    'VARIANT:12' => [
+        new PriceHistoryPoint(PriceSubjectType::VARIANT, 12, new Money(10000, $currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
+        new PriceHistoryPoint(PriceSubjectType::VARIANT, 12, new Money(9000, $currency), true, new DateTimeImmutable('2026-11-10T00:00:00+00:00')),
+        new PriceHistoryPoint(PriceSubjectType::VARIANT, 12, new Money(11000, $currency), true, new DateTimeImmutable('2026-11-25T00:00:00+00:00')),
+    ],
+    'CUSTOMER_OPTION_VALUE:21' => [
+        new PriceHistoryPoint(PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(2000, $currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
+        new PriceHistoryPoint(PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(1000, $currency), true, new DateTimeImmutable('2026-11-15T00:00:00+00:00')),
+    ],
+];
+$priceReader = new class($history) implements PriceHistoryReader {
+    /** @param array<string, list<PriceHistoryPoint>> $history */
+    public function __construct(private array $history) {}
+
+    public function findHistory(
+        PriceSubjectType $subjectType,
+        int $subjectId,
+        MarketContext $marketContext,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): array {
+        return $this->history[$subjectType->value . ':' . $subjectId] ?? [];
+    }
+};
+$availability = [
+    new VariantOfferAvailabilityEvent(12, true, new DateTimeImmutable('2026-10-01T00:00:00+00:00'), 'baseline'),
+    new VariantOfferAvailabilityEvent(12, false, new DateTimeImmutable('2026-11-20T00:00:00+00:00'), 'product_deactivated'),
+    new VariantOfferAvailabilityEvent(12, true, new DateTimeImmutable('2026-11-25T00:00:00+00:00'), 'product_activated'),
+];
+$availabilityReader = new class($availability) implements VariantOfferAvailabilityReader {
+    /** @param list<VariantOfferAvailabilityEvent> $events */
+    public function __construct(private array $events) {}
+
+    public function findHistoryForPeriod(
+        int $productVariantId,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): array {
+        return $this->events;
+    }
+};
+
+$service = new ReferencePriceCalculationService($priceReader, $availabilityReader);
+$result = $service->calculate(12, [21], $context, $start, $end);
+Assert::same(ReferencePriceStatus::Automatic, $result->status);
+Assert::notNull($result->amount);
+Assert::same(10000, $result->amount->minorAmount);
+Assert::same('CZK', $result->amount->currency->code);
+Assert::same(null, $result->reasonCode);
+
+// A netto component cannot be reconstructed without a complete historical Tax decision.
+$netHistory = $history;
+$netHistory['CUSTOMER_OPTION_VALUE:21'] = [
+    new PriceHistoryPoint(PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(2000, $currency), false, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
+];
+$netReader = new class($netHistory) implements PriceHistoryReader {
+    public function __construct(private array $history) {}
+
+    public function findHistory(
+        PriceSubjectType $subjectType,
+        int $subjectId,
+        MarketContext $marketContext,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): array {
+        return $this->history[$subjectType->value . ':' . $subjectId] ?? [];
+    }
+};
+$netResult = (new ReferencePriceCalculationService($netReader, $availabilityReader))
+    ->calculate(12, [21], $context, $start, $end);
+Assert::same(ReferencePriceStatus::ManualReview, $netResult->status);
+Assert::same('HISTORICAL_TAX_CONTEXT_REQUIRED', $netResult->reasonCode);
+
+// Legacy baseline created after the requested window cannot prove earlier availability.
+$lateBaseline = new class implements VariantOfferAvailabilityReader {
+    public function findHistoryForPeriod(
+        int $productVariantId,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): array {
+        return [new VariantOfferAvailabilityEvent(
+            12,
+            true,
+            new DateTimeImmutable('2026-11-15T00:00:00+00:00'),
+            'baseline',
+        )];
+    }
+};
+$lateResult = (new ReferencePriceCalculationService($priceReader, $lateBaseline))
+    ->calculate(12, [21], $context, $start, $end);
+Assert::same(ReferencePriceStatus::ManualReview, $lateResult->status);
+Assert::same('HISTORICAL_AVAILABILITY_UNKNOWN', $lateResult->reasonCode);
+
+// A newly created variant did not exist before its creation and is safely unavailable.
+$newVariantAvailability = new class implements VariantOfferAvailabilityReader {
+    public function findHistoryForPeriod(
+        int $productVariantId,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): array {
+        return [new VariantOfferAvailabilityEvent(
+            12,
+            false,
+            new DateTimeImmutable('2026-11-15T00:00:00+00:00'),
+            'variant_created',
+        )];
+    }
+};
+$newVariantResult = (new ReferencePriceCalculationService($priceReader, $newVariantAvailability))
+    ->calculate(12, [21], $context, $start, $end);
+Assert::same(ReferencePriceStatus::Rejected, $newVariantResult->status);
+Assert::same('NO_PUBLIC_AVAILABILITY', $newVariantResult->reasonCode);
+
+Assert::exception(
+    static fn () => $service->calculate(12, [21, 21], $context, $start, $end),
+    InvalidArgumentException::class,
+);
+
+echo "OK\n";
+?>
+--EXPECT--
+OK
