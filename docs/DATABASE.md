@@ -1,5 +1,6 @@
 # ArgoMi-BestShop – databáze
 
+**Revize:** 2.48 · 9. 12. 2026  
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
   
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
@@ -8,15 +9,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **110 SQL migračních souborů**:
+V aktuálním repozitáři je **113 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 47 | Počáteční schéma a všechny dopředné strukturální změny |
-| `basic-data` | 6 | Základní číselníky a referenční data |
-| `dummy-data` | 57 | Demo obsah a verzované systémové překlady pro UI |
+| `structures` | 48 | Počáteční schéma a všechny dopředné strukturální změny |
+| `basic-data` | 7 | Základní číselníky a referenční data |
+| `dummy-data` | 58 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (47)
+### Structures (48)
 
 ```text
 migrations/structures/
@@ -67,6 +68,7 @@ migrations/structures/
 2026-12-07-070000-stock-order-consumption.sql
 2026-12-07-080000-stock-movement-append-only.sql
 2026-12-08-090000-stock-low-threshold.sql
+2026-12-08-100000-stock-movement-actor-audit.sql
 ```
 
 ### Basic data (6)
@@ -79,6 +81,7 @@ migrations/basic-data/
 2026-12-04-180000-tax-identifier-reveal-role.sql
 2026-12-06-100000-pricing-admin-roles.sql
 2026-12-06-150000-shipping-admin-role.sql
+2026-12-08-100000-inventory-admin-roles.sql
 ```
 
 ### Dummy data (57)
@@ -142,6 +145,7 @@ migrations/dummy-data/
 2026-12-06-130000-seed-pricing-missing-price-translations.sql
 2026-12-06-160000-seed-shipping-admin-translations.sql
 2026-12-06-170000-seed-demo-shipping-methods.sql
+2026-12-08-110000-seed-inventory-admin-translations.sql
 ```
 
 Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
@@ -152,7 +156,7 @@ Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupin
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 47 aktuálních strukturálních migracích obsahuje aplikační schéma **80 tabulek** a **129 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou. F6-17 přidává `stock_reservation`; F6-18 rozšiřuje její životní cyklus o spotřebu a vazbu na `shop_order_item`, přičemž prodejní odpis zapisuje do `stock_movement`. F6-19 doplňuje veřejné transakční zápisy příjmu, vratky a korekce; databázové triggery v `2026-12-07-080000-stock-movement-append-only.sql` zakazují UPDATE/DELETE historie pohybů. F6-21 přidává `stock_item.low_stock_threshold` jako přesný nezáporný decimal limit pro každou variantu; `0.000` upozornění vypíná. Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává pouze sloupec a CHECK, proto počet tabulek i FK zůstává beze změny.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 48 aktuálních strukturálních migracích obsahuje aplikační schéma **80 tabulek** a **130 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou. F6-17 přidává `stock_reservation`; F6-18 rozšiřuje její životní cyklus o spotřebu a vazbu na `shop_order_item`, přičemž prodejní odpis zapisuje do `stock_movement`. F6-19 doplňuje veřejné transakční zápisy příjmu, vratky a korekce; databázové triggery v `2026-12-07-080000-stock-movement-append-only.sql` zakazují UPDATE/DELETE historie pohybů. F6-21 přidává `stock_item.low_stock_threshold` jako přesný nezáporný decimal limit pro každou variantu; `0.000` upozornění vypíná. Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává pouze sloupec a CHECK. F6-22 přidává do `stock_movement` typ autora a vazbu `admin_user_id` s FK na `admin_user`; nevzniká nová tabulka. Manuální `receipt`, `return` a `adjustment` vyžadují aktivní administrátorský účet. Historické řádky zůstávají `legacy`, protože jejich skutečného autora nelze zpětně rekonstruovat. Prodejní `sale` je databázově svázán se spotřebou rezervace a odpovídající položkou objednávky. Nová FK vazba zvyšuje celkový počet na 130.
 
 | Oblast | Tabulky |
 |---|---|
@@ -559,7 +563,7 @@ Následující body shrnují fyzicky aplikované databázové ochrany:
 
 MySQL 8.4 podporuje indexování STORED generated columns a UNIQUE index povoluje více NULL hodnot; tento mechanismus proto vynutí nejvýše jednu výchozí měnu. CHECK ani UNIQUE samy nevynutí existenci právě jedné výchozí měny pro aktivní trh ani nepřekryv časových intervalů napříč řádky. Tyto invarianty musí být ověřeny v transakci při aktivaci/publikaci.
 
-**Aktuální fyzické aplikační schéma obsahuje 80 tabulek / 129 FK.** Tržní i daňové profilové tabulky jsou implementované. Registrační identifikátory jsou chráněny šifrováním a HMAC blind indexem; vazby registrací jsou povoleny jen pro koncepty a publikované verze jsou neměnné.
+**Aktuální fyzické aplikační schéma obsahuje 80 tabulek / 130 FK.** Tržní i daňové profilové tabulky jsou implementované. Registrační identifikátory jsou chráněny šifrováním a HMAC blind indexem; vazby registrací jsou povoleny jen pro koncepty a publikované verze jsou neměnné.
 
 
 ## F6-30c – implementované cenové klíče podle trhu × měna
