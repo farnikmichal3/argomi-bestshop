@@ -36,7 +36,7 @@ $loadExpectedVariants = static function (int $productId) use ($database): array 
         'SELECT pv.id, si.track_stock, si.allow_backorder, '
         . 'CAST(si.quantity_on_hand AS CHAR) AS quantity_on_hand, '
         . 'CAST(si.quantity_reserved AS CHAR) AS quantity_reserved, '
-        . 'CAST(COALESCE(movement_totals.movement_delta, 0) AS CHAR) AS movement_delta, '
+        . 'CAST(COALESCE(movement_totals.movement_delta, 0.000) AS CHAR) AS movement_delta, '
         . 'movement_totals.invalid_manual_actor_count '
         . 'FROM product_variant pv '
         . 'LEFT JOIN stock_item si ON si.product_variant_id = pv.id '
