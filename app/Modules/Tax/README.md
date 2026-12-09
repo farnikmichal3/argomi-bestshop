@@ -71,6 +71,8 @@ Aktivní koncept vrací blokaci `SCENARIO_RULES_NOT_CONFIGURED`, pokud pro něj 
 - `ConfiguredProductPriceAssessmentService` v Bootstrapu nejprve provede Tax klasifikační posouzení a teprve při úplné klasifikaci zavolá veřejný `ConfiguredUnitPriceCalculator`. `UNCLASSIFIED` automatický tok blokuje; `COMPOSITE_COMPONENT` vrací typovanou blokaci pro ruční posouzení. Tax nezná Pricing ani Catalog implementaci a Pricing neobsahuje daňovou logiku.
 - `ANCILLARY_TO_MAIN` a `INDEPENDENT_SUPPLY` jsou pouze typované vztahy a samy neurčují daňovou sazbu. Tato brána není finálním výpočtem DPH, právní kvalifikací ani kompletním `TaxContext` resolverem. Právně neověřené scénáře zůstávají blokované F6-30e-05b.
 
+- **5.26 · 9. 12. 2026:** F6-25 – audit README proti aktuálnímu API, persistence a administračnímu workflow. Srovnán stav Tax profilů/verzí, registrací, auditovaného reveal API, HMAC reindexu a katalogu pravidel; výslovně oddělena technická implementace od dosud neověřených právních konfigurací a odložené Orders orchestrace.
+
 ## Historie revizí
 
 - **5.25 · 6. 12. 2026:** F6-08g3/g4 dokončeno a ověřeno. Kompoziční služba vynucuje Tax klasifikační bránu před Pricing kalkulací; vybraná ID se ověřují na vlastnictví, duplicity a platnost. CI run `47632072685` (138 PHPT) a lokální `check.bat` potvrzeny.
