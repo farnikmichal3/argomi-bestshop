@@ -1,7 +1,7 @@
 # Inventory
 
 **Stav:** veřejné API dostupnosti, skladových rezervací, spotřeby a evidence skladových pohybů  
-**Revize:** 2.0 · 9. 12. 2026
+**Revize:** 2.1 · 9. 12. 2026
 
 ## Odpovědnost modulu
 
@@ -57,6 +57,10 @@ Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává sloupec a validac
 ## Evidence pohybů a neměnnost historie
 
 `stock_movement` je append-only historie. Migrace `2026-12-07-080000-stock-movement-append-only.sql` přidává databázové BEFORE UPDATE a BEFORE DELETE triggery. Migrace `2026-12-08-100000-stock-movement-actor-audit.sql` přidává `actor_type` a `admin_user_id` s FK na `admin_user`. Manuální `receipt`, `return` a `adjustment` vyžadují aktivního administrátora a jeho identita se ukládá k pohybu. Starší pohyby mají `actor_type = legacy`, protože autora nelze zpětně doložit. `sale` zůstává výhradně výsledkem spotřeby rezervace a databáze ověřuje vazbu na skutečnou položku umístěné objednávky. Rezervace a její uvolnění mění `quantity_reserved`, nikoli fyzické množství, proto samy nevytvářejí skladový pohyb.
+
+## Překlady administračního rozhraní
+
+Samostatná stránka `/admin/inventory` je součástí administračního rozhraní, proto její systémové texty vlastní `TranslationDomain::Admin` a ukládají se do `admin_message_translation`. Platí to pro navigaci i všechny klíče `inventory.*`, včetně popisků formulářů a historie pohybů. Texty se zobrazují podle administračního locale z `AdminAccessTrait`; jazyk obsahu ani zákaznický locale se tím nemění. Historický seed F6-22 původně vložil `inventory.*` do katalogové tabulky; dopředná migrace `2026-12-09-080000-move-inventory-admin-translations.sql` přesouvá všechny hodnoty i metadata do správné vlastnické tabulky a odstraňuje původní katalogové řádky.
 
 ## DI a závislosti
 
