@@ -26,12 +26,12 @@ $end = new DateTimeImmutable('2026-12-01T00:00:00+00:00');
 $history = [
     'VARIANT:12' => [
         new PriceHistoryPoint(101, PriceSubjectType::VARIANT, 12, new Money(10000, $currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
-        new PriceHistoryPoint(101, PriceSubjectType::VARIANT, 12, new Money(9000, $currency), true, new DateTimeImmutable('2026-11-10T00:00:00+00:00')),
-        new PriceHistoryPoint(101, PriceSubjectType::VARIANT, 12, new Money(11000, $currency), true, new DateTimeImmutable('2026-11-25T00:00:00+00:00')),
+        new PriceHistoryPoint(102, PriceSubjectType::VARIANT, 12, new Money(9000, $currency), true, new DateTimeImmutable('2026-11-10T00:00:00+00:00')),
+        new PriceHistoryPoint(103, PriceSubjectType::VARIANT, 12, new Money(11000, $currency), true, new DateTimeImmutable('2026-11-25T00:00:00+00:00')),
     ],
     'CUSTOMER_OPTION_VALUE:21' => [
         new PriceHistoryPoint(102, PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(2000, $currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
-        new PriceHistoryPoint(102, PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(1000, $currency), true, new DateTimeImmutable('2026-11-15T00:00:00+00:00')),
+        new PriceHistoryPoint(202, PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(1000, $currency), true, new DateTimeImmutable('2026-11-15T00:00:00+00:00')),
     ],
 ];
 $priceReader = new class($history) implements PriceHistoryReader {
@@ -78,6 +78,44 @@ Assert::same('CZK', $result->currency->code);
 Assert::same(ReferencePriceChannel::Storefront, $result->channel);
 Assert::count(5, $result->priceEvidence);
 Assert::count(3, $result->availabilityEvidence);
+
+// The last price effective before the window must participate even when it is below every change inside it.
+$startPriceReader = new class($currency) implements PriceHistoryReader {
+    public function __construct(private Currency $currency) {}
+
+    public function findHistory(
+        PriceSubjectType $subjectType,
+        int $subjectId,
+        MarketContext $marketContext,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): array {
+        return [
+            new PriceHistoryPoint(301, PriceSubjectType::VARIANT, 12, new Money(10000, $this->currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
+            new PriceHistoryPoint(302, PriceSubjectType::VARIANT, 12, new Money(12000, $this->currency), true, new DateTimeImmutable('2026-11-10T00:00:00+00:00')),
+        ];
+    }
+};
+$alwaysAvailable = new class implements VariantOfferAvailabilityReader {
+    public function findHistoryForPeriod(
+        int $productVariantId,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): array {
+        return [new VariantOfferAvailabilityEvent(
+            303,
+            12,
+            true,
+            new DateTimeImmutable('2026-10-01T00:00:00+00:00'),
+            'baseline',
+        )];
+    }
+};
+$startPriceResult = (new ReferencePriceCalculationService($startPriceReader, $alwaysAvailable))
+    ->calculate(12, [], $context, $start, $end);
+Assert::same(ReferencePriceStatus::Automatic, $startPriceResult->status);
+Assert::notNull($startPriceResult->amount);
+Assert::same(10000, $startPriceResult->amount->minorAmount);
 
 // A netto component cannot be reconstructed without a complete historical Tax decision.
 $netHistory = $history;
