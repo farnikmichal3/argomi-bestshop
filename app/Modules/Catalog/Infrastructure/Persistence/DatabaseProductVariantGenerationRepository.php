@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Infrastructure\Persistence;
 
 use App\Modules\Catalog\Application\ProductVariantGenerationRepository;
-use App\Modules\Catalog\Api\ProductVariantAvailabilityChangeReason;
 use Nette\Database\Explorer;
 use Nette\Database\Table\ActiveRow;
 use UnexpectedValueException;
 
 final readonly class DatabaseProductVariantGenerationRepository implements ProductVariantGenerationRepository
 {
-    public function __construct(
-        private Explorer $database,
-        private DatabaseProductVariantAvailabilityRepository $availabilityRecorder,
-    ) {}
+    public function __construct(private Explorer $database) {}
 
     public function findProductStatus(int $productId): ?string
     {
@@ -96,19 +92,7 @@ final readonly class DatabaseProductVariantGenerationRepository implements Produ
             throw new UnexpectedValueException('Databáze nepotvrdila vytvoření varianty.');
         }
 
-        $variantId = $this->toInt($row->id, 'product_variant.id');
-        $productStatus = $this->findProductStatus($productId);
-        if ($productStatus === null) {
-            throw new UnexpectedValueException('Produkt nové varianty nebyl nalezen.');
-        }
-
-        $this->availabilityRecorder->record(
-            $variantId,
-            $productStatus === 'active',
-            ProductVariantAvailabilityChangeReason::VariantCreated,
-        );
-
-        return $variantId;
+        return $this->toInt($row->id, 'product_variant.id');
     }
 
     public function insertVariantAttributeValue(
