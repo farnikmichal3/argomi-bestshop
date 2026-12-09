@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.20 · 9. 12. 2026
+**Revize:** 3.21 · 9. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -34,22 +34,34 @@ Závazné principy:
 
 Právní rámec a oficiální zdroje jsou uvedeny v ADR-0003 a výše v této dokumentaci: směrnice 98/6/ES čl. 6a, pokyny Komise 2021/C 526/02, český § 12a a německý § 11 PAngV. Před produkční aktivací je nutné odborné právní ověření konkrétní konfigurace.
 
-### F6-27b – historický výpočet (ROZDĚLÁNO)
+### F6-27b – historický výpočet (CI HOTOVO, lokální ověření čeká)
 
-Následující krok musí navrhnout a implementovat přesný read model, který:
+Implementace historického výpočtu je v kódu a CI ověřena. Nová historie dostupnosti varianty je vlastněna Catalog:
 
-- najde cenu účinnou na začátku referenčního okna, i když její historický záznam leží před začátkem okna;
-- rekonstruuje kompletní cenové složky vybrané konfigurace a jejich dostupnost v daném čase;
-- vyhodnotí historickou daň přes veřejné API Tax a správný historický kontext;
-- zachová trh, měnu, případný kanál, identitu konfigurace a verze cenového vzorce;
-- vrátí typovaný stav `AUTOMATIC`, `MANUAL_REVIEW` nebo `REJECTED` včetně důkazních podkladů;
-- rozhodne, zda stávající historie změn stačí, nebo je nutné doplnit záznamy o skutečně nabízené ceně/dostupnosti.
+- \`product_variant_availability_history\` je append-only; původní varianty dostanou pouze baseline v okamžiku migrace, nikdy zpětně odhadnutou dostupnost.
+- Databázové triggery zachycují vložení varianty a změny stavu produktu (\`active\`, \`draft\`, \`archived\`), takže evidence vzniká i při seed/import cestě, nejen přes konkrétní presenter.
+- \`ProductVariantAvailabilityReader\` vrací poslední známý stav před začátkem období a všechny změny v období.
 
-Zakázáno je použít pouze `MIN()` nad historickými změnami uvnitř okna, aktuální daňovou sazbu pro minulost nebo rekonstruovat cenu z dnešní definice konfigurace.
+Pricing poskytuje \`PriceHistoryReader\`, který pro základní variantu i každou zvolenou hodnotu volby vrací poslední cenu účinnou nejpozději na začátku okna a všechny následující změny. \`ReferencePriceCalculationService\` sloučí časovou osu cen a dostupnosti a v každém doloženém okamžiku dostupné nabídky sečte základní cenu a pevné příplatky/slevy zvolených hodnot.
 
-### F6-27c – napojení na oznámení slevy (PLÁN)
+Veřejný výsledek \`ReferencePriceResult\` obsahuje stav \`AUTOMATIC\`, \`MANUAL_REVIEW\` nebo \`REJECTED\`, trh, měnu, kanál \`storefront\`, variantu, kanonicky seřazená ID hodnot konfigurace, období, verzi modelu \`fixed-option-deltas-v1\`, důvody a ID zdrojových historických bodů i dostupnosti.
 
-Napojit referenční cenu na skutečný mechanismus veřejné slevy/kampaně a její zákaznické zobrazení. Před implementací ověřit, zda existuje nebo je plánováno promo workflow; aktuální Pricing zatím nemá samostatný mechanismus kampaní ani tabulku promocí. Pokud nebude v rozsahu, vytvořit bezpečný veřejný kontrakt a jasně zdokumentovat, že produkční oznámení slevy zatím není podporováno. Individuální nabídky nesmějí být omylem vykresleny jako veřejná sleva.
+Bezpečnostní omezení první verze:
+
+- Automatický výsledek vznikne pouze tehdy, když existuje úplná historie ceny všech složek a všechny jsou uloženy včetně daně (\`tax_included = true\`).
+- Netto složka bez úplného historického daňového výsledku vrací \`MANUAL_REVIEW\`; nikdy se nepoužije dnešní sazba.
+- Chybějící historická cena nebo neznámá dostupnost vrací \`MANUAL_REVIEW\`; doložená nedostupnost po celé období vrací \`REJECTED\`.
+- U existujících variant baseline dokládá stav až od okamžiku migrace. Období začínající před baseline proto nelze automaticky vyhodnotit.
+- První verze podporuje pevné předdefinované cenové volby. Parametrické vzorce a individuální ruční nabídky bez verzovaného reprodukovatelného pravidla zůstávají na ručním posouzení.
+- Podporován je jediný veřejný kanál \`storefront\`; další kanály vyžadují vlastní historickou cenovou identitu.
+
+\`PricingFacade::calculateLowestReferencePrice()\` je připravený veřejný kontrakt pro budoucí promo workflow. CI run \`48289834080\` prošel: 161 PHPT testů, 1 záměrný skip, migrace aplikační i testovací DB, PHPStan, coding standards a Deptrac. Lokální migrace a \`check.bat\` čekají na potvrzení uživatele.
+
+### F6-27c – napojení na oznámení slevy (KONTRAKT HOTOVO, integrace odložena)
+
+Audit potvrdil, že projekt zatím nemá samostatný promo/kampaňový workflow ani tabulku veřejných slev. Proto se nepředstírá integrace, která neexistuje. Bezpečný kontrakt je připraven přes \`PricingFacade::calculateLowestReferencePrice()\` a typovaný \`ReferencePriceResult\`; budoucí promo workflow musí před oznámením slevy získat výsledek pro přesnou variantu a ověřenou konfiguraci.
+
+Dokud nevznikne skutečný mechanismus veřejné kampaně a jeho zákaznické zobrazení, projekt **nepodporuje automatické veřejné oznámení slevy**. Individuální nabídky nesmějí být vydávány za veřejnou akci. Napojení UI a kampaní zůstává navazující prací, nikoliv součástí hotového kroku.
 
 
 ## Veřejné API
@@ -58,6 +70,7 @@ Napojit referenční cenu na skutečný mechanismus veřejné slevy/kampaně a j
   aplikace. Cenové read operace přijímají výhradně `MarketContext` z veřejného API Market.
 - F6-06 založilo veřejnou fasádu bez obchodních metod; F6-07 doplnilo první
   cenový read kontrakt a typované mapování variantní ceny na `Money`.
+- F6-27b přidává `PriceHistoryReader`, `ReferencePriceCalculator` a `ReferencePriceResult`; `PricingFacade::calculateLowestReferencePrice()` vyhodnocuje historické cenové body společně s veřejnou historií dostupnosti variant. Výsledek nese důkazní ID záznamů, trh, měnu, jediný kanál `storefront` a verzi `fixed-option-deltas-v1`. Automatika je povolena pouze pro kompletní hrubé ceny; netto, chybějící historie a parametrické/individuální ceny bez reprodukovatelného modelu končí ručním posouzením.
 - F6-09 doplňuje `ConfiguredUnitPriceCalculator` a `PricingFacade::calculateConfiguredUnitPrice()` pro sestavení nominální jednotkové částky ze základní ceny a zvolených příplatků/slev.
 - F6-12a zavádí veřejný zapisovací kontrakt `PriceWriter` a transakční `PriceCommandService`. Zápis obou typů cen ověřuje přes veřejný `MarketContextReader` aktivní trh a povolenou měnu, ověřuje aktivního administrátora uvnitř transakce a atomicky zapisuje aktuální cenu i auditní historii. Identický zápis bez změny hodnoty historii neduplikuje. F6-12b dokončilo samostatnou administrační správu cen dopravy ve vlastnictví modulu Shipping; Pricing nevlastní ani přímo nezapisuje `shipping_method_price`.
 - Migrace `2026-12-05-110000-pricing-write-audit.sql` doplňuje autora variantní historie, zakládá `option_value_price_history` a vynucuje append-only historii obou typů cen. Starší variantní záznamy zůstávají zachovány s neznámým autorem (`NULL`); žádný autor se zpětně nevymýšlí.
@@ -156,6 +169,10 @@ Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPric
 Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Všechny čtyři cenové tabulky mají `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují položku × trh × měnu (u historie také `effective_at`). Všechny existující cenové řádky a historické body byly explicitně mapovány na CZ; do DE se ceny nekopírovaly.
 
 ## Historie revizí
+
+- **3.21 · 9. 12. 2026:** F6-27b implementuje historický výpočet s cenou na začátku okna, append-only historií dostupnosti variant a auditními důkazy; automatika pouze pro kompletní gross složky. F6-27c uzavírá bezpečný veřejný kontrakt, promo workflow zůstává neimplementováno. CI `48289834080` prošlo (161 PHPT, 1 záměrný skip); lokální ověření čeká.
+
+
 
 - **3.20 · 9. 12. 2026:** F6-27a uzavřeno ADR-0003: právní/doménový kontrakt pro veřejné a individuální nabídky, cenovou identitu, konfigurace s pevnými volbami i verzovanými vzorci, historickou daň a bezpečné ruční posouzení. F6-27b zahájeno; bez kódu a schématu.
 
