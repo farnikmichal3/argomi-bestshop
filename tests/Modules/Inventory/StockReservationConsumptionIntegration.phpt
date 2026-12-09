@@ -6,6 +6,7 @@ Inventory consumes a reservation once for a placed live order item
 use App\Modules\Inventory\Api\Dto\StockReservationStatus;
 use App\Modules\Inventory\Api\InventoryFacade;
 use App\Shared\Domain\Quantity\Quantity;
+use LogicException;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
 
@@ -158,11 +159,6 @@ try {
         $order->id,
     );
 
-    $connection->query(
-        'UPDATE shop_order SET placed_at = UTC_TIMESTAMP() WHERE id = ?',
-        $order->id,
-    );
-
     $item = $integration->database->table('shop_order_item')
         ->where('shop_order_id', $order->id)
         ->where('product_variant_id', 2)
@@ -182,6 +178,38 @@ try {
         new DateTimeImmutable('+1 hour', new DateTimeZone('UTC')),
     );
     Assert::same(StockReservationStatus::Active, $reservation->status);
+
+    // Demo objednávka nesmí rezervaci spotřebovat ani změnit sklad.
+    Assert::exception(
+        static fn () => $facade->consumeReservationForOrderItem($reservation->publicId, (int) $sourceItem->id),
+        LogicException::class,
+    );
+    Assert::same('active', $integration->database->table('stock_reservation')
+        ->where('public_id', $reservation->publicId)->fetch()->status);
+
+    // Ani neumístěná živá objednávka nesmí vyvolat fyzický odpis.
+    Assert::exception(
+        static fn () => $facade->consumeReservationForOrderItem($reservation->publicId, (int) $item->id),
+        LogicException::class,
+    );
+    $stockAfterRejectedConsumption = $integration->database->table('stock_item')
+        ->where('product_variant_id', 2)->fetch();
+    Assert::same(
+        $onHandBefore->toDecimalString(),
+        Quantity::fromDecimal((string) $stockAfterRejectedConsumption->quantity_on_hand)->toDecimalString(),
+    );
+    Assert::same(
+        $reservedBefore->add($quantity)->toDecimalString(),
+        Quantity::fromDecimal((string) $stockAfterRejectedConsumption->quantity_reserved)->toDecimalString(),
+    );
+    Assert::same('active', $integration->database->table('stock_reservation')
+        ->where('public_id', $reservation->publicId)->fetch()->status);
+
+    // Teprve umístěná živá objednávka smí provést spotřebu rezervace.
+    $connection->query(
+        'UPDATE shop_order SET placed_at = UTC_TIMESTAMP() WHERE id = ?',
+        $order->id,
+    );
 
     Assert::true($facade->consumeReservationForOrderItem($reservation->publicId, (int) $item->id));
     Assert::false($facade->consumeReservationForOrderItem($reservation->publicId, (int) $item->id));
