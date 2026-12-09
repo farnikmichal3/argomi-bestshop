@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Infrastructure\Persistence;
 
 use App\Modules\Catalog\Application\ProductWriteRepository;
-use App\Modules\Catalog\Api\ProductVariantAvailabilityChangeReason;
 use App\Modules\Catalog\Domain\Product\ProductStatus;
 use App\Modules\Catalog\Domain\Product\ProductType;
 use App\Shared\Domain\Locale\Locale;
@@ -15,10 +14,7 @@ use UnexpectedValueException;
 
 final class DatabaseProductWriteRepository implements ProductWriteRepository
 {
-    public function __construct(
-        private readonly Explorer $database,
-        private readonly DatabaseProductVariantAvailabilityRepository $availabilityRecorder,
-    ) {}
+    public function __construct(private readonly Explorer $database) {}
 
     public function isCodeAvailable(string $code, ?int $excludeProductId = null): bool
     {
@@ -91,28 +87,12 @@ final class DatabaseProductWriteRepository implements ProductWriteRepository
 
     public function updateProduct(int $productId, string $code, ProductStatus $status, ProductType $type, int $taxClassId): void
     {
-        $currentStatus = $this->findStatus($productId);
-        if ($currentStatus === null) {
-            throw new UnexpectedValueException('Produkt nebyl nalezen.');
-        }
-
         $this->database->table('product')->where('id', $productId)->update([
             'code' => $code,
             'status' => $status->value,
             'type' => $type->value,
             'tax_class_id' => $taxClassId,
         ]);
-
-        if ($currentStatus !== $status) {
-            $reason = $status === ProductStatus::Active
-                ? ProductVariantAvailabilityChangeReason::ProductActivated
-                : ProductVariantAvailabilityChangeReason::ProductDeactivated;
-            $this->availabilityRecorder->recordForProduct(
-                $productId,
-                $status === ProductStatus::Active,
-                $reason,
-            );
-        }
     }
 
     public function saveTranslation(
