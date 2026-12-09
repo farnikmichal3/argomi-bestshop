@@ -17,7 +17,7 @@ ALTER TABLE product_variant_availability_history
 
 DELIMITER $$
 
-CREATE TRIGGER trg_product_variant_availability_au
+CREATE TRIGGER trg_product_variant_availability_variant_au
 AFTER UPDATE ON product_variant
 FOR EACH ROW
 BEGIN
