@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.312 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.313 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -78,6 +78,10 @@ Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 1, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.313 (9. 12. 2026)
+- **F6-27a HOTOVO – doménový kontrakt referenční ceny:** uživatel schválil kontrakt pro CZ/DE včetně cenově proměnných konfigurací. Přijat ADR-0003 a synchronizovány kapitola 17 `docs/ZAMER.md` (rev. 1.68) a `app/Modules/Pricing/README.md` (rev. 3.20). Rozhodnutí rozlišuje veřejné a skutečně individuální nabídky, tržní/měnovou/kanálovou identitu, stabilní identitu konfigurace, verzované parametrické vzorce, historickou daň a ruční posouzení neúplných či právně neověřených případů. Bez změny kódu, schématu, migrací nebo testů.
+- **F6-27b ROZDĚLÁNO:** následuje návrh a realizace historického výpočtu; F6-27c a F6-28/F6-29 zůstávají před dokončením F6.
+- F6 zůstává 28 HOTOVO, 1 ROZDĚLÁNO, 1 PLÁN; celkový souhrn se nemění: 241 HOTOVO, 1 ROZDĚLÁNO, 1 K ÚPRAVĚ, 313 PLÁN, 7 ZRUŠENO.
 ### v3.312 (9. 12. 2026)
 - F6-27 bylo po odsouhlasení uživatelem rozděleno na tři navazující části: (a) právní/doménový kontrakt, (b) historický výpočet celkové spotřebitelské ceny a (c) napojení na skutečné oznámení slevy. Zůstává jeden roadmapový krok, takže součty milníků se nemění. F6-27a musí být uzavřeno před návrhem schématu a implementací; F6-28 „Úklid a zkrášlení“ následuje až po F6-27.
 - CI pro dokumentační aktualizaci Pricing README (F6-27) úspěšně dokončilo run [48263510714](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/48263510714).
@@ -1543,7 +1547,7 @@ _Kategorie, produkty, varianty, atributy, volby zákazníka a média pro demo pr
 
 ### F6: Tax, Pricing, Inventory
 
-_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; žádný krok není rozpracovaný.
+_Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 28 z 30 kroků; 1 krok je rozpracovaný a 1 čeká na realizaci.
 
 - `[HOTOVO]` **F6-01** Modul `Tax`: struktura, `TaxFacade`. Zachován úzký veřejný kontrakt `TaxClassOptionReader` z F5-16; doplněna stabilní fasáda a DI composition root `TaxExtension`. Testy ověřují delegaci i skutečnou registraci modulu přes `Bootstrap`. GitHub Actions run `46417105315` pro commit `48f9610` prošel včetně migrací, integračních testů, PHPStan, coding standard a Deptrac; uživatel následně potvrdil `All active checks passed.` Bez změny databázového schématu.
 - `[HOTOVO]` **F6-02** Daňové třídy a sazby podle země a data platnosti. Využívá existující tabulky `tax_class` a `tax_rate`; přidává `TaxRate` DTO, `TaxRateReader`, `TaxRateQueryService` a `TaxFacade::findEffectiveRate()`. Vyhledání používá třídu, dvoupísmenný kód země a kalendářní den; hranice intervalu jsou inkluzivní, `valid_to = NULL` je otevřený konec. Překryv více platných sazeb se odmítá jako porušení datového invariantu. Ověřeno unit a MySQL integračním testem. GitHub Actions run `46508262831` pro commit `529a2568c8be68b2b99ae88f27596af5e8272d99` prošel; uživatel potvrdil lokální `All active checks passed.` Bez nové migrace.
@@ -1586,7 +1590,10 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
   1. **F6-27a – právní a doménový kontrakt:** ověřit aktuální EU/ČR/DE znění a výjimky; určit, co je oznámení slevy, individuální versus veřejná nabídka, nové zboží a nepřerušené postupné slevy; uzavřít identitu ceny (trh, měna, kanál, varianta/konfigurace) a požadavky na doložitelnost. Bez právně neověřených předpokladů.
   2. **F6-27b – výpočet a historická cena:** navrhnout a implementovat přesný read model nejnižší celkové spotřebitelské ceny v referenčním období. Zahrnout cenu účinnou již na začátku okna, historickou daňovou složku a pravidla pro nové zboží/postupné slevy. Rozhodnout, zda je nutné doplnit historii nebo snapshoty; nesmí se použít pouhé `MIN()` nad změnami uvnitř okna.
   3. **F6-27c – napojení na oznámení slevy:** napojit referenční cenu na skutečný mechanismus veřejné slevy/kampaně a její zobrazení; zachovat auditovatelnost a správné rozlišení individuálních nabídek. Pokud promo workflow nebude v tomto milníku existovat, připravit a zdokumentovat bezpečný kontrakt bez předstírání hotové integrace.
-  - Prvotní právní audit ověřil EU čl. 6a směrnice 98/6/ES a pokyny Komise 2021/C 526/02, český § 12a zákona č. 634/1992 Sb. a německý § 11 PAngV. Podrobnosti, zdroje a otevřené otázky jsou v `app/Modules/Pricing/README.md`. F6-27a musí být uzavřeno před změnou `ZAMER.md`, databázového schématu nebo kódu. Po dokončení všech tří částí následuje F6-28 „Úklid a zkrášlení“.
+  - **F6-27a HOTOVO:** uživatel schválil doménový kontrakt a byl přijat `docs/adr/ADR-0003-reference-price-and-configurations.md`. Rozhodnutí pokrývá veřejné versus skutečně individuální nabídky, trh/měnu/kanál, pevné volby, parametrické konfigurace s verzovaným vzorcem, historickou daň a fail-closed stavy. Technická identita konfigurace se nevydává za právní definici výrobku; neověřené tržní/sortimentní případy vyžadují ruční posouzení. Rozhodnutí je propsáno do kapitoly 17 `docs/ZAMER.md` a Pricing README rev. 3.20. Bez změny kódu a schématu.
+  - **F6-27b ROZDĚLÁNO:** následuje návrh a implementace historického výpočtu včetně ceny účinné na začátku okna, dostupnosti konfigurace a historického daňového výsledku.
+  - **F6-27c PLÁN:** integrace s reálným mechanismem veřejných slev/kampaní a zobrazením; současný projekt zatím nemá samostatné promo workflow.
+  - Prvotní právní audit vycházel z EU čl. 6a směrnice 98/6/ES a pokynů Komise 2021/C 526/02, českého § 12a zákona č. 634/1992 Sb. a německého § 11 PAngV. Konkrétní právní aktivace stále vyžaduje odborné ověření. Po dokončení F6-27 následují F6-28 „Úklid a zkrášlení“ a F6-29 – společný přehled cen a skladu jednoduchých produktů.
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
 - `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
