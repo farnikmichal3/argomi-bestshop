@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Pricing\Api\Dto;
 
 use App\Modules\Pricing\Api\ReferencePriceStatus;
+use App\Modules\Pricing\Api\ReferencePriceChannel;
 use App\Shared\Domain\Money\Money;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -24,6 +25,7 @@ final readonly class ReferencePriceResult
         public DateTimeImmutable $periodStart,
         public DateTimeImmutable $periodEnd,
         public ?string $reasonCode,
+        public ReferencePriceChannel $channel = ReferencePriceChannel::Storefront,
     ) {
         if ($productVariantId < 1 || $salesMarketId < 1 || $periodEnd <= $periodStart) {
             throw new InvalidArgumentException('Identita nebo období referenční ceny není platné.');
