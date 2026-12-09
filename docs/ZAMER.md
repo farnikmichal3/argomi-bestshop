@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.67 · 3. 12. 2026
+**Revize:** 1.68 · 9. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -415,16 +415,19 @@ Pro budoucí hostovanou službu stanovujeme tyto základní zásady zálohován�
 
 ## 17. Historie cen a pravidla pro slevy (Omnibus)
 
-Produktový cenový model musí uchovávat historii cen tak, aby bylo možné správně určit a doložit referenční cenu při oznámení slevy podle pravidel evropské Omnibus směrnice.
+Produktový cenový model musí uchovávat historii tak, aby bylo možné při oznámení snížení ceny doložit předchozí nejnižší celkovou spotřebitelskou cenu podle pravidel příslušného trhu.
 
-- Při oznámení slevy se jako referenční cena použije zpravidla nejnižší cena, za kterou byl produkt nabízen během předchozích 30 dnů.
-- Systém musí umět tuto cenu automaticky vyhodnotit z uložené historie cen.
-- Historie musí být uchovávána tak, aby její změny nebo mazání neznemožnily doložení správnosti zobrazené slevy.
-- Implementace musí zohlednit zákonné výjimky a zvláštní případy, například postupné zvyšování slevy.
-- Konkrétní právní výjimky a jejich přesné vyhodnocení budou ověřeny při implementaci podle aktuálně platných předpisů.
-
-
-
+- Právní a doménový kontrakt pro první verzi je popsán v [ADR-0003](adr/ADR-0003-reference-price-and-configurations.md). Vychází z čl. 6a směrnice 98/6/ES, pokynů Komise 2021/C 526/02, českého § 12a zákona č. 634/1992 Sb. a německého § 11 PAngV.
+- Referenční cena se vyhodnocuje v explicitním kontextu prodejního trhu a měny. Pokud se cena nebo rozsah nabídky liší podle prodejního kanálu, kanál je samostatnou součástí identity; historie různých kanálů se nesmí bez důkazu sloučit.
+- Veřejné slevové kampaně, výprodeje, Black Friday a veřejně dostupné slevové kódy jsou potenciálním oznámením snížení ceny. Individuální nabídku nelze za individuální považovat pouze proto, že má jednorázový kód nebo je dostupná po přihlášení.
+- Historický výpočet musí zahrnout cenu účinnou již na začátku referenčního období, i když její auditní řádek vznikl dříve. Nestačí minimum změn, jejichž časové razítko leží uvnitř okna.
+- Referenční částkou je celková spotřebitelská cena včetně správného historického daňového zacházení. Pricing vlastní cenové složky; historickou daňovou klasifikaci a sazby vyhodnocuje Tax. Současná sazba se nesmí zpětně aplikovat na starší cenu.
+- U nepřerušeného postupného zvyšování slevy se zachová vazba na první fázi a referenční cenu před jejím zahájením, pokud to vyžaduje příslušná právní úprava.
+- Výjimky pro nové zboží a rychle se kazící zboží se řídí pravidly konkrétního trhu. Česká kratší doba nabídky se nesmí automaticky přenést do Německa.
+- První verze zahrne i produkty s proměnnou cenou konfigurace. Technická identita `PricedConfiguration` používá stabilní ID varianty a vybraných hodnot, verzi definice konfigurace a případně verzi deterministického cenového vzorce. Tato granularita sama o sobě neurčuje právní jednotku výrobku; pro každý trh a sortiment musí být právní referenční jednotka ověřena. Do té doby se výsledek předá k ručnímu posouzení.
+- Pevné předdefinované volby lze automaticky ocenit pouze při úplné historické evidenci cen, dostupnosti a daní. Parametrické konfigurace vyžadují verzovaný deterministický vzorec. Individuální ruční cenové nabídky bez reprodukovatelného pravidla nejsou automaticky způsobilé.
+- Chybějící historická cena, neznámý vzorec, nejasný kanál nebo daňový kontext nesmějí být nahrazeny nulou, současnou hodnotou ani odhadem. Výsledek musí být typovaný jako automaticky vypočitatelný, vyžadující ruční posouzení nebo odmítnutý.
+- Konkrétní právní konfigurace pro ČR a DE musí být před produkční aktivací ověřena odborníkem. Toto rozhodnutí je technickým kontraktem, nikoliv právním stanoviskem.
 
 ## 18. Název projektu a databáze
 
@@ -716,6 +719,9 @@ ArgoMi používá univerzální konfigurační model. Země prodejního trhu, m�
 Tento model je závazným architektonickým směrem pro F6. Jeho doménový návrh a ADR jsou vedeny v kroku F6-30; do jeho schválení se nesmí uzavřít cenový výpočet F6-08 ani navazující ocenění košíku. Stávající migrace zůstávají neměnné; nutné změny se provedou pouze dopřednými migracemi.
 
 ## Historie revizí
+
+- **1.68 · 9. 12. 2026:** F6-27a – schválen doménový kontrakt referenční ceny včetně veřejných/individuálních nabídek, tržní a kanálové identity, konfigurovatelných produktů, historické daně a fail-closed výsledků; podrobnosti v ADR-0003. Bez změny kódu a schématu.
+
 
 - **1.54 · 2. 12. 2026:** schválen univerzální model prodejních trhů, nezávislých měn, daňových profilů a kontextu transakce; doplněna odpovědnost správce, technické validační brány, audit a požadavek neměnného daňového snapshotu.
 - **1.55 · 2. 12. 2026:** potvrzeny samostatné ceníky pro každou kombinaci prodejního trhu a povolené měny; měna trhu má vlastní výchozí nastavení a ceny se automaticky nepřepočítávají kurzem.
