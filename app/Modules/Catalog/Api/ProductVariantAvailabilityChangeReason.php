@@ -12,4 +12,6 @@ enum ProductVariantAvailabilityChangeReason: string
     case ProductDeactivated = 'product_deactivated';
     case ProductArchived = 'product_archived';
     case VariantCreated = 'variant_created';
+    case VariantActivated = 'variant_activated';
+    case VariantDeactivated = 'variant_deactivated';
 }
