@@ -70,6 +70,7 @@ $referenceResult = new ReferencePriceResult(
     15,
     [27],
     7,
+    $currency,
     $periodStart,
     $periodEnd,
     'HISTORICAL_AVAILABILITY_UNKNOWN',
