@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.313 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.314 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -77,6 +77,13 @@ Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 1, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.314 (9. 12. 2026)
+
+- F6-27b: implementována historie veřejné dostupnosti variant a historický výpočet referenční ceny včetně poslední ceny před začátkem okna, časové osy dostupnosti, pevných zákaznických voleb, verze výpočetního modelu a auditních ID důkazů. Automatický výsledek je fail-closed a omezený na kompletní ceny včetně daně; netto složky a neúplné historické podklady jdou k ručnímu posouzení.
+- F6-27c uzavřeno bezpečným veřejným kontraktem. Promo/kampaňový workflow neexistuje, proto není deklarována integrace veřejného oznámení slevy.
+- CI run \`48289834080\` prošel: 116 SQL migrací, 161 PHPT testů (1 záměrný skip), PHPStan, coding standards a Deptrac. Lokální aplikační/testovací migrace a \`check.bat\` čekají na potvrzení.
+- Aktuální inventář ze stromu \`main\`: 116 SQL migrací (50 structures, 7 basic-data, 59 dummy-data), 81 aplikačních tabulek, 131 fyzických FK a 161 PHPT souborů.
 
 ### v3.313 (9. 12. 2026)
 - **F6-27a HOTOVO – doménový kontrakt referenční ceny:** uživatel schválil kontrakt pro CZ/DE včetně cenově proměnných konfigurací. Přijat ADR-0003 a synchronizovány kapitola 17 `docs/ZAMER.md` (rev. 1.68) a `app/Modules/Pricing/README.md` (rev. 3.20). Rozhodnutí rozlišuje veřejné a skutečně individuální nabídky, tržní/měnovou/kanálovou identitu, stabilní identitu konfigurace, verzované parametrické vzorce, historickou daň a ruční posouzení neúplných či právně neověřených případů. Bez změny kódu, schématu, migrací nebo testů.
@@ -1591,8 +1598,8 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 28 z 30 kroků; 1 k
   2. **F6-27b – výpočet a historická cena:** navrhnout a implementovat přesný read model nejnižší celkové spotřebitelské ceny v referenčním období. Zahrnout cenu účinnou již na začátku okna, historickou daňovou složku a pravidla pro nové zboží/postupné slevy. Rozhodnout, zda je nutné doplnit historii nebo snapshoty; nesmí se použít pouhé `MIN()` nad změnami uvnitř okna.
   3. **F6-27c – napojení na oznámení slevy:** napojit referenční cenu na skutečný mechanismus veřejné slevy/kampaně a její zobrazení; zachovat auditovatelnost a správné rozlišení individuálních nabídek. Pokud promo workflow nebude v tomto milníku existovat, připravit a zdokumentovat bezpečný kontrakt bez předstírání hotové integrace.
   - **F6-27a HOTOVO:** uživatel schválil doménový kontrakt a byl přijat `docs/adr/ADR-0003-reference-price-and-configurations.md`. Rozhodnutí pokrývá veřejné versus skutečně individuální nabídky, trh/měnu/kanál, pevné volby, parametrické konfigurace s verzovaným vzorcem, historickou daň a fail-closed stavy. Technická identita konfigurace se nevydává za právní definici výrobku; neověřené tržní/sortimentní případy vyžadují ruční posouzení. Rozhodnutí je propsáno do kapitoly 17 `docs/ZAMER.md` a Pricing README rev. 3.20. Bez změny kódu a schématu.
-  - **F6-27b ROZDĚLÁNO:** následuje návrh a implementace historického výpočtu včetně ceny účinné na začátku okna, dostupnosti konfigurace a historického daňového výsledku.
-  - **F6-27c PLÁN:** integrace s reálným mechanismem veřejných slev/kampaní a zobrazením; současný projekt zatím nemá samostatné promo workflow.
+  - **F6-27b ROZDĚLÁNO – implementace a CI HOTOVO, čeká lokální ověření:** Catalog přidává append-only \`product_variant_availability_history\` s baseline pouze od okamžiku migrace a databázovými triggery pro vložení varianty/změnu stavu produktu. Pricing čte poslední cenu před začátkem okna i všechny změny v období a sloučí časovou osu cen a dostupnosti. \`ReferencePriceResult\` vrací \`AUTOMATIC\` / \`MANUAL_REVIEW\` / \`REJECTED\`, trh, měnu, kanál \`storefront\`, kanonická ID pevných voleb, verzi \`fixed-option-deltas-v1\` a ID důkazních historických záznamů. Automatika je povolena jen pro úplné gross složky; netto, neúplná historie a parametry/individuální ceny bez verzovaného modelu vyžadují ruční posouzení. CI run \`48289834080\` prošel (161 PHPT, 1 záměrný skip, migrace obou DB, PHPStan, coding standards, Deptrac); lokální migrace a \`check.bat\` čekají.
+  - **F6-27c HOTOVO – bezpečný kontrakt, bez předstírané integrace:** samostatný promo/kampaňový workflow v projektu neexistuje. Veřejný kontrakt \`PricingFacade::calculateLowestReferencePrice()\` je připraven pro budoucí kampaně; veřejné oznámení slevy a zákaznické zobrazení zatím nejsou podporovány.
   - Prvotní právní audit vycházel z EU čl. 6a směrnice 98/6/ES a pokynů Komise 2021/C 526/02, českého § 12a zákona č. 634/1992 Sb. a německého § 11 PAngV. Konkrétní právní aktivace stále vyžaduje odborné ověření. Po dokončení F6-27 následují F6-28 „Úklid a zkrášlení“ a F6-29 – společný přehled cen a skladu jednoduchých produktů.
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
