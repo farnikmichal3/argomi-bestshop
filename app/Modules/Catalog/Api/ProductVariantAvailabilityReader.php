@@ -7,7 +7,7 @@ namespace App\Modules\Catalog\Api;
 use App\Modules\Catalog\Api\Dto\ProductVariantAvailabilityEvent;
 use DateTimeImmutable;
 
-/** Veřejné čtení historie veřejné dostupnosti varianty včetně stavu před oknem. */
+/** Veřejné čtení historie veřejné dostupnosti varianty včetně stavu před oknem; konec intervalu je exkluzivní. */
 interface ProductVariantAvailabilityReader
 {
     /**
