@@ -51,7 +51,7 @@ final readonly class DatabaseProductVariantAvailabilityRepository implements Pro
         foreach ($this->database->table('product_variant_availability_history')
             ->where($criteria)
             ->where('effective_at > ?', $start)
-            ->where('effective_at <= ?', $end)
+            ->where('effective_at < ?', $end)
             ->order('effective_at ASC, id ASC')
             ->fetchAll() as $row) {
             $events[] = $this->mapEvent($row);
