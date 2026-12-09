@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – překladový subsystém
 
 **Stav:** závazný architektonický standard; implementace postupně  
-**Revize:** 1.35 · 6. 12. 2026
+**Revize:** 1.36 · 9. 12. 2026
 
 ## 1. Základní pravidlo
 
@@ -34,7 +34,7 @@ Příklady existujících tabulek: `product_translation`, `category_translation`
 Systémové texty mají doménu a stabilní klíč. Jejich hodnoty pro jednotlivé jazyky jsou uloženy v databázi. Modul Translation poskytuje společnou infrastrukturu, ale doménové klíče zůstávají vlastnictvím příslušných modulů.
 
 - `Catalog`, `Cart` a `Checkout` vlastní systémové texty příslušných obchodních modulů.
-- `Admin` je samostatná vlastnická doména pro texty administrativního rozhraní (včetně správy překladů). Texty administrace se nesmějí ukládat do `Catalog` ani do jiné obchodní domény.
+- `Admin` je samostatná vlastnická doména pro texty administrativního rozhraní (včetně správy překladů a samostatných administračních částí modulů, jako jsou Tax a Inventory). Texty administrace se nesmějí ukládat do `Catalog` ani do jiné obchodní domény. Výjimkou je administrační část, která je přímo součástí editoru vlastnického modulu: například ceník v editoru produktu zůstává v doméně Catalog.
 - Každá doména má vlastní databázovou tabulku. Pro `Admin` je to `admin_message_translation`; její struktura odpovídá ostatním systémovým překladovým tabulkám a zachovává ochranné atributy `source`, `is_customized`, `default_hash` a `is_outdated`.
 - Veřejný `TranslationDomain::Admin` a interní `MessageDomain::Admin` mapují na toto úložiště. Fallback i cache zůstávají izolované podle domény.
 - Výchozí texty Admin budou dodány verzovaným idempotentním SQL seedem; runtime načítání zůstává výhradně databázové.
@@ -115,6 +115,10 @@ F5-23 přidává systémové texty administrační záložky souvisejících pro
 ### Cenová administrace (F6-12)
 
 Systémové texty administračního ceníku vlastní Catalog, protože UI je součástí produktového editoru. Idempotentní seed `2026-12-06-120000-seed-pricing-admin-translations.sql` dodává české a anglické hodnoty klíčů `products.pricing.*` do `catalog_message_translation`. Používá `ON DUPLICATE KEY UPDATE id = id`, takže nepřepisuje existující ani vlastní překlady. Runtime nadále načítá texty výhradně z databáze.
+
+### Samostatná administrační stránka Inventory (F6-24)
+
+Texty samostatné stránky `/admin/inventory` jsou vlastněny doménou Admin, nikoliv Catalog. Navigační klíče `admin.navigation.inventory` i všechny klíče `inventory.*` se načítají z `admin_message_translation`. Původní seed F6-22 chybně vložil `inventory.*` do `catalog_message_translation`; dopředná migrace `2026-12-09-080000-move-inventory-admin-translations.sql` přesune jejich hodnoty i metadata (`source`, `is_customized`, `default_hash`, `is_outdated`, `updated_at`, `updated_by`) do tabulky Admin a odstraní chybně vlastněné katalogové řádky. Migrace je transakční; případná kolize unikátního klíče v cílové tabulce zabrání dokončení přesunu. Presenter i formuláře používají explicitní `TranslationDomain::Admin`. Historický seed zůstává neměnný.
 
 ### Lokalizované ALT texty produktových obrázků (F5-32)
 
@@ -210,6 +214,8 @@ Jazyk se určuje z parametru `lang` aktivní routy. Před použitím se ověří
 `setTranslator()` se volá bez druhého parametru jazyka. Překlad statických klíčů proto zůstává runtime operací a respektuje databázovou cache i její invalidaci; Latte nevkládá přeložený text do jazykově specifické kompilace šablony. Výstup zůstává pod standardním escapováním Latte. Presenter, který dosud nemá schválenou vlastnickou doménu, překladač nepřebírá.
 
 ### Historie revizí
+
+- **1.36 · 9. 12. 2026:** F6-24 opravuje vlastnictví textů samostatné administrační stránky Inventory. `inventory.*` se přesouvá z `catalog_message_translation` do `admin_message_translation`, včetně metadat; Inventory presenter a formuláře používají `TranslationDomain::Admin`. Pricing zůstává v Catalog, protože je součástí editoru produktu; Tax zůstává v Admin. Ověření CI a lokální migrace se doplní po dokončení implementace.
 
 - **1.35 · 6. 12. 2026:** doplněn systémový klíč `pricing.price_unavailable` v cs/en přes idempotentní seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql`; vlastní překlady se nepřepisují. CI a lokální migrace/`check.bat` potvrzeny.
 
