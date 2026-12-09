@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.19 · 9. 12. 2026
+**Revize:** 3.20 · 9. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -18,34 +18,39 @@ a historii změn cen. Ostatní moduly nesmějí počítat ani ukládat cenové �
 
 ## F6-27 – referenční cena při oznámení slevy (ROZDĚLÁNO)
 
-Prvotní právní audit pro český a německý trh ověřil tyto rozdíly:
+### F6-27a – právní a doménový kontrakt (HOTOVO)
 
-- **EU:** čl. 6a směrnice 98/6/ES požaduje při oznámení snížení ceny zboží uvést předchozí cenu – nejnižší cenu uplatněnou prodávajícím během období nejméně 30 dnů před snížením. Pokyny Komise 2021/C 526/02 vykládají rozsah oznámení slev, veřejné kampaně, individuální nabídky, nové výrobky a postupné slevy.
-- **ČR:** § 12a zákona č. 634/1992 Sb. stanoví 30denní minimum; je-li výrobek nabízen a prodáván kratší dobu, bere se období od zahájení nabídky/prodeje. Pro nepřerušené postupné zvyšování slevy se používá cena z 30 dnů před první slevou. Výjimka platí pro rychle se kazící výrobky a výrobky s krátkou dobou spotřeby.
-- **DE:** § 11 PAngV vyžaduje nejnižší celkovou cenu uplatněnou vůči spotřebitelům během posledních 30 dnů. Pro nepřerušené postupné slevy lze zachovat cenu před první fází. Výjimky zahrnují individuální slevy a vymezené rychle se kazící zboží; § 11 neobsahuje českou výslovnou výjimku pro nově uvedené zboží.
-- Pravidlo se vztahuje na veřejná oznámení slev zboží (např. „akce“, „výprodej“, Black Friday nebo veřejně dostupné kódy), nikoliv automaticky na běžné kolísání cen, skutečně individuální slevy, dlouhodobé věrnostní výhody nebo vázané nabídky. Služby a digitální obsah nejsou v rozsahu čl. 6a; nadále se na ně mohou vztahovat obecná pravidla proti klamavým obchodním praktikám.
+Doménový kontrakt je přijat v [ADR-0003](../../../docs/adr/ADR-0003-reference-price-and-configurations.md) a promítnut do kapitoly 17 `docs/ZAMER.md`. Jde o technické rozhodnutí, nikoliv právní stanovisko. Právní aktivace konkrétního sortimentu a trhu zůstává podmíněna odborným ověřením.
 
-Oficiální podklady: [směrnice 98/6/ES, čl. 6a](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:01998L0006-20220528), [pokyny Komise 2021/C 526/02](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=oj:JOC_2021_526_R), [český § 12a a výklad MPO](https://mpo.gov.cz/cz/ochrana-spotrebitele/prehledne-o-ochrane-spotrebitele/oznacovani-vyrobku-slevami--273320), [německý § 11 PAngV](https://www.gesetze-im-internet.de/pangv_2022/__11.html).
+Závazné principy:
 
-**Návrhové otázky před implementací:**
-- Historický výpočet musí zahrnout cenu, která byla účinná na začátku 30denního okna, i když její auditní řádek vznikl dříve; nestačí `MIN()` pouze nad změnami z okna.
-- Referenční cenou je spotřebitelská celková cena. Je nutné určit, jak bezpečně rekonstruovat historickou cenu včetně daně, pokud je uložený cenový záznam `tax_included = false` a daňový profil/sazba se v čase změnily.
-- Pravidla se mohou lišit podle prodejního kanálu, pokud obchodník používá rozdílné ceny; současná cenová identita je trh × měna a nemá samostatnou identitu kanálu.
-- Je nutné rozhodnout, zda se referenční cena v první verzi vyhodnocuje pro každou variantu samostatně, pro základní produkt, nebo také pro nakonfigurované kombinace zákaznických voleb.
-- Aktuální `PriceWriter` zapisuje ruční změny se zdrojem `manual`; samostatný promo/discount workflow ani tabulka kampaní zatím neexistují. Samotné zobrazení referenční ceny proto musí být navázáno na jasně definovaný mechanismus oznámení slevy.
+- Rozlišovat veřejné oznámení snížení ceny a skutečně individuální nabídku podle skutečného rozsahu a způsobu komunikace, nikoliv podle typu kupónu nebo přihlášení.
+- Identitu referenční ceny tvoří trh, měna, případně odlišný prodejní kanál, produkt, základní varianta a cenově relevantní konfigurace.
+- Konfigurovatelný produkt se identifikuje stabilními ID a kanonickou konfigurací. Předdefinované pevné volby lze automaticky vyhodnotit jen s úplnou historií. Parametrický vzorec musí být deterministický a verzovaný. Individuální ruční cena bez reprodukovatelného pravidla vyžaduje ruční posouzení.
+- Technická identita konfigurace není automaticky právní definicí výrobku. Pokud pro trh a sortiment není ověřeno, zda je právní referenční jednotkou produkt, varianta nebo konfigurace, automatický výpočet se nepovolí.
+- Historický výsledek musí obsahovat celkovou spotřebitelskou cenu včetně historicky správné daně. Pricing dodává cenové složky, Tax historický daňový výsledek.
+- Chybějící historie, neznámá verze vzorce, nejednoznačný kanál nebo neznámá historická daň znamenají ruční posouzení; žádný fallback na nulu, aktuální sazbu ani odhad.
+- Pravidla pro nové zboží, rychle se kazící zboží a postupné slevy se uplatňují podle trhu; česká pravidla se nepřenášejí automaticky do Německa.
 
-F6-27 je rozděleno do tří navazujících částí:
+Právní rámec a oficiální zdroje jsou uvedeny v ADR-0003 a výše v této dokumentaci: směrnice 98/6/ES čl. 6a, pokyny Komise 2021/C 526/02, český § 12a a německý § 11 PAngV. Před produkční aktivací je nutné odborné právní ověření konkrétní konfigurace.
 
-1. **F6-27a – právní a doménový kontrakt:** ověřit aktuální pravidla EU/ČR/DE, výjimky a přesnou identitu referenční ceny; bez právně neověřených předpokladů.
-2. **F6-27b – historický výpočet:** určit a implementovat nejnižší celkovou spotřebitelskou cenu v referenčním období včetně ceny účinné na jeho začátku a správného historického daňového zacházení.
-3. **F6-27c – oznámení slevy:** napojit výsledek na skutečný mechanismus veřejných slev/kampaní a jeho zobrazení, aniž by se individuální nabídky zaměňovaly za veřejné slevy.
+### F6-27b – historický výpočet (ROZDĚLÁNO)
 
-Uživatel odsouhlasil toto rozdělení. F6-27a je nutnou podmínkou před změnou `ZAMER.md`, databázového schématu nebo aplikačního kódu. Zatím se nemění kód ani schéma. Tento dokument není právním stanoviskem.
-Testovací sada obsahuje 10 PHPT souborů v `tests/Modules/Pricing/`, včetně tržní izolace CZK/EUR, chybějících cen, výpočtu konfigurace, oprávnění a transakčního zápisu historie.
+Následující krok musí navrhnout a implementovat přesný read model, který:
 
-**F6-26 je HOTOVO:** změna ceny zapisuje `variant_price_history` včetně zdroje `manual`, autora a poznámky; identický zápis historii neduplikuje. **F6-27 zůstává PLÁN:** nejnižší cena za předchozích 30 dní při zobrazení slevy. Před implementací je nutné uzavřít právní výklad a určit přesný rozsah výpočtu i zobrazení; tato funkce zatím není implementována.
+- najde cenu účinnou na začátku referenčního okna, i když její historický záznam leží před začátkem okna;
+- rekonstruuje kompletní cenové složky vybrané konfigurace a jejich dostupnost v daném čase;
+- vyhodnotí historickou daň přes veřejné API Tax a správný historický kontext;
+- zachová trh, měnu, případný kanál, identitu konfigurace a verze cenového vzorce;
+- vrátí typovaný stav `AUTOMATIC`, `MANUAL_REVIEW` nebo `REJECTED` včetně důkazních podkladů;
+- rozhodne, zda stávající historie změn stačí, nebo je nutné doplnit záznamy o skutečně nabízené ceně/dostupnosti.
 
-mimo veřejné kontrakty Pricing.
+Zakázáno je použít pouze `MIN()` nad historickými změnami uvnitř okna, aktuální daňovou sazbu pro minulost nebo rekonstruovat cenu z dnešní definice konfigurace.
+
+### F6-27c – napojení na oznámení slevy (PLÁN)
+
+Napojit referenční cenu na skutečný mechanismus veřejné slevy/kampaně a její zákaznické zobrazení. Před implementací ověřit, zda existuje nebo je plánováno promo workflow; aktuální Pricing zatím nemá samostatný mechanismus kampaní ani tabulku promocí. Pokud nebude v rozsahu, vytvořit bezpečný veřejný kontrakt a jasně zdokumentovat, že produkční oznámení slevy zatím není podporováno. Individuální nabídky nesmějí být omylem vykresleny jako veřejná sleva.
+
 
 ## Veřejné API
 
@@ -151,6 +156,9 @@ Veřejné read API `PricingFacade::findVariantPrice()` a `findCustomerOptionPric
 Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` nyní nesou `sales_market_id` a složený FK na povolenou kombinaci trhu a měny. Stejná integrita platí pro `shipping_method_price` ve vlastnictví Shipping. Všechny čtyři cenové tabulky mají `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují položku × trh × měnu (u historie také `effective_at`). Všechny existující cenové řádky a historické body byly explicitně mapovány na CZ; do DE se ceny nekopírovaly.
 
 ## Historie revizí
+
+- **3.20 · 9. 12. 2026:** F6-27a uzavřeno ADR-0003: právní/doménový kontrakt pro veřejné a individuální nabídky, cenovou identitu, konfigurace s pevnými volbami i verzovanými vzorci, historickou daň a bezpečné ruční posouzení. F6-27b zahájeno; bez kódu a schématu.
+
 
 - **3.19 · 9. 12. 2026:** F6-27 rozděleno na právní/doménový kontrakt, historický výpočet celkové spotřebitelské ceny a napojení na oznámení slevy. Rozdělení odsouhlasil uživatel; bez změny kódu či schématu.
 - **3.17 · 9. 12. 2026:** F6-25 – audit dokumentace podle aktuálního API, persistence a administračního workflow. Doplněn přesný stav zápisu a append-only historie cen, tržní izolace, oprávnění, přesnost a výslovné oddělení hotového F6-26 od plánovaného právního pravidla F6-27.
