@@ -149,22 +149,68 @@ Assert::same(
     'Every demo variant with positive opening stock must have exactly one receipt movement.',
 );
 
-$stockMismatches = (int) $pdo->query(
+// Počáteční demo stav je neměnný seed. Aktuální stav se ale může legitimně
+// lišit kvůli pozdějším administrátorským příjmům, vratkám a úpravám.
+// Proto ověřujeme seed proti původnímu číselníku a současný stav proti celé
+// append-only účetní historii, nikoli proti původnímu množství.
+$expectedOpeningBalances = [
+    1 => '25.000',
+    2 => '40.000',
+    3 => '30.000',
+    4 => '20.000',
+    6 => '15.000',
+    7 => '100.000',
+    8 => '80.000',
+    9 => '60.000',
+    10 => '120.000',
+    11 => '90.000',
+    12 => '35.000',
+    13 => '50.000',
+    15 => '12.000',
+];
+
+$openingRows = $pdo->query(
+    "SELECT movement.product_variant_id, CAST(movement.delta AS CHAR) AS opening_delta
+       FROM stock_movement movement
+       INNER JOIN product_variant variant ON variant.id = movement.product_variant_id
+       INNER JOIN product product ON product.id = variant.product_id
+      WHERE movement.reference_type = 'demo_opening_balance'
+        AND product.code IN ('tshirt-printed', 'usb-c-cable', 'gan-charger')",
+)->fetchAll(PDO::FETCH_ASSOC);
+
+$actualOpeningBalances = [];
+foreach ($openingRows as $openingRow) {
+    $variantId = (int) $openingRow['product_variant_id'];
+    Assert::false(isset($actualOpeningBalances[$variantId]), 'Each demo variant must have exactly one opening movement.');
+    $actualOpeningBalances[$variantId] = number_format((float) $openingRow['opening_delta'], 3, '.', '');
+}
+ksort($actualOpeningBalances);
+ksort($expectedOpeningBalances);
+Assert::same($expectedOpeningBalances, $actualOpeningBalances, 'Opening movements must match the immutable demo seed quantities.');
+
+$stockLedgerMismatches = (int) $pdo->query(
     "SELECT COUNT(*)
        FROM stock_item stock
        INNER JOIN product_variant variant ON variant.id = stock.product_variant_id
        INNER JOIN product product ON product.id = variant.product_id
-       LEFT JOIN stock_movement movement
-         ON movement.product_variant_id = stock.product_variant_id
-        AND movement.reference_type = 'demo_opening_balance'
+       LEFT JOIN (
+           SELECT product_variant_id, SUM(delta) AS movement_total
+             FROM stock_movement
+            GROUP BY product_variant_id
+       ) ledger ON ledger.product_variant_id = stock.product_variant_id
       WHERE product.code IN ('tshirt-printed', 'usb-c-cable', 'gan-charger')
-        AND (
-            (stock.quantity_on_hand > 0 AND movement.id IS NULL)
-            OR (stock.quantity_on_hand > 0 AND movement.delta <> stock.quantity_on_hand)
-            OR (stock.quantity_on_hand = 0 AND movement.id IS NOT NULL)
-        )",
+        AND stock.quantity_on_hand <> COALESCE(ledger.movement_total, 0)",
 )->fetchColumn();
-Assert::same(0, $stockMismatches, 'Opening stock movements must represent the seeded on-hand quantities exactly.');
+Assert::same(0, $stockLedgerMismatches, 'Current physical stock must reconcile to the complete movement ledger.');
+
+$invalidManualActors = (int) $pdo->query(
+    "SELECT COUNT(*)
+       FROM stock_movement
+      WHERE reference_type <> 'demo_opening_balance'
+        AND reason IN ('receipt', 'return', 'adjustment')
+        AND (actor_type <> 'admin' OR admin_user_id IS NULL)",
+)->fetchColumn();
+Assert::same(0, $invalidManualActors, 'Every manual stock movement must identify its administrator actor.');
 
 // Systémové texty jsou dostupné v obou základních jazycích.
 $systemTranslations = (int) $pdo->query(
