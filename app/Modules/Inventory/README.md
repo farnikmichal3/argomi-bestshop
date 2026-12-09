@@ -89,3 +89,8 @@ Aktuální testovací sada obsahuje 13 PHPT souborů v `tests/Modules/Inventory/
 - `StockReservationConcurrencyIntegration.phpt` ověřuje souběh dvou nezávislých databázových spojení při rezervaci posledního kusu, zamykání řádku, odmítnutí druhé rezervace a bezpečný cleanup.
 
 F6-17 až F6-24 jsou dokončeny. F6-25 aktualizuje tento README podle aktuálního API a administračního workflow; nemění implementaci, schéma ani testy. Aktuální inventář činí 114 SQL migračních souborů (48 structures, 7 basic-data, 59 dummy-data), 80 aplikačních tabulek a 130 fyzických FK; testovací sada obsahuje 158 PHPT souborů. CI runy `48002786401`, `48245860769` a `48252106790` prošly; uživatel potvrdil lokální `check.bat` (`All active checks passed`) i funkční admin sklad a překlady.
+
+
+## Historie revizí
+
+- **2.3 · 9. 12. 2026:** F6-25 – dokumentace doplněna o administrační sklad, role, audit autora, pravidla ručních pohybů, překladovou doménu a aktuální testovací pokrytí.
