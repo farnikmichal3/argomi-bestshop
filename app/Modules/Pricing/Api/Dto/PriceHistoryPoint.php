@@ -13,14 +13,15 @@ use InvalidArgumentException;
 final readonly class PriceHistoryPoint
 {
     public function __construct(
+        public int $historyRecordId,
         public PriceSubjectType $subjectType,
         public int $subjectId,
         public Money $amount,
         public bool $taxIncluded,
         public DateTimeImmutable $effectiveAt,
     ) {
-        if ($subjectId < 1) {
-            throw new InvalidArgumentException('ID cenové položky musí být kladné.');
+        if ($historyRecordId < 1 || $subjectId < 1) {
+            throw new InvalidArgumentException('ID historického cenového záznamu musí být kladné.');
         }
     }
 }
