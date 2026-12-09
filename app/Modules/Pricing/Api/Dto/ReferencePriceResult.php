@@ -36,14 +36,6 @@ final readonly class ReferencePriceResult
         if ($productVariantId < 1 || $salesMarketId < 1 || $periodEnd <= $periodStart) {
             throw new InvalidArgumentException('Identita nebo období referenční ceny není platné.');
         }
-        if (!array_is_list($selectedOptionValueIds) || !array_is_list($priceEvidence) || !array_is_list($availabilityEvidence)) {
-            throw new InvalidArgumentException('Identifikátory a důkazy referenční ceny musí být seznamy.');
-        }
-        foreach ($selectedOptionValueIds as $id) {
-            if (!is_int($id) || $id < 1) {
-                throw new InvalidArgumentException('Konfigurace obsahuje neplatné ID hodnoty zákaznické volby.');
-            }
-        }
         if (($status === ReferencePriceStatus::Automatic) !== ($amount !== null)) {
             throw new InvalidArgumentException('Částka smí být přítomna pouze u automatického výsledku.');
         }
