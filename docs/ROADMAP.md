@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.308 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.309 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 240, rozděláno 0, k úpravě 1, rozhodnout 0, blokováno 0, plán 315, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 241
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 240, rozděláno 0, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 27 | 0 | 0 | 0 | 0 | 3 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 28 | 0 | 0 | 0 | 0 | 2 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -78,10 +78,14 @@ Celkem **563 očíslovaných kroků**: hotovo 240, rozděláno 0, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.309 (9. 12. 2026)
+- **F6-25 HOTOVO – kompletní dokumentace Tax, Pricing a Inventory:** všechny tři README byly porovnány s aktuálními veřejnými kontrakty, aplikačními službami, databázovou persistencí, administračními presentery, migracemi a PHPT testy. Tax dokumentace byla srovnána s aktuálním stavem profilů/verzí, administračního workflow, chráněných registrací, auditovaného reveal API, HMAC reindexu a relačního katalogu scénářů; výslovně rozlišuje implementovaný technický základ od dosud neověřených právních konfigurací a odložené Orders orchestrace. Pricing dokumentace popisuje explicitní `MarketContext`, transakční zápis a append-only historii, přesnost minor units a odděluje hotový F6-26 od plánovaného právního pravidla F6-27. Inventory dokumentace doplňuje role, audit autora, pravidla ručních pohybů a zákaz ručního `sale`.
+- Aktualizovány revize `app/Modules/Tax/README.md` 5.26, `app/Modules/Pricing/README.md` 3.17 a `app/Modules/Inventory/README.md` 2.3. Ověřený testovací rozsah modulů: Tax 28, Pricing 10 a Inventory 13 PHPT souborů; celá sada zůstává 158 PHPT. Bez změny aplikačního kódu, databázového schématu, migrací nebo testů; jde o dokumentační krok, proto není uváděno nové CI/lokální ověření.
+- F6: 28 hotovo, 0 rozpracováno, 2 plánováno. Celkový souhrn: 241 hotovo, 0 rozpracováno, 1 k úpravě, 314 plánováno, 7 zrušeno. Migrační inventář zůstává 114 SQL souborů (48 structures, 7 basic-data, 59 dummy-data), 80 aplikačních tabulek a 130 fyzických FK. Následuje F6-27 – nejnižší cena za posledních 30 dní; právní pravidlo se nesmí implementovat odhadem.
 ### v3.308 (9. 12. 2026)
 - **F6-24 HOTOVO – audit textů modulů (cs, en):** ověřena dostupnost českých a anglických textů Tax, Pricing a Inventory. Zjištěna a opravena chyba vlastnictví: samostatná administrační stránka Inventory nesprávně načítala texty z domény Catalog. Presenter i formuláře nyní používají `TranslationDomain::Admin`; dopředná migrace `2026-12-09-080000-move-inventory-admin-translations.sql` přesunula všechny klíče `inventory.*` do `admin_message_translation` a zachovala hodnoty i metadata. Původní historický seed zůstal neměnný. Tax používá Admin, Pricing zůstává v Catalog, protože jeho UI je součástí editoru produktu.
 - CI run [48256849930](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/48256849930) prošel včetně migrací aplikační i migrační databáze, PHPT testů, PHPStan, coding standards a Deptrac. Uživatel potvrdil lokální `migrations:continue` pro obě databáze, `translations:check`, `check.bat` (`All active checks passed`) i funkční zobrazení v administraci.
-- Aktuální inventář: **114 SQL migrací** (48 structures, 7 basic-data, 59 dummy-data), 80 aplikačních tabulek, 130 fyzických FK a 158 PHPT souborů. F6: 27 hotovo, 0 rozpracováno, 3 plánováno. Celkový souhrn: 240 hotovo, 0 rozpracováno, 1 k úpravě, 315 plánováno, 7 zrušeno.
+Celkový souhrn: 241 hotovo, 0 rozpracováno, 1 k úpravě, 314 plánováno, 7 zrušeno.
 
 ### v3.307 (9. 12. 2026)
 - **F6-23 HOTOVO – regresní testy rezervace a odpisu:** rozšířeny stávající MySQL integrační testy bez změny produkční logiky a bez nové migrace. `StockReservationIntegration.phpt` nově ověřuje odmítnutí neplatného ID varianty, nulového množství, nebudoucí expirace, neplatného limitu dávky, neplatného ULID a neexistující rezervace; zároveň ověřuje přesnost množství `2.125` a `3.125`. `StockReservationConsumptionIntegration.phpt` ověřuje, že demo ani neumístěná objednávka nesmí spotřebovat rezervaci ani změnit fyzický či rezervovaný sklad; rezervace zůstává aktivní a teprve umístěná živá objednávka může provést odpis.
@@ -1566,7 +1570,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
 - `[HOTOVO]` **F6-22** Admin sklad: přehled zásob a historie pohybů přes veřejné Inventory read API; příjem, vratka a korekce přes `InventoryFacade`; role `inventory_viewer`/`inventory_manager`/`admin`; audit autora manuálních pohybů; CS/EN překlady; bez ručního `sale`. Ověřeno CI runem `48245860769` (158 PHPT, 1 záměrný skip) i lokálním `check.bat` a kontrolou v prohlížeči.
 - `[HOTOVO]` **F6-23** Testy rezervace a odpisu: validace vstupů a přesnost množství, odmítnutí spotřeby pro demo/neumístěnou objednávku bez změny skladu; CI run `48252106790` a lokální `check.bat` potvrzeny
 - `[HOTOVO]` **F6-24** Audit textů modulů (cs, en): ověřeno pokrytí Tax/Pricing/Inventory a opraveno vlastnictví samostatné administrační stránky Inventory. Presenter i formuláře používají `TranslationDomain::Admin`; dopředná migrace přesunula `inventory.*` z `catalog_message_translation` do `admin_message_translation` včetně všech překladových metadat. Tax zůstává v Admin, Pricing v Catalog (součást editoru produktu).
-- `[PLÁN]` **F6-25** Dokumentace modulů Tax, Pricing, Inventory
+`[HOTOVO]` **F6-25** Dokumentace modulů Tax, Pricing, Inventory: audit README proti veřejným API, aplikačním službám, persistence, administračnímu workflow, migracím a testům. Doplněny aktuální hranice a otevřené části TaxContext, právních pravidel, cenové historie a skladové administrace; bez změny kódu, schématu či testů.
 - `[HOTOVO]` **F6-26** Pricing: zápis `variant_price_history` při každé změně ceny (včetně zdroje změny). Pokryto F6-12a: append-only historie eviduje autora, zdroj `manual` a poznámku; identický zápis historii neduplikuje.
 - `[PLÁN]` **F6-27** Pricing: nejnižší cena za posledních 30 dní při zobrazení slevy (právní pravidlo, konzultace)
 - `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
