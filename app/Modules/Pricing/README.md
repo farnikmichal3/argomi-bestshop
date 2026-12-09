@@ -1,10 +1,25 @@
 # Modul Pricing
 
-**Revize:** 3.16 · 7. 12. 2026
+**Revize:** 3.17 · 9. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
 a historii změn cen. Ostatní moduly nesmějí počítat ani ukládat cenové částky
+
+## Aktuální implementační stav (F6-25 · 9. 12. 2026)
+
+`PricingFacade` poskytuje čtení ceny varianty, cenového rozdílu zákaznické volby a výpočet nominální jednotkové ceny nakonfigurovaného produktu. Každé čtení vyžaduje explicitní `MarketContext`; měna se nikdy neodvozuje z jazyka ani země a chybějící cena neznamená nulu. Chybějící kombinace položky × trh × měna vyvolá `PriceUnavailableException`; kurzový přepočet ani fallback na jiný trh neexistuje.
+
+- **Zápis a audit:** `PriceWriter` a `PriceCommandService` transakčně aktualizují aktuální cenu a vloží odpovídající historický bod. Zápis ověřuje aktuální Market kontext, aktivní účet a oprávnění administrátora. Administrační cesta ukládá zdroj `manual`, autora, volitelnou poznámku, `tax_included` a čas účinnosti. Pokud se částka i `tax_included` nezmění, nový historický bod nevznikne.
+- **Historie:** `variant_price_history` i `option_value_price_history` jsou append-only; databázové triggery blokují UPDATE/DELETE. Enum `PriceChangeSource` definuje kódy `initial`, `manual`, `promotion`, `import` a `system`; současný administrační writer používá `manual`, automatické zdroje budou napojeny až s příslušnými workflow.
+- **Tržní identita:** ceny variant a zákaznických voleb jsou jednoznačné pro položku, `sales_market_id` a měnu. Povolené kombinace hlídá složený FK na `sales_market_currency`; ceny se mezi trhy nesdílejí ani nepřepočítávají kurzem. DE zůstává neaktivní a bez zděděného ceníku.
+- **Administrace:** ceník je součástí editoru produktu v `UI/Admin/Products/Prices`. `pricing_viewer` smí číst, `pricing_manager` spravovat a `admin` má obě oprávnění. UI nabízí pouze aktivní trhy a jejich povolené aktivní měny, zobrazuje chybějící ceny explicitně a ukládá odeslané řádky atomicky. Doprava zůstává ve vlastnictví Shipping.
+- **Přesnost:** částky se ukládají v celočíselných minor units a parsují přesným desetinným řetězcem podle přesnosti měny; nepoužívá se `float`. Výsledná cena konfigurace je nominální součet a sama o sobě není konečným daňovým výsledkem, zejména pokud mají složky rozdílné `taxIncluded`.
+
+Testovací sada obsahuje 10 PHPT souborů v `tests/Modules/Pricing/`, včetně tržní izolace CZK/EUR, chybějících cen, výpočtu konfigurace, oprávnění a transakčního zápisu historie.
+
+**F6-26 je HOTOVO:** změna ceny zapisuje `variant_price_history` včetně zdroje `manual`, autora a poznámky; identický zápis historii neduplikuje. **F6-27 zůstává PLÁN:** nejnižší cena za předchozích 30 dní při zobrazení slevy. Před implementací je nutné uzavřít právní výklad a určit přesný rozsah výpočtu i zobrazení; tato funkce zatím není implementována.
+
 mimo veřejné kontrakty Pricing.
 
 ## Veřejné API
@@ -112,6 +127,7 @@ Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` 
 
 ## Historie revizí
 
+- **3.17 · 9. 12. 2026:** F6-25 – audit dokumentace podle aktuálního API, persistence a administračního workflow. Doplněn přesný stav zápisu a append-only historie cen, tržní izolace, oprávnění, přesnost a výslovné oddělení hotového F6-26 od plánovaného právního pravidla F6-27.
 - **3.16 · 7. 12. 2026:** F6-12b ve Shipping i F6-13 v Pricing jsou uzavřeny. Doplněno ověření CZK/EUR demo cen pro 15 variant a dvě zákaznické volby, přesných součtů a izolace DE/EUR; CI run `47659744599` a lokální `check.bat` potvrzeny. Srovnán zastaralý stav F6-12b v této dokumentaci.
 
 - **3.14 · 6. 12. 2026:** F6-08g3/g4 a F6-10c dokončeny po CI runu `47632072685` (138 PHPT, obě DB migrace, PHPStan, coding standards, Deptrac), lokálním `check.bat` a browserovém ověření. Zákaznické vykreslení zprávy zůstává ve Front UI; F6-12b čeká na Shipping.
