@@ -37,7 +37,7 @@ final class InventoryPresenter extends TranslatedPresenter
 
     protected function getTranslationDomain(): TranslationDomain
     {
-        return TranslationDomain::Catalog;
+        return TranslationDomain::Admin;
     }
 
     /** @return non-empty-list<string> */
@@ -93,7 +93,7 @@ final class InventoryPresenter extends TranslatedPresenter
         }
 
         $translator = $this->translatorFactory->createTranslator(
-            TranslationDomain::Catalog,
+            TranslationDomain::Admin,
             $this->getAdminLocale(),
         );
 
