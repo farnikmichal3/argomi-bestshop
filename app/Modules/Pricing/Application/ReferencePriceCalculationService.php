@@ -209,6 +209,24 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
             );
         }
 
+        if (!$this->policyReader->isLegalReferenceUnitVerified(
+            $productVariantId,
+            $optionIds,
+            $marketContext,
+            ReferencePriceChannel::Storefront,
+        )) {
+            return $this->manual(
+                $productVariantId,
+                $optionIds,
+                $marketContext,
+                $periodStart,
+                $periodEnd,
+                'LEGAL_REFERENCE_UNIT_UNVERIFIED',
+                $priceEvidence,
+                $availability,
+            );
+        }
+
         return new ReferencePriceResult(
             ReferencePriceStatus::Automatic,
             $minimum,
