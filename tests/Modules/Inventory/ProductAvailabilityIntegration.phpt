@@ -27,7 +27,7 @@ $database = $integration->database;
  * se proto sestaví z aktuálního stavu a ověří se jeho návaznost na auditní
  * pohyby, včetně typu aktéra a identity administrátora.
  *
- * @return array{quantity:string,reserved:string,track_stock:bool,allow_backorder:bool,actor_delta:string}
+ * @return list<array{id:int,track_stock:bool,allow_backorder:bool,quantity:?string,reserved:?string,movement_delta:string,invalid_manual_actor_count:int}>
  */
 $loadExpectedVariants = static function (int $productId) use ($database): array {
     $rows = $database->query(
@@ -113,7 +113,7 @@ foreach ($tshirtExpected as $index => $expected) {
 
     if ($available->compareTo(App\\Shared\\Domain\\Quantity\\Quantity::fromInteger(0)) > 0) {
         Assert::same(VariantAvailabilityStatus::InStock, $actual->status);
-        $expectedTrackedAvailable += $available->toMilliunits();
+        $expectedTrackedAvailable += $available->milliUnits;
     } elseif ($expected['allow_backorder']) {
         Assert::same(VariantAvailabilityStatus::Backorder, $actual->status);
         $expectedBackorder = true;
@@ -126,7 +126,7 @@ Assert::same($expectedUntracked, $tshirt->untrackedVariantCount);
 Assert::same($expectedMissing, $tshirt->missingStockRecordCount);
 Assert::same($expectedBackorder, $tshirt->hasBackorderVariant);
 Assert::same(
-    App\\Shared\\Domain\\Quantity\\Quantity::fromMilliunits($expectedTrackedAvailable)->toDecimalString(),
+    App\\Shared\\Domain\\Quantity\\new Quantity($expectedTrackedAvailable)->toDecimalString(),
     $tshirt->trackedQuantityAvailable->toDecimalString(),
 );
 
