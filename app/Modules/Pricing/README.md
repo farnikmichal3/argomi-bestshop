@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.17 · 9. 12. 2026
+**Revize:** 3.18 · 9. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -16,6 +16,25 @@ a historii změn cen. Ostatní moduly nesmějí počítat ani ukládat cenové �
 - **Administrace:** ceník je součástí editoru produktu v `UI/Admin/Products/Prices`. `pricing_viewer` smí číst, `pricing_manager` spravovat a `admin` má obě oprávnění. UI nabízí pouze aktivní trhy a jejich povolené aktivní měny, zobrazuje chybějící ceny explicitně a ukládá odeslané řádky atomicky. Doprava zůstává ve vlastnictví Shipping.
 - **Přesnost:** částky se ukládají v celočíselných minor units a parsují přesným desetinným řetězcem podle přesnosti měny; nepoužívá se `float`. Výsledná cena konfigurace je nominální součet a sama o sobě není konečným daňovým výsledkem, zejména pokud mají složky rozdílné `taxIncluded`.
 
+## F6-27 – referenční cena při oznámení slevy (ROZDĚLÁNO)
+
+Prvotní právní audit pro český a německý trh ověřil tyto rozdíly:
+
+- **EU:** čl. 6a směrnice 98/6/ES požaduje při oznámení snížení ceny zboží uvést předchozí cenu – nejnižší cenu uplatněnou prodávajícím během období nejméně 30 dnů před snížením. Pokyny Komise 2021/C 526/02 vykládají rozsah oznámení slev, veřejné kampaně, individuální nabídky, nové výrobky a postupné slevy.
+- **ČR:** § 12a zákona č. 634/1992 Sb. stanoví 30denní minimum; je-li výrobek nabízen a prodáván kratší dobu, bere se období od zahájení nabídky/prodeje. Pro nepřerušené postupné zvyšování slevy se používá cena z 30 dnů před první slevou. Výjimka platí pro rychle se kazící výrobky a výrobky s krátkou dobou spotřeby.
+- **DE:** § 11 PAngV vyžaduje nejnižší celkovou cenu uplatněnou vůči spotřebitelům během posledních 30 dnů. Pro nepřerušené postupné slevy lze zachovat cenu před první fází. Výjimky zahrnují individuální slevy a vymezené rychle se kazící zboží; § 11 neobsahuje českou výslovnou výjimku pro nově uvedené zboží.
+- Pravidlo se vztahuje na veřejná oznámení slev zboží (např. „akce“, „výprodej“, Black Friday nebo veřejně dostupné kódy), nikoliv automaticky na běžné kolísání cen, skutečně individuální slevy, dlouhodobé věrnostní výhody nebo vázané nabídky. Služby a digitální obsah nejsou v rozsahu čl. 6a; nadále se na ně mohou vztahovat obecná pravidla proti klamavým obchodním praktikám.
+
+Oficiální podklady: [směrnice 98/6/ES, čl. 6a](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:01998L0006-20220528), [pokyny Komise 2021/C 526/02](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=oj:JOC_2021_526_R), [český § 12a a výklad MPO](https://mpo.gov.cz/cz/ochrana-spotrebitele/prehledne-o-ochrane-spotrebitele/oznacovani-vyrobku-slevami--273320), [německý § 11 PAngV](https://www.gesetze-im-internet.de/pangv_2022/__11.html).
+
+**Návrhové otázky před implementací:**
+- Historický výpočet musí zahrnout cenu, která byla účinná na začátku 30denního okna, i když její auditní řádek vznikl dříve; nestačí `MIN()` pouze nad změnami z okna.
+- Referenční cenou je spotřebitelská celková cena. Je nutné určit, jak bezpečně rekonstruovat historickou cenu včetně daně, pokud je uložený cenový záznam `tax_included = false` a daňový profil/sazba se v čase změnily.
+- Pravidla se mohou lišit podle prodejního kanálu, pokud obchodník používá rozdílné ceny; současná cenová identita je trh × měna a nemá samostatnou identitu kanálu.
+- Je nutné rozhodnout, zda se referenční cena v první verzi vyhodnocuje pro každou variantu samostatně, pro základní produkt, nebo také pro nakonfigurované kombinace zákaznických voleb.
+- Aktuální `PriceWriter` zapisuje ruční změny se zdrojem `manual`; samostatný promo/discount workflow ani tabulka kampaní zatím neexistují. Samotné zobrazení referenční ceny proto musí být navázáno na jasně definovaný mechanismus oznámení slevy.
+
+F6-27 je ve fázi právního a technického vymezení. Zatím se nemění `ZAMER.md`, databázové schéma ani aplikační kód. Rozsah a pravidla musí být schváleny před implementací; tento README není právním stanoviskem.
 Testovací sada obsahuje 10 PHPT souborů v `tests/Modules/Pricing/`, včetně tržní izolace CZK/EUR, chybějících cen, výpočtu konfigurace, oprávnění a transakčního zápisu historie.
 
 **F6-26 je HOTOVO:** změna ceny zapisuje `variant_price_history` včetně zdroje `manual`, autora a poznámky; identický zápis historii neduplikuje. **F6-27 zůstává PLÁN:** nejnižší cena za předchozích 30 dní při zobrazení slevy. Před implementací je nutné uzavřít právní výklad a určit přesný rozsah výpočtu i zobrazení; tato funkce zatím není implementována.
@@ -127,6 +146,7 @@ Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` 
 
 ## Historie revizí
 
+- **3.18 · 9. 12. 2026:** zahájen F6-27 – prvotní právní audit referenční ceny pro CZ/DE, oficiální zdroje, rozdíly nového zboží a postupných slev a otevřené technické otázky historického výpočtu. Bez změny kódu či schématu.
 - **3.17 · 9. 12. 2026:** F6-25 – audit dokumentace podle aktuálního API, persistence a administračního workflow. Doplněn přesný stav zápisu a append-only historie cen, tržní izolace, oprávnění, přesnost a výslovné oddělení hotového F6-26 od plánovaného právního pravidla F6-27.
 - **3.16 · 7. 12. 2026:** F6-12b ve Shipping i F6-13 v Pricing jsou uzavřeny. Doplněno ověření CZK/EUR demo cen pro 15 variant a dvě zákaznické volby, přesných součtů a izolace DE/EUR; CI run `47659744599` a lokální `check.bat` potvrzeny. Srovnán zastaralý stav F6-12b v této dokumentaci.
 
