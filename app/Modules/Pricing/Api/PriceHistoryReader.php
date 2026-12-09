@@ -12,7 +12,7 @@ use DateTimeImmutable;
 interface PriceHistoryReader
 {
     /**
-     * Vrátí poslední bod před začátkem období a všechny změny v období.
+     * Vrátí poslední bod účinný na začátku období a změny v polootevřeném intervalu [start, end).
      *
      * @return list<PriceHistoryPoint>
      */
