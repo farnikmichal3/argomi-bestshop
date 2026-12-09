@@ -127,7 +127,7 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
         }
 
         $times = array_values($timeline);
-        usort($times, static fn (DateTimeImmutable $left, DateTimeImmutable $right): int => $left <=> $right);
+        usort($times, static fn(DateTimeImmutable $left, DateTimeImmutable $right): int => $left <=> $right);
 
         $available = $initialAvailability;
         $availabilityIndex = $firstEvent->effectiveAt <= $periodStart ? 1 : 0;
