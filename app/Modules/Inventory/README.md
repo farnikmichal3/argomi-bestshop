@@ -1,7 +1,7 @@
 # Inventory
 
 **Stav:** veřejné API dostupnosti, skladových rezervací, spotřeby a evidence skladových pohybů  
-**Revize:** 1.8 · 8. 12. 2026
+**Revize:** 1.9 · 9. 12. 2026
 
 ## Odpovědnost modulu
 
@@ -11,6 +11,9 @@ Inventory vlastní dostupnost zásob, skladové záznamy, rezervace, skladové p
 
 - `Api/InventoryFacade` je jediný vstupní bod pro ostatní moduly.
 - `Api/ProductAvailabilityReader` je veřejný read kontrakt.
+- `Api/InventoryAdminReader` je veřejný read kontrakt pro skladový přehled a historii pohybů; výsledky jsou typovaná DTO a UI nepracuje s databázovými řádky.
+- `InventoryFacade::getStockOverview()` vrací přehled aktivních variant včetně SKU/názvu, sledování skladu, fyzického, rezervovaného a dostupného množství, backorderu a limitu nízkého skladu.
+- `InventoryFacade::getMovementHistory()` vrací omezenou historii pohybů včetně důvodu, změny množství, poznámky a autora; starší neidentifikovatelné záznamy jsou zobrazeny jako `legacy`.
 - `Api/StockReservationWriter` je veřejný write kontrakt pro vytvoření, uvolnění, expiraci a spotřebu rezervace.
 - `Api/StockMovementWriter` je veřejný write kontrakt pro příjem, vratku a korekci fyzických zásob.
 - `InventoryFacade::setLowStockThreshold()` nastavuje nezáporný limit nízkého skladu pro konkrétní variantu.
@@ -21,6 +24,7 @@ Inventory vlastní dostupnost zásob, skladové záznamy, rezervace, skladové p
 - `InventoryFacade` zpřístupňuje vytvoření rezervace, její uvolnění, dávkové vypršení a `consumeReservationForOrderItem()`.
 - `InventoryFacade::receiveStock()` a `returnStock()` přijímají pouze kladné množství; `adjustStock()` přijímá kladnou i zápornou nenulovou korekci.
 - `InventoryFacade::setLowStockThreshold()` nastavuje `low_stock_threshold` v přesné `Quantity`; limit `0.000` upozornění na nízký stav vypíná.
+- `InventoryFacade::receiveStock()`, `returnStock()` a `adjustStock()` vyžadují ID aktivního administrátora; manuální pohyb se ukládá s `actor_type = admin` a `admin_user_id`.
 - Každý pohyb vyžaduje platné ID sledované varianty a může nést poznámku do 255 znaků.
 - Neplatné ID a neplatné doménové vstupy jsou odmítnuty typovanými chybami.
 
@@ -52,7 +56,7 @@ Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává sloupec a validac
 
 ## Evidence pohybů a neměnnost historie
 
-`stock_movement` je append-only historie. Migrace `2026-12-07-080000-stock-movement-append-only.sql` přidává databázové BEFORE UPDATE a BEFORE DELETE triggery. Aplikační vrstva zapisuje `receipt`, `return` a `adjustment`; prodejní `sale` zapisuje pouze spotřeba rezervace. Rezervace a její uvolnění mění `quantity_reserved`, nikoli fyzické množství, proto samy nevytvářejí skladový pohyb.
+`stock_movement` je append-only historie. Migrace `2026-12-07-080000-stock-movement-append-only.sql` přidává databázové BEFORE UPDATE a BEFORE DELETE triggery. Migrace `2026-12-08-100000-stock-movement-actor-audit.sql` přidává `actor_type` a `admin_user_id` s FK na `admin_user`. Manuální `receipt`, `return` a `adjustment` vyžadují aktivního administrátora a jeho identita se ukládá k pohybu. Starší pohyby mají `actor_type = legacy`, protože autora nelze zpětně doložit. `sale` zůstává výhradně výsledkem spotřeby rezervace a databáze ověřuje vazbu na skutečnou položku umístěné objednávky. Rezervace a její uvolnění mění `quantity_reserved`, nikoli fyzické množství, proto samy nevytvářejí skladový pohyb.
 
 ## DI a závislosti
 
@@ -67,4 +71,4 @@ Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává sloupec a validac
 - `StockMovementIntegration.phpt` ověřuje příjem, vratku, kladnou/zápornou korekci, ochranu rezervovaného množství a atomický zápis pohybu.
 - `StockReservationConcurrencyIntegration.phpt` ověřuje souběh dvou nezávislých databázových spojení při rezervaci posledního kusu, zamykání řádku, odmítnutí druhé rezervace a bezpečný cleanup.
 
-F6-17 až F6-21 jsou dokončeny. F6-19 přidává migraci append-only triggerů; F6-20 přidává souběhový integrační test `StockReservationConcurrencyIntegration.phpt`, který přes dvě nezávislá spojení ověřuje, že pouze jedna transakce získá poslední fyzický kus a druhá po commitu první skončí `InsufficientStockException`. Produkční rezervační logika již používá `SELECT ... FOR UPDATE`, takže nebyla měněna. F6-21 přidává per-variant `low_stock_threshold` a přechodové doménové události `StockLow`/`OutOfStock`; backorder nevytváří falešné `OutOfStock`. Aktuální inventář činí 110 SQL migračních souborů (47 structures, 6 basic-data, 57 dummy-data) a testovací sada má 153 PHPT testů. CI run `48002786401` prošel a uživatel potvrdil aplikační i testovací migrace a kompletní lokální `check.bat` s výsledkem `All active checks passed`. Integrace objednávkového workflow zůstává odložena do F9.
+F6-17 až F6-22 jsou dokončeny. F6-22 přidává `InventoryAdminReader`/`DatabaseInventoryAdminRepository`, veřejné metody fasády pro skladový přehled a historii a administrační stránku `/admin/inventory`. `inventory_viewer` má pouze čtecí oprávnění; `inventory_manager` může přijímat zboží, evidovat vratky a provádět korekce; `admin` má plný přístup. Všechny zápisy procházejí `InventoryFacade` a ověřují oprávnění i ID přihlášeného administrátora. Admin UI používá databázové CS/EN překlady. Test `InventoryAdminReaderIntegration.phpt` ověřuje read API; CI run `48245860769` prošel s 158 PHPT testy (1 záměrný skip) a uživatel potvrdil lokální `check.bat` i funkční zobrazení a překlady. F6-19 přidává migraci append-only triggerů; F6-20 přidává souběhový integrační test `StockReservationConcurrencyIntegration.phpt`, který přes dvě nezávislá spojení ověřuje, že pouze jedna transakce získá poslední fyzický kus a druhá po commitu první skončí `InsufficientStockException`. Produkční rezervační logika již používá `SELECT ... FOR UPDATE`, takže nebyla měněna. F6-21 přidává per-variant `low_stock_threshold` a přechodové doménové události `StockLow`/`OutOfStock`; backorder nevytváří falešné `OutOfStock`. Aktuální inventář činí 113 SQL migračních souborů (48 structures, 7 basic-data, 58 dummy-data), 80 aplikačních tabulek a 130 fyzických FK; testovací sada má 158 PHPT testů. CI run `48002786401` pro F6-21 a CI run `48245860769` pro F6-22 prošly. Uživatel potvrdil aplikační i testovací migrace a kompletní lokální `check.bat` s výsledkem `All active checks passed`. Integrace objednávkového workflow zůstává odložena do F9.
