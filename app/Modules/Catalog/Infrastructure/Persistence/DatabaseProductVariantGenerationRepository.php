@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Infrastructure\Persistence;
 
 use App\Modules\Catalog\Application\ProductVariantGenerationRepository;
+use App\Modules\Catalog\Api\ProductVariantAvailabilityChangeReason;
 use Nette\Database\Explorer;
 use Nette\Database\Table\ActiveRow;
 use UnexpectedValueException;
