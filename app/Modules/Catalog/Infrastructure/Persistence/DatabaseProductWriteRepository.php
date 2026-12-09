@@ -16,7 +16,7 @@ final class DatabaseProductWriteRepository implements ProductWriteRepository
 {
     public function __construct(
         private readonly Explorer $database,
-        private readonly DatabaseProductVariantAvailabilityRecorder $availabilityRecorder,
+        private readonly DatabaseProductVariantAvailabilityRepository $availabilityRecorder,
     ) {}
 
     public function isCodeAvailable(string $code, ?int $excludeProductId = null): bool
