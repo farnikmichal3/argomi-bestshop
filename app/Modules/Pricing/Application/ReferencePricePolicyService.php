@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Pricing\\Application;
+namespace App\Modules\Pricing\Application;
 
-use App\\Modules\\Market\\Api\\Dto\\MarketContext;
-use App\\Modules\\Pricing\\Api\\ReferencePriceChannel;
-use App\\Modules\\Pricing\\Api\\ReferencePricePolicyReader;
+use App\Modules\Market\Api\Dto\MarketContext;
+use App\Modules\Pricing\Api\ReferencePriceChannel;
+use App\Modules\Pricing\Api\ReferencePricePolicyReader;
 
 /**
  * Bez uložené a právně ověřené politiky nepovolí automatické zveřejnění.
