@@ -16,6 +16,7 @@ use App\Modules\Pricing\Api\ReferencePricePolicyReader;
  */
 final readonly class ReferencePricePolicyService implements ReferencePricePolicyReader
 {
+    /** @param list<int> $selectedOptionValueIds */
     public function isLegalReferenceUnitVerified(
         int $productVariantId,
         array $selectedOptionValueIds,
