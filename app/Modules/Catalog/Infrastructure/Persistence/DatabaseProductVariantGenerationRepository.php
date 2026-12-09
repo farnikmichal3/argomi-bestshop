@@ -11,7 +11,10 @@ use UnexpectedValueException;
 
 final readonly class DatabaseProductVariantGenerationRepository implements ProductVariantGenerationRepository
 {
-    public function __construct(private Explorer $database) {}
+    public function __construct(
+        private Explorer $database,
+        private DatabaseProductVariantAvailabilityRecorder $availabilityRecorder,
+    ) {}
 
     public function findProductStatus(int $productId): ?string
     {
@@ -91,7 +94,20 @@ final readonly class DatabaseProductVariantGenerationRepository implements Produ
         if (!$row instanceof ActiveRow) {
             throw new UnexpectedValueException('Databáze nepotvrdila vytvoření varianty.');
         }
-        return $this->toInt($row->id, 'product_variant.id');
+
+        $variantId = $this->toInt($row->id, 'product_variant.id');
+        $productStatus = $this->findProductStatus($productId);
+        if ($productStatus === null) {
+            throw new UnexpectedValueException('Produkt nové varianty nebyl nalezen.');
+        }
+
+        $this->availabilityRecorder->record(
+            $variantId,
+            $productStatus === 'active',
+            ProductVariantAvailabilityChangeReason::VariantCreated,
+        );
+
+        return $variantId;
     }
 
     public function insertVariantAttributeValue(
