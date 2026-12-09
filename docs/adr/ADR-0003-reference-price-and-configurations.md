@@ -111,6 +111,32 @@ Pravidla:
 
 Výsledek musí být auditovatelný a musí být možné vysvětlit, z jakých cenových a daňových záznamů vznikl.
 
+## Implementační stav F6-27b
+
+### Důkaz dostupnosti produktu
+
+Catalog vlastní append-only tabulku \`product_variant_availability_history\`. Migrace \`2026-12-09-090000-product-variant-availability-history.sql\` zapíše baseline existujících variant pouze v okamžiku migrace. Migrace \`2026-12-09-100000-product-variant-availability-events.sql\` doplní databázové triggery pro vložení varianty a změnu stavu produktu. Historie tak pokrývá také seed/import cestu a není závislá pouze na konkrétním administračním presenteru.
+
+Historie je neměnná; UPDATE/DELETE odmítají databázové triggery. Období začínající před migrační baseline nemá doloženou dostupnost a vrací \`MANUAL_REVIEW\`, nikoliv zpětně odhadnutý stav.
+
+### Výpočet cenové časové osy
+
+Pricing používá \`PriceHistoryReader\` pro základní variantu i každou zvolenou pevnou hodnotu zákaznické volby. Reader vrací poslední cenu účinnou nejpozději na začátku okna a všechny následující změny. \`ReferencePriceCalculationService\` sloučí časovou osu cen a dostupnosti a vyhodnotí součet v každém okamžiku, kdy byla varianta doloženě veřejně dostupná.
+
+Výsledek \`ReferencePriceResult\` obsahuje stav, variantu, kanonicky seřazená ID zvolených hodnot, trh, měnu, kanál \`storefront\`, období, verzi modelu \`fixed-option-deltas-v1\`, důvod a ID zdrojových cenových i dostupnostních záznamů.
+
+### Omezení první verze
+
+- Automatický výsledek je povolen jen při úplné historii všech cenových složek uložených včetně daně.
+- Netto složka bez úplného historického daňového výsledku znamená \`MANUAL_REVIEW\`; současná sazba se nikdy nepoužije zpětně.
+- Chybějící historická cena nebo dostupnost znamená \`MANUAL_REVIEW\`; doložená nedostupnost po celé období znamená \`REJECTED\`.
+- Podporovány jsou pevné předdefinované cenové volby. Parametrické vzorce a individuální ruční ceny bez verzovaného reprodukovatelného pravidla zůstávají na ručním posouzení.
+- První verze podporuje pouze kanál \`storefront\`. Další kanály vyžadují vlastní historickou cenovou identitu.
+- Právní identita referenční jednotky (produkt/varianta/konfigurace) zůstává samostatnou otázkou pro odborné ověření konkrétního sortimentu a trhu.
+- Promo/kampaňový workflow není implementován. Veřejný kontrakt pro výpočet je připraven, ale automatické veřejné oznámení slevy není podporováno.
+
+CI run \`48289834080\` prošel: 161 PHPT testů, 1 záměrný skip, migrace obou DB, PHPStan, coding standards a Deptrac. Lokální migrace a \`check.bat\` čekají na potvrzení.
+
 ## Právní rámec a omezení
 
 Toto ADR je technický a doménový kontrakt, nikoliv právní stanovisko. Vychází zejména z:
@@ -125,6 +151,6 @@ Před produkční aktivací konkrétního právního pravidla a kategorií sorti
 ## Dopady
 
 - F6-27a uzavírá technický/doménový kontrakt a umožňuje zahájit návrh historického výpočtu F6-27b.
-- F6-27b musí navrhnout historickou projekci a případné doplnění důkazních záznamů; toto ADR samo o sobě nepovoluje změnu schématu.
-- F6-27c musí propojit výsledek s reálným mechanismem veřejných kampaní/slev. Pokud takový mechanismus nebude existovat, musí být omezení výslovně zdokumentováno a nesmí se tvrdit, že je integrace hotová.
+- F6-27b je implementováno: Catalog eviduje historickou veřejnou dostupnost variant, Pricing rekonstruuje časovou osu cenových složek včetně ceny na začátku okna a vrací auditní důkazy. Přesný rozsah automatizace je popsán níže.
+- F6-27c připravilo veřejný kontrakt `PricingFacade::calculateLowestReferencePrice()`. Promo/kampaňový workflow zatím neexistuje, proto není tvrzeno, že by byla dokončena integrace veřejného oznámení slevy.
 - První verze podporuje pevné předdefinované volby a pouze ty parametrické konfigurace, jejichž cenu lze historicky reprodukovat. Individuální nabídky a neověřené právní scénáře zůstávají na ručním posouzení.
