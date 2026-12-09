@@ -24,60 +24,6 @@ final readonly class DatabaseProductVariantAvailabilityRepository implements Pro
 {
     public function __construct(private Explorer $database) {}
 
-    public function record(
-        int $productVariantId,
-        bool $isAvailable,
-        ProductVariantAvailabilityChangeReason $reason,
-    ): void {
-        if ($productVariantId < 1) {
-            throw new InvalidArgumentException('ID varianty musí být kladné.');
-        }
-
-        $latest = $this->database->table('product_variant_availability_history')
-            ->where('product_variant_id', $productVariantId)
-            ->order('effective_at DESC, id DESC')
-            ->limit(1)
-            ->fetch();
-
-        if ($latest !== null && $this->readBoolean($latest->is_available) === $isAvailable) {
-            return;
-        }
-
-        $effectiveAt = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-        if ($latest !== null) {
-            $latestAt = $this->readDateTime($latest->effective_at);
-            if ($effectiveAt <= $latestAt) {
-                $effectiveAt = $latestAt->modify('+1 microsecond');
-            }
-        }
-
-        $this->database->table('product_variant_availability_history')->insert([
-            'product_variant_id' => $productVariantId,
-            'is_available' => $isAvailable ? 1 : 0,
-            'effective_at' => $effectiveAt->format('Y-m-d H:i:s.u'),
-            'change_reason' => $reason->value,
-        ]);
-    }
-
-    public function recordForProduct(
-        int $productId,
-        bool $isAvailable,
-        ProductVariantAvailabilityChangeReason $reason,
-    ): void {
-        if ($productId < 1) {
-            throw new InvalidArgumentException('ID produktu musí být kladné.');
-        }
-
-        foreach ($this->database->table('product_variant')
-            ->where('product_id', $productId)
-            ->fetchAll() as $variant) {
-            $variantId = $this->readPositiveInteger($variant->id);
-            $variantIsActive = $this->readBoolean($variant->is_active);
-
-            $this->record($variantId, $isAvailable && $variantIsActive, $reason);
-        }
-    }
-
     public function findHistoryForPeriod(
         int $productVariantId,
         DateTimeImmutable $periodStart,
