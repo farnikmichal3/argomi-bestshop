@@ -66,7 +66,17 @@ $availabilityReader = new class($availability) implements VariantOfferAvailabili
     }
 };
 
-$service = new ReferencePriceCalculationService($priceReader, $availabilityReader);
+$verifiedPolicy = new class implements ReferencePricePolicyReader {
+    public function isLegalReferenceUnitVerified(
+        int $productVariantId,
+        array $selectedOptionValueIds,
+        MarketContext $marketContext,
+        ReferencePriceChannel $channel,
+    ): bool {
+        return true;
+    }
+};
+$service = new ReferencePriceCalculationService($priceReader, $availabilityReader, $verifiedPolicy);
 $result = $service->calculate(12, [21], $context, $start, $end);
 Assert::same(ReferencePriceStatus::Automatic, $result->status);
 Assert::notNull($result->amount);
@@ -112,7 +122,7 @@ $alwaysAvailable = new class implements VariantOfferAvailabilityReader {
         )];
     }
 };
-$startPriceResult = (new ReferencePriceCalculationService($startPriceReader, $alwaysAvailable))
+$startPriceResult = (new ReferencePriceCalculationService($startPriceReader, $alwaysAvailable, $verifiedPolicy))
     ->calculate(12, [], $context, $start, $end);
 Assert::same(ReferencePriceStatus::Automatic, $startPriceResult->status);
 Assert::notNull($startPriceResult->amount);
@@ -136,7 +146,7 @@ $netReader = new class($netHistory) implements PriceHistoryReader {
         return $this->history[$subjectType->value . ':' . $subjectId] ?? [];
     }
 };
-$netResult = (new ReferencePriceCalculationService($netReader, $availabilityReader))
+$netResult = (new ReferencePriceCalculationService($netReader, $availabilityReader, $verifiedPolicy))
     ->calculate(12, [21], $context, $start, $end);
 Assert::same(ReferencePriceStatus::ManualReview, $netResult->status);
 Assert::same('HISTORICAL_TAX_CONTEXT_REQUIRED', $netResult->reasonCode);
@@ -157,7 +167,7 @@ $lateBaseline = new class implements VariantOfferAvailabilityReader {
         )];
     }
 };
-$lateResult = (new ReferencePriceCalculationService($priceReader, $lateBaseline))
+$lateResult = (new ReferencePriceCalculationService($priceReader, $lateBaseline, $verifiedPolicy))
     ->calculate(12, [21], $context, $start, $end);
 Assert::same(ReferencePriceStatus::ManualReview, $lateResult->status);
 Assert::same('HISTORICAL_AVAILABILITY_UNKNOWN', $lateResult->reasonCode);
@@ -178,7 +188,7 @@ $newVariantAvailability = new class implements VariantOfferAvailabilityReader {
         )];
     }
 };
-$newVariantResult = (new ReferencePriceCalculationService($priceReader, $newVariantAvailability))
+$newVariantResult = (new ReferencePriceCalculationService($priceReader, $newVariantAvailability, $verifiedPolicy))
     ->calculate(12, [21], $context, $start, $end);
 Assert::same(ReferencePriceStatus::Rejected, $newVariantResult->status);
 Assert::same('NO_PUBLIC_AVAILABILITY', $newVariantResult->reasonCode);
