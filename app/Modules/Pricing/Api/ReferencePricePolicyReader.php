@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\\Modules\\Pricing\\Api;
+namespace App\Modules\Pricing\Api;
 
-use App\\Modules\\Market\\Api\\Dto\\MarketContext;
+use App\Modules\Market\Api\Dto\MarketContext;
 
 /** Ověření právně schválené jednotky referenční ceny pro konkrétní nabídku. */
 interface ReferencePricePolicyReader
