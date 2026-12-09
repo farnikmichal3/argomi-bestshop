@@ -9,6 +9,7 @@ use App\Modules\Pricing\Api\Dto\VariantOfferAvailabilityEvent;
 use App\Modules\Pricing\Api\PriceHistoryReader;
 use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\ReferencePriceStatus;
+use App\Modules\Pricing\Api\ReferencePriceChannel;
 use App\Modules\Pricing\Api\VariantOfferAvailabilityReader;
 use App\Modules\Pricing\Application\ReferencePriceCalculationService;
 use App\Shared\Domain\Money\Currency;
@@ -72,6 +73,11 @@ Assert::notNull($result->amount);
 Assert::same(10000, $result->amount->minorAmount);
 Assert::same('CZK', $result->amount->currency->code);
 Assert::same(null, $result->reasonCode);
+Assert::same(4, $result->salesMarketId);
+Assert::same('CZK', $result->currency->code);
+Assert::same(ReferencePriceChannel::Storefront, $result->channel);
+Assert::count(5, $result->priceEvidence);
+Assert::count(3, $result->availabilityEvidence);
 
 // A netto component cannot be reconstructed without a complete historical Tax decision.
 $netHistory = $history;
