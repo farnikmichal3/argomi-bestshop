@@ -81,6 +81,7 @@ final readonly class PriceHistoryQueryService implements PriceHistoryReader
         $effectiveAt = $this->readDateTime($row->effective_at);
 
         return new PriceHistoryPoint(
+            $this->readInteger($row->id),
             $subjectType,
             $subjectId,
             new Money($amount, $marketContext->currency),
