@@ -1,8 +1,8 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.88 · 8. 12. 2026  
-**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 8. 12. 2026
+**Revize:** 4.89 · 9. 12. 2026  
+**Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 9. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
 
@@ -399,6 +399,9 @@ app/
     │   │   ├── edit.latte
     │   │   ├── default.latte
     │   │   └── variants.latte
+    │   ├── Inventory/
+    │   │   ├── InventoryPresenter.php
+    │   │   └── default.latte
     │   ├── Settings/
     │   └── Translations/
     │       ├── TranslationsPresenter.php
@@ -420,7 +423,7 @@ app/
         └── Latte/
 ```
 
-F6-12 doplňuje administrační oblast `UI/Admin/Products/Prices`: `PricesPresenter` a `prices.latte`. Stránka používá veřejné Catalog/Pricing/Market kontrakty, explicitní tržní kontext a aktivní kombinace měn; oprávnění `pricing_viewer` umožňuje čtení, `pricing_manager` zápis a systémová role `admin` obojí. Zápis variantních cen i zákaznických cenových rozdílů je transakční a auditovaný; historie je append-only.
+F6-22 doplňuje administrační oblast `UI/Admin/Inventory`: `InventoryPresenter` a `default.latte`. Čtecí přehled i historie jsou získávány přes veřejné Inventory API; příjem, vratka a korekce používají fasádu a ověřené oprávnění. Překlady formulářových labelů jsou součástí systémových překladů v databázi. F6-12 doplňuje administrační oblast `UI/Admin/Products/Prices`: `PricesPresenter` a `prices.latte`. Stránka používá veřejné Catalog/Pricing/Market kontrakty, explicitní tržní kontext a aktivní kombinace měn; oprávnění `pricing_viewer` umožňuje čtení, `pricing_manager` zápis a systémová role `admin` obojí. Zápis variantních cen i zákaznických cenových rozdílů je transakční a auditovaný; historie je append-only.
 
 F5-18 doplňuje veřejné kontrakty `ProductVariantEditorReader` a `ProductVariantWriter`, DTO `ProductVariantEditorData`, doménový validátor `VariantEan`, transakční `ProductVariantWriteService`, databázový adaptér a administrační `UI/Admin/Products/Variant/VariantPresenter` s šablonou `edit.latte`. EAN-8/EAN-13 je volitelný a unikátní; hmotnost je v celých gramech; výchozí varianta musí být aktivní.
 
@@ -652,7 +655,7 @@ Adresáře modulů nejsou důkazem hotové funkčnosti. K 6. 12. 2026 je skuteč
 | Media | Implementovaná knihovna, upload, bezpečné úložiště mimo www/, WebP deriváty, administrační oprávnění a explicitní publikování veřejných derivátů. |
 | Translation | Implementovaná databázová překladová infrastruktura, cache, diagnostika a správa jazyků/vlastních textů. |
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
-| Inventory | Veřejné čtení dostupnosti, rezervace a atomická spotřeba prodejní rezervace; transakční zápis příjmu, vratky a korekce přes veřejné API. Každá změna fyzického množství zapisuje odpovídající `stock_movement`; historie je databázově append-only. Korekce nesmí snížit stav pod rezervované množství. Prodejní `sale` je vyhrazen spotřebě rezervace. Objednávkový workflow se napojí ve F9, administrační skladové UI ve F6-22. |
+| Inventory | Veřejné čtení dostupnosti, rezervace a atomická spotřeba prodejní rezervace; transakční zápis příjmu, vratky a korekce přes veřejné API. Každá změna fyzického množství zapisuje odpovídající `stock_movement`; historie je databázově append-only. Korekce nesmí snížit stav pod rezervované množství. Prodejní `sale` je vyhrazen spotřebě rezervace. Objednávkový workflow se napojí ve F9. F6-22 již dodává administrační skladové UI s přehledem zásob a historií pohybů, příjmem, vratkou a korekcí přes veřejnou `InventoryFacade`; oprávnění `inventory_viewer`, `inventory_manager` a `admin` se vynucují i na serveru. Manuální pohyby nesou auditního autora; historické záznamy bez doložitelného autora zůstávají `legacy`. Stránka je v `UI/Admin/Inventory` a používá CS/EN systémové překlady. |
 | Tax | Veřejný `TaxFacade`, sazby podle země a data platnosti, přesný i zaokrouhlený výpočet DPH a typovaná klasifikace skupiny zákaznických voleb. Kompoziční brána v `Bootstrap/Tax` ověřuje vybrané hodnoty přes veřejné Catalog API a blokuje neúplné/ručně posuzované konfigurace před Pricing kalkulací. F6-01 až F6-08 jsou dokončeny; CI run `47632072685` i lokální `check.bat` potvrzeny. |
 | Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI, lokální `check.bat` i návazné Pricing čtení a zápisy jsou ověřeny. Cart/Orders zatím nemají plná cenová/obchodní workflow. |
 | Pricing | Veřejné read API pro variantní ceny a zákaznické cenové rozdíly, kalkulace konfigurace, typovaná chyba chybějící ceny a transakční admin zápisy s append-only historií. Čtení i zápisy respektují explicitní `MarketContext`; F6-08 fail-closed klasifikační brána a F6-10 jsou dokončeny. F6-12a je ověřeno; správa cen dopravy čeká na Shipping. |
