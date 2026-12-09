@@ -43,7 +43,7 @@ $loadExpectedVariants = static function (int $productId) use ($database): array 
         . 'LEFT JOIN ('
         . ' SELECT product_variant_id, SUM(delta) AS movement_delta, '
         . ' SUM(CASE WHEN reason IN (\'receipt\', \'return\', \'adjustment\') '
-        . ' AND (actor_type <> \'admin\' OR admin_user_id IS NULL) THEN 1 ELSE 0 END) AS invalid_manual_actor_count '
+        . ' AND actor_type <> \'legacy\' AND (actor_type <> \'admin\' OR admin_user_id IS NULL) THEN 1 ELSE 0 END) AS invalid_manual_actor_count '
         . ' FROM stock_movement GROUP BY product_variant_id'
         . ') movement_totals ON movement_totals.product_variant_id = pv.id '
         . 'WHERE pv.product_id = ? AND pv.is_active = 1 '
