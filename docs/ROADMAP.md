@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.306 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.307 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 238, rozděláno 0, k úpravě 1, rozhodnout 0, blokováno 0, plán 317, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 239, rozděláno 0, k úpravě 1, rozhodnout 0, blokováno 0, plán 316, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 238, rozděláno 0, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 25 | 0 | 0 | 0 | 0 | 5 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 26 | 0 | 0 | 0 | 0 | 4 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -77,6 +77,11 @@ Celkem **563 očíslovaných kroků**: hotovo 238, rozděláno 0, k úpravě 1, 
 | F19 | Speciální scénáře | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
+
+### v3.307 (9. 12. 2026)
+- **F6-23 HOTOVO – regresní testy rezervace a odpisu:** rozšířeny stávající MySQL integrační testy bez změny produkční logiky a bez nové migrace. `StockReservationIntegration.phpt` nově ověřuje odmítnutí neplatného ID varianty, nulového množství, nebudoucí expirace, neplatného limitu dávky, neplatného ULID a neexistující rezervace; zároveň ověřuje přesnost množství `2.125` a `3.125`. `StockReservationConsumptionIntegration.phpt` ověřuje, že demo ani neumístěná objednávka nesmí spotřebovat rezervaci ani změnit fyzický či rezervovaný sklad; rezervace zůstává aktivní a teprve umístěná živá objednávka může provést odpis.
+- CI run [48252106790](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/48252106790) prošel včetně MySQL migrací, integračních testů, PHPStan, coding standards a Deptrac. Uživatel potvrdil lokální `check.bat`: `All active checks passed`. Změny testů jsou v commitech `1657e181d46e4320c7e21cc9e8ab6260f24df340` a `9ab1deecc90f75418a540992cd5824163207fe3c`. Počet PHPT souborů se nezměnil, protože byly rozšířeny dva existující testy.
+- Aktuální inventář zůstává 113 SQL migrací (48 structures, 7 basic-data, 58 dummy-data), 80 aplikačních tabulek, 130 fyzických FK a 158 PHPT souborů. F6: 26 hotovo, 0 rozpracováno, 4 plánováno. Celkový souhrn: 239 hotovo, 0 rozpracováno, 1 k úpravě, 316 plánováno, 7 zrušeno.
 
 ### v3.306 (9. 12. 2026)
 - **F6-22 HOTOVO – administrační sklad:** dokončeno veřejné čtecí API přehledu zásob a historie pohybů, stránka `/admin/inventory` a formuláře příjmu, vratky a korekce přes `InventoryFacade`. Role `inventory_viewer` má pouze čtení, `inventory_manager` může provádět ruční skladové pohyby a `admin` má plný přístup. Serverová autorizace je povinná; ruční `sale` není dostupné.
@@ -1554,7 +1559,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 15 z 30 kroků; ž�
 - `[HOTOVO]` **F6-20** Souběh rezervací posledního kusu: existující `SELECT ... FOR UPDATE` ochrana ověřena dvěma nezávislými DB spojeními; druhá rezervace je po commitu první odmítnuta. Test `StockReservationConcurrencyIntegration.phpt`; CI run `47998892655` (152 PHPT, PHPStan, coding standards, Deptrac) i lokální `check.bat` potvrzeny. Bez změny produkční logiky a schématu.
 - `[HOTOVO]` **F6-21** Události `StockLow` a `OutOfStock`: per-variant limit `low_stock_threshold`, přechodové doménové události při pohybu/rezervaci/změně limitu; backorder nevytváří falešnou událost `OutOfStock`. Migrace `2026-12-08-090000-stock-low-threshold.sql`; CI run `48002786401` (153 PHPT) a lokální migrace i `check.bat` potvrzeny.
 - `[HOTOVO]` **F6-22** Admin sklad: přehled zásob a historie pohybů přes veřejné Inventory read API; příjem, vratka a korekce přes `InventoryFacade`; role `inventory_viewer`/`inventory_manager`/`admin`; audit autora manuálních pohybů; CS/EN překlady; bez ručního `sale`. Ověřeno CI runem `48245860769` (158 PHPT, 1 záměrný skip) i lokálním `check.bat` a kontrolou v prohlížeči.
-- `[PLÁN]` **F6-23** Testy rezervace a odpisu
+- `[HOTOVO]` **F6-23** Testy rezervace a odpisu: validace vstupů a přesnost množství, odmítnutí spotřeby pro demo/neumístěnou objednávku bez změny skladu; CI run `48252106790` a lokální `check.bat` potvrzeny
 - `[PLÁN]` **F6-24** Texty modulů (cs, en)
 - `[PLÁN]` **F6-25** Dokumentace modulů Tax, Pricing, Inventory
 - `[HOTOVO]` **F6-26** Pricing: zápis `variant_price_history` při každé změně ceny (včetně zdroje změny). Pokryto F6-12a: append-only historie eviduje autora, zdroj `manual` a poznámku; identický zápis historii neduplikuje.
