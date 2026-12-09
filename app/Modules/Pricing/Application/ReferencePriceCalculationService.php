@@ -11,6 +11,7 @@ use App\Modules\Pricing\Api\Dto\VariantOfferAvailabilityEvent;
 use App\Modules\Pricing\Api\PriceHistoryReader;
 use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\ReferencePriceCalculator;
+use App\Modules\Pricing\Api\ReferencePricePolicyReader;
 use App\Modules\Pricing\Api\ReferencePriceChannel;
 use App\Modules\Pricing\Api\ReferencePriceStatus;
 use App\Modules\Pricing\Api\VariantOfferAvailabilityReader;
@@ -30,6 +31,7 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
     public function __construct(
         private PriceHistoryReader $priceHistoryReader,
         private VariantOfferAvailabilityReader $availabilityReader,
+        private ReferencePricePolicyReader $policyReader,
     ) {}
 
     /**
