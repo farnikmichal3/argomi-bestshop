@@ -601,9 +601,21 @@ autorizaci administračního presenteru včetně nového parametru čtecí
 služby. F5-40 je ověřeno zeleným CI runem `46260614059`, lokální
 migrací a kompletním `check.bat`.
 
+## Historie veřejné dostupnosti variant (F6-27b)
+
+Catalog vlastní důkazní historii, kdy byla konkrétní varianta veřejně dostupná:
+
+- Tabulka \`product_variant_availability_history\` je append-only a odkazuje na \`product_variant\`.
+- Migrace \`2026-12-09-090000-product-variant-availability-history.sql\` založí baseline pro již existující varianty v okamžiku migrace. Baseline se nikdy nevydává za důkaz dostupnosti před tímto okamžikem.
+- Migrace \`2026-12-09-100000-product-variant-availability-events.sql\` přidává databázové triggery pro vložení varianty a změnu stavu produktu. Zachycení tedy platí i pro seed/import cestu, nikoliv pouze pro administrační formuláře.
+- Veřejné \`ProductVariantAvailabilityReader\` vrací poslední známý stav před začátkem období a všechny změny v období. Persistence implementuje \`DatabaseProductVariantAvailabilityRepository\`.
+- Historické události nelze upravit ani odstranit; databázové triggery odmítají UPDATE/DELETE.
+
+Tato historie je podkladem pro referenční cenu v Pricing. Nezaručuje sama o sobě historickou daň ani právní identitu výrobku; tyto podmínky vyhodnocuje navazující Pricing/Tax kontrakt. U starších variant se období začínající před migrační baseline bezpečně předává k ručnímu posouzení.
+
 ## Přehled testovacího pokrytí
 
-V aktuálním stromu repozitáře je **52 PHPT souborů** v
+V aktuálním stromu repozitáře je **53 PHPT souborů** v
 `tests/Modules/Catalog/`. Pokrývají zejména:
 
 - doménové objekty, typy, EAN a deterministický hash kombinace variant;
@@ -614,7 +626,8 @@ V aktuálním stromu repozitáře je **52 PHPT souborů** v
 - generování kombinací, výběr variant a řešení zákaznických voleb;
 - životní cyklus produktu, archivaci, kopírování, produktové šablony, lokalizované detaily demo produktů 4 a 5, zákaznické volby a ochranu historických vazeb;
 - autorizaci administračních presenterů i aplikačních služeb;
-- registraci DI modulu a administrační datový zdroj DataGridu.
+- registraci DI modulu a administrační datový zdroj DataGridu;
+- append-only historii veřejné dostupnosti variant, lifecycle triggery a čtení historického stavu pro referenční cenu.
 
 `AttributesPresenterLocaleTabsIntegration.phpt` ověřuje lokalizovaná pole ve formulářích vytvoření a editace atributů i enum hodnot. `ProductsPresenterCustomerOptionLocaleTabsIntegration.phpt` ověřuje jazykové záložky zákaznických voleb/hodnot i produktového ALT formuláře; `ProductImageTranslationsIntegration.phpt` pokrývá ALT překlady a jejich zobrazení.
 
