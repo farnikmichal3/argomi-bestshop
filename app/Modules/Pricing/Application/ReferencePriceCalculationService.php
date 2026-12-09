@@ -116,13 +116,13 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
 
         $timeline = [$periodStart->format('Y-m-d H:i:s.u') => $periodStart];
         foreach ($availability as $event) {
-            if ($event->effectiveAt > $periodStart && $event->effectiveAt <= $periodEnd) {
+            if ($event->effectiveAt > $periodStart && $event->effectiveAt < $periodEnd) {
                 $timeline[$event->effectiveAt->format('Y-m-d H:i:s.u')] = $event->effectiveAt;
             }
         }
         foreach ($components as $points) {
             foreach ($points as $point) {
-                if ($point->effectiveAt > $periodStart && $point->effectiveAt <= $periodEnd) {
+                if ($point->effectiveAt > $periodStart && $point->effectiveAt < $periodEnd) {
                     $timeline[$point->effectiveAt->format('Y-m-d H:i:s.u')] = $point->effectiveAt;
                 }
             }
