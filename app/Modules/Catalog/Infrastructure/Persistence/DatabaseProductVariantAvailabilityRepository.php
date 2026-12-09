@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Modules\Catalog\Infrastructure\Persistence;
 
+use App\Modules\Catalog\Api\Dto\ProductVariantAvailabilityEvent;
 use App\Modules\Catalog\Api\ProductVariantAvailabilityChangeReason;
-use DateTimeImmutable;\nuse DateTimeInterface;
+use App\Modules\Catalog\Api\ProductVariantAvailabilityReader;
+use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
 use Nette\Database\Explorer;
+use Nette\Database\Table\ActiveRow;
 use UnexpectedValueException;
 
 /**
- * Zapisuje změny veřejné dostupnosti varianty do append-only historie.
+ * Zapisuje změny veřejné dostupnosti varianty a čte její append-only historii.
  *
  * Baseline migrace je pouze důkazem stavu od okamžiku migrace, nikoliv zpětně.
  */
@@ -75,41 +78,6 @@ final readonly class DatabaseProductVariantAvailabilityRepository implements Pro
         }
     }
 
-    private function readBoolean(mixed $value): bool
-    {
-        if ($value === true || $value === 1 || $value === '1') {
-            return true;
-        }
-        if ($value === false || $value === 0 || $value === '0') {
-            return false;
-        }
-        throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatný příznak.');
-    }
-
-    private function readDateTime(mixed $value): DateTimeImmutable
-    {
-        if ($value instanceof DateTimeInterface) {
-            return DateTimeImmutable::createFromInterface($value)->setTimezone(new DateTimeZone('UTC'));
-        }
-        if (is_string($value)) {
-            return new DateTimeImmutable($value, new DateTimeZone('UTC'));
-        }
-        throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatný čas.');
-    }
-
-    private function readPositiveInteger(mixed $value): int
-    {
-        if (is_int($value) && $value > 0) {
-            return $value;
-        }
-        if (is_string($value) && ctype_digit($value)) {
-            $integer = filter_var($value, FILTER_VALIDATE_INT);
-            if (is_int($integer) && $integer > 0) {
-                return $integer;
-            }
-        }
-        throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatné ID varianty.');
-    }
     public function findHistoryForPeriod(
         int $productVariantId,
         DateTimeImmutable $periodStart,
@@ -146,21 +114,10 @@ final readonly class DatabaseProductVariantAvailabilityRepository implements Pro
         return $events;
     }
 
-    private function mapEvent(\\Nette\\Database\\Table\\ActiveRow $row): ProductVariantAvailabilityEvent
+    private function mapEvent(ActiveRow $row): ProductVariantAvailabilityEvent
     {
-        $id = $row->product_variant_id;
-        if (is_string($id) && ctype_digit($id)) {
-            $id = filter_var($id, FILTER_VALIDATE_INT);
-        }
-        if (!is_int($id) || $id < 1) {
-            throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatné ID varianty.');
-        }
-
-        $available = match ($row->is_available) {
-            true, 1, '1' => true,
-            false, 0, '0' => false,
-            default => throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatný příznak.'),
-        };
+        $id = $this->readPositiveInteger($row->product_variant_id);
+        $available = $this->readBoolean($row->is_available);
 
         if (!is_string($row->change_reason)) {
             throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatný důvod změny.');
@@ -170,16 +127,47 @@ final readonly class DatabaseProductVariantAvailabilityRepository implements Pro
             throw new UnexpectedValueException('Historie dostupnosti obsahuje neznámý důvod změny.');
         }
 
-        $value = $row->effective_at;
-        if ($value instanceof DateTimeInterface) {
-            $effectiveAt = DateTimeImmutable::createFromInterface($value)->setTimezone(new DateTimeZone('UTC'));
-        } elseif (is_string($value)) {
-            $effectiveAt = new DateTimeImmutable($value, new DateTimeZone('UTC'));
-        } else {
-            throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatný čas.');
-        }
-
-        return new ProductVariantAvailabilityEvent($id, $available, $effectiveAt, $reason);
+        return new ProductVariantAvailabilityEvent(
+            $id,
+            $available,
+            $this->readDateTime($row->effective_at),
+            $reason,
+        );
     }
 
+    private function readBoolean(mixed $value): bool
+    {
+        if ($value === true || $value === 1 || $value === '1') {
+            return true;
+        }
+        if ($value === false || $value === 0 || $value === '0') {
+            return false;
+        }
+        throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatný příznak.');
+    }
+
+    private function readDateTime(mixed $value): DateTimeImmutable
+    {
+        if ($value instanceof DateTimeInterface) {
+            return DateTimeImmutable::createFromInterface($value)->setTimezone(new DateTimeZone('UTC'));
+        }
+        if (is_string($value)) {
+            return new DateTimeImmutable($value, new DateTimeZone('UTC'));
+        }
+        throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatný čas.');
+    }
+
+    private function readPositiveInteger(mixed $value): int
+    {
+        if (is_int($value) && $value > 0) {
+            return $value;
+        }
+        if (is_string($value) && ctype_digit($value)) {
+            $integer = filter_var($value, FILTER_VALIDATE_INT);
+            if (is_int($integer) && $integer > 0) {
+                return $integer;
+            }
+        }
+        throw new UnexpectedValueException('Historie dostupnosti obsahuje neplatné ID varianty.');
+    }
 }
