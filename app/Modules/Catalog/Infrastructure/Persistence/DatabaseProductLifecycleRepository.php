@@ -19,7 +19,10 @@ use UnexpectedValueException;
  */
 final readonly class DatabaseProductLifecycleRepository implements ProductLifecycleRepository
 {
-    public function __construct(private Explorer $database) {}
+    public function __construct(
+        private Explorer $database,
+        private DatabaseProductVariantAvailabilityRecorder $availabilityRecorder,
+    ) {}
 
     public function findStatus(int $productId): ?ProductStatus
     {
@@ -42,6 +45,12 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
 
     public function archiveProduct(int $productId): void
     {
+        $this->availabilityRecorder->recordForProduct(
+            $productId,
+            false,
+            ProductVariantAvailabilityChangeReason::ProductArchived,
+        );
+
         $this->database->table('product')
             ->where('id', $productId)
             ->update(['status' => ProductStatus::Archived->value]);
@@ -203,7 +212,14 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
             if (!$variant instanceof ActiveRow) {
                 throw new UnexpectedValueException('Databáze nepotvrdila vytvoření kopie varianty.');
             }
-            $mapping[$this->integer($row->id, 'product_variant.id')] = $this->integer($variant->id, 'product_variant.id');
+            $sourceVariantId = $this->integer($row->id, 'product_variant.id');
+            $targetVariantId = $this->integer($variant->id, 'product_variant.id');
+            $mapping[$sourceVariantId] = $targetVariantId;
+            $this->availabilityRecorder->record(
+                $targetVariantId,
+                false,
+                ProductVariantAvailabilityChangeReason::VariantCreated,
+            );
         }
 
         return $mapping;
