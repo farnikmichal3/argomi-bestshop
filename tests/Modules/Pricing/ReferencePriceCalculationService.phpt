@@ -5,7 +5,6 @@ ReferencePriceCalculationService reconstructs lowest gross configured price only
 
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\Dto\PriceHistoryPoint;
-use App\Modules\Pricing\Api\Dto\ReferencePriceResult;
 use App\Modules\Pricing\Api\Dto\VariantOfferAvailabilityEvent;
 use App\Modules\Pricing\Api\PriceHistoryReader;
 use App\Modules\Pricing\Api\PriceSubjectType;
