@@ -48,6 +48,17 @@ try {
     Assert::same(true, $created[0]->isAvailable);
     Assert::same(ProductVariantAvailabilityChangeReason::VariantCreated, $created[0]->reason);
 
+    // Změna aktivního stavu varianty musí být součástí důkazní historie.
+    $integration->database->table('product_variant')->where('id', $variantId)->update(['is_active' => 0]);
+    $afterVariantDeactivate = $reader->findHistoryForPeriod($variantId, $start, $end);
+    Assert::same(false, $afterVariantDeactivate[array_key_last($afterVariantDeactivate)]->isAvailable);
+    Assert::same(ProductVariantAvailabilityChangeReason::VariantDeactivated, $afterVariantDeactivate[array_key_last($afterVariantDeactivate)]->reason);
+
+    $integration->database->table('product_variant')->where('id', $variantId)->update(['is_active' => 1]);
+    $afterVariantActivate = $reader->findHistoryForPeriod($variantId, $start, $end);
+    Assert::same(true, $afterVariantActivate[array_key_last($afterVariantActivate)]->isAvailable);
+    Assert::same(ProductVariantAvailabilityChangeReason::VariantActivated, $afterVariantActivate[array_key_last($afterVariantActivate)]->reason);
+
     $integration->database->table('product')->where('id', $productId)->update(['status' => 'draft']);
     $afterDeactivate = $reader->findHistoryForPeriod($variantId, $start, $end);
     Assert::same(false, $afterDeactivate[array_key_last($afterDeactivate)]->isAvailable);
