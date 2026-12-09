@@ -74,6 +74,7 @@ final readonly class DatabaseProductVariantAvailabilityRepository implements Pro
         }
 
         return new ProductVariantAvailabilityEvent(
+            $this->readPositiveInteger($row->id),
             $id,
             $available,
             $this->readDateTime($row->effective_at),
