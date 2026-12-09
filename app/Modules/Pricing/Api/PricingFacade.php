@@ -19,7 +19,7 @@ final readonly class PricingFacade
     public function __construct(
         private VariantPriceReader $variantPriceReader,
         private CustomerOptionPriceReader $customerOptionPriceReader,
-        private ConfiguredUnitPriceCalculator $configuredUnitPriceCalculator,
+        private ConfiguredUnitPriceCalculator $configuredUnitPriceCalculator,\n        private ReferencePriceCalculator $referencePriceCalculator,
     ) {}
 
     /**
@@ -64,6 +64,26 @@ final readonly class PricingFacade
             $productVariantId,
             $productOptionValueIds,
             $marketContext,
+        );
+    }
+
+    /**
+     * Vyhodnotí historickou referenční cenu přes doloženou dostupnost a historii
+     * všech cenových složek. Volající musí předat konfiguraci ověřenou přes Catalog API.
+     */
+    public function calculateLowestReferencePrice(
+        int $productVariantId,
+        array $productOptionValueIds,
+        MarketContext $marketContext,
+        \\DateTimeImmutable $periodStart,
+        \\DateTimeImmutable $periodEnd,
+    ): ReferencePriceResult {
+        return $this->referencePriceCalculator->calculate(
+            $productVariantId,
+            $productOptionValueIds,
+            $marketContext,
+            $periodStart,
+            $periodEnd,
         );
     }
 }
