@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – záměr a rozhodnutí
 
 **Stav:** aktuální kanonický dokument  
-**Revize:** 1.68 · 9. 12. 2026
+**Revize:** 1.69 · 9. 12. 2026
 **Navazuje na:** [STRUKTURA](STRUKTURA.md), [DATABASE](DATABASE.md), [TRANSLATIONS](TRANSLATIONS.md), [ROADMAP](ROADMAP.md)
 
 Tento dokument zachycuje záměr projektu a rozhodnutí autora. Nezaměňuje budoucí cíle za hotovou implementaci.
@@ -718,8 +718,22 @@ ArgoMi používá univerzální konfigurační model. Země prodejního trhu, m�
 
 Tento model je závazným architektonickým směrem pro F6. Jeho doménový návrh a ADR jsou vedeny v kroku F6-30; do jeho schválení se nesmí uzavřít cenový výpočet F6-08 ani navazující ocenění košíku. Stávající migrace zůstávají neměnné; nutné změny se provedou pouze dopřednými migracemi.
 
+### 17.1 Technická realizace historické referenční ceny (F6-27b)
+
+První technická verze historického výpočtu je implementována v Pricing a Catalog; její CI ověření proběhlo v runu \`48289834080\`. Lokální migrace a \`check.bat\` čekají na potvrzení.
+
+- Catalog vede append-only \`product_variant_availability_history\`. Baseline pro existující varianty začíná okamžikem migrace; starší dostupnost se nedopočítává ani neodhaduje. Databázové triggery zachycují vložení varianty a změny stavu produktu.
+- Pricing čte poslední cenový bod účinný nejpozději na začátku referenčního okna a všechny následující změny. Výpočet sloučí časovou osu cenových složek a doložené dostupnosti; nepoužívá pouhé \`MIN()\` nad změnami uvnitř okna.
+- Identita první verze je trh, měna, veřejný kanál \`storefront\`, konkrétní varianta a kanonicky seřazená ID pevných zákaznických voleb. Výpočetní model je verzován jako \`fixed-option-deltas-v1\`.
+- Výsledek nese \`AUTOMATIC\`, \`MANUAL_REVIEW\` nebo \`REJECTED\`, období, důvod a ID cenových i dostupnostních historických záznamů.
+- Automatický výsledek je povolen pouze při úplné historii všech cenových složek uložených včetně daně. Netto složky, neúplná historie, období před baseline, parametrické vzorce bez verzované implementace a individuální ruční ceny končí ručním posouzením. Nikdy se nepoužije aktuální sazba daně pro minulost.
+- Veřejný kontrakt \`PricingFacade::calculateLowestReferencePrice()\` je připraven pro budoucí promo workflow. Samostatný mechanismus kampaní/slev v projektu zatím neexistuje; veřejné oznámení slevy proto není implementováno.
+
+Tato implementace je technický fail-closed základ, nikoliv právní potvrzení, že konkrétní produktová konfigurace představuje samostatnou právní referenční jednotku. Před produkční aktivací konkrétního sortimentu a pravidel zůstává nutné odborné ověření pro ČR a Německo.
+
 ## Historie revizí
 
+- **1.69 · 9. 12. 2026:** F6-27b – implementována historická referenční cena s cenou účinnou na začátku okna, append-only historií dostupnosti variant, verzí pevného cenového modelu a auditními ID důkazů. Automatika pouze pro úplné gross složky; veřejné promo workflow zatím neexistuje. CI run `48289834080` prošel; lokální ověření čeká.
 - **1.68 · 9. 12. 2026:** F6-27a – schválen doménový kontrakt referenční ceny včetně veřejných/individuálních nabídek, tržní a kanálové identity, konfigurovatelných produktů, historické daně a fail-closed výsledků; podrobnosti v ADR-0003. Bez změny kódu a schématu.
 
 
