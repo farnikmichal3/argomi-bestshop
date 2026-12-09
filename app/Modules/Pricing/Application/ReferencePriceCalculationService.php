@@ -7,9 +7,11 @@ namespace App\Modules\Pricing\Application;
 use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\Dto\PriceHistoryPoint;
 use App\Modules\Pricing\Api\Dto\ReferencePriceResult;
+use App\Modules\Pricing\Api\Dto\VariantOfferAvailabilityEvent;
 use App\Modules\Pricing\Api\PriceHistoryReader;
 use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\ReferencePriceCalculator;
+use App\Modules\Pricing\Api\ReferencePriceChannel;
 use App\Modules\Pricing\Api\ReferencePriceStatus;
 use App\Modules\Pricing\Api\VariantOfferAvailabilityReader;
 use App\Shared\Domain\Money\Money;
@@ -30,6 +32,9 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
         private VariantOfferAvailabilityReader $availabilityReader,
     ) {}
 
+    /**
+     * @param list<int> $selectedOptionValueIds Konfigurace musí být předem ověřena přes Catalog API.
+     */
     public function calculate(
         int $productVariantId,
         array $selectedOptionValueIds,
@@ -75,6 +80,8 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
                 $periodStart,
                 $periodEnd,
                 'HISTORICAL_AVAILABILITY_UNKNOWN',
+                [],
+                $availability,
             );
         }
 
@@ -96,6 +103,13 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
                 $periodStart,
                 $periodEnd,
             );
+        }
+
+        $priceEvidence = [];
+        foreach ($components as $points) {
+            foreach ($points as $point) {
+                $priceEvidence[] = $point;
+            }
         }
 
         $timeline = [$periodStart->format('Y-m-d H:i:s.u') => $periodStart];
@@ -144,6 +158,8 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
                         $periodStart,
                         $periodEnd,
                         'HISTORICAL_PRICE_INCOMPLETE',
+                        $priceEvidence,
+                        $availability,
                     );
                 }
                 if (!$point->taxIncluded) {
@@ -154,6 +170,8 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
                         $periodStart,
                         $periodEnd,
                         'HISTORICAL_TAX_CONTEXT_REQUIRED',
+                        $priceEvidence,
+                        $availability,
                     );
                 }
                 $total = $total->add($point->amount);
@@ -167,6 +185,8 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
                     $periodStart,
                     $periodEnd,
                     'NEGATIVE_CONFIGURED_PRICE',
+                    $priceEvidence,
+                    $availability,
                 );
             }
 
@@ -184,6 +204,8 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
                 $periodStart,
                 $periodEnd,
                 'NO_PUBLIC_AVAILABILITY',
+                $priceEvidence,
+                $availability,
             );
         }
 
@@ -193,9 +215,13 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
             $productVariantId,
             $optionIds,
             $marketContext->marketId,
+            $marketContext->currency,
             $periodStart,
             $periodEnd,
             null,
+            ReferencePriceChannel::Storefront,
+            $priceEvidence,
+            $availability,
         );
     }
 
@@ -218,6 +244,7 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
             $seen[$id] = true;
             $result[] = $id;
         }
+        sort($result, SORT_NUMERIC);
         return $result;
     }
 
@@ -238,6 +265,8 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
 
     /**
      * @param list<int> $optionIds
+     * @param list<PriceHistoryPoint> $priceEvidence
+     * @param list<VariantOfferAvailabilityEvent> $availabilityEvidence
      */
     private function manual(
         int $variantId,
@@ -246,6 +275,8 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
         DateTimeImmutable $start,
         DateTimeImmutable $end,
         string $reason,
+        array $priceEvidence = [],
+        array $availabilityEvidence = [],
     ): ReferencePriceResult {
         return new ReferencePriceResult(
             ReferencePriceStatus::ManualReview,
@@ -253,14 +284,20 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
             $variantId,
             $optionIds,
             $context->marketId,
+            $context->currency,
             $start,
             $end,
             $reason,
+            ReferencePriceChannel::Storefront,
+            $priceEvidence,
+            $availabilityEvidence,
         );
     }
 
     /**
      * @param list<int> $optionIds
+     * @param list<PriceHistoryPoint> $priceEvidence
+     * @param list<VariantOfferAvailabilityEvent> $availabilityEvidence
      */
     private function rejected(
         int $variantId,
@@ -269,6 +306,8 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
         DateTimeImmutable $start,
         DateTimeImmutable $end,
         string $reason,
+        array $priceEvidence = [],
+        array $availabilityEvidence = [],
     ): ReferencePriceResult {
         return new ReferencePriceResult(
             ReferencePriceStatus::Rejected,
@@ -276,9 +315,13 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
             $variantId,
             $optionIds,
             $context->marketId,
+            $context->currency,
             $start,
             $end,
             $reason,
+            ReferencePriceChannel::Storefront,
+            $priceEvidence,
+            $availabilityEvidence,
         );
     }
 }
