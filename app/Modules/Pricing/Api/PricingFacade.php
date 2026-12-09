@@ -74,6 +74,7 @@ final readonly class PricingFacade
      * Vyhodnotí historickou referenční cenu přes doloženou dostupnost a historii
      * všech cenových složek. Volající musí předat konfiguraci ověřenou přes Catalog API.
      */
+    /** @param list<int> $productOptionValueIds */
     public function calculateLowestReferencePrice(
         int $productVariantId,
         array $productOptionValueIds,
