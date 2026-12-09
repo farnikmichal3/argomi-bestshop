@@ -36,6 +36,7 @@ $points = $reader->findHistory(
 
 Assert::notSame([], $points);
 Assert::true($points[0]->effectiveAt <= $start);
+Assert::true($points[0]->historyRecordId > 0);
 Assert::same(PriceSubjectType::VARIANT, $points[0]->subjectType);
 Assert::same($variantId, $points[0]->subjectId);
 Assert::same('CZK', $points[0]->amount->currency->code);
