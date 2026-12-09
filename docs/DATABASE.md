@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – databáze
 
-**Revize:** 2.48 · 9. 12. 2026  
+**Revize:** 2.49 · 9. 12. 2026  
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
   
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
@@ -9,15 +9,15 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **113 SQL migračních souborů**:
+V aktuálním repozitáři je **116 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 48 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 50 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 7 | Základní číselníky a referenční data |
-| `dummy-data` | 58 | Demo obsah a verzované systémové překlady pro UI |
+| `dummy-data` | 59 | Demo obsah a verzované systémové překlady pro UI |
 
-### Structures (48)
+### Structures (51)
 
 ```text
 migrations/structures/
@@ -69,9 +69,12 @@ migrations/structures/
 2026-12-07-080000-stock-movement-append-only.sql
 2026-12-08-090000-stock-low-threshold.sql
 2026-12-08-100000-stock-movement-actor-audit.sql
+2026-12-09-090000-product-variant-availability-history.sql
+2026-12-09-100000-product-variant-availability-events.sql
+2026-12-09-110000-product-variant-availability-state.sql
 ```
 
-### Basic data (6)
+### Basic data (7)
 
 ```text
 migrations/basic-data/
@@ -84,7 +87,7 @@ migrations/basic-data/
 2026-12-08-100000-inventory-admin-roles.sql
 ```
 
-### Dummy data (57)
+### Dummy data (59)
 
 ```text
 migrations/dummy-data/
@@ -146,13 +149,8 @@ migrations/dummy-data/
 2026-12-06-160000-seed-shipping-admin-translations.sql
 2026-12-06-170000-seed-demo-shipping-methods.sql
 2026-12-08-110000-seed-inventory-admin-translations.sql
+2026-12-09-080000-move-inventory-admin-translations.sql
 ```
-
-Nextras Migrations řadí soubory **globálně podle názvu**, nikoliv po skupinách jako tři nezávislé fáze. Skupiny a závislosti jsou nastaveny v \`config/common.neon\`:
-- \`basic-data\` závisí na \`structures\`,
-- \`dummy-data\` závisí na \`basic-data\`.
-
-Časové prefixy proto musí zachovat skutečné pořadí všech již aplikovaných migrací napříč skupinami. Nová migrace musí mít prefix až za poslední již aplikovanou migrací v příslušném prostředí. Již aplikované migrační soubory se neupravují; opravy se přidávají novým dopředným souborem.
 
 ## 2. Schéma v1 – tabulky
 
@@ -164,7 +162,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Systémové překlady | `catalog_message_translation`, `cart_message_translation`, `checkout_message_translation`, `admin_message_translation` (každá doména vlastní svou tabulku) |
 | Trhy | `sales_market`, `sales_market_currency` |
 | Daně | `tax_class`, `tax_rate`, `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration`, `tax_registration_verification_event`, `tax_profile_audit_event`, `tax_registration_identifier_access_event`, `tax_registration_blind_index_reindex_event`, `tax_jurisdiction_catalog`, `tax_regime_catalog`, `tax_scenario_rule_set`, `tax_scenario_rule_set_jurisdiction`, `tax_scenario_rule_set_regime`, `tax_scenario_rule_set_registration_requirement` |
-| Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií), `product_template` (označení konceptu jako opakovaně použitelné šablony) |
+| Katalog | `product`, `product_translation`, `category`, `category_translation`, `product_category`, `attribute`, `attribute_translation`, `attribute_value`, `attribute_value_translation`, `product_variant_axis`, `product_variant`, `product_attribute_value`, `product_variant_attribute_value`, `product_option`, `product_option_translation`, `product_option_value`, `product_option_value_translation`, `product_relation`, `product_image` (vazby na Media), `product_image_alt_translation`, `product_image_derivative` (odvozené katalogové vazby médií), `product_variant_availability_history` (append-only důkaz veřejné dostupnosti variant), `product_template` (označení konceptu jako opakovaně použitelné šablony) |
 | Média | `media_asset`, `media_asset_derivative` |
 | Administrátorská identita | `admin_user`, `admin_role`, `admin_user_role` |
 | Ceník a měny | `currency`, `iso4217_catalog_release`, `iso4217_currency` |
@@ -475,7 +473,15 @@ Následující body shrnují schválený doménový směr a aktuální stav data
 Po dopředných migracích F6-30d-01/02/04, F6-30f-02, F6-30e-04, F6-30h-06, F6-30e-03e, F6-30e-03f, F6-30h-04 a F6-12 obsahuje aktuální inventář **78 aplikačních tabulek a 124 fyzických FK** po 42 strukturálních migracích. Všech šest obchodních tabulek má povinný `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Čtyři cenové tabulky používají unikátní klíče rozšířené o trh a měnu.
 
 
+## F6-27b – historická dostupnost a referenční cena
+
+Migrace \`2026-12-09-090000-product-variant-availability-history.sql\` zakládá append-only tabulku \`product_variant_availability_history\` s FK na variantu a baseline pro existující varianty v okamžiku migrace. Migrace \`2026-12-09-100000-product-variant-availability-events.sql\` doplňuje triggery pro vložení varianty a změnu stavu produktu. Baseline se nikdy nepovažuje za důkaz dostupnosti před časem migrace.
+
+Historické body dostupnosti nelze aktualizovat ani odstranit. Pricing čte historické ceny variant a zákaznických voleb včetně posledního bodu před začátkem referenčního okna; kalkulátor sloučí časovou osu cen a dostupnosti. Netto složky bez historického daňového výsledku zůstávají na ručním posouzení. CI ověřilo 81 tabulek, 131 FK a 161 PHPT testů (1 záměrný skip); lokální migrace a \`check.bat\` čekají na potvrzení.
+
 ## Historie revizí
+
+- **2.49 · 9. 12. 2026:** Inventář aktualizován na 116 migrací (50 structures, 7 basic-data, 59 dummy-data), 81 tabulek a 131 FK. Doplněna append-only historie veřejné dostupnosti variant a F6-27b reference-price read model; CI `48289834080` prošlo, lokální ověření čeká.
 - **2.44 · 6. 12. 2026:** F6-12 přidává append-only `option_value_price_history`, auditní FK autora variantní historie a role `pricing_viewer` / `pricing_manager`. Demo ceny jsou ověřeny pro 15 variant a dvě zákaznické volby v CZK/EUR. Inventář 101 SQL souborů (42 structures, 5 basic-data, 54 dummy-data), 78 aplikačních tabulek, 124 fyzických FK a 137 PHPT; CI `47626481121` a lokální migrace, `check.bat` i prohlížeč potvrzeny.
 - **2.43 · 5. 12. 2026:** F6-08d/e: doplněna migrace klasifikace zákaznických voleb a CS/EN systémové překlady. Inventář 97 SQL souborů (41 structures, 4 basic-data, 52 dummy-data), 77 aplikačních tabulek, 119 fyzických FK a 132 PHPT; CI `47501048631` prošlo. Lokální migrace a `check.bat` čekají na potvrzení.
 - **2.42 · 5. 12. 2026:** F6-30h-04 přidává šest tabulek a šest FK pro typovaný katalog jurisdikcí, režimů a verzovaných pravidel scénářů. Inventář: 95 SQL souborů (40 structures, 4 basic-data, 51 dummy-data), 77 aplikačních tabulek, 119 fyzických FK a 132 PHPT. CI `47498802037` a lokální migrace/`check.bat` uživatelem potvrzeny. Právní konfigurace nejsou seedovány bez odborného ověření.
