@@ -91,6 +91,36 @@ Assert::same('fixed-option-deltas-v1', $result->pricingModelVersion);
 Assert::count(5, $result->priceEvidence);
 Assert::count(3, $result->availabilityEvidence);
 
+// Změna účinná přesně v periodEnd už do předchozího období nepatří.
+$boundaryHistory = $history;
+$boundaryHistory['VARIANT:12'][] = new PriceHistoryPoint(
+    104,
+    PriceSubjectType::VARIANT,
+    12,
+    new Money(5000, $currency),
+    true,
+    $end,
+);
+$boundaryPriceReader = new class($boundaryHistory) implements PriceHistoryReader {
+    public function __construct(private array $history) {}
+
+    public function findHistory(
+        PriceSubjectType $subjectType,
+        int $subjectId,
+        MarketContext $marketContext,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): array {
+        return $this->history[$subjectType->value . ':' . $subjectId] ?? [];
+    }
+};
+$boundaryResult = (new ReferencePriceCalculationService($boundaryPriceReader, $availabilityReader, $verifiedPolicy))
+    ->calculate(12, [21], $context, $start, $end);
+Assert::same(ReferencePriceStatus::Automatic, $boundaryResult->status);
+Assert::notNull($boundaryResult->amount);
+Assert::same(10000, $boundaryResult->amount->minorAmount);
+
+
 // Bez explicitně ověřené právní jednotky výrobku se výsledek nesmí uvolnit automaticky.
 $unverifiedPolicy = new class implements ReferencePricePolicyReader {
     public function isLegalReferenceUnitVerified(
