@@ -9,6 +9,7 @@ use App\Modules\Pricing\Api\Dto\VariantOfferAvailabilityEvent;
 use App\Modules\Pricing\Api\PriceHistoryReader;
 use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\ReferencePriceStatus;
+use App\Modules\Pricing\Api\ReferencePricePolicyReader;
 use App\Modules\Pricing\Api\ReferencePriceChannel;
 use App\Modules\Pricing\Api\VariantOfferAvailabilityReader;
 use App\Modules\Pricing\Application\ReferencePriceCalculationService;
@@ -89,6 +90,23 @@ Assert::same(ReferencePriceChannel::Storefront, $result->channel);
 Assert::same('fixed-option-deltas-v1', $result->pricingModelVersion);
 Assert::count(5, $result->priceEvidence);
 Assert::count(3, $result->availabilityEvidence);
+
+// Bez explicitně ověřené právní jednotky výrobku se výsledek nesmí uvolnit automaticky.
+$unverifiedPolicy = new class implements ReferencePricePolicyReader {
+    public function isLegalReferenceUnitVerified(
+        int $productVariantId,
+        array $selectedOptionValueIds,
+        MarketContext $marketContext,
+        ReferencePriceChannel $channel,
+    ): bool {
+        return false;
+    }
+};
+$unverifiedResult = (new ReferencePriceCalculationService($priceReader, $availabilityReader, $unverifiedPolicy))
+    ->calculate(12, [21], $context, $start, $end);
+Assert::same(ReferencePriceStatus::ManualReview, $unverifiedResult->status);
+Assert::same('LEGAL_REFERENCE_UNIT_UNVERIFIED', $unverifiedResult->reasonCode);
+Assert::count(5, $unverifiedResult->priceEvidence);
 
 // The last price effective before the window must participate even when it is below every change inside it.
 $startPriceReader = new class($currency) implements PriceHistoryReader {
