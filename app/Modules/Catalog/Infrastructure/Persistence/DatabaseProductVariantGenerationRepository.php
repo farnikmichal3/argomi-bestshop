@@ -13,7 +13,7 @@ final readonly class DatabaseProductVariantGenerationRepository implements Produ
 {
     public function __construct(
         private Explorer $database,
-        private DatabaseProductVariantAvailabilityRecorder $availabilityRecorder,
+        private DatabaseProductVariantAvailabilityRepository $availabilityRecorder,
     ) {}
 
     public function findProductStatus(int $productId): ?string
