@@ -14,7 +14,10 @@ use UnexpectedValueException;
 
 final class DatabaseProductWriteRepository implements ProductWriteRepository
 {
-    public function __construct(private readonly Explorer $database) {}
+    public function __construct(
+        private readonly Explorer $database,
+        private readonly DatabaseProductVariantAvailabilityRecorder $availabilityRecorder,
+    ) {}
 
     public function isCodeAvailable(string $code, ?int $excludeProductId = null): bool
     {
@@ -87,12 +90,28 @@ final class DatabaseProductWriteRepository implements ProductWriteRepository
 
     public function updateProduct(int $productId, string $code, ProductStatus $status, ProductType $type, int $taxClassId): void
     {
+        $currentStatus = $this->findStatus($productId);
+        if ($currentStatus === null) {
+            throw new UnexpectedValueException('Produkt nebyl nalezen.');
+        }
+
         $this->database->table('product')->where('id', $productId)->update([
             'code' => $code,
             'status' => $status->value,
             'type' => $type->value,
             'tax_class_id' => $taxClassId,
         ]);
+
+        if ($currentStatus !== $status) {
+            $reason = $status === ProductStatus::Active
+                ? \\App\\Modules\\Catalog\\Api\\ProductVariantAvailabilityChangeReason::ProductActivated
+                : \\App\\Modules\\Catalog\\Api\\ProductVariantAvailabilityChangeReason::ProductDeactivated;
+            $this->availabilityRecorder->recordForProduct(
+                $productId,
+                $status === ProductStatus::Active,
+                $reason,
+            );
+        }
     }
 
     public function saveTranslation(
