@@ -44,6 +44,7 @@ try {
     $end = $now->modify('+1 day');
     $created = $reader->findHistoryForPeriod($variantId, $start, $end);
     Assert::count(1, $created);
+    Assert::true($created[0]->historyRecordId > 0);
     Assert::same(true, $created[0]->isAvailable);
     Assert::same(ProductVariantAvailabilityChangeReason::VariantCreated, $created[0]->reason);
 
