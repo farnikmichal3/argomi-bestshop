@@ -1,7 +1,7 @@
 # Inventory
 
 **Stav:** veřejné API dostupnosti, skladových rezervací, spotřeby a evidence skladových pohybů  
-**Revize:** 2.2 · 9. 12. 2026
+**Revize:** 2.3 · 9. 12. 2026
 
 ## Odpovědnost modulu
 
@@ -62,6 +62,19 @@ Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává sloupec a validac
 
 Samostatná stránka `/admin/inventory` je součástí administračního rozhraní, proto její systémové texty vlastní `TranslationDomain::Admin` a ukládají se do `admin_message_translation`. Platí to pro navigaci i všechny klíče `inventory.*`, včetně popisků formulářů a historie pohybů. Texty se zobrazují podle administračního locale z `AdminAccessTrait`; jazyk obsahu ani zákaznický locale se tím nemění. Historický seed F6-22 původně vložil `inventory.*` do katalogové tabulky; dopředná migrace `2026-12-09-080000-move-inventory-admin-translations.sql` přesouvá všechny hodnoty i metadata do správné vlastnické tabulky a odstraňuje původní katalogové řádky.
 
+## Administrační sklad
+
+Samostatná stránka `/admin/inventory` čte data přes `InventoryFacade` a veřejný `InventoryAdminReader`; presenter ani Latte šablona nečtou skladové tabulky přímo. Přehled uvádí produkt/variantu, SKU, sledování skladu, fyzické, rezervované a dostupné množství, backorder a limit nízkého skladu. Historie pohybů je stránkovaně omezená (výchozí limit 100) a zobrazuje důvod, změnu, poznámku a autora.
+
+- `inventory_viewer` má pouze právo číst přehled a historii.
+- `inventory_manager` může kromě čtení provést příjem (`receipt`), vratku (`return`) a inventurní korekci (`adjustment`). `admin` má plný přístup.
+- Každý ruční pohyb znovu kontroluje oprávnění a aktivní identitu administrátora; autor se ukládá do `stock_movement`. Historické záznamy bez doložitelného autora zůstávají `legacy`.
+- UI neposkytuje ruční prodejní pohyb `sale`. Ten může vzniknout pouze spotřebou rezervace pro konkrétní položku umístěné živé objednávky.
+- Množství se parsuje jako přesná `Quantity` na tři desetinná místa. Příjem a vratka jsou kladné; korekce je nenulová a nesmí snížit fyzický stav pod nulu ani pod rezervované množství.
+- Všechny texty samostatné stránky a formulářů vlastní `TranslationDomain::Admin` a ukládají se v `admin_message_translation` v CS/EN. Historický chybný seed byl opraven dopřednou migrací `2026-12-09-080000-move-inventory-admin-translations.sql`; původní seed zůstal neměnný.
+
+Aktuální testovací sada obsahuje 13 PHPT souborů v `tests/Modules/Inventory/`, včetně read API, oprávnění, skladových pohybů, databázových zákazů změny historie, rezervací, souběhu, spotřeby a přechodových událostí.
+
 ## DI a závislosti
 
 `InventoryExtension` se registruje automaticky přes `ModuleRegistry`. Fasáda a služby se vyhledávají konvencí suffixů `Facade` a `Service`. Interní persistence implementuje vlastní aplikační kontrakt; modul nepoužívá cizí interní třídy.
@@ -75,4 +88,4 @@ Samostatná stránka `/admin/inventory` je součástí administračního rozhran
 - `StockMovementIntegration.phpt` ověřuje příjem, vratku, kladnou/zápornou korekci, ochranu rezervovaného množství a atomický zápis pohybu.
 - `StockReservationConcurrencyIntegration.phpt` ověřuje souběh dvou nezávislých databázových spojení při rezervaci posledního kusu, zamykání řádku, odmítnutí druhé rezervace a bezpečný cleanup.
 
-F6-17 až F6-24 jsou dokončeny. F6-24 ověřil české a anglické texty administračních modulů Tax, Pricing a Inventory a opravil vlastnictví překladů samostatné stránky Inventory: všechny klíče `inventory.*` jsou načítány z `TranslationDomain::Admin` a ukládány v `admin_message_translation`. Dopředná migrace `2026-12-09-080000-move-inventory-admin-translations.sql` přesunula existující hodnoty i metadata z chybně použité katalogové tabulky; původní seed zůstal neměnný. Lokálně byly úspěšně provedeny aplikační i testovací migrace, `translations:check` a `check.bat` (`All active checks passed`); uživatel potvrdil funkční stránku v administraci. F6-22 přidává `InventoryAdminReader`/`DatabaseInventoryAdminRepository`, veřejné metody fasády pro skladový přehled a historii a administrační stránku `/admin/inventory`. `inventory_viewer` má pouze čtecí oprávnění; `inventory_manager` může přijímat zboží, evidovat vratky a provádět korekce; `admin` má plný přístup. Všechny zápisy procházejí `InventoryFacade` a ověřují oprávnění i ID přihlášeného administrátora. Admin UI používá databázové CS/EN překlady. Test `InventoryAdminReaderIntegration.phpt` ověřuje read API; CI run `48245860769` prošel s 158 PHPT testy (1 záměrný skip) a uživatel potvrdil lokální `check.bat` i funkční zobrazení a překlady. F6-23 doplnil regresní kontroly vstupní validace a ochrany spotřeby rezervace; CI run `48252106790` i lokální `check.bat` (`All active checks passed`) prošly. Počet PHPT souborů zůstává 158, protože byly rozšířeny existující testy. F6-19 přidává migraci append-only triggerů; F6-20 přidává souběhový integrační test `StockReservationConcurrencyIntegration.phpt`, který přes dvě nezávislá spojení ověřuje, že pouze jedna transakce získá poslední fyzický kus a druhá po commitu první skončí `InsufficientStockException`. Produkční rezervační logika již používá `SELECT ... FOR UPDATE`, takže nebyla měněna. F6-21 přidává per-variant `low_stock_threshold` a přechodové doménové události `StockLow`/`OutOfStock`; backorder nevytváří falešné `OutOfStock`. Aktuální inventář činí 114 SQL migračních souborů (48 structures, 7 basic-data, 59 dummy-data), 80 aplikačních tabulek a 130 fyzických FK; testovací sada má 158 PHPT testů. CI run `48002786401` pro F6-21 a CI run `48245860769` pro F6-22 prošly. Uživatel potvrdil aplikační i testovací migrace a kompletní lokální `check.bat` s výsledkem `All active checks passed`. Integrace objednávkového workflow zůstává odložena do F9.
+F6-17 až F6-24 jsou dokončeny. F6-25 aktualizuje tento README podle aktuálního API a administračního workflow; nemění implementaci, schéma ani testy. Aktuální inventář činí 114 SQL migračních souborů (48 structures, 7 basic-data, 59 dummy-data), 80 aplikačních tabulek a 130 fyzických FK; testovací sada obsahuje 158 PHPT souborů. CI runy `48002786401`, `48245860769` a `48252106790` prošly; uživatel potvrdil lokální `check.bat` (`All active checks passed`) i funkční admin sklad a překlady.
