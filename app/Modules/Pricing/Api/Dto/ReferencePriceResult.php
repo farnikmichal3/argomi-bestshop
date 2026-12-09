@@ -30,10 +30,11 @@ final readonly class ReferencePriceResult
         public DateTimeImmutable $periodEnd,
         public ?string $reasonCode,
         public ReferencePriceChannel $channel = ReferencePriceChannel::Storefront,
+        public string $pricingModelVersion = 'fixed-option-deltas-v1',
         public array $priceEvidence = [],
         public array $availabilityEvidence = [],
     ) {
-        if ($productVariantId < 1 || $salesMarketId < 1 || $periodEnd <= $periodStart) {
+        if ($productVariantId < 1 || $salesMarketId < 1 || $periodEnd <= $periodStart || trim($pricingModelVersion) === '') {
             throw new InvalidArgumentException('Identita nebo období referenční ceny není platné.');
         }
         if (($status === ReferencePriceStatus::Automatic) !== ($amount !== null)) {
