@@ -8,6 +8,9 @@ use App\Modules\Pricing\Api\ConfiguredUnitPriceCalculator;
 use App\Modules\Pricing\Api\CustomerOptionPriceReader;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
+use App\Modules\Pricing\Api\Dto\ReferencePriceResult;
+use App\Modules\Pricing\Api\ReferencePriceCalculator;
+use App\Modules\Pricing\Api\ReferencePriceStatus;
 use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\PriceUnavailableException;
 use App\Modules\Pricing\Api\PricingFacade;
@@ -59,12 +62,44 @@ $calculator = new class implements ConfiguredUnitPriceCalculator {
     }
 };
 
-$facade = new PricingFacade($variantReader, $optionReader, $calculator);
+$periodStart = new DateTimeImmutable('2026-11-01T00:00:00+00:00');
+$periodEnd = new DateTimeImmutable('2026-12-01T00:00:00+00:00');
+$referenceResult = new ReferencePriceResult(
+    ReferencePriceStatus::ManualReview,
+    null,
+    15,
+    [27],
+    7,
+    $periodStart,
+    $periodEnd,
+    'HISTORICAL_AVAILABILITY_UNKNOWN',
+);
+$referenceCalculator = new class($referenceResult) implements ReferencePriceCalculator {
+    public function __construct(private ReferencePriceResult $result) {}
+
+    public function calculate(
+        int $productVariantId,
+        array $selectedOptionValueIds,
+        MarketContext $marketContext,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
+    ): ReferencePriceResult {
+        Assert::same(15, $productVariantId);
+        Assert::same([27], $selectedOptionValueIds);
+        Assert::same(7, $marketContext->marketId);
+        Assert::same('2026-11-01', $periodStart->format('Y-m-d'));
+        Assert::same('2026-12-01', $periodEnd->format('Y-m-d'));
+        return $this->result;
+    }
+};
+
+$facade = new PricingFacade($variantReader, $optionReader, $calculator, $referenceCalculator);
 
 Assert::true((new ReflectionClass(PricingFacade::class))->isFinal());
 Assert::true((new ReflectionClass(PricingFacade::class))->isReadOnly());
 Assert::same($expectedVariant, $facade->findVariantPrice(15, $marketContext));
 Assert::same($expectedOption, $facade->findCustomerOptionPrice(27, $marketContext));
+Assert::same($referenceResult, $facade->calculateLowestReferencePrice(15, [27], $marketContext, $periodStart, $periodEnd));
 
 $missingVariantReader = new class implements VariantPriceReader {
     public function findPrice(int $productVariantId, MarketContext $marketContext): VariantPrice
@@ -78,7 +113,7 @@ $missingOptionReader = new class implements CustomerOptionPriceReader {
         throw new PriceUnavailableException(PriceSubjectType::CUSTOMER_OPTION_VALUE, $productOptionValueId, $marketContext);
     }
 };
-$missingPriceFacade = new PricingFacade($missingVariantReader, $missingOptionReader, $calculator);
+$missingPriceFacade = new PricingFacade($missingVariantReader, $missingOptionReader, $calculator, $referenceCalculator);
 /** @var PriceUnavailableException $missingVariantException */
 $missingVariantException = Assert::exception(
     static fn () => $missingPriceFacade->findVariantPrice(15, $marketContext),
