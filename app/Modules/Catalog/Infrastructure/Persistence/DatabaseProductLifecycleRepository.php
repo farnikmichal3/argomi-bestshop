@@ -21,7 +21,7 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
 {
     public function __construct(
         private Explorer $database,
-        private DatabaseProductVariantAvailabilityRecorder $availabilityRecorder,
+        private DatabaseProductVariantAvailabilityRepository $availabilityRecorder,
     ) {}
 
     public function findStatus(int $productId): ?ProductStatus
