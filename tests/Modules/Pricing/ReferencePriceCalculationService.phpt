@@ -76,6 +76,7 @@ Assert::same(null, $result->reasonCode);
 Assert::same(4, $result->salesMarketId);
 Assert::same('CZK', $result->currency->code);
 Assert::same(ReferencePriceChannel::Storefront, $result->channel);
+Assert::same('fixed-option-deltas-v1', $result->pricingModelVersion);
 Assert::count(5, $result->priceEvidence);
 Assert::count(3, $result->availabilityEvidence);
 
