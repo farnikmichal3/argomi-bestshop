@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Infrastructure\Persistence;
 
 use App\Modules\Catalog\Application\ProductWriteRepository;
+use App\Modules\Catalog\Api\ProductVariantAvailabilityChangeReason;
 use App\Modules\Catalog\Domain\Product\ProductStatus;
 use App\Modules\Catalog\Domain\Product\ProductType;
 use App\Shared\Domain\Locale\Locale;
@@ -104,8 +105,8 @@ final class DatabaseProductWriteRepository implements ProductWriteRepository
 
         if ($currentStatus !== $status) {
             $reason = $status === ProductStatus::Active
-                ? \\App\\Modules\\Catalog\\Api\\ProductVariantAvailabilityChangeReason::ProductActivated
-                : \\App\\Modules\\Catalog\\Api\\ProductVariantAvailabilityChangeReason::ProductDeactivated;
+                ? ProductVariantAvailabilityChangeReason::ProductActivated
+                : ProductVariantAvailabilityChangeReason::ProductDeactivated;
             $this->availabilityRecorder->recordForProduct(
                 $productId,
                 $status === ProductStatus::Active,
