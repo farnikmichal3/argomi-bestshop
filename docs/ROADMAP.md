@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.310 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.311 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 1
+Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 313, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -78,6 +78,9 @@ Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 1
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.311 (9. 12. 2026)
+- Pricing README aktualizováno na revizi 3.18: doplněn prvotní právní audit F6-27 pro CZ/DE s odkazy na oficiální předpisy a pokyny a se seznamem dosud otevřených technických otázek. F6-27 zůstává ROZDĚLÁNO; bez změny schématu a kódu.
+- F6-25 dokumentační kontrola CI runem [48263030934](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/48263030934) úspěšně prošla. Nová aktualizace Pricing README je rovněž pouze dokumentační a nevyžaduje migrace ani lokální testy.
 ### v3.310 (9. 12. 2026)
 - F6-25 dokumentační commit prošel CI runem [48263030934](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/48263030934). Šlo pouze o dokumentaci; CI ověřilo běžný workflow projektu, nebyly změněny aplikace, migrace ani testy.
 - Zahájen F6-27 – právní audit referenční ceny při oznámení slev pro CZ/DE. Předběžně ověřeny EU čl. 6a a pokyny Komise, český § 12a a německý § 11 PAngV. Otevřené návrhové body: cena účinná na začátku 30denního okna, daňově úplná spotřebitelská cena, odlišnosti nového zboží a postupných slev v CZ/DE, individuální versus veřejné slevové kódy, prodejní kanál a konfigurace produktu. Zatím bez změny ZAMĚRU, kódu nebo schématu; čeká na uzavření právního a technického rozsahu.
