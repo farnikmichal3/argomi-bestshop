@@ -12,13 +12,14 @@ use InvalidArgumentException;
 final readonly class ProductVariantAvailabilityEvent
 {
     public function __construct(
+        public int $historyRecordId,
         public int $productVariantId,
         public bool $isAvailable,
         public DateTimeImmutable $effectiveAt,
         public ProductVariantAvailabilityChangeReason $reason,
     ) {
-        if ($productVariantId < 1) {
-            throw new InvalidArgumentException('ID varianty musí být kladné.');
+        if ($historyRecordId < 1 || $productVariantId < 1) {
+            throw new InvalidArgumentException('ID historického bodu a varianty musí být kladné.');
         }
     }
 }
