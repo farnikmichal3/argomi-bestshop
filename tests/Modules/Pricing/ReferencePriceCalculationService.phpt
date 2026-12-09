@@ -50,8 +50,8 @@ $priceReader = new class($history) implements PriceHistoryReader {
 };
 $availability = [
     new VariantOfferAvailabilityEvent(201, 12, true, new DateTimeImmutable('2026-10-01T00:00:00+00:00'), 'baseline'),
-    new VariantOfferAvailabilityEvent(201, 12, false, new DateTimeImmutable('2026-11-20T00:00:00+00:00'), 'product_deactivated'),
-    new VariantOfferAvailabilityEvent(201, 12, true, new DateTimeImmutable('2026-11-25T00:00:00+00:00'), 'product_activated'),
+    new VariantOfferAvailabilityEvent(202, 12, false, new DateTimeImmutable('2026-11-20T00:00:00+00:00'), 'product_deactivated'),
+    new VariantOfferAvailabilityEvent(203, 12, true, new DateTimeImmutable('2026-11-25T00:00:00+00:00'), 'product_activated'),
 ];
 $availabilityReader = new class($availability) implements VariantOfferAvailabilityReader {
     /** @param list<VariantOfferAvailabilityEvent> $events */
