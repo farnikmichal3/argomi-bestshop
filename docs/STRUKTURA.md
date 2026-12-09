@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – struktura projektu
 
 **Stav:** schválená základní struktura  
-**Revize:** 4.89 · 9. 12. 2026  
+**Revize:** 4.90 · 9. 12. 2026  
 **Zdroj stromu:** aktuální strom repozitáře na větvi `main`, ověřeno 9. 12. 2026
 
 Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není to návrh alternativního stromu. Nové soubory se mají zařazovat do existujících částí podle odpovědnosti.
@@ -12,6 +12,8 @@ Tento dokument popisuje strukturu, kterou projekt skutečně používá. Není t
 app/
 ├── Bootstrap.php
 ├── Bootstrap/
+│   ├── Pricing/
+│   │   └── CatalogVariantOfferAvailabilityService.php
 │   └── Tax/
 │       ├── CatalogTaxableSupplyGroupAssessmentFactory.php
 │       ├── ConfiguredProductPriceAssessmentService.php
@@ -31,6 +33,7 @@ app/
 │   │   ├── Api/
 │   │   │   ├── Dto/
 │   │   │   │   ├── ProductCustomerOptionValueData.php
+│   │   │   │   └── ProductVariantAvailabilityEvent.php
 │   │   │   │   ├── ProductRelationItem.php
 │   │   │   │   ├── ProductRelationOption.php
 │   │   │   │   ├── ProductRelationOrder.php
@@ -41,6 +44,8 @@ app/
 │   │   │   │   └── VariantMatrixValue.php
 │   │   │   ├── Event/
 │   │   │   ├── CustomerOptionTaxSupplyRole.php
+│   │   │   ├── ProductVariantAvailabilityChangeReason.php
+│   │   │   ├── ProductVariantAvailabilityReader.php
 │   │   │   ├── ProductCustomerOptionWriter.php
 │   │   │   ├── ProductRelationKind.php
 │   │   │   ├── ProductRelationReader.php
@@ -165,7 +170,15 @@ app/
 │   │   │   ├── Dto/VariantPrice.php
 │   │   │   ├── Dto/CustomerOptionPrice.php
 │   │   │   ├── Dto/ConfiguredUnitPrice.php
+│   │   │   ├── Dto/PriceHistoryPoint.php
+│   │   │   ├── Dto/ReferencePriceResult.php
+│   │   │   └── Dto/VariantOfferAvailabilityEvent.php
 │   │   │   ├── PricingFacade.php
+│   │   │   ├── PriceHistoryReader.php
+│   │   │   ├── ReferencePriceCalculator.php
+│   │   │   ├── ReferencePriceChannel.php
+│   │   │   ├── ReferencePriceStatus.php
+│   │   │   ├── VariantOfferAvailabilityReader.php
 │   │   │   ├── VariantPriceReader.php
 │   │   │   ├── CustomerOptionPriceReader.php
 │   │   │   ├── PriceWriter.php
@@ -175,6 +188,7 @@ app/
 │   │   │   └── PricingPermission.php
 │   │   ├── Application/
 │   │   │   ├── ConfiguredUnitPriceCalculationService.php
+│   │   │   ├── ReferencePriceCalculationService.php
 │   │   │   └── PricingPermissionResolver.php
 │   │   └── Infrastructure/
 │   │       ├── DI/PricingExtension.php
@@ -647,18 +661,18 @@ Tato hranice je automaticky vynucována Deptrac pravidlem `Shared: [External]` a
 
 ## 10. Stav implementace modulů a otevřené práce
 
-Adresáře modulů nejsou důkazem hotové funkčnosti. K 6. 12. 2026 je skutečný rozsah následující:
+Adresáře modulů nejsou důkazem hotové funkčnosti. K 9. 12. 2026 je skutečný rozsah následující:
 
 | Modul/oblast | Skutečný stav |
 |---|---|
-| Catalog | Rozsáhlé doménové a administrační API; kategorie, produkty, varianty, atributy, zákaznické volby, produktové vztahy a mediální vazby. Zákaznické produktové stránky nejsou dokončeny. |
+| Catalog | Rozsáhlé doménové a administrační API; kategorie, produkty, varianty, atributy, zákaznické volby, produktové vztahy a mediální vazby. Navíc append-only `product_variant_availability_history`, lifecycle triggery a veřejné `ProductVariantAvailabilityReader` pro důkaz historické dostupnosti variant. Zákaznické produktové stránky nejsou dokončeny. |
 | Media | Implementovaná knihovna, upload, bezpečné úložiště mimo www/, WebP deriváty, administrační oprávnění a explicitní publikování veřejných derivátů. |
 | Translation | Implementovaná databázová překladová infrastruktura, cache, diagnostika a správa jazyků/vlastních textů. |
 | Identity | Základ administrátorského přihlášení, oddělené session/cookies a CLI vytvoření účtu; nejde o kompletní ACL/RBAC ani správu účtů v UI. |
 | Inventory | Veřejné čtení dostupnosti, rezervace a atomická spotřeba prodejní rezervace; transakční zápis příjmu, vratky a korekce přes veřejné API. Každá změna fyzického množství zapisuje odpovídající `stock_movement`; historie je databázově append-only. Korekce nesmí snížit stav pod rezervované množství. Prodejní `sale` je vyhrazen spotřebě rezervace. Objednávkový workflow se napojí ve F9. F6-22 již dodává administrační skladové UI s přehledem zásob a historií pohybů, příjmem, vratkou a korekcí přes veřejnou `InventoryFacade`; oprávnění `inventory_viewer`, `inventory_manager` a `admin` se vynucují i na serveru. Manuální pohyby nesou auditního autora; historické záznamy bez doložitelného autora zůstávají `legacy`. Stránka je v `UI/Admin/Inventory` a používá CS/EN systémové překlady. |
-| Tax | Veřejný `TaxFacade`, sazby podle země a data platnosti, přesný i zaokrouhlený výpočet DPH a typovaná klasifikace skupiny zákaznických voleb. Kompoziční brána v `Bootstrap/Tax` ověřuje vybrané hodnoty přes veřejné Catalog API a blokuje neúplné/ručně posuzované konfigurace před Pricing kalkulací. F6-01 až F6-08 jsou dokončeny; CI run `47632072685` i lokální `check.bat` potvrzeny. |
+| Tax | Veřejný `TaxFacade`, sazby podle země a data platnosti, přesný i zaokrouhlený výpočet DPH a typovaná klasifikace skupiny zákaznických voleb. Kompoziční brána v `Bootstrap/Tax` ověřuje vybrané hodnoty přes veřejné Catalog API. Plný historický TaxContext resolver a právně ověřené scénáře zůstávají otevřené; F6-27b proto netto cenové složky bezpečně předává k ručnímu posouzení. |
 | Market | `MarketFacade`, `MarketContextReader`, DTO `MarketContext` a `MarketContextQueryService`; explicitní výběr aktivního trhu a ověření povolené měny. CI, lokální `check.bat` i návazné Pricing čtení a zápisy jsou ověřeny. Cart/Orders zatím nemají plná cenová/obchodní workflow. |
-| Pricing | Veřejné read API pro variantní ceny a zákaznické cenové rozdíly, kalkulace konfigurace, typovaná chyba chybějící ceny a transakční admin zápisy s append-only historií. Čtení i zápisy respektují explicitní `MarketContext`; F6-08 fail-closed klasifikační brána a F6-10 jsou dokončeny. F6-12a je ověřeno; správa cen dopravy čeká na Shipping. |
+| Pricing | Veřejné read/write API pro variantní ceny a zákaznické cenové rozdíly, kalkulace konfigurace, typovaná chyba chybějící ceny a transakční admin zápisy s append-only historií. F6-27b přidává historický výpočet referenční ceny přes cenu na začátku okna, dostupnost variant a auditní důkazy; automatika pouze pro úplné gross složky a kanál `storefront`. Netto/nejisté scénáře zůstávají na ručním posouzení. |
 | Cart, Checkout, Customer, Mailing, Orders, Payments, Settings | Připravené hranice/adresáře a částečné databázové základy; plná aplikační workflow nejsou implementována. |
 | Shipping | Veřejné read/write API cen metod dopravy podle explicitního `MarketContext`, transakční zápis s append-only historií a typované vyhodnocení hranice dopravy zdarma nad explicitním `Money` součtem. Výsledek rozlišuje nenastavenou, nedosaženou a dosaženou hranici; bez odvozování součtu a bez FX. F6-11a/b mají potvrzené CI i lokální kontroly; F6-11c má zelené CI run `47647497123` (142 PHPT, migrace, PHPStan, coding standards a Deptrac), lokální `check.bat` potvrzen uživatelem.
 
@@ -674,6 +688,7 @@ Editor produktu používá samostatné dynamické jazykové záložky pro obsah 
 
 ## 11. Historie
 
+| 9. 12. 2026 | v4.90: F6-27b doplňuje Catalog o append-only historii veřejné dostupnosti variant a Pricing o historický výpočet referenční ceny včetně ceny na začátku okna, pevné konfigurace, verze modelu a auditních ID důkazů. CI run `48289834080` prošel (161 PHPT, 1 záměrný skip); lokální migrace a `check.bat` čekají. |
 | 8. 12. 2026 | v4.88: F6-21 doplňuje Inventory o per-variant `low_stock_threshold` a doménové události `StockLow`/`OutOfStock`, vyhodnocované při pohybech, rezervacích a změně limitu. Backorder nevyvolá falešné `OutOfStock`. Migrace přidává pouze sloupec a CHECK; 110 SQL migrací, 153 PHPT, 80 tabulek a 129 FK. CI i lokální kontroly potvrzeny. |
 | 8. 12. 2026 | v4.87: F6-20 ověřuje souběžné rezervace posledního kusu dvěma nezávislými databázovými spojeními; stávající řádkové zamykání `SELECT ... FOR UPDATE` obstálo. Bez změny struktury a migrací. Inventář 109 SQL migrací, 152 PHPT; CI i lokální kontroly potvrzeny. |
 | 7. 12. 2026 | v4.85: Inventory doplněno o atomickou spotřebu skladové rezervace pro položku umístěné živé objednávky, idempotentní odpis fyzického i rezervovaného množství a prodejní `stock_movement`. CI run `47827774789` prošel (108 migrací, 150 PHPT, PHPStan, coding standards a Deptrac); uživatel potvrdil lokální migrace a `check.bat`. |
