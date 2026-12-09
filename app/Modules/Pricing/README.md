@@ -1,6 +1,6 @@
 # Modul Pricing
 
-**Revize:** 3.18 · 9. 12. 2026
+**Revize:** 3.19 · 9. 12. 2026
 
 Modul `Pricing` vlastní cenotvorbu. Odpovídá za peněžní ceny variant,
 cenové příplatky zákaznických voleb, sestavení výsledné ceny, cenová pravidla
@@ -34,7 +34,13 @@ Oficiální podklady: [směrnice 98/6/ES, čl. 6a](https://eur-lex.europa.eu/leg
 - Je nutné rozhodnout, zda se referenční cena v první verzi vyhodnocuje pro každou variantu samostatně, pro základní produkt, nebo také pro nakonfigurované kombinace zákaznických voleb.
 - Aktuální `PriceWriter` zapisuje ruční změny se zdrojem `manual`; samostatný promo/discount workflow ani tabulka kampaní zatím neexistují. Samotné zobrazení referenční ceny proto musí být navázáno na jasně definovaný mechanismus oznámení slevy.
 
-F6-27 je ve fázi právního a technického vymezení. Zatím se nemění `ZAMER.md`, databázové schéma ani aplikační kód. Rozsah a pravidla musí být schváleny před implementací; tento README není právním stanoviskem.
+F6-27 je rozděleno do tří navazujících částí:
+
+1. **F6-27a – právní a doménový kontrakt:** ověřit aktuální pravidla EU/ČR/DE, výjimky a přesnou identitu referenční ceny; bez právně neověřených předpokladů.
+2. **F6-27b – historický výpočet:** určit a implementovat nejnižší celkovou spotřebitelskou cenu v referenčním období včetně ceny účinné na jeho začátku a správného historického daňového zacházení.
+3. **F6-27c – oznámení slevy:** napojit výsledek na skutečný mechanismus veřejných slev/kampaní a jeho zobrazení, aniž by se individuální nabídky zaměňovaly za veřejné slevy.
+
+Uživatel odsouhlasil toto rozdělení. F6-27a je nutnou podmínkou před změnou `ZAMER.md`, databázového schématu nebo aplikačního kódu. Zatím se nemění kód ani schéma. Tento dokument není právním stanoviskem.
 Testovací sada obsahuje 10 PHPT souborů v `tests/Modules/Pricing/`, včetně tržní izolace CZK/EUR, chybějících cen, výpočtu konfigurace, oprávnění a transakčního zápisu historie.
 
 **F6-26 je HOTOVO:** změna ceny zapisuje `variant_price_history` včetně zdroje `manual`, autora a poznámky; identický zápis historii neduplikuje. **F6-27 zůstává PLÁN:** nejnižší cena za předchozích 30 dní při zobrazení slevy. Před implementací je nutné uzavřít právní výklad a určit přesný rozsah výpočtu i zobrazení; tato funkce zatím není implementována.
@@ -146,7 +152,7 @@ Cenové tabulky `variant_price`, `variant_price_history` a `option_value_price` 
 
 ## Historie revizí
 
-- **3.18 · 9. 12. 2026:** zahájen F6-27 – prvotní právní audit referenční ceny pro CZ/DE, oficiální zdroje, rozdíly nového zboží a postupných slev a otevřené technické otázky historického výpočtu. Bez změny kódu či schématu.
+- **3.19 · 9. 12. 2026:** F6-27 rozděleno na právní/doménový kontrakt, historický výpočet celkové spotřebitelské ceny a napojení na oznámení slevy. Rozdělení odsouhlasil uživatel; bez změny kódu či schématu.
 - **3.17 · 9. 12. 2026:** F6-25 – audit dokumentace podle aktuálního API, persistence a administračního workflow. Doplněn přesný stav zápisu a append-only historie cen, tržní izolace, oprávnění, přesnost a výslovné oddělení hotového F6-26 od plánovaného právního pravidla F6-27.
 - **3.16 · 7. 12. 2026:** F6-12b ve Shipping i F6-13 v Pricing jsou uzavřeny. Doplněno ověření CZK/EUR demo cen pro 15 variant a dvě zákaznické volby, přesných součtů a izolace DE/EUR; CI run `47659744599` a lokální `check.bat` potvrzeny. Srovnán zastaralý stav F6-12b v této dokumentaci.
 
