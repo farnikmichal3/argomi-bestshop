@@ -220,6 +220,7 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
             $periodEnd,
             null,
             ReferencePriceChannel::Storefront,
+            'fixed-option-deltas-v1',
             $priceEvidence,
             $availability,
         );
@@ -289,6 +290,7 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
             $end,
             $reason,
             ReferencePriceChannel::Storefront,
+            'fixed-option-deltas-v1',
             $priceEvidence,
             $availabilityEvidence,
         );
@@ -320,6 +322,7 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
             $end,
             $reason,
             ReferencePriceChannel::Storefront,
+            'fixed-option-deltas-v1',
             $priceEvidence,
             $availabilityEvidence,
         );
