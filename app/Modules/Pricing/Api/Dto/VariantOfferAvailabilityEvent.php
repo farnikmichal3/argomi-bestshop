@@ -11,12 +11,13 @@ use InvalidArgumentException;
 final readonly class VariantOfferAvailabilityEvent
 {
     public function __construct(
+        public int $historyRecordId,
         public int $productVariantId,
         public bool $isAvailable,
         public DateTimeImmutable $effectiveAt,
         public string $reason,
     ) {
-        if ($productVariantId < 1 || trim($reason) === '') {
+        if ($historyRecordId < 1 || $productVariantId < 1 || trim($reason) === '') {
             throw new InvalidArgumentException('Událost dostupnosti varianty není platná.');
         }
     }
