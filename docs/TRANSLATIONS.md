@@ -1,7 +1,7 @@
 # ArgoMi-BestShop – překladový subsystém
 
 **Stav:** závazný architektonický standard; implementace postupně  
-**Revize:** 1.36 · 9. 12. 2026
+**Revize:** 1.37 · 9. 12. 2026
 
 ## 1. Základní pravidlo
 
@@ -215,7 +215,7 @@ Jazyk se určuje z parametru `lang` aktivní routy. Před použitím se ověří
 
 ### Historie revizí
 
-- **1.36 · 9. 12. 2026:** F6-24 opravuje vlastnictví textů samostatné administrační stránky Inventory. `inventory.*` se přesouvá z `catalog_message_translation` do `admin_message_translation`, včetně metadat; Inventory presenter a formuláře používají `TranslationDomain::Admin`. Pricing zůstává v Catalog, protože je součástí editoru produktu; Tax zůstává v Admin. CI run `48256849930` prošel včetně migrací obou databází, PHPT testů, PHPStan, coding standards a Deptrac; lokální migrace a `check.bat` čekají na potvrzení uživatelem.
+- **1.37 · 9. 12. 2026:** F6-24 uzavřen po úspěšném CI runu `48256849930` a potvrzených lokálních migracích aplikační i testovací databáze, `translations:check` a `check.bat` (`All active checks passed`). Uživatel ověřil funkční zobrazení Inventory v administraci. `inventory.*` je vlastněno doménou Admin; migrace zachovala hodnoty i metadata. Tax zůstává v Admin a Pricing v Catalog, protože je součástí editoru produktu.
 
 - **1.35 · 6. 12. 2026:** doplněn systémový klíč `pricing.price_unavailable` v cs/en přes idempotentní seed `2026-12-06-130000-seed-pricing-missing-price-translations.sql`; vlastní překlady se nepřepisují. CI a lokální migrace/`check.bat` potvrzeny.
 
