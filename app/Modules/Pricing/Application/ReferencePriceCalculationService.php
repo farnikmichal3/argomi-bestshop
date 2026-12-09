@@ -22,9 +22,9 @@ use InvalidArgumentException;
 /**
  * Rekonstruuje historickou cenu konkrétní konfigurace pouze z doložených stavů.
  *
- * Automatický výsledek je zatím povolen pouze pro cenové složky uložené včetně
- * daně. Čisté/netto složky vyžadují plný historický Tax resolver a končí ručním
- * posouzením; současná sazba se nikdy nepoužije zpětně.
+ * Automatický výsledek vyžaduje úplné hrubé cenové podklady i explicitně
+ * ověřenou právní jednotku. Čisté/netto složky vyžadují historický Tax resolver
+ * a končí ručním posouzením; současná sazba se nikdy nepoužije zpětně.
  */
 final readonly class ReferencePriceCalculationService implements ReferencePriceCalculator
 {
