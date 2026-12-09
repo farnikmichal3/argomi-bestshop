@@ -60,7 +60,7 @@ final readonly class PriceHistoryQueryService implements PriceHistoryReader
         foreach ($this->database->table($table)
             ->where($criteria)
             ->where('effective_at > ?', $start)
-            ->where('effective_at <= ?', $end)
+            ->where('effective_at < ?', $end)
             ->order('effective_at ASC, id ASC')
             ->fetchAll() as $row) {
             $points[] = $this->map($row, $subjectType, $subjectId, $amountColumn, $marketContext);
