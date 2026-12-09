@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Infrastructure\Persistence;
 
 use App\Modules\Catalog\Application\ProductLifecycleRepository;
-use App\Modules\Catalog\Api\ProductVariantAvailabilityChangeReason;
 use App\Modules\Catalog\Domain\Product\ProductStatus;
 use Nette\Database\Explorer;
 use Nette\Database\Table\ActiveRow;
@@ -20,10 +19,7 @@ use UnexpectedValueException;
  */
 final readonly class DatabaseProductLifecycleRepository implements ProductLifecycleRepository
 {
-    public function __construct(
-        private Explorer $database,
-        private DatabaseProductVariantAvailabilityRepository $availabilityRecorder,
-    ) {}
+    public function __construct(private Explorer $database) {}
 
     public function findStatus(int $productId): ?ProductStatus
     {
@@ -46,12 +42,6 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
 
     public function archiveProduct(int $productId): void
     {
-        $this->availabilityRecorder->recordForProduct(
-            $productId,
-            false,
-            ProductVariantAvailabilityChangeReason::ProductArchived,
-        );
-
         $this->database->table('product')
             ->where('id', $productId)
             ->update(['status' => ProductStatus::Archived->value]);
@@ -213,14 +203,7 @@ final readonly class DatabaseProductLifecycleRepository implements ProductLifecy
             if (!$variant instanceof ActiveRow) {
                 throw new UnexpectedValueException('Databáze nepotvrdila vytvoření kopie varianty.');
             }
-            $sourceVariantId = $this->integer($row->id, 'product_variant.id');
-            $targetVariantId = $this->integer($variant->id, 'product_variant.id');
-            $mapping[$sourceVariantId] = $targetVariantId;
-            $this->availabilityRecorder->record(
-                $targetVariantId,
-                false,
-                ProductVariantAvailabilityChangeReason::VariantCreated,
-            );
+            $mapping[$this->integer($row->id, 'product_variant.id')] = $this->integer($variant->id, 'product_variant.id');
         }
 
         return $mapping;
