@@ -33,7 +33,7 @@ app/
 │   │   ├── Api/
 │   │   │   ├── Dto/
 │   │   │   │   ├── ProductCustomerOptionValueData.php
-│   │   │   │   └── ProductVariantAvailabilityEvent.php
+│   │   │   │   ├── ProductVariantAvailabilityEvent.php
 │   │   │   │   ├── ProductRelationItem.php
 │   │   │   │   ├── ProductRelationOption.php
 │   │   │   │   ├── ProductRelationOrder.php
@@ -172,7 +172,7 @@ app/
 │   │   │   ├── Dto/ConfiguredUnitPrice.php
 │   │   │   ├── Dto/PriceHistoryPoint.php
 │   │   │   ├── Dto/ReferencePriceResult.php
-│   │   │   └── Dto/VariantOfferAvailabilityEvent.php
+│   │   │   ├── Dto/VariantOfferAvailabilityEvent.php
 │   │   │   ├── PricingFacade.php
 │   │   │   ├── PriceHistoryReader.php
 │   │   │   ├── ReferencePriceCalculator.php
