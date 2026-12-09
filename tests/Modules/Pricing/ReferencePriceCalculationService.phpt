@@ -24,13 +24,13 @@ $end = new DateTimeImmutable('2026-12-01T00:00:00+00:00');
 
 $history = [
     'VARIANT:12' => [
-        new PriceHistoryPoint(PriceSubjectType::VARIANT, 12, new Money(10000, $currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
-        new PriceHistoryPoint(PriceSubjectType::VARIANT, 12, new Money(9000, $currency), true, new DateTimeImmutable('2026-11-10T00:00:00+00:00')),
-        new PriceHistoryPoint(PriceSubjectType::VARIANT, 12, new Money(11000, $currency), true, new DateTimeImmutable('2026-11-25T00:00:00+00:00')),
+        new PriceHistoryPoint(101, PriceSubjectType::VARIANT, 12, new Money(10000, $currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
+        new PriceHistoryPoint(101, PriceSubjectType::VARIANT, 12, new Money(9000, $currency), true, new DateTimeImmutable('2026-11-10T00:00:00+00:00')),
+        new PriceHistoryPoint(101, PriceSubjectType::VARIANT, 12, new Money(11000, $currency), true, new DateTimeImmutable('2026-11-25T00:00:00+00:00')),
     ],
     'CUSTOMER_OPTION_VALUE:21' => [
-        new PriceHistoryPoint(PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(2000, $currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
-        new PriceHistoryPoint(PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(1000, $currency), true, new DateTimeImmutable('2026-11-15T00:00:00+00:00')),
+        new PriceHistoryPoint(102, PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(2000, $currency), true, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
+        new PriceHistoryPoint(102, PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(1000, $currency), true, new DateTimeImmutable('2026-11-15T00:00:00+00:00')),
     ],
 ];
 $priceReader = new class($history) implements PriceHistoryReader {
@@ -48,9 +48,9 @@ $priceReader = new class($history) implements PriceHistoryReader {
     }
 };
 $availability = [
-    new VariantOfferAvailabilityEvent(12, true, new DateTimeImmutable('2026-10-01T00:00:00+00:00'), 'baseline'),
-    new VariantOfferAvailabilityEvent(12, false, new DateTimeImmutable('2026-11-20T00:00:00+00:00'), 'product_deactivated'),
-    new VariantOfferAvailabilityEvent(12, true, new DateTimeImmutable('2026-11-25T00:00:00+00:00'), 'product_activated'),
+    new VariantOfferAvailabilityEvent(201, 12, true, new DateTimeImmutable('2026-10-01T00:00:00+00:00'), 'baseline'),
+    new VariantOfferAvailabilityEvent(201, 12, false, new DateTimeImmutable('2026-11-20T00:00:00+00:00'), 'product_deactivated'),
+    new VariantOfferAvailabilityEvent(201, 12, true, new DateTimeImmutable('2026-11-25T00:00:00+00:00'), 'product_activated'),
 ];
 $availabilityReader = new class($availability) implements VariantOfferAvailabilityReader {
     /** @param list<VariantOfferAvailabilityEvent> $events */
@@ -76,7 +76,7 @@ Assert::same(null, $result->reasonCode);
 // A netto component cannot be reconstructed without a complete historical Tax decision.
 $netHistory = $history;
 $netHistory['CUSTOMER_OPTION_VALUE:21'] = [
-    new PriceHistoryPoint(PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(2000, $currency), false, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
+    new PriceHistoryPoint(102, PriceSubjectType::CUSTOMER_OPTION_VALUE, 21, new Money(2000, $currency), false, new DateTimeImmutable('2026-10-01T00:00:00+00:00')),
 ];
 $netReader = new class($netHistory) implements PriceHistoryReader {
     public function __construct(private array $history) {}
@@ -104,6 +104,7 @@ $lateBaseline = new class implements VariantOfferAvailabilityReader {
         DateTimeImmutable $periodEnd,
     ): array {
         return [new VariantOfferAvailabilityEvent(
+            202,
             12,
             true,
             new DateTimeImmutable('2026-11-15T00:00:00+00:00'),
@@ -124,6 +125,7 @@ $newVariantAvailability = new class implements VariantOfferAvailabilityReader {
         DateTimeImmutable $periodEnd,
     ): array {
         return [new VariantOfferAvailabilityEvent(
+            203,
             12,
             false,
             new DateTimeImmutable('2026-11-15T00:00:00+00:00'),
