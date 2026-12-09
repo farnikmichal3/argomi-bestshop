@@ -8,6 +8,8 @@ use App\Modules\Market\Api\Dto\MarketContext;
 use App\Modules\Pricing\Api\Dto\ConfiguredUnitPrice;
 use App\Modules\Pricing\Api\Dto\CustomerOptionPrice;
 use App\Modules\Pricing\Api\Dto\VariantPrice;
+use App\Modules\Pricing\Api\Dto\ReferencePriceResult;
+use DateTimeImmutable;
 
 /**
  * Veřejná vstupní fasáda modulu Pricing.
@@ -19,7 +21,8 @@ final readonly class PricingFacade
     public function __construct(
         private VariantPriceReader $variantPriceReader,
         private CustomerOptionPriceReader $customerOptionPriceReader,
-        private ConfiguredUnitPriceCalculator $configuredUnitPriceCalculator,\n        private ReferencePriceCalculator $referencePriceCalculator,
+        private ConfiguredUnitPriceCalculator $configuredUnitPriceCalculator,
+        private ReferencePriceCalculator $referencePriceCalculator,
     ) {}
 
     /**
@@ -75,8 +78,8 @@ final readonly class PricingFacade
         int $productVariantId,
         array $productOptionValueIds,
         MarketContext $marketContext,
-        \\DateTimeImmutable $periodStart,
-        \\DateTimeImmutable $periodEnd,
+        DateTimeImmutable $periodStart,
+        DateTimeImmutable $periodEnd,
     ): ReferencePriceResult {
         return $this->referencePriceCalculator->calculate(
             $productVariantId,
