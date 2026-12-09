@@ -22,6 +22,7 @@ final readonly class CatalogVariantOfferAvailabilityService implements PricingVa
         $events = [];
         foreach ($this->catalogReader->findHistoryForPeriod($productVariantId, $periodStart, $periodEnd) as $event) {
             $events[] = new VariantOfferAvailabilityEvent(
+                $event->historyRecordId,
                 $event->productVariantId,
                 $event->isAvailable,
                 $event->effectiveAt,
