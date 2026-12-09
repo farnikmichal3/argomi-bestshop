@@ -5,6 +5,8 @@ Inventory product availability aggregates tracked variants and keeps untracked a
 
 use App\Modules\Inventory\Api\Dto\VariantAvailabilityStatus;
 use App\Modules\Inventory\Api\InventoryFacade;
+use App\Shared\Domain\Quantity\Quantity;
+use Nette\Database\Explorer;
 use Tester\Assert;
 use Tests\Support\IntegrationTestBootstrap;
 
@@ -100,18 +102,18 @@ foreach ($tshirtExpected as $index => $expected) {
 
     Assert::same($expected['quantity'], $expected['movement_delta'], 'Physical stock must reconcile to the append-only movement ledger.');
 
-    $onHand = App\\Shared\\Domain\\Quantity\\Quantity::fromDecimal($expected['quantity']);
-    $reserved = App\\Shared\\Domain\\Quantity\\Quantity::fromDecimal($expected['reserved'] ?? '0.000');
+    $onHand = Quantity::fromDecimal($expected['quantity']);
+    $reserved = Quantity::fromDecimal($expected['reserved'] ?? '0.000');
     $available = $onHand->subtract($reserved);
-    if ($available->compareTo(App\\Shared\\Domain\\Quantity\\Quantity::fromInteger(0)) < 0) {
-        $available = App\\Shared\\Domain\\Quantity\\Quantity::fromInteger(0);
+    if ($available->compareTo(Quantity::fromInteger(0)) < 0) {
+        $available = Quantity::fromInteger(0);
     }
 
     Assert::same($onHand->toDecimalString(), $actual->quantityOnHand?->toDecimalString());
     Assert::same($reserved->toDecimalString(), $actual->quantityReserved?->toDecimalString());
     Assert::same($available->toDecimalString(), $actual->quantityAvailable?->toDecimalString());
 
-    if ($available->compareTo(App\\Shared\\Domain\\Quantity\\Quantity::fromInteger(0)) > 0) {
+    if ($available->compareTo(Quantity::fromInteger(0)) > 0) {
         Assert::same(VariantAvailabilityStatus::InStock, $actual->status);
         $expectedTrackedAvailable += $available->milliUnits;
     } elseif ($expected['allow_backorder']) {
@@ -126,7 +128,7 @@ Assert::same($expectedUntracked, $tshirt->untrackedVariantCount);
 Assert::same($expectedMissing, $tshirt->missingStockRecordCount);
 Assert::same($expectedBackorder, $tshirt->hasBackorderVariant);
 Assert::same(
-    App\\Shared\\Domain\\Quantity\\new Quantity($expectedTrackedAvailable)->toDecimalString(),
+    new Quantity($expectedTrackedAvailable)->toDecimalString(),
     $tshirt->trackedQuantityAvailable->toDecimalString(),
 );
 
