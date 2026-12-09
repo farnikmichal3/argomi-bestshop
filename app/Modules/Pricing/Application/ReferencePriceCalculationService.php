@@ -12,7 +12,6 @@ use App\Modules\Pricing\Api\PriceSubjectType;
 use App\Modules\Pricing\Api\ReferencePriceCalculator;
 use App\Modules\Pricing\Api\ReferencePriceStatus;
 use App\Modules\Pricing\Api\VariantOfferAvailabilityReader;
-use App\Modules\Pricing\Api\Dto\VariantOfferAvailabilityEvent;
 use App\Shared\Domain\Money\Money;
 use DateTimeImmutable;
 use InvalidArgumentException;
