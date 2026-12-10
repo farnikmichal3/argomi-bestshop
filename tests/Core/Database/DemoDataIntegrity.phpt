@@ -146,26 +146,25 @@ Assert::same(
 
 // Počáteční demo stav je neměnný seed. Aktuální stav se ale může legitimně
 // lišit kvůli pozdějším administrátorským příjmům, vratkám a úpravám.
-// Proto ověřujeme seed proti původnímu číselníku a současný stav proti celé
-// append-only účetní historii, nikoli proti původnímu množství.
+// Test proto používá SKU jako stabilní obchodní identifikátor, nikoli interní ID.
 $expectedOpeningBalances = [
-    1 => '25.000',
-    2 => '40.000',
-    3 => '30.000',
-    4 => '20.000',
-    6 => '15.000',
-    7 => '100.000',
-    8 => '80.000',
-    9 => '60.000',
-    10 => '120.000',
-    11 => '90.000',
-    12 => '35.000',
-    13 => '50.000',
-    15 => '12.000',
+    'TSHIRT-BK-S' => '25.000',
+    'TSHIRT-BK-M' => '40.000',
+    'TSHIRT-BK-L' => '30.000',
+    'TSHIRT-WH-S' => '20.000',
+    'TSHIRT-WH-L' => '15.000',
+    'CABLE-CC-1M-BK' => '100.000',
+    'CABLE-CC-2M-BK' => '80.000',
+    'CABLE-CC-2M-WH' => '60.000',
+    'CABLE-CA-1M-BK' => '120.000',
+    'CABLE-CA-2M-BK' => '90.000',
+    'GAN-1X65-WH' => '35.000',
+    'GAN-2X65-BK' => '50.000',
+    'GAN-3X100-BK' => '12.000',
 ];
 
 $openingRows = $pdo->query(
-    "SELECT movement.product_variant_id, CAST(movement.delta AS CHAR) AS opening_delta
+    "SELECT variant.sku, CAST(movement.delta AS CHAR) AS opening_delta
        FROM stock_movement movement
        INNER JOIN product_variant variant ON variant.id = movement.product_variant_id
        INNER JOIN product product ON product.id = variant.product_id
@@ -175,9 +174,9 @@ $openingRows = $pdo->query(
 
 $actualOpeningBalances = [];
 foreach ($openingRows as $openingRow) {
-    $variantId = (int) $openingRow['product_variant_id'];
-    Assert::false(isset($actualOpeningBalances[$variantId]), 'Each demo variant must have exactly one opening movement.');
-    $actualOpeningBalances[$variantId] = (string) $openingRow['opening_delta'];
+    $sku = (string) $openingRow['sku'];
+    Assert::false(isset($actualOpeningBalances[$sku]), 'Each demo variant must have exactly one opening movement.');
+    $actualOpeningBalances[$sku] = (string) $openingRow['opening_delta'];
 }
 ksort($actualOpeningBalances);
 ksort($expectedOpeningBalances);
