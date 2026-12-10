@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – diagram databázového schématu
 
-**Revize:** 2.26 · 6. 12. 2026  
+**Revize:** 2.27 · 10. 12. 2026  
 
 
 **Autoritativní zdroj:** aktuální dopředné SQL migrace v `migrations/structures/`  
@@ -10,17 +10,17 @@ Tento dokument vizualizuje skutečné tabulky a cizí klíče po aplikaci všech
 
 ## 1. Přehled tabulek podle vlastníka
 
-Schéma obsahuje **78 aplikačních tabulek** a **124 cizích klíčů** po započtení všech 42 strukturálních migrací v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
+Schéma obsahuje **81 aplikačních tabulek** a **131 cizích klíčů** po započtení všech 51 strukturálních migračních souborů v aktuálním repozitáři; interní tabulka Nextras `migrations` se do aplikačního inventáře nepočítá. Vlastnictví označuje odpovědnost za doménová data, nikoli oprávnění jiných modulů přistupovat přímo do cizí persistence.
 
 | Modul | Tabulek | Oblast |
 |---|---:|---|
 | Market | 2 | Prodejní trhy a povolené měny. |
-| Catalog | 25 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
+| Catalog | 26 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 7 | Měny, katalog ISO 4217, ceny variant a jejich historie, ceny zákaznických voleb a jejich append-only historie. |
 | Tax | 16 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, append-only audity a typované katalogy jurisdikcí, režimů a verzovaných pravidel scénářů. |
-| Inventory | 2 | Skladové položky a pohyby. |
+| Inventory | 3 | Skladové položky a pohyby. |
 | Customer | 2 | Zákazníci a jejich adresy. |
-| Shipping | 3 | Způsoby dopravy, překlady a ceny dopravy. |
+| Shipping | 4 | Způsoby dopravy, překlady a ceny dopravy. |
 | Payments | 2 | Platební metody a překlady. |
 | Cart | 4 | Košíky, položky košíku, zvolené možnosti a systémové texty košíku. |
 | Orders | 6 | Objednávky, položky, snapshoty voleb, úpravy, historie stavů a daňové komponenty. |
@@ -45,7 +45,7 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `product_attribute_value` | Hodnota atributu na úrovni produktu, nikoli konkrétní varianty. |
 | `variant_price` / `variant_price_history` | Aktuální cena varianty a její historické body. Obě tabulky vyžadují `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují variantu × trh × měnu; historie navíc okamžik `effective_at`. Historie se nemaže spolu s variantou automaticky; auditní body jsou append-only a nesou volitelného autora. |
 | `option_value_price` / `option_value_price_history` | Aktuální cenový rozdíl zákaznické volby a jeho auditní historie podle hodnoty volby × trh × měna × čas účinnosti. Historie uchovává zdroj změny, autora a poznámku; RESTRICT FK a databázové triggery chrání historii před změnou či smazáním. |
-| `stock_item` / `stock_movement` | Aktuální stav zásoby varianty a neměnný skladový deník. Demo seed vytváří pro každou variantu s kladným počátečním stavem právě jeden příjem `demo_opening_balance`, jehož množství odpovídá `stock_item.quantity_on_hand`. Pohyby navázané přes `reference_type = 'shop_order'` jsou databázově zakázány pro demo objednávky. |
+| `stock_item` / `stock_movement` / `stock_reservation` | Aktuální stav zásoby varianty, neměnný skladový deník a rezervace konkrétní varianty. Rezervace je svázána s položkou živé objednávky až při spotřebě; aktivní, uvolněná, expirovaná a spotřebovaná rezervace mají databázově kontrolovaný životní cyklus. Demo seed vytváří pro každou variantu s kladným počátečním stavem právě jeden příjem `demo_opening_balance`, jehož množství odpovídá `stock_item.quantity_on_hand`. Pohyby navázané přes `reference_type = 'shop_order'` jsou databázově zakázány pro demo objednávky. |
 | `catalog_message_translation` / `cart_message_translation` / `checkout_message_translation` / `admin_message_translation` | Systémové texty vlastní příslušné domény. Každá tabulka uchovává stabilní `message_key` a jazykové znění; klíč je unikátní v rámci locale a tabulky. Společná tabulka `language` zůstává vlastnictvím infrastruktury Translation. |
 | `cart` | Košík uchovává `sales_market_id`; složený FK kontroluje, že jeho měna je povolena na daném trhu. `sales_market_id` je povinný (`NOT NULL`); všechny existující košíky byly explicitně namapovány na CZ. |
 | `cart_item` | Položka košíku odkazuje na variantu a ukládá identitu produktu pro kontrolu složené vazby. |
@@ -59,7 +59,7 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
 | `media_asset` / `media_asset_derivative` | Mediální položka a její odvozené obrazové soubory. Originály zůstávají v úložišti mimo `www/`; veřejný endpoint poskytuje pouze deriváty explicitně publikovaných položek. |
 | `product_image_alt_translation` | Lokalizovaný ALT text katalogové vazby obrázku; složený primární klíč `(product_image_id, locale)`, kaskáda při odstranění vazby obrázku a ochrana jazyka přes `language(code)`. |
-| `product_template` | Označení konceptu produktu jako opakovaně použitelné šablony. `product_id` je unikátní FK na `product(id)`; šablona musí zůstat ve stavu `draft`. |
+| `product_variant_availability_history` | Append-only časová osa veřejné dostupnosti varianty. Baseline vzniká až při migraci; triggery zaznamenávají vytvoření varianty a změny stavu produktu/varianty bez zpětného domýšlení historie. |\n| `product_template` | Označení konceptu produktu jako opakovaně použitelné šablony. `product_id` je unikátní FK na `product(id)`; šablona musí zůstat ve stavu `draft`. |
 | `product_image_derivative` | Odvozená varianta původní katalogové vazby obrázku; historická migrace zachovává stávající obrazové vazby. |
 | `outbox_message` | Technická integrační zpráva s vlastním životním cyklem. Volitelný `shop_order_id` odkazuje na objednávku; události `order.*` jej musí uvádět a JSON `payload.orderId` musí přesně odpovídat FK; databáze odmítá vazbu na demo objednávku. Stejná ochrana platí pro skladové pohyby s `reference_type = 'shop_order'`. Payload nesmí obsahovat tajné údaje. |
 
@@ -185,6 +185,7 @@ flowchart LR
     product_image["product_image"]
     product_image_derivative["product_image_derivative"]
     product_image_alt_translation["product_image_alt_translation"]
+    product_variant_availability_history["product_variant_availability_history"]
     catalog_message_translation["catalog_message_translation"]
   end
   subgraph Pricing["Pricing"]
@@ -193,6 +194,7 @@ flowchart LR
     variant_price["variant_price"]
     variant_price_history["variant_price_history"]
     option_value_price["option_value_price"]
+    option_value_price_history["option_value_price_history"]
     iso4217_catalog_release["iso4217_catalog_release"]
     iso4217_currency["iso4217_currency"]
   end
@@ -224,6 +226,7 @@ flowchart LR
     direction TB
     stock_item["stock_item"]
     stock_movement["stock_movement"]
+    stock_reservation["stock_reservation"]
   end
   subgraph Customer["Customer"]
     direction TB
@@ -235,6 +238,7 @@ flowchart LR
     shipping_method["shipping_method"]
     shipping_method_translation["shipping_method_translation"]
     shipping_method_price["shipping_method_price"]
+    shipping_method_price_history["shipping_method_price_history"]
   end
   subgraph Payments["Payments"]
     direction TB
@@ -336,6 +340,7 @@ flowchart LR
   product_image_derivative -->|product_image_id → id| product_image
   product_image_alt_translation -->|product_image_id → id| product_image
   product_image_alt_translation -->|locale → code| language
+  product_variant_availability_history -->|product_variant_id → id| product_variant
   media_asset_derivative -->|media_asset_id → id| media_asset
   product_image -->|product_variant_id, product_id → id, product_id| product_variant
   variant_price -->|product_variant_id → id| product_variant
@@ -347,14 +352,23 @@ flowchart LR
   option_value_price -->|product_option_value_id → id| product_option_value
   option_value_price -->|currency → code| currency
   option_value_price -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
+  option_value_price_history -->|product_option_value_id → id| product_option_value
+  option_value_price_history -->|sales_market_id → id| sales_market
+  option_value_price_history -->|currency → code| currency
+  option_value_price_history -->|admin_user_id → id| admin_user
   stock_item -->|product_variant_id → id| product_variant
   stock_movement -->|product_variant_id → id| product_variant
+  stock_reservation -->|product_variant_id → id| product_variant
+  stock_reservation -->|shop_order_item_id → id| shop_order_item
   customer_address -->|customer_id → id| customer
   shipping_method -->|tax_class_id → id| tax_class
   shipping_method_translation -->|shipping_method_id → id| shipping_method
   shipping_method_price -->|shipping_method_id → id| shipping_method
   shipping_method_price -->|currency → code| currency
   shipping_method_price -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
+  shipping_method_price_history -->|shipping_method_id → id| shipping_method
+  shipping_method_price_history -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
+  shipping_method_price_history -->|admin_user_id → id| admin_user
   payment_method_translation -->|payment_method_id → id| payment_method
   cart -->|customer_id → id| customer
   cart -->|currency → code| currency
