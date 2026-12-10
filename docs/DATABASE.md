@@ -326,10 +326,12 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 
 Databáze `argomi_bestshop` používá `utf8mb4` a kolaci `utf8mb4_0900_ai_ci`. Pro lokální vývoj jsou vytvořeny dva účty omezené na `argomi_bestshop`; pro testy jsou samostatné dva účty omezené výhradně na `argomi_bestshop_test`:
 
-| Účet | Oprávnění nad `argomi_bestshop.*` | Účel |
+| Účet | Oprávnění | Účel |
 |---|---|---|
 | `argomi_app` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Běžný provoz aplikace; bez oprávnění měnit schéma |
-| `argomi_migrator` | `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP`, `INDEX`, `REFERENCES`, `CREATE ROUTINE`, `ALTER ROUTINE`, `EXECUTE`, `TRIGGER` | Migrace vývojové databáze |\n| `argomi_test_app` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` nad `argomi_bestshop_test.*` | Výhradně aplikační připojení integračních testů |\n| `argomi_test_migrator` | DML/DDL oprávnění nad `argomi_bestshop_test.*` | Reset testovací databáze a její migrace |
+| `argomi_migrator` | DML/DDL oprávnění nad `argomi_bestshop.*` | Migrace vývojové databáze |
+| `argomi_test_app` | DML oprávnění nad `argomi_bestshop_test.*` | Výhradně aplikační připojení integračních testů |
+| `argomi_test_migrator` | DML/DDL oprávnění nad `argomi_bestshop_test.*` | Reset testovací databáze a její migrace |
 
 Hesla jsou generována MySQL a patří pouze do lokální konfigurace/bezpečného úložiště. Nikdy se neukládají do repozitáře ani do dokumentace. Účty nemají globální oprávnění ani `GRANT OPTION`.
 
