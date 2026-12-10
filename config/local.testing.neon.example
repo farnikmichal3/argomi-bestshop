@@ -19,7 +19,7 @@ dbal:
     driver: pdo_mysql
     host: 127.0.0.1
     database: argomi_bestshop_test
-    username: argomi_migrator
+    username: argomi_test_migrator
     password: 'REPLACE_WITH_LOCAL_MIGRATOR_PASSWORD'
     charset: utf8mb4
     connectionTz: '+00:00'
