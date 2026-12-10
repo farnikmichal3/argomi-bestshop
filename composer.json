@@ -62,7 +62,10 @@
 		"phpstan": "phpstan analyse",
 		"tester": "tester -j 1 tests -s",
 		"db:reset": "@php bin/console db:reset",
-		"test": "@tester",
+		"test": [
+			"@php bin/console-testing db:test-reset",
+			"@tester"
+		],
 		"cs": "php-cs-fixer fix --dry-run --diff",
 		"arch": "deptrac analyse --report-uncovered --no-progress"
 	},
