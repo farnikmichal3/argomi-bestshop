@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – databáze
 
-**Revize:** 2.49 · 9. 12. 2026  
+**Revize:** 2.50 · 10. 12. 2026  
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
   
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
@@ -9,11 +9,11 @@ Tento dokument popisuje SQL migrace, které jsou skutečně v repozitáři. Nep�
 
 ## 1. Autoritativní migrační soubory
 
-V aktuálním repozitáři je **116 SQL migračních souborů**:
+V aktuálním repozitáři je **117 SQL migračních souborů**:
 
 | Skupina | Počet | Význam |
 |---|---:|---|
-| `structures` | 50 | Počáteční schéma a všechny dopředné strukturální změny |
+| `structures` | 51 | Počáteční schéma a všechny dopředné strukturální změny |
 | `basic-data` | 7 | Základní číselníky a referenční data |
 | `dummy-data` | 59 | Demo obsah a verzované systémové překlady pro UI |
 
@@ -154,7 +154,7 @@ migrations/dummy-data/
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 48 aktuálních strukturálních migracích obsahuje aplikační schéma **80 tabulek** a **130 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou. F6-17 přidává `stock_reservation`; F6-18 rozšiřuje její životní cyklus o spotřebu a vazbu na `shop_order_item`, přičemž prodejní odpis zapisuje do `stock_movement`. F6-19 doplňuje veřejné transakční zápisy příjmu, vratky a korekce; databázové triggery v `2026-12-07-080000-stock-movement-append-only.sql` zakazují UPDATE/DELETE historie pohybů. F6-21 přidává `stock_item.low_stock_threshold` jako přesný nezáporný decimal limit pro každou variantu; `0.000` upozornění vypíná. Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává pouze sloupec a CHECK. F6-22 přidává do `stock_movement` typ autora a vazbu `admin_user_id` s FK na `admin_user`; nevzniká nová tabulka. Manuální `receipt`, `return` a `adjustment` vyžadují aktivní administrátorský účet. Historické řádky zůstávají `legacy`, protože jejich skutečného autora nelze zpětně rekonstruovat. Prodejní `sale` je databázově svázán se spotřebou rezervace a odpovídající položkou objednávky. Nová FK vazba zvyšuje celkový počet na 130.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 51 aktuálních strukturálních migračních souborech obsahuje aplikační schéma **81 tabulek** a **131 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou. F6-17 přidává `stock_reservation`; F6-18 rozšiřuje její životní cyklus o spotřebu a vazbu na `shop_order_item`, přičemž prodejní odpis zapisuje do `stock_movement`. F6-19 doplňuje veřejné transakční zápisy příjmu, vratky a korekce; databázové triggery v `2026-12-07-080000-stock-movement-append-only.sql` zakazují UPDATE/DELETE historie pohybů. F6-21 přidává `stock_item.low_stock_threshold` jako přesný nezáporný decimal limit pro každou variantu; `0.000` upozornění vypíná. Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává pouze sloupec a CHECK. F6-22 přidává do `stock_movement` typ autora a vazbu `admin_user_id` s FK na `admin_user`; nevzniká nová tabulka. Manuální `receipt`, `return` a `adjustment` vyžadují aktivní administrátorský účet. Historické řádky zůstávají `legacy`, protože jejich skutečného autora nelze zpětně rekonstruovat. Prodejní `sale` je databázově svázán se spotřebou rezervace a odpovídající položkou objednávky. Nová FK vazba zvyšuje celkový počet na 130.
 
 | Oblast | Tabulky |
 |---|---|
@@ -175,7 +175,7 @@ Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po 
 | Košík | `cart`, `cart_item`, `cart_item_option` |
 | Objednávky | `shop_order`, `shop_order_item`, `shop_order_item_option`, `shop_order_adjustment`, `shop_order_status_history`, `shop_order_tax_component` |
 
-Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 46 aktuálních strukturálních migrací. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
+Počet a názvy tabulek jsou odvozené z počátečního `init.sql` a všech 51 strukturálních migračních souborů. Tabulky administrátorské identity jsou doplněny dopřednou migrací; zákaznická Identity, Mailing, Settings a samostatný Checkout workflow zatím implementovány nejsou. Přítomnost připravených modulových adresářů neznamená, že jejich aplikační workflow existuje.
 
 ### Produktové šablony
 
@@ -339,10 +339,10 @@ Projekt používá dvě lokální databáze s rozdílným účelem:
 
 | Databáze | Účel | Kdo ji používá |
 |---|---|---|
-| `argomi_bestshop` | Běžný lokální web a všechny MySQL integrační testy Nette Testeru | `config/local.neon` pro web; aplikační připojení v `config/local.testing.neon` pro integrační testy |
-| `argomi_bestshop_test` | Výhradně ověřování dopředných SQL migrací | Nextras DBAL v `config/local.testing.neon`, spouštěný přes `bin/console-testing` |
+| `argomi_bestshop` | Vývojová databáze lokálního webu; automatické testy ji nikdy nepoužívají | `config/local.neon`, běžné lokální webové prostředí a jednorázový příkaz `db:reset` |
+| `argomi_bestshop_test` | Jediná databáze pro integrační testy, jejich seed a ověření migrací | Aplikační připojení i Nextras DBAL v `config/local.testing.neon`; vstupní bod `bin/console-testing` |
 
-**Důležité:** Nette Tester nepoužívá `argomi_bestshop_test`. Integrační testy čtou a zapisují do `argomi_bestshop`, tedy do stejné lokální databáze jako web. Testovací účty a náhodné identifikátory v testech musí být používány uvážlivě; testy nesmějí mazat ani přepisovat existující obchodní/demo záznamy. Testovací data, která test vytvoří, mají být po ověření odstraněna, pokud test výslovně neověřuje trvalý/auditní stav.
+**Zásadní izolace:** Nette Tester i všechny integrační testy používají výhradně `argomi_bestshop_test`. Aplikační testovací účet `argomi_test_app` má DML oprávnění pouze nad touto databází. Vývojová databáze `argomi_bestshop` není dostupná z testovací konfigurace ani z oprávnění testovacího aplikačního účtu.
 
 ### Lokální konfigurace
 
@@ -352,40 +352,53 @@ Vzor je verzovaný v `config/local.testing.neon.example`; skutečný soubor `con
 Copy-Item config/local.testing.neon.example config/local.testing.neon
 ```
 
-V souboru nastav dvě nezávislá připojení:
+Obě připojení v této konfiguraci musí mířit na `argomi_bestshop_test`:
 
-- `database:` – Nette Database Explorer integračních testů; musí mířit na `argomi_bestshop` a používat lokální aplikační účet s DML oprávněními;
-- `dbal:` – Nextras Migrations; musí mířit výhradně na `argomi_bestshop_test` a používat účet `argomi_test_migrator`.
+- `database:` – Nette Database Explorer a účet `argomi_test_app` s oprávněními `SELECT, INSERT, UPDATE, DELETE`;
+- `dbal:` – Nextras Migrations a účet `argomi_test_migrator` s DDL/DML oprávněními omezenými na `argomi_bestshop_test`.
 
-Parametr `parameters.app.environment` musí být přesně `testing`. Integrační bootstrap po navázání spojení ověřuje skutečný název databáze a aplikační účet. Pokud připojení míří jinam, test se zastaví ještě před spuštěním vlastního testu.
+Vytvoř oddělené účty pro hosty `localhost` a `127.0.0.1`, pokud je lokální MySQL používá. Testovací aplikační účet nesmí mít globální oprávnění ani oprávnění k `argomi_bestshop`. Hesla zůstávají pouze v ignorovaném `local.testing.neon`.
 
-### Migrace vyhrazené databáze
+Parametr `parameters.app.environment` musí být přesně `testing`. `bin/console-testing` kontroluje cílovou databázi a aplikační účet ještě před startem kontejneru; integrační bootstrap znovu ověřuje nakonfigurované DSN i skutečnou identitu připojení. Testovací kontejner používá vlastní cache `temp/testing`.
 
-Pro ověření migrací slouží vstupní bod `bin/console-testing`. Načítá `local.testing.neon`, kontroluje aplikační databázi `argomi_bestshop` a samostatné migrační připojení do `argomi_bestshop_test`. Povoluje pouze `migrations:continue` a pomocné příkazy; destruktivní `migrations:reset` není dostupný.
+### Automatický reset testovací databáze
+
+Každé spuštění `composer test` nejprve provede:
 
 ```powershell
-php bin/console-testing migrations:continue
+php bin/console-testing db:test-reset
 ```
 
-Tento příkaz neprovádí migrace nad aplikační databází. Běžné lokální migrace webové databáze se nadále spouštějí standardním `bin/console` podle provozního postupu projektu.
+Příkaz ověří `app.environment=testing`, skutečnou databázi `argomi_bestshop_test` a vyhrazený migrační účet. Poté odstraní pouze tabulky a pohledy v této databázi, obnoví čítače AUTO_INCREMENT jejich opětovným vytvořením a spustí všech 117 migrací od začátku. Následně Composer spustí Nette Tester. Testovací reset není interaktivní, ale selže uzavřeně při jakémkoliv nesouladu databáze nebo účtu.
+
+### Jednorázová obnova vývojové databáze
+
+Vývojovou databázi obnovuj pouze vědomě a samostatným příkazem:
+
+```powershell
+php bin/console db:reset
+```
+
+Příkaz je dostupný jen při explicitním `app.environment=development`, pro databázi `argomi_bestshop` a účet `argomi_migrator`. Vyžaduje potvrzení i přesné zadání názvu databáze. Po migracích se administrátor vytvoří interaktivně:
+
+```powershell
+php bin/console identity:admin:create
+```
+
+Migrace vytvářejí tabulky Identity a základní roli `admin`, ale žádný výchozí účet ani heslo. Administrátorský účet se tedy nezálohuje ani neseeduje.
 
 ### GitHub Actions
 
-CI vytváří dvě nové databáze v dočasné službě MySQL 8.4:
-
-1. `argomi_bestshop` – aplikační databáze, do které se aplikují migrace a nad kterou běží integrační testy;
-2. `argomi_bestshop_test` – samostatná databáze pro druhý průchod migrační sady přes `bin/console-testing`.
-
-Obě databáze i účty jsou jednorázové pro konkrétní CI běh. CI nikdy nepoužívá lokální ani produkční připojení. `TEST_DATABASE_REQUIRED=1` zajišťuje, že integrační testy nesmějí být v CI přeskočeny kvůli chybějící konfiguraci.
+CI vytváří pouze izolovanou databázi `argomi_bestshop_test` a dva účty s rozdílnými oprávněními. `composer test` ji resetuje, aplikuje všech 117 migrací a spustí integrační testy. CI vůbec nevytváří, nemigruje ani nepoužívá vývojovou databázi `argomi_bestshop`. `TEST_DATABASE_REQUIRED=1` zajišťuje, že integrační testy nesmějí být v CI přeskočeny kvůli chybějící konfiguraci.
 
 ### Bezpečnostní hranice
 
-- Integrační testy smějí být spuštěny pouze proti `argomi_bestshop`; jiná databáze je odmítnuta.
-- Migrační testovací účet má DDL oprávnění pouze nad `argomi_bestshop_test`.
-- `bin/console-testing` odmítne jiný migrační cíl a nepovoluje destruktivní `migrations:reset`.
-- CI používá výhradně jednorázovou MySQL službu a oddělené účty.
-- Příkaz `db:reset` zůstává zakázán v prostředí `testing`.
-- Nikdy nepoužívej `migrations:reset` ani ruční mazání schématu jako náhradu za dopředné migrace.
+- Integrační testy smějí být spuštěny pouze proti `argomi_bestshop_test`; jiná databáze je odmítnuta ještě před startem aplikačního kontejneru.
+- Testovací aplikační účet má pouze DML oprávnění nad `argomi_bestshop_test`; testovací migrační účet má DDL/DML oprávnění pouze nad stejnou databází.
+- `bin/console-testing` povoluje pouze `db:test-reset`, dopředné migrace a read-only diagnostiku; vývojový `db:reset` zde není dostupný.
+- Testovací a vývojová Nette cache jsou oddělené.
+- `db:reset` zůstává zakázán v prostředí `testing`; testovací reset naopak odmítne prostředí `development`.
+- Nikdy nepoužívej `migrations:reset` ani ruční mazání schématu jako náhradu za řízené resetovací příkazy.
 
 ## 12. Bezpečnost migrací a provozu
 
@@ -403,7 +416,7 @@ Základní seed `2026-12-06-100000-pricing-admin-roles.sql` přidává systémov
 
 ## 13. Historie
 
-| 8. 12. 2026 | v2.48: F6-21 přidává `stock_item.low_stock_threshold` pro limit nízkého skladu na úrovni varianty; `0.000` upozornění vypíná. Bez nové tabulky a FK. Inventář 110 SQL souborů (47 structures, 6 basic-data, 57 dummy-data), 80 tabulek a 129 fyzických FK; 153 PHPT. CI run `48002786401` i lokální migrace a `check.bat` potvrzeny. |
+| 10. 12. 2026 | v2.50: F6-28 zahajuje izolaci integračních testů: testy i migrace běží výhradně nad `argomi_bestshop_test`; `composer test` před každým během obnoví databázi a aplikuje všech 117 migrací. CI run `48493305446` prošel (162 PHPT, 1 záměrný skip, PHPStan, CS-Fixer 0/506 a Deptrac). Lokální reset obou DB čeká na uživatelské ověření. Aktuální inventář: 117 SQL souborů (51 structures, 7 basic-data, 59 dummy-data), 81 tabulek a 131 fyzických FK. |\n| 8. 12. 2026 | v2.48: F6-21 přidává `stock_item.low_stock_threshold` pro limit nízkého skladu na úrovni varianty; `0.000` upozornění vypíná. Bez nové tabulky a FK. Inventář 110 SQL souborů (47 structures, 6 basic-data, 57 dummy-data), 80 tabulek a 129 fyzických FK; 153 PHPT. CI run `48002786401` i lokální migrace a `check.bat` potvrzeny. |
 | 8. 12. 2026 | v2.47: F6-20 doplňuje dvouspojenový integrační test souběžných rezervací posledního kusu. Produkční `SELECT ... FOR UPDATE` ochrana již existovala; schéma ani migrace se nemění. Inventář zůstává 109 SQL souborů (46 structures, 6 basic-data, 57 dummy-data), 80 tabulek a 129 fyzických FK. CI (152 PHPT) i lokální `check.bat` jsou potvrzeny. |
 
 | 6. 12. 2026 | v2.45: F6-10 přidává CS/EN systémový překlad `pricing.price_unavailable` idempotentním seedem. Inventář 102 SQL souborů (42 structures, 5 basic-data, 55 dummy-data); schéma zůstává na 78 aplikačních tabulkách a 124 fyzických FK. CI run `47632072685` prošel (138 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac); lokální migrace a `check.bat` uživatelem potvrzeny. |
