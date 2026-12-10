@@ -340,6 +340,7 @@ flowchart LR
   product_image -->|product_id → id| product
   product_image -->|media_asset_id → id| media_asset
   product_image_derivative -->|product_image_id → id| product_image
+  product_image_derivative -->|media_asset_derivative_id → id| media_asset_derivative
   product_image_alt_translation -->|product_image_id → id| product_image
   product_image_alt_translation -->|locale → code| language
   product_variant_availability_history -->|product_variant_id → id| product_variant
@@ -351,6 +352,7 @@ flowchart LR
   variant_price_history -->|product_variant_id → id| product_variant
   variant_price_history -->|currency → code| currency
   variant_price_history -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
+  variant_price_history -->|admin_user_id → id| admin_user
   option_value_price -->|product_option_value_id → id| product_option_value
   option_value_price -->|currency → code| currency
   option_value_price -->|sales_market_id, currency → sales_market_id, currency_code| sales_market_currency
@@ -360,6 +362,7 @@ flowchart LR
   option_value_price_history -->|admin_user_id → id| admin_user
   stock_item -->|product_variant_id → id| product_variant
   stock_movement -->|product_variant_id → id| product_variant
+  stock_movement -->|admin_user_id → id| admin_user
   stock_reservation -->|product_variant_id → id| product_variant
   stock_reservation -->|shop_order_item_id → id| shop_order_item
   customer_address -->|customer_id → id| customer
