@@ -23,16 +23,14 @@ final readonly class IntegrationTestContext
 }
 
 /**
- * Integrační testy používají stejnou aplikační DB jako lokální web.
- * Samostatná argomi_bestshop_test je vyhrazena pouze pro ověřování migrací.
+ * Integrační testy používají výhradně samostatnou argomi_bestshop_test.
+ * Vývojová databáze argomi_bestshop není pro testy povoleným cílem.
  */
 final class IntegrationTestBootstrap
 {
-    private const DATABASE_NAME = 'argomi_bestshop';
+    private const DATABASE_NAME = 'argomi_bestshop_test';
 
     private const DATABASE_USERS = [
-        'argomi_app@localhost',
-        'argomi_app@127.0.0.1',
         'argomi_test_app@localhost',
         'argomi_test_app@127.0.0.1',
     ];
@@ -78,7 +76,7 @@ final class IntegrationTestBootstrap
             || !self::isAllowedDatabaseUser($identity['database_user'] ?? null)
         ) {
             throw new RuntimeException(
-                'MySQL integration tests may run only against argomi_bestshop using the local application account.',
+                'MySQL integration tests may run only against argomi_bestshop_test using the dedicated test application account.',
             );
         }
 
