@@ -475,12 +475,12 @@ Při změně schématu se diagram aktualizuje ve stejném kroku jako příslušn
 
 ## Plánovaná změna mimo aktuální diagram
 
-Aktuální diagram zobrazuje skutečný stav po 41 strukturálních migracích: 77 aplikačních tabulek a 119 fyzických FK (bez interní tabulky Nextras `migrations`). F3-35 plánuje doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby zatím nejsou v diagramu zakresleny, protože dosud nebyly migrovány. Po jejich implementaci se inventář zvýší na 123 fyzických FK; počet tabulek zůstane 77.
+F3-35 původně plánovalo doplnit čtyři vazby z `updated_by` v systémových překladových tabulkách na `admin_user(id)` s `ON DELETE SET NULL`. Tyto vazby nejsou součástí aktuálního fyzického schématu. Aktuální diagram po 51 strukturálních migračních souborech zobrazuje 81 aplikačních tabulek a 131 fyzických FK (bez interní tabulky Nextras `migrations`).
 
 
 ## 5. Prodejní trhy a daně (F6-30)
 
-Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek patří do aktuálního diagramu. Daňové profily, jejich verze, registrace a historie ověření jsou fyzicky implementovány migrací F6-30e-04; objednávkový daňový snapshot a jeho komponentní rozpad migrací F6-30f-02; append-only audit profilu migrací F6-30h-06 a audit odhalení identifikátoru migrací F6-30e-03e. Aktuální inventář činí 77 aplikačních tabulek a 119 fyzických FK po 41 strukturálních migracích.
+Základní tržní tabulky `sales_market` a `sales_market_currency` i jejich vazby na šest obchodních tabulek patří do aktuálního diagramu. Daňové profily, jejich verze, registrace a historie ověření jsou fyzicky implementovány migrací F6-30e-04; objednávkový daňový snapshot a jeho komponentní rozpad migrací F6-30f-02; append-only audit profilu migrací F6-30h-06 a audit odhalení identifikátoru migrací F6-30e-03e. Aktuální inventář činí 81 aplikačních tabulek a 131 fyzických FK po 51 strukturálních migračních souborech.
 
 Návrh musí oddělit:
 - prodejní trh a jeho zemi,
@@ -584,7 +584,7 @@ Jde o návrh daňových tabulek; dvě základní tržní tabulky a šest složen
 - Publikované verze a jejich podřízené vazby se nesmějí měnit; historické FK používají RESTRICT. Objednávkový snapshot ve F6-30f uchová i kopie rozhodných vstupů a výsledku.
 - Ceny, košík a objednávka vyžadují `sales_market_id NOT NULL` a odkazují složeným FK na povolenou kombinaci trhu a měny; všech šest tabulek má odpovídající indexový prefix. Čtyři cenové tabulky mají tržně/měnově specifické unikátní klíče.
 
-Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04 a navazujícími migracemi: `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration`, `tax_registration_verification_event`, `tax_profile_audit_event`, `tax_registration_identifier_access_event` a `tax_registration_blind_index_reindex_event`. Aktuální fyzické aplikační schéma obsahuje **77 tabulek / 119 FK** po 41 strukturálních migracích. Typované tabulky katalogu jurisdikcí, režimů a pravidel scénářů jsou implementovány; konkrétní právní pravidla se do nich vloží až po ověření. Napojení klasifikace zákaznických voleb na TaxContext navazuje ve F6-08f/g. Autor publikace verze profilu je uložen ve sloupci `tax_profile_version.admin_user_id`, který používá standardní pojmenování FK na `admin_user(id)`; dopředná migrace `2026-12-04-090000-normalize-tax-profile-publisher-fk.sql` zachovává dosavadní hodnoty.
+Daňové tabulky jsou fyzicky implementovány migrací F6-30e-04 a navazujícími migracemi: `tax_profile`, `tax_profile_version`, `tax_registration`, `tax_profile_version_registration`, `tax_registration_verification_event`, `tax_profile_audit_event`, `tax_registration_identifier_access_event` a `tax_registration_blind_index_reindex_event`. Aktuální fyzické aplikační schéma obsahuje **81 tabulek / 131 FK** po 51 strukturálních migračních souborech. Typované tabulky katalogu jurisdikcí, režimů a pravidel scénářů jsou implementovány; konkrétní právní pravidla se do nich vloží až po ověření. Napojení klasifikace zákaznických voleb na TaxContext navazuje ve F6-08f/g. Autor publikace verze profilu je uložen ve sloupci `tax_profile_version.admin_user_id`, který používá standardní pojmenování FK na `admin_user(id)`; dopředná migrace `2026-12-04-090000-normalize-tax-profile-publisher-fk.sql` zachovává dosavadní hodnoty.
 
 
 ## F6-12 – auditní historie cen
