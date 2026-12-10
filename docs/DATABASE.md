@@ -289,7 +289,8 @@ Dopředná migrace `2026-11-15-120000-transactional-outbox.sql` přidává samos
 |---|---|
 | `id` | Interní celočíselný primární klíč |
 | `message_id` | Veřejný ULID (26 znaků), unikátní identifikátor pro idempotenci a korelaci |
-| `event_name` | Stabilní název/verze typu události; objednávkové události používají prefix `order.` |\n| `shop_order_id` | Volitelný FK na objednávku; pro `order.*` povinný a demo objednávky jsou databázově odmítnuty |
+| `event_name` | Stabilní název/verze typu události; objednávkové události používají prefix `order.` |
+| `shop_order_id` | Volitelný FK na objednávku; pro `order.*` povinný a demo objednávky jsou databázově odmítnuty |
 | `payload` | JSON objekt s daty události; bez tajných a citlivých údajů |
 | `status` | `pending`, `processing`, `delivered` nebo `dead` |
 | `attempts` | Počet převzetí workerem |
