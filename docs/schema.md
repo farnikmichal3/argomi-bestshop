@@ -15,12 +15,12 @@ Schéma obsahuje **81 aplikačních tabulek** a **131 cizích klíčů** po zapo
 | Modul | Tabulek | Oblast |
 |---|---:|---|
 | Market | 2 | Prodejní trhy a povolené měny. |
-| Catalog | 26 | Produkty, kategorie, atributy, varianty, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
+| Catalog | 26 | Produkty, kategorie, atributy, varianty, jejich historická veřejná dostupnost, volby, produktové vztahy, obrazové deriváty, produktové šablony a katalogové systémové texty. Vlastní také jednotky a jejich překlady. |
 | Pricing | 7 | Měny, katalog ISO 4217, ceny variant a jejich historie, ceny zákaznických voleb a jejich append-only historie. |
 | Tax | 16 | Daňové třídy, sazby, profily a jejich verzované konfigurace, chráněné registrace, append-only audity a typované katalogy jurisdikcí, režimů a verzovaných pravidel scénářů. |
-| Inventory | 3 | Skladové položky a pohyby. |
+| Inventory | 3 | Skladové položky, neměnné pohyby a rezervace. |
 | Customer | 2 | Zákazníci a jejich adresy. |
-| Shipping | 4 | Způsoby dopravy, překlady a ceny dopravy. |
+| Shipping | 4 | Způsoby dopravy, překlady, aktuální ceny a jejich append-only historie. |
 | Payments | 2 | Platební metody a překlady. |
 | Cart | 4 | Košíky, položky košíku, zvolené možnosti a systémové texty košíku. |
 | Orders | 6 | Objednávky, položky, snapshoty voleb, úpravy, historie stavů a daňové komponenty. |
@@ -45,6 +45,7 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `product_attribute_value` | Hodnota atributu na úrovni produktu, nikoli konkrétní varianty. |
 | `variant_price` / `variant_price_history` | Aktuální cena varianty a její historické body. Obě tabulky vyžadují `sales_market_id NOT NULL` a složený FK na povolenou kombinaci trhu a měny. Unikátní klíče rozlišují variantu × trh × měnu; historie navíc okamžik `effective_at`. Historie se nemaže spolu s variantou automaticky; auditní body jsou append-only a nesou volitelného autora. |
 | `option_value_price` / `option_value_price_history` | Aktuální cenový rozdíl zákaznické volby a jeho auditní historie podle hodnoty volby × trh × měna × čas účinnosti. Historie uchovává zdroj změny, autora a poznámku; RESTRICT FK a databázové triggery chrání historii před změnou či smazáním. |
+| `shipping_method_price` / `shipping_method_price_history` | Aktuální cena dopravy a append-only historie změn podle metody × trh × měna × času účinnosti. Historická změna vyžaduje administrátorského autora a nelze ji upravit ani odstranit. |
 | `stock_item` / `stock_movement` / `stock_reservation` | Aktuální stav zásoby varianty, neměnný skladový deník a rezervace konkrétní varianty. Rezervace je svázána s položkou živé objednávky až při spotřebě; aktivní, uvolněná, expirovaná a spotřebovaná rezervace mají databázově kontrolovaný životní cyklus. Demo seed vytváří pro každou variantu s kladným počátečním stavem právě jeden příjem `demo_opening_balance`, jehož množství odpovídá `stock_item.quantity_on_hand`. Pohyby navázané přes `reference_type = 'shop_order'` jsou databázově zakázány pro demo objednávky. |
 | `catalog_message_translation` / `cart_message_translation` / `checkout_message_translation` / `admin_message_translation` | Systémové texty vlastní příslušné domény. Každá tabulka uchovává stabilní `message_key` a jazykové znění; klíč je unikátní v rámci locale a tabulky. Společná tabulka `language` zůstává vlastnictvím infrastruktury Translation. |
 | `cart` | Košík uchovává `sales_market_id`; složený FK kontroluje, že jeho měna je povolena na daném trhu. `sales_market_id` je povinný (`NOT NULL`); všechny existující košíky byly explicitně namapovány na CZ. |
@@ -59,7 +60,8 @@ Následující poznámky doplňují diagram o doménový význam tabulek. Neopis
 | `admin_user` / `admin_role` / `admin_user_role` | Základ administrátorské identity. `admin_user_role` váže účet na seedovanou roli; nejde o kompletní ACL/RBAC správu. |
 | `media_asset` / `media_asset_derivative` | Mediální položka a její odvozené obrazové soubory. Originály zůstávají v úložišti mimo `www/`; veřejný endpoint poskytuje pouze deriváty explicitně publikovaných položek. |
 | `product_image_alt_translation` | Lokalizovaný ALT text katalogové vazby obrázku; složený primární klíč `(product_image_id, locale)`, kaskáda při odstranění vazby obrázku a ochrana jazyka přes `language(code)`. |
-| `product_variant_availability_history` | Append-only časová osa veřejné dostupnosti varianty. Baseline vzniká až při migraci; triggery zaznamenávají vytvoření varianty a změny stavu produktu/varianty bez zpětného domýšlení historie. |\n| `product_template` | Označení konceptu produktu jako opakovaně použitelné šablony. `product_id` je unikátní FK na `product(id)`; šablona musí zůstat ve stavu `draft`. |
+| `product_variant_availability_history` | Append-only časová osa veřejné dostupnosti varianty. Baseline vzniká až při migraci; triggery zaznamenávají vytvoření varianty a změny stavu produktu/varianty bez zpětného domýšlení historie. |
+| `product_template` | Označení konceptu produktu jako opakovaně použitelné šablony. `product_id` je unikátní FK na `product(id)`; šablona musí zůstat ve stavu `draft`. |
 | `product_image_derivative` | Odvozená varianta původní katalogové vazby obrázku; historická migrace zachovává stávající obrazové vazby. |
 | `outbox_message` | Technická integrační zpráva s vlastním životním cyklem. Volitelný `shop_order_id` odkazuje na objednávku; události `order.*` jej musí uvádět a JSON `payload.orderId` musí přesně odpovídat FK; databáze odmítá vazbu na demo objednávku. Stejná ochrana platí pro skladové pohyby s `reference_type = 'shop_order'`. Payload nesmí obsahovat tajné údaje. |
 
