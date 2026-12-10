@@ -363,8 +363,9 @@ CREATE USER IF NOT EXISTS 'argomi_test_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_W
 ALTER USER 'argomi_test_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
 ALTER USER 'argomi_test_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
 
-REVOKE ALL PRIVILEGES ON argomi_bestshop.* FROM 'argomi_test_app'@'localhost';
-REVOKE ALL PRIVILEGES ON argomi_bestshop.* FROM 'argomi_test_app'@'127.0.0.1';
+-- Pokud tyto účty dříve měly přístup k vývojové DB, odvolej jej:
+-- REVOKE ALL PRIVILEGES ON argomi_bestshop.* FROM 'argomi_test_app'@'localhost';
+-- REVOKE ALL PRIVILEGES ON argomi_bestshop.* FROM 'argomi_test_app'@'127.0.0.1';
 
 GRANT SELECT, INSERT, UPDATE, DELETE
     ON argomi_bestshop_test.*
