@@ -31,7 +31,10 @@ class Bootstrap
         $this->rootDir = dirname(__DIR__);
         $this->configurator = new Configurator();
         $this->debugModePolicy = new DebugModePolicy();
-        $this->configurator->setTempDirectory($this->rootDir . '/temp');
+        $tempDirectory = $this->localConfigFile === 'local.testing.neon'
+            ? $this->rootDir . '/temp/testing'
+            : $this->rootDir . '/temp';
+        $this->configurator->setTempDirectory($tempDirectory);
     }
 
 
