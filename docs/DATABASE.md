@@ -355,6 +355,41 @@ Vzor je verzovaný v `config/local.testing.neon.example`; skutečný soubor `con
 Copy-Item config/local.testing.neon.example config/local.testing.neon
 ```
 
+Je-li potřeba vytvořit nebo obnovit lokální testovací účty, spusť následující SQL jako lokální MySQL administrátor. Nahraď oba zástupné řetězce vlastními silnými hesly; hesla nikdy neukládej do repozitáře. Účty jsou vytvořené pro oba loopback hosty, aby připojení fungovalo konzistentně přes `localhost` i `127.0.0.1`.
+
+```sql
+CREATE USER IF NOT EXISTS 'argomi_test_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
+CREATE USER IF NOT EXISTS 'argomi_test_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
+ALTER USER 'argomi_test_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
+ALTER USER 'argomi_test_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
+
+REVOKE ALL PRIVILEGES ON argomi_bestshop.* FROM 'argomi_test_app'@'localhost';
+REVOKE ALL PRIVILEGES ON argomi_bestshop.* FROM 'argomi_test_app'@'127.0.0.1';
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+    ON argomi_bestshop_test.*
+    TO 'argomi_test_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE
+    ON argomi_bestshop_test.*
+    TO 'argomi_test_app'@'127.0.0.1';
+
+CREATE USER IF NOT EXISTS 'argomi_test_migrator'@'localhost' IDENTIFIED BY 'REPLACE_WITH_MIGRATOR_PASSWORD';
+CREATE USER IF NOT EXISTS 'argomi_test_migrator'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_MIGRATOR_PASSWORD';
+ALTER USER 'argomi_test_migrator'@'localhost' IDENTIFIED BY 'REPLACE_WITH_MIGRATOR_PASSWORD';
+ALTER USER 'argomi_test_migrator'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_MIGRATOR_PASSWORD';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES,
+    CREATE ROUTINE, ALTER ROUTINE, EXECUTE, TRIGGER
+    ON argomi_bestshop_test.*
+    TO 'argomi_test_migrator'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES,
+    CREATE ROUTINE, ALTER ROUTINE, EXECUTE, TRIGGER
+    ON argomi_bestshop_test.*
+    TO 'argomi_test_migrator'@'127.0.0.1';
+```
+
+Testovací aplikační účet nesmí mít globální oprávnění ani další oprávnění k `argomi_bestshop`. Migrační účet nemá oprávnění `DROP DATABASE`; reset odstraňuje pouze objekty uvnitř povolené testovací databáze.
+
 Obě připojení v této konfiguraci musí mířit na `argomi_bestshop_test`:
 
 - `database:` – Nette Database Explorer a účet `argomi_test_app` s oprávněními `SELECT, INSERT, UPDATE, DELETE`;
