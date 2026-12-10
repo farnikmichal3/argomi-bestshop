@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.314 · 9. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.315 · 10. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -51,7 +51,7 @@ Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který 
 
 ## 2. Přehled stavu
 
-Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 1, k úpravě 1, rozhodnout 0, blokováno 0, plán 313, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
+Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 2, k úpravě 1, rozhodnout 0, blokováno 0, plán 312, zrušeno 7. Kontrolní mezikroky mezi etapami se do tohoto součtu nezapočítávají.
 
 | Fáze | Název | Kroků | HOTOVO | ROZDĚLÁNO | K ÚPRAVĚ | ROZHODNOUT | BLOKOVÁNO | PLÁN | ZRUŠENO |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 1, k úpravě 1, 
 | F3 | Databáze a migrace | 35 | 33 | 0 | 0 | 0 | 0 | 1 | 1 |
 | F4 | Překlady v databázi | 29 | 24 | 0 | 0 | 0 | 0 | 0 | 5 |
 | F5 | Catalog (vlna 1) | 41 | 41 | 0 | 0 | 0 | 0 | 0 | 0 |
-| F6 | Tax, Pricing, Inventory | 30 | 28 | 1 | 0 | 0 | 0 | 1 | 0 |
+| F6 | Tax, Pricing, Inventory | 30 | 28 | 2 | 0 | 0 | 0 | 0 | 0 |
 | F7 | Cart | 16 | 0 | 0 | 0 | 0 | 0 | 16 | 0 |
 | F8 | Zákazníci a administrátoři | 21 | 2 | 0 | 0 | 0 | 0 | 19 | 0 |
 | F9 | Orders a Checkout | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 0 |
@@ -78,12 +78,19 @@ Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 1, k úpravě 1, 
 | F20 | Vlna 4: pokročilé konfigurace | 14 | 0 | 0 | 0 | 0 | 0 | 14 | 0 |
 | F21 | Funkce, na kterých obchodník stojí | 22 | 0 | 0 | 0 | 0 | 0 | 22 | 0 |
 
+### v3.315 (10. 12. 2026)
+
+- **F6-28 ROZDĚLÁNO – izolace testovací databáze a audit resetu:** integrační testy jsou přesměrovány výhradně na `argomi_bestshop_test`; aplikační testovací účet má přístup pouze k této DB. `composer test` před každým během spustí bezpečný `db:test-reset`, který ověří prostředí, skutečnou databázi a migrační účet, odstraní tabulky/pohledy, obnoví AUTO_INCREMENT a znovu aplikuje všechny migrace. Vývojová DB `argomi_bestshop` se z testů ani CI nepoužívá. Nette testovací kontejner má vlastní cache a bootstrap kontroluje DSN ještě před startem aplikace. Demo seed test nyní identifikuje skladové varianty podle SKU, ne interního ID.
+- CI run [48493305446](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/48493305446) prošel: 117 migrací od nuly, 162 PHPT testů (1 záměrný skip), PHPStan bez chyb, CS-Fixer 0/506 a Deptrac. Lokální konfigurace a destruktivní jednorázová obnova vývojové DB čekají na uživatelské ověření. Administrátorský účet se po migracích vytvoří příkazem `php bin/console identity:admin:create`.
+- Aktuální inventář ze stromu `main`: 117 SQL migrací (51 structures, 7 basic-data, 59 dummy-data), 81 aplikačních tabulek, 131 fyzických FK a 162 PHPT souborů.
+- F6-28 pokračuje po lokálním ověření resetu auditem Latte, CSS/SCSS, JavaScriptu, administračních workflow, UX a responzivity. F6-27b zůstává ROZDĚLÁNO do potvrzení lokálních kontrol.
+
 ### v3.314 (9. 12. 2026)
 
 - F6-27b: implementována historie veřejné dostupnosti variant a historický výpočet referenční ceny včetně poslední ceny před začátkem okna, časové osy dostupnosti, pevných zákaznických voleb, verze výpočetního modelu a auditních ID důkazů. Automatický výsledek je fail-closed a omezený na kompletní ceny včetně daně; netto složky a neúplné historické podklady jdou k ručnímu posouzení.
 - F6-27c uzavřeno bezpečným veřejným kontraktem. Promo/kampaňový workflow neexistuje, proto není deklarována integrace veřejného oznámení slevy.
-- CI run \`48289834080\` prošel: 116 SQL migrací, 161 PHPT testů (1 záměrný skip), PHPStan, coding standards a Deptrac. Lokální aplikační/testovací migrace a \`check.bat\` čekají na potvrzení.
-- Aktuální inventář ze stromu \`main\`: 116 SQL migrací (50 structures, 7 basic-data, 59 dummy-data), 81 aplikačních tabulek, 131 fyzických FK a 161 PHPT souborů.
+- CI run `48289834080` prošel: 116 SQL migrací, 161 PHPT testů (1 záměrný skip), PHPStan, coding standards a Deptrac. Lokální aplikační/testovací migrace a `check.bat` čekají na potvrzení.
+- Inventář ze dne 9. 12. 2026: 116 SQL migrací (50 structures, 7 basic-data, 59 dummy-data), 81 aplikačních tabulek, 131 fyzických FK a 161 PHPT souborů.
 
 ### v3.313 (9. 12. 2026)
 - **F6-27a HOTOVO – doménový kontrakt referenční ceny:** uživatel schválil kontrakt pro CZ/DE včetně cenově proměnných konfigurací. Přijat ADR-0003 a synchronizovány kapitola 17 `docs/ZAMER.md` (rev. 1.68) a `app/Modules/Pricing/README.md` (rev. 3.20). Rozhodnutí rozlišuje veřejné a skutečně individuální nabídky, tržní/měnovou/kanálovou identitu, stabilní identitu konfigurace, verzované parametrické vzorce, historickou daň a ruční posouzení neúplných či právně neověřených případů. Bez změny kódu, schématu, migrací nebo testů.
@@ -1601,7 +1608,7 @@ _Ceny, daně a skladové hospodářství pro vlnu 1._ Hotovo 28 z 30 kroků; 1 k
   - **F6-27b ROZDĚLÁNO – implementace a CI HOTOVO, čeká lokální ověření:** Catalog přidává append-only \`product_variant_availability_history\` s baseline pouze od okamžiku migrace a databázovými triggery pro vložení varianty/změnu stavu produktu. Pricing čte poslední cenu před začátkem okna i všechny změny v období a sloučí časovou osu cen a dostupnosti. \`ReferencePriceResult\` vrací \`AUTOMATIC\` / \`MANUAL_REVIEW\` / \`REJECTED\`, trh, měnu, kanál \`storefront\`, kanonická ID pevných voleb, verzi \`fixed-option-deltas-v1\` a ID důkazních historických záznamů. Automatika je povolena jen pro úplné gross složky; netto, neúplná historie a parametry/individuální ceny bez verzovaného modelu vyžadují ruční posouzení. CI run \`48289834080\` prošel (161 PHPT, 1 záměrný skip, migrace obou DB, PHPStan, coding standards, Deptrac); lokální migrace a \`check.bat\` čekají.
   - **F6-27c HOTOVO – bezpečný kontrakt, bez předstírané integrace:** samostatný promo/kampaňový workflow v projektu neexistuje. Veřejný kontrakt \`PricingFacade::calculateLowestReferencePrice()\` je připraven pro budoucí kampaně; veřejné oznámení slevy a zákaznické zobrazení zatím nejsou podporovány.
   - Prvotní právní audit vycházel z EU čl. 6a směrnice 98/6/ES a pokynů Komise 2021/C 526/02, českého § 12a zákona č. 634/1992 Sb. a německého § 11 PAngV. Konkrétní právní aktivace stále vyžaduje odborné ověření. Po dokončení F6-27 následují F6-28 „Úklid a zkrášlení“ a F6-29 – společný přehled cen a skladu jednoduchých produktů.
-- `[PLÁN]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol.
+- `[ROZDĚLÁNO]` **F6-28** Milník „Úklid a zkrášlení“ po F6: audit a sjednocení Latte, CSS/SCSS, JavaScriptu, cenových a skladových administračních workflow, UX a responzivity; úplné opakování automatických kontrol. Zahájena bezpečnostní a opakovatelnostní část: testy běží výhradně nad `argomi_bestshop_test`, každý běh databázi obnoví a aplikuje migrace. CI ověřeno; čeká lokální konfigurace, reset obou DB a potvrzení, že vývojová DB zůstává mimo testovací běh. Poté následuje vizuální a kódový úklid.
 - `[PLÁN]` **F6-29** Admin: společný přehled cen a skladové dostupnosti variant jednoduchých produktů bez variantních os; zobrazení a správa cen v aktivních měnách a množství skladem bez nutnosti otevírat variantní matici.
 - `[HOTOVO]` **F6-30a** Doménový model `SalesMarket`, `Currency`, `TaxProfile` a `TaxContext`: hranice agregátů, odpovědnosti modulů, životní cyklus trhu a bezpečné chování při neúplné/nejednoznačné daňové konfiguraci. Zahrnout schválené pravidlo, že měna neurčuje daňovou jurisdikci a český trh může používat CZK i EUR s českým daňovým profilem.
 - `[HOTOVO]` **F6-30b** Databázový návrh trhů, povolených měn a daňových profilů: uzavřeny kardinality, složené FK/PK, unikátní klíče, indexové prefixy, generated UNIQUE klíč výchozí měny, transakční aktivace/publikace a append-only historie registrací. Citlivé identifikátory a TaxContext navazují ve F6-30e; explicitní legacy mapování ve F6-30d. Bez migrací.
