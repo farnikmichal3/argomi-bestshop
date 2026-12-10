@@ -154,7 +154,7 @@ migrations/dummy-data/
 
 ## 2. Schéma v1 – tabulky
 
-Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 51 aktuálních strukturálních migračních souborech obsahuje aplikační schéma **81 tabulek** a **131 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou. F6-17 přidává `stock_reservation`; F6-18 rozšiřuje její životní cyklus o spotřebu a vazbu na `shop_order_item`, přičemž prodejní odpis zapisuje do `stock_movement`. F6-19 doplňuje veřejné transakční zápisy příjmu, vratky a korekce; databázové triggery v `2026-12-07-080000-stock-movement-append-only.sql` zakazují UPDATE/DELETE historie pohybů. F6-21 přidává `stock_item.low_stock_threshold` jako přesný nezáporný decimal limit pro každou variantu; `0.000` upozornění vypíná. Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává pouze sloupec a CHECK. F6-22 přidává do `stock_movement` typ autora a vazbu `admin_user_id` s FK na `admin_user`; nevzniká nová tabulka. Manuální `receipt`, `return` a `adjustment` vyžadují aktivní administrátorský účet. Historické řádky zůstávají `legacy`, protože jejich skutečného autora nelze zpětně rekonstruovat. Prodejní `sale` je databázově svázán se spotřebou rezervace a odpovídající položkou objednávky. Nová FK vazba zvyšuje celkový počet na 130.
+Počáteční soubor `2026-11-04-200000-init.sql` vytváří **46 tabulek**. Po všech 51 aktuálních strukturálních migračních souborech obsahuje aplikační schéma **81 tabulek** a **131 fyzických cizích klíčů** (bez interní tabulky Nextras `migrations`). F6-30e přidala pět tabulek profilů, verzí, registrací, vazeb a historie ověření; F6-30h-06 přidává `tax_profile_audit_event` se čtyřmi FK a F6-30e-03e přidává `tax_registration_identifier_access_event` se dvěma FK a F6-30e-03f přidává `tax_registration_blind_index_reindex_event` se dvěma FK; F6-30h-04 přidává šest tabulek typovaného katalogu jurisdikcí, režimů a verzovaných pravidel scénářů se šesti FK; F6-12 přidává `option_value_price_history` a pět FK pro auditní autory a cenovou historii; F6-11b přidává `shipping_method_price_history` se třemi FK a databázovou append-only ochranou. F6-17 přidává `stock_reservation`; F6-18 rozšiřuje její životní cyklus o spotřebu a vazbu na `shop_order_item`, přičemž prodejní odpis zapisuje do `stock_movement`. F6-19 doplňuje veřejné transakční zápisy příjmu, vratky a korekce; databázové triggery v `2026-12-07-080000-stock-movement-append-only.sql` zakazují UPDATE/DELETE historie pohybů. F6-21 přidává `stock_item.low_stock_threshold` jako přesný nezáporný decimal limit pro každou variantu; `0.000` upozornění vypíná. Migrace `2026-12-08-090000-stock-low-threshold.sql` přidává pouze sloupec a CHECK. F6-22 přidává do `stock_movement` typ autora a vazbu `admin_user_id` s FK na `admin_user`; nevzniká nová tabulka. Manuální `receipt`, `return` a `adjustment` vyžadují aktivní administrátorský účet. Historické řádky zůstávají `legacy`, protože jejich skutečného autora nelze zpětně rekonstruovat. Prodejní `sale` je databázově svázán se spotřebou rezervace a odpovídající položkou objednávky. Nová FK vazba zvyšuje celkový počet na 131.
 
 | Oblast | Tabulky |
 |---|---|
@@ -315,7 +315,7 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 ## 9. Známé mezery a navazující práce
 
 - ověřit všechny FK, CHECK a mazací strategie,
-- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 78 aplikačních tabulek a 124 fyzických FK podle aktuálních strukturálních migrací,
+- `[HOTOVO]` vytvořit diagramy schématu podle modulů – viz [schema.md](schema.md), který zachycuje 81 aplikačních tabulek a 131 fyzických FK podle aktuálních strukturálních migrací,
 - doplnit testy součtů objednávek a snapshotů,
 - dokončit pravidla archivace produktů/variant,
 - doplnit úplné demo snapshoty a další vlny produktů,
@@ -324,12 +324,12 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 
 ## 10. Databázové účty a oprávnění
 
-Databáze `argomi_bestshop` používá `utf8mb4` a kolaci `utf8mb4_0900_ai_ci`. Pro lokální vývoj jsou vytvořeny dva samostatné účty, oba omezené na `localhost` a databázi `argomi_bestshop`:
+Databáze `argomi_bestshop` používá `utf8mb4` a kolaci `utf8mb4_0900_ai_ci`. Pro lokální vývoj jsou vytvořeny dva účty omezené na `argomi_bestshop`; pro testy jsou samostatné dva účty omezené výhradně na `argomi_bestshop_test`:
 
 | Účet | Oprávnění nad `argomi_bestshop.*` | Účel |
 |---|---|---|
 | `argomi_app` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Běžný provoz aplikace; bez oprávnění měnit schéma |
-| `argomi_migrator` | `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP`, `INDEX`, `REFERENCES`, `CREATE ROUTINE`, `ALTER ROUTINE`, `EXECUTE`, `TRIGGER` | Spouštění databázových migrací |
+| `argomi_migrator` | `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP`, `INDEX`, `REFERENCES`, `CREATE ROUTINE`, `ALTER ROUTINE`, `EXECUTE`, `TRIGGER` | Migrace vývojové databáze |\n| `argomi_test_app` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` nad `argomi_bestshop_test.*` | Výhradně aplikační připojení integračních testů |\n| `argomi_test_migrator` | DML/DDL oprávnění nad `argomi_bestshop_test.*` | Reset testovací databáze a její migrace |
 
 Hesla jsou generována MySQL a patří pouze do lokální konfigurace/bezpečného úložiště. Nikdy se neukládají do repozitáře ani do dokumentace. Účty nemají globální oprávnění ani `GRANT OPTION`.
 
@@ -416,7 +416,8 @@ Základní seed `2026-12-06-100000-pricing-admin-roles.sql` přidává systémov
 
 ## 13. Historie
 
-| 10. 12. 2026 | v2.50: F6-28 zahajuje izolaci integračních testů: testy i migrace běží výhradně nad `argomi_bestshop_test`; `composer test` před každým během obnoví databázi a aplikuje všech 117 migrací. CI run `48493305446` prošel (162 PHPT, 1 záměrný skip, PHPStan, CS-Fixer 0/506 a Deptrac). Lokální reset obou DB čeká na uživatelské ověření. Aktuální inventář: 117 SQL souborů (51 structures, 7 basic-data, 59 dummy-data), 81 tabulek a 131 fyzických FK. |\n| 8. 12. 2026 | v2.48: F6-21 přidává `stock_item.low_stock_threshold` pro limit nízkého skladu na úrovni varianty; `0.000` upozornění vypíná. Bez nové tabulky a FK. Inventář 110 SQL souborů (47 structures, 6 basic-data, 57 dummy-data), 80 tabulek a 129 fyzických FK; 153 PHPT. CI run `48002786401` i lokální migrace a `check.bat` potvrzeny. |
+| 10. 12. 2026 | v2.50: F6-28 zahajuje izolaci integračních testů: testy i migrace běží výhradně nad `argomi_bestshop_test`; `composer test` před každým během obnoví databázi a aplikuje všech 117 migrací. CI run `48493305446` prošel (162 PHPT, 1 záměrný skip, PHPStan, CS-Fixer 0/506 a Deptrac). Lokální reset obou DB čeká na uživatelské ověření. Aktuální inventář: 117 SQL souborů (51 structures, 7 basic-data, 59 dummy-data), 81 tabulek a 131 fyzických FK. |
+| 8. 12. 2026 | v2.48: F6-21 přidává `stock_item.low_stock_threshold` pro limit nízkého skladu na úrovni varianty; `0.000` upozornění vypíná. Bez nové tabulky a FK. Inventář 110 SQL souborů (47 structures, 6 basic-data, 57 dummy-data), 80 tabulek a 129 fyzických FK; 153 PHPT. CI run `48002786401` i lokální migrace a `check.bat` potvrzeny. |
 | 8. 12. 2026 | v2.47: F6-20 doplňuje dvouspojenový integrační test souběžných rezervací posledního kusu. Produkční `SELECT ... FOR UPDATE` ochrana již existovala; schéma ani migrace se nemění. Inventář zůstává 109 SQL souborů (46 structures, 6 basic-data, 57 dummy-data), 80 tabulek a 129 fyzických FK. CI (152 PHPT) i lokální `check.bat` jsou potvrzeny. |
 
 | 6. 12. 2026 | v2.45: F6-10 přidává CS/EN systémový překlad `pricing.price_unavailable` idempotentním seedem. Inventář 102 SQL souborů (42 structures, 5 basic-data, 55 dummy-data); schéma zůstává na 78 aplikačních tabulkách a 124 fyzických FK. CI run `47632072685` prošel (138 PHPT, obě DB migrace, PHPStan, coding standards a Deptrac); lokální migrace a `check.bat` uživatelem potvrzeny. |
