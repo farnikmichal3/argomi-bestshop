@@ -63,6 +63,24 @@ final class IntegrationTestBootstrap
             );
         }
 
+        $databaseConfig = is_array($configuration) ? ($configuration['database'] ?? null) : null;
+        $databaseDsn = is_array($databaseConfig) ? ($databaseConfig['dsn'] ?? null) : null;
+        $databaseUser = is_array($databaseConfig) ? ($databaseConfig['user'] ?? null) : null;
+
+        if (
+            !is_string($databaseDsn)
+            || !preg_match('/(?:^|[;:])host=([^;]+)/i', $databaseDsn, $hostMatches)
+            || $hostMatches[1] !== '127.0.0.1'
+            || !preg_match('/(?:^|;)dbname=([^;]+)/i', $databaseDsn, $databaseMatches)
+            || $databaseMatches[1] !== self::DATABASE_NAME
+            || $databaseUser !== 'argomi_test_app'
+        ) {
+            throw new RuntimeException(
+                'MySQL integration tests refuse to boot unless the application connection targets '
+                . 'argomi_bestshop_test with the dedicated argomi_test_app account.',
+            );
+        }
+
         $container = (new Bootstrap('local.testing.neon'))->bootWebApplication();
         $database = $container->getByType(Explorer::class);
 
