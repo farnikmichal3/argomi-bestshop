@@ -60,7 +60,7 @@ final class DbTestResetCommand extends BaseCommand
     {
         $io = new SymfonyStyle($input, $output);
 
-        if (!$this->environmentPolicy->isAllowed()) {
+        if (!$this->environmentPolicy->isTestingAllowed()) {
             $io->error('Reset odmítnut. Testovací reset vyžaduje app.environment=testing.');
 
             return Command::FAILURE;
