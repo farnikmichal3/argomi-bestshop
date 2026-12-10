@@ -14,4 +14,9 @@ final readonly class DbResetEnvironmentPolicy
     {
         return $this->environment === 'development';
     }
+
+    public function isTestingAllowed(): bool
+    {
+        return $this->environment === 'testing';
+    }
 }
