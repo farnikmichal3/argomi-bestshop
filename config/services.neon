@@ -4,6 +4,7 @@ services:
   - App\Core\Logging\LoggerFactory::createLogger(@App\Core\Logging\SensitiveDataProcessor, %logging.file%, %logging.maxFiles%, %logging.level%)
   - App\Shared\Infrastructure\Console\DbResetEnvironmentPolicy(%app.environment%)
   - App\Shared\Infrastructure\Console\DbResetCommand
+  - App\Shared\Infrastructure\Console\DbTestResetCommand
   - App\Shared\Infrastructure\Console\OutboxWorkerCommand
   - App\Modules\Identity\Infrastructure\Console\CreateAdminAccountCommand
   - App\Modules\Translation\Infrastructure\Diagnostics\TranslationKeyUsageScanner(%appDir%/UI)
