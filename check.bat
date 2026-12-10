@@ -9,7 +9,7 @@ echo  ArgoMi BestShop - project checks
 echo ========================================
 echo.
 
-echo [0/4] Mazani temp\cache...
+echo [0/4] Mazani cache aplikace a testu...
 if exist "temp\cache" (
     rmdir /s /q "temp\cache"
     if exist "temp\cache" (
@@ -19,6 +19,14 @@ if exist "temp\cache" (
     echo OK: Slozka temp\cache byla uspesne smazana.
 ) else (
     echo OK: Slozka temp\cache neexistuje, neni co mazat.
+)
+if exist "temp\testing\cache" (
+    rmdir /s /q "temp\testing\cache"
+    if exist "temp\testing\cache" (
+        echo Chyba: Nepodarilo se smazat slozku temp\testing\cache.
+        goto :failed
+    )
+    echo OK: Testovaci cache byla smazana.
 )
 
 echo.
