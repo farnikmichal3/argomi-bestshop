@@ -31,11 +31,11 @@ final class IntegrationTestBootstrap
     private const DATABASE_NAME = 'argomi_bestshop_test';
 
     private const DATABASE_USERS = [
-        'argomi_test_app@localhost',
-        'argomi_test_app@127.0.0.1',
+        'argomi_app@localhost',
+        'argomi_app@127.0.0.1',
     ];
 
-    private const CI_DATABASE_USER = 'argomi_test_app@%';
+    private const CI_DATABASE_USER = 'argomi_app@%';
 
 
     public static function boot(string $rootDir): IntegrationTestContext
@@ -73,11 +73,11 @@ final class IntegrationTestBootstrap
             || $hostMatches[1] !== '127.0.0.1'
             || !preg_match('/(?:^|;)dbname=([^;]+)/i', $databaseDsn, $databaseMatches)
             || $databaseMatches[1] !== self::DATABASE_NAME
-            || $databaseUser !== 'argomi_test_app'
+            || $databaseUser !== 'argomi_app'
         ) {
             throw new RuntimeException(
                 'MySQL integration tests refuse to boot unless the application connection targets '
-                . 'argomi_bestshop_test with the dedicated argomi_test_app account.',
+                . 'argomi_bestshop_test with the argomi_app account.',
             );
         }
 
@@ -94,7 +94,7 @@ final class IntegrationTestBootstrap
             || !self::isAllowedDatabaseUser($identity['database_user'] ?? null)
         ) {
             throw new RuntimeException(
-                'MySQL integration tests may run only against argomi_bestshop_test using the dedicated test application account.',
+                'MySQL integration tests may run only against argomi_bestshop_test using argomi_app.',
             );
         }
 
