@@ -105,27 +105,19 @@ jobs:
       - name: Audit Composer dependencies
         run: composer audit
 
-      - name: Create isolated test database and restricted users
+      - name: Create isolated test database and single test account
         run: |
           mysql --protocol=TCP --host=127.0.0.1 --port=3306 --user=root --password=ci-root-password <<'SQL'
           CREATE DATABASE argomi_bestshop_test
               CHARACTER SET utf8mb4
               COLLATE utf8mb4_0900_ai_ci;
 
-          CREATE USER 'argomi_test_app'@'%'
-              IDENTIFIED BY 'ci-test-app-password';
+          CREATE USER 'argomi_app'@'%'
+              IDENTIFIED BY 'ci-argomi-app-password';
 
-          CREATE USER 'argomi_test_migrator'@'%'
-              IDENTIFIED BY 'ci-test-migrator-password';
-
-          GRANT SELECT, INSERT, UPDATE, DELETE
+          GRANT ALL PRIVILEGES
               ON argomi_bestshop_test.*
-              TO 'argomi_test_app'@'%';
-
-          GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES,
-              CREATE ROUTINE, ALTER ROUTINE, EXECUTE, TRIGGER
-              ON argomi_bestshop_test.*
-              TO 'argomi_test_migrator'@'%';
+              TO 'argomi_app'@'%';
           SQL
 
       - name: Create isolated test configuration
@@ -137,14 +129,14 @@ jobs:
 
           database:
             dsn: 'mysql:host=127.0.0.1;dbname=argomi_bestshop_test;charset=utf8mb4'
-            user: argomi_test_app
-            password: 'ci-test-app-password'
+            user: argomi_app
+            password: 'ci-argomi-app-password'
 
           dbal:
             driver: mysqli
             host: 127.0.0.1
-            username: argomi_test_migrator
-            password: 'ci-test-migrator-password'
+            username: argomi_app
+            password: 'ci-argomi-app-password'
             database: argomi_bestshop_test
             charset: utf8mb4
           NEON
