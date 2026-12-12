@@ -325,16 +325,16 @@ Zápis do `outbox_message` musí používat stejný databázový connection a st
 
 ## 10. Databázové účty a oprávnění
 
-Databáze `argomi_bestshop` používá `utf8mb4` a kolaci `utf8mb4_0900_ai_ci`. Pro lokální vývoj jsou vytvořeny dva účty omezené na `argomi_bestshop`; pro testy jsou samostatné dva účty omezené výhradně na `argomi_bestshop_test`:
+Lokální vývoj používá účet `argomi_app` pro běžný provoz aplikace. Má pouze `SELECT`, `INSERT`, `UPDATE` a `DELETE` nad `argomi_bestshop`. Tentýž účet používá testovací prostředí, ale jeho plná oprávnění jsou udělena pouze nad izolovanou databází `argomi_bestshop_test`.
 
 | Účet | Oprávnění | Účel |
 |---|---|---|
-| `argomi_app` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` | Běžný provoz aplikace; bez oprávnění měnit schéma |
-| `argomi_migrator` | DML/DDL oprávnění nad `argomi_bestshop.*` | Migrace vývojové databáze |
-| `argomi_test_app` | DML oprávnění nad `argomi_bestshop_test.*` | Výhradně aplikační připojení integračních testů |
-| `argomi_test_migrator` | DML/DDL oprávnění nad `argomi_bestshop_test.*` | Reset testovací databáze a její migrace |
+| `argomi_app` | CRUD nad `argomi_bestshop.*`; všechna databázová oprávnění nad `argomi_bestshop_test.*` | Běžný provoz aplikace a veškerá práce automatických testů včetně resetu a migrací |
+| `argomi_migrator` | DML/DDL oprávnění nad `argomi_bestshop.*` | Samostatné migrace a řízený reset vývojové databáze |
 
-Hesla jsou generována MySQL a patří pouze do lokální konfigurace/bezpečného úložiště. Nikdy se neukládají do repozitáře ani do dokumentace. Účty nemají globální oprávnění ani `GRANT OPTION`.
+`argomi_app` nemá globální oprávnění ani `GRANT OPTION`. Rozsah oprávnění je oddělen podle databáze: aplikační provoz nemůže měnit schéma vývojové DB, zatímco testovací reset a migrace mohou měnit pouze `argomi_bestshop_test`. Účet `argomi_migrator` zůstává pro vývojovou databázi zachován; jeho odstranění není součástí této změny.
+
+Hesla zůstávají pouze v ignorovaných lokálních konfiguracích a bezpečném úložišti. Do repozitáře ani dokumentace se nikdy nevkládají.
 
 ## 11. Oddělení aplikační a migrační databáze
 
@@ -345,7 +345,7 @@ Projekt používá dvě lokální databáze s rozdílným účelem:
 | `argomi_bestshop` | Vývojová databáze lokálního webu; automatické testy ji nikdy nepoužívají | `config/local.neon`, běžné lokální webové prostředí a jednorázový příkaz `db:reset` |
 | `argomi_bestshop_test` | Jediná databáze pro integrační testy, jejich seed a ověření migrací | Aplikační připojení i Nextras DBAL v `config/local.testing.neon`; vstupní bod `bin/console-testing` |
 
-**Zásadní izolace:** Nette Tester i všechny integrační testy používají výhradně `argomi_bestshop_test`. Aplikační testovací účet `argomi_test_app` má DML oprávnění pouze nad touto databází. Vývojová databáze `argomi_bestshop` není dostupná z testovací konfigurace ani z oprávnění testovacího aplikačního účtu.
+**Zásadní izolace:** Nette Tester i všechny integrační testy používají výhradně `argomi_bestshop_test`. Testovací připojení Nette Database Exploreru i Nextras DBAL používají stejný účet `argomi_app` a stejné heslo. Vývojová databáze `argomi_bestshop` není dostupná z testovací konfigurace; účet `argomi_app` má na ní pouze běžná CRUD oprávnění.
 
 ### Lokální konfigurace
 
@@ -355,50 +355,22 @@ Vzor je verzovaný v `config/local.testing.neon.example`; skutečný soubor `con
 Copy-Item config/local.testing.neon.example config/local.testing.neon
 ```
 
-Je-li potřeba vytvořit nebo obnovit lokální testovací účty, spusť následující SQL jako lokální MySQL administrátor. Nahraď oba zástupné řetězce vlastními silnými hesly; hesla nikdy neukládej do repozitáře. Účty jsou vytvořené pro oba loopback hosty, aby připojení fungovalo konzistentně přes `localhost` i `127.0.0.1`.
+Obě připojení v lokální konfiguraci používají `argomi_app`:
+
+- `database:` – Nette Database Explorer, DSN výhradně na `argomi_bestshop_test`;
+- `dbal:` – Nextras Migrations, stejný účet a heslo, databáze výhradně `argomi_bestshop_test`.
+
+V MySQL musí být účet `argomi_app` nastaven takto (SQL spouštěj jako lokální MySQL administrátor; heslo neměň, pokud chceš zachovat stávající přihlašovací údaje):
 
 ```sql
-CREATE USER IF NOT EXISTS 'argomi_test_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
-CREATE USER IF NOT EXISTS 'argomi_test_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
-ALTER USER 'argomi_test_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
-ALTER USER 'argomi_test_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_APP_PASSWORD';
-
--- Pokud tyto účty dříve měly přístup k vývojové DB, odvolej jej:
--- REVOKE ALL PRIVILEGES ON argomi_bestshop.* FROM 'argomi_test_app'@'localhost';
--- REVOKE ALL PRIVILEGES ON argomi_bestshop.* FROM 'argomi_test_app'@'127.0.0.1';
-
-GRANT SELECT, INSERT, UPDATE, DELETE
-    ON argomi_bestshop_test.*
-    TO 'argomi_test_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE
-    ON argomi_bestshop_test.*
-    TO 'argomi_test_app'@'127.0.0.1';
-
-CREATE USER IF NOT EXISTS 'argomi_test_migrator'@'localhost' IDENTIFIED BY 'REPLACE_WITH_MIGRATOR_PASSWORD';
-CREATE USER IF NOT EXISTS 'argomi_test_migrator'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_MIGRATOR_PASSWORD';
-ALTER USER 'argomi_test_migrator'@'localhost' IDENTIFIED BY 'REPLACE_WITH_MIGRATOR_PASSWORD';
-ALTER USER 'argomi_test_migrator'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_MIGRATOR_PASSWORD';
-
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES,
-    CREATE ROUTINE, ALTER ROUTINE, EXECUTE, TRIGGER
-    ON argomi_bestshop_test.*
-    TO 'argomi_test_migrator'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES,
-    CREATE ROUTINE, ALTER ROUTINE, EXECUTE, TRIGGER
-    ON argomi_bestshop_test.*
-    TO 'argomi_test_migrator'@'127.0.0.1';
+GRANT ALL PRIVILEGES
+    ON `argomi_bestshop_test`.*
+    TO 'argomi_app'@'localhost';
 ```
 
-Testovací aplikační účet nesmí mít globální oprávnění ani další oprávnění k `argomi_bestshop`. Migrační účet nemá oprávnění `DROP DATABASE`; reset odstraňuje pouze objekty uvnitř povolené testovací databáze.
+Tento příkaz nerozšiřuje oprávnění nad `argomi_bestshop`. Stávající CRUD oprávnění na vývojové databázi zůstávají beze změny. Pokud se lokální připojení hlásí jako `argomi_app`@`127.0.0.1` místo `localhost`, musí být stejný databázově omezený grant přidělen i této host variantě; před změnou ověř skutečnou identitu přes `CURRENT_USER()`.
 
-Obě připojení v této konfiguraci musí mířit na `argomi_bestshop_test`:
-
-- `database:` – Nette Database Explorer a účet `argomi_test_app` s oprávněními `SELECT, INSERT, UPDATE, DELETE`;
-- `dbal:` – Nextras Migrations a účet `argomi_test_migrator` s DDL/DML oprávněními omezenými na `argomi_bestshop_test`.
-
-Vytvoř oddělené účty pro hosty `localhost` a `127.0.0.1`, pokud je lokální MySQL používá. Testovací aplikační účet nesmí mít globální oprávnění ani oprávnění k `argomi_bestshop`. Hesla zůstávají pouze v ignorovaném `local.testing.neon`.
-
-Parametr `parameters.app.environment` musí být přesně `testing`. `bin/console-testing` kontroluje cílovou databázi a aplikační účet ještě před startem kontejneru; integrační bootstrap znovu ověřuje nakonfigurované DSN i skutečnou identitu připojení. Testovací kontejner používá vlastní cache `temp/testing`.
+`parameters.app.environment` musí být přesně `testing`. `bin/console-testing` kontroluje ještě před startem kontejneru obě připojení, jejich host, databázi i shodný účet `argomi_app`. Integrační bootstrap následně ověřuje DSN a skutečnou identitu aplikačního připojení. Testovací kontejner používá vlastní cache `temp/testing`.
 
 ### Automatický reset testovací databáze
 
@@ -408,7 +380,7 @@ Každé spuštění `composer test` nejprve provede:
 php bin/console-testing db:test-reset
 ```
 
-Příkaz ověří `app.environment=testing`, skutečnou databázi `argomi_bestshop_test` a vyhrazený migrační účet. Poté odstraní pouze tabulky a pohledy v této databázi, obnoví čítače AUTO_INCREMENT jejich opětovným vytvořením a spustí všech 117 migrací od začátku. Následně Composer spustí Nette Tester. Testovací reset není interaktivní, ale selže uzavřeně při jakémkoliv nesouladu databáze nebo účtu.
+Příkaz ověří `app.environment=testing`, skutečnou databázi `argomi_bestshop_test` a skutečnou identitu `argomi_app`. Poté odstraní pouze tabulky a pohledy v této databázi, obnoví čítače `AUTO_INCREMENT` jejich opětovným vytvořením a spustí všech 117 migrací od začátku. Následně Composer spustí Nette Tester. Testovací reset není interaktivní, ale selže uzavřeně při jakémkoliv nesouladu databáze, prostředí nebo účtu.
 
 ### Jednorázová obnova vývojové databáze
 
@@ -428,12 +400,12 @@ Migrace vytvářejí tabulky Identity a základní roli `admin`, ale žádný v�
 
 ### GitHub Actions
 
-CI vytváří pouze izolovanou databázi `argomi_bestshop_test` a dva účty s rozdílnými oprávněními. `composer test` ji resetuje, aplikuje všech 117 migrací a spustí integrační testy. CI vůbec nevytváří, nemigruje ani nepoužívá vývojovou databázi `argomi_bestshop`. `TEST_DATABASE_REQUIRED=1` zajišťuje, že integrační testy nesmějí být v CI přeskočeny kvůli chybějící konfiguraci.
+CI vytváří pouze izolovanou databázi `argomi_bestshop_test` a jediný účet `argomi_app` s `ALL PRIVILEGES` omezenými na tuto databázi. Nette Database Explorer i Nextras DBAL používají stejný účet. `composer test` databázi resetuje, aplikuje všech 117 migrací a spustí integrační testy. CI vůbec nevytváří, nemigruje ani nepoužívá vývojovou databázi `argomi_bestshop`. `TEST_DATABASE_REQUIRED=1` zajišťuje, že integrační testy nesmějí být v CI přeskočeny kvůli chybějící konfiguraci.
 
 ### Bezpečnostní hranice
 
 - Integrační testy smějí být spuštěny pouze proti `argomi_bestshop_test`; jiná databáze je odmítnuta ještě před startem aplikačního kontejneru.
-- Testovací aplikační účet má pouze DML oprávnění nad `argomi_bestshop_test`; testovací migrační účet má DDL/DML oprávnění pouze nad stejnou databází.
+- `argomi_app` má na `argomi_bestshop` pouze CRUD a na `argomi_bestshop_test` všechna oprávnění potřebná pro reset a migrace; globální oprávnění nemá.
 - `bin/console-testing` povoluje pouze `db:test-reset`, dopředné migrace a read-only diagnostiku; vývojový `db:reset` zde není dostupný.
 - Testovací a vývojová Nette cache jsou oddělené.
 - `db:reset` zůstává zakázán v prostředí `testing`; testovací reset naopak odmítne prostředí `development`.
