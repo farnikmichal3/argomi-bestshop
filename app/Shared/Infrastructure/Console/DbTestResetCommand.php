@@ -32,11 +32,11 @@ final class DbTestResetCommand extends BaseCommand
     private const DATABASE_NAME = 'argomi_bestshop_test';
 
     private const ALLOWED_DATABASE_USERS = [
-        'argomi_test_migrator@localhost',
-        'argomi_test_migrator@127.0.0.1',
+        'argomi_app@localhost',
+        'argomi_app@127.0.0.1',
     ];
 
-    private const CI_DATABASE_USER = 'argomi_test_migrator@%';
+    private const CI_DATABASE_USER = 'argomi_app@%';
 
     public function __construct(
         IDriver $driver,
@@ -78,7 +78,7 @@ final class DbTestResetCommand extends BaseCommand
         if ($databaseName !== self::DATABASE_NAME || !$allowedUser) {
             $io->error(
                 'Reset odmítnut. Příkaz smí pracovat pouze s argomi_bestshop_test '
-                . 'a vyhrazeným lokálním nebo CI migračním účtem.',
+                . 'účtem argomi_app.',
             );
 
             return Command::FAILURE;
