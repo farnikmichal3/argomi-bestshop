@@ -7,19 +7,20 @@ parameters:
     app:
         environment: testing
 
-# Aplikační připojení používané integračními testy.
+# Jediné aplikační/testovací připojení; heslo je stejné pro Nette i Nextras DBAL.
+# argomi_app má na argomi_bestshop pouze CRUD a na argomi_bestshop_test plná
+# oprávnění potřebná pro reset, migrace a integrační testy.
 database:
     dsn: 'mysql:host=127.0.0.1;dbname=argomi_bestshop_test;charset=utf8mb4'
-    user: argomi_test_app
-    password: 'REPLACE_WITH_LOCAL_APP_PASSWORD'
+    user: argomi_app
+    password: 'REPLACE_WITH_ARGOMI_APP_PASSWORD'
 
-# Nextras DBAL pro reset testovací databáze a následné migrace.
-# Tento účet smí provádět migrace pouze v argomi_bestshop_test.
+# Nextras DBAL používá stejný účet i heslo, ale výhradně testovací databázi.
 dbal:
     driver: pdo_mysql
     host: 127.0.0.1
     database: argomi_bestshop_test
-    username: argomi_test_migrator
-    password: 'REPLACE_WITH_LOCAL_MIGRATOR_PASSWORD'
+    username: argomi_app
+    password: 'REPLACE_WITH_ARGOMI_APP_PASSWORD'
     charset: utf8mb4
     connectionTz: '+00:00'
