@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – plán vývoje (ROADMAP)
 
-Verze dokumentu 3.316 · 12. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
+Verze dokumentu 3.317 · 12. 12. 2026 · navazuje na `ZAMER.md`, `STRUKTURA.md`, `DATABASE.md` a `TRANSLATIONS.md`
 
 Tento dokument je **živý seznam kroků**, ke kterému se vracíme a na který navazujeme. Po každé pracovní session aktualizujeme stavy. Po dokončení každé etapy F následuje samostatný kontrolní mezikrok mezi etapami (např. F5 → F6); další etapa nezačne, dokud není mezikrok uzavřen.
 
@@ -83,7 +83,7 @@ Celkem **563 očíslovaných kroků**: hotovo 241, rozděláno 2, k úpravě 1, 
 - F6-28 – sjednocení testovacího databázového účtu: lokální i CI konfigurace používají pro Nette Database Explorer a Nextras DBAL stejný účet `argomi_app`. Lokální účet má nad `argomi_bestshop` nadále pouze CRUD a plná oprávnění pouze nad `argomi_bestshop_test`; CI vytváří jediný účet s oprávněními omezenými na testovací databázi.
 - Zpřísněna fail-closed kontrola `bin/console-testing`: nyní vyžaduje přesný účet `argomi_app` u obou připojení, nikoliv pouze neprázdné jméno migračního účtu. Integrační bootstrap i `DbTestResetCommand` povolují odpovídající lokální a CI identity.
 - Aktualizovány `config/local.testing.neon.example`, CI workflow a databázová dokumentace. Vývojový migrační účet `argomi_migrator` zůstává zachován pro oddělené migrace `argomi_bestshop`; nebyl automaticky odstraněn. Bez změny schématu a bez nové migrace.
-- CI a lokální ověření nové konfigurace zatím čekají na dokončení tohoto commitu a následné spuštění. F6-28 zůstává ROZDĚLÁNO; po ověření bezpečného resetu následuje audit Latte, CSS/SCSS, JavaScriptu, administračních workflow, UX a responzivity. F6-27b zůstává ROZDĚLÁNO do potvrzení lokálních kontrol.
+- CI run [48952704258](https://github.com/farnikmichal3/argomi-bestshop/actions/runs/48952704258) na commitu `d2a6271` prošel: 117 migrací od nuly, 162 PHPT testů (1 záměrný skip), PHPStan bez chyb, CS-Fixer 0/506 a Deptrac. Lokální konfigurace a opakovatelnost resetu čekají na uživatelské ověření. F6-28 zůstává ROZDĚLÁNO; po lokálním ověření bezpečného resetu následuje audit Latte, CSS/SCSS, JavaScriptu, administračních workflow, UX a responzivity. F6-27b zůstává ROZDĚLÁNO do potvrzení lokálních kontrol.
 
 ### v3.314 (9. 12. 2026)
 
