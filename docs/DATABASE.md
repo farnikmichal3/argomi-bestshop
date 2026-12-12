@@ -1,6 +1,6 @@
 # ArgoMi-BestShop – databáze
 
-**Revize:** 2.50 · 10. 12. 2026  
+**Revize:** 2.51 · 12. 12. 2026  
 **Stav:** dokumentace aktuálního schématu a dopředných migrací  
   
 **Databáze:** MySQL 8.x / InnoDB / utf8mb4
