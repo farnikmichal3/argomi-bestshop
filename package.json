@@ -2,10 +2,10 @@
 	"type": "module",
 	"dependencies": {
 		"@popperjs/core": "^2.11.8",
-		"bootstrap": "^5.3.8",
+		"bootstrap": "^5.3.9",
 		"naja": "^3.3.3",
 		"nette-forms": "^3.3",
-		"admin-lte": "4.10.2",
+		"admin-lte": "4.10.5",
 		"bootstrap-icons": "1.13.2",
 		"hugerte": "1.0.15"
 	},
