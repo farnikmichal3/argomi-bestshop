@@ -128,7 +128,7 @@ Assert::same($expectedUntracked, $tshirt->untrackedVariantCount);
 Assert::same($expectedMissing, $tshirt->missingStockRecordCount);
 Assert::same($expectedBackorder, $tshirt->hasBackorderVariant);
 Assert::same(
-    new Quantity($expectedTrackedAvailable)->toDecimalString(),
+    (new Quantity($expectedTrackedAvailable))->toDecimalString(),
     $tshirt->trackedQuantityAvailable->toDecimalString(),
 );
 
