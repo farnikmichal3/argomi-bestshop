@@ -192,7 +192,7 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
                 );
             }
 
-            if (!$minimumFound || $minimum === null || $total->minorAmount < $minimum->minorAmount) {
+            if (!$minimumFound || $total->minorAmount < $minimum->minorAmount) {
                 $minimum = $total;
                 $minimumFound = true;
             }
