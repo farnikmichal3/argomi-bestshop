@@ -134,7 +134,6 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
         $available = $initialAvailability;
         $availabilityIndex = $firstEvent->effectiveAt <= $periodStart ? 1 : 0;
         $minimum = null;
-        $minimumFound = false;
 
         foreach ($times as $time) {
             while (
@@ -192,13 +191,12 @@ final readonly class ReferencePriceCalculationService implements ReferencePriceC
                 );
             }
 
-            if (!$minimumFound || $total->minorAmount < $minimum->minorAmount) {
+            if ($minimum === null || $total->minorAmount < $minimum->minorAmount) {
                 $minimum = $total;
-                $minimumFound = true;
             }
         }
 
-        if (!$minimumFound || $minimum === null) {
+        if ($minimum === null) {
             return $this->rejected(
                 $productVariantId,
                 $optionIds,
